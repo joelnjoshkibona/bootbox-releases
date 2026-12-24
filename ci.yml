@@ -51,14 +51,22 @@ jobs:
     - run: node tools/help/build.js --check && bash tools/help/test/run.sh
   starter:
     name: A product made from Bootbox keeps working code (tools/new-product stops if its name lands in an identifier)
-    paths: [tools/new-product, tools/examples, kit.json, api/composer.json, web/package.json, phone/composer.json, phone/ui/package.json]
+    paths: [tools/new-product, tools/examples, tools/glossary, api/tests/Conventions, CHANGELOG.md, kit.json, api/composer.json, web/package.json, phone/composer.json, phone/ui/package.json]
     steps:
     - run: |
         # a product made from Bootbox has no tools/new-product (new_product.py leaves it out): nothing to check there
         [ -f tools/new-product/new_product.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }
-        out="$(mktemp -d)"; trap 'rm -rf -- "$out"' EXIT   # its own folder: this machine keeps /tmp between runs
+        # its own folder beside the repository (this machine keeps /tmp between runs, and the api's packages are linked from
+        # the main checkout, which hard links need on the same disk)
+        main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+        out="$(mktemp -d -p "$main/.." .starter-XXXXXX)"; trap 'rm -rf -- "$out"' EXIT
         python3 tools/new-product/new_product.py --name "Example Tasks" --slug example-tasks --to "$out/example-tasks" --accent '#2e7d32' --app-id com.example.tasks --data-mode connected --approvals on --reports on --announcements on --phone-releases on
         find "$out/example-tasks/api/app" "$out/example-tasks/api/tests" -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+        # the product's own convention tests (one glossary, no product names) pass on the files it starts with: they read
+        # the tracked files, so the product is committed first; the api's packages are Bootbox's (hard links, no install)
+        p="$out/example-tasks"; cp -al "$main/api/vendor" "$p/api/vendor"
+        git -C "$p" init -q && git -C "$p" add -A && git -C "$p" -c user.name=check -c user.email=check@example.com commit -qm start
+        (cd "$p/api" && cp .env.example .env && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan test tests/Conventions)
     - name: A product made from an older Bootbox migrates to this one (new_product.py --migrate)
       run: |
         [ -f tools/examples/migrate.sh ] || { echo "No tools/examples here (a product): skipped."; exit 0; }

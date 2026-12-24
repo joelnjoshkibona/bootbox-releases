@@ -30,9 +30,9 @@
     }
   },
   "allow": {
-    "about": "Paths not checked (a prefix; CHANGELOG.md is a dated record, which names a renamed word to say what to rename), files not checked (other projects' lock files, by their ending), file names not checked (a migration keeps its name: a renamed one would run again), and text removed from a line before it is checked (none now).",
+    "about": "Paths not checked (a prefix; Bootbox's CHANGELOG.md, at the root here and in docs/bootbox/ in a product, is a dated record, which names a renamed word to say what to rename), files not checked (other projects' lock files, by their ending), file names not checked (a migration keeps its name: a renamed one would run again), and text removed from a line before it is checked (none now).",
     "paths": [
-      "tools/glossary/", "CHANGELOG.md",
+      "tools/glossary/", "CHANGELOG.md", "docs/bootbox/CHANGELOG.md",
       "phone/packages/splashscreen/",
       "api/app/Modules/Core/Places/Wards/Seeders/WardsSeederData.json"
     ],

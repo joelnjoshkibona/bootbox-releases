@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.1 - 2026-12-24
+
+Follows platform shell kit 2.30.0 and generator contract 18 (unchanged).
+
+**Fixed**
+
+- A product's glossary test no longer fails on Bootbox's own changelog, which a product keeps in `docs/bootbox/` and which names the words v1.1.0 renamed (#273). A product that took v1.1.0 takes `tools/glossary/check.json` from this release.
+- The starter check now runs a new product's own convention tests, so a rule that fails in a product is found before a release (#273).
+
 ## v1.1.0 - 2026-12-24
 
 Follows platform shell kit 2.30.0. **Generator contract 18** (was 17): the test helpers the generator writes into a module's tests are renamed.
