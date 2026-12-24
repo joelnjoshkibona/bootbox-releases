@@ -8,7 +8,7 @@ use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\Contracts\Invitations;
 use App\Modules\Kernel\Users\Users\Contracts\NoInvitations;
-use App\Modules\Kernel\Users\Users\Mail\MemberInvitationMail;
+use App\Modules\Kernel\Users\Users\Mail\UserInvitationMail;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -16,7 +16,7 @@ use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** Users screen: list columns and filters, invite by email or phone, the main role. */
-class UsersMembersTest extends TestCase
+class UsersScreenTest extends TestCase
 {
     use WorksInOrganizations;
 
@@ -42,19 +42,19 @@ class UsersMembersTest extends TestCase
         $this->orgB = $this->makeOrganization('Org B');
         $this->branchA = $this->makeBranch($this->orgA, 'A Branch');
         $this->branchB = $this->makeBranch($this->orgB, 'B Branch');
-        $this->owner = $this->makeMember($this->orgA, 'owner', [], null, ['name' => 'Olive Owner']);
-        $this->admin = $this->makeMember($this->orgA, 'admin', [], null, ['name' => 'Adam Admin']);
-        $this->editor = $this->makeMember($this->orgA, 'editor', [], $this->branchA, ['name' => 'Edna Editor']);
+        $this->owner = $this->makeUserIn($this->orgA, 'owner', [], null, ['name' => 'Olive Owner']);
+        $this->admin = $this->makeUserIn($this->orgA, 'admin', [], null, ['name' => 'Adam Admin']);
+        $this->editor = $this->makeUserIn($this->orgA, 'editor', [], $this->branchA, ['name' => 'Edna Editor']);
     }
 
     private function req(string $method, string $url, ?UsersModel $as = null, array $body = [], ?LocationsModel $org = null)
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($as ?? $this->owner, $org ?? $this->orgA))->json($method, $url, $body);
+        return $this->withHeaders($this->asUserIn($as ?? $this->owner, $org ?? $this->orgA))->json($method, $url, $body);
     }
 
-    public function test_list_rows_carry_the_members_columns(): void
+    public function test_list_rows_carry_the_organization_columns(): void
     {
         $this->editor->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_secret' => 'SECRET', 'last_logged_in_at' => now()])->save();
         UserLocationsModel::withoutGlobalScopes()->where('user_id', $this->editor->id)->update(['granted_permissions' => json_encode(['Reports.list', 'Logs.list'])]);
@@ -92,7 +92,7 @@ class UsersMembersTest extends TestCase
         $this->assertSame([$this->owner->uuid, $this->admin->uuid, $this->editor->uuid], $order);
     }
 
-    public function test_invite_by_email_creates_a_pending_member_and_the_invitation(): void
+    public function test_invite_by_email_creates_a_pending_user_and_the_invitation(): void
     {
         $this->needsModule('UserInvitations');
         $response = $this->req('POST', '/api/users/invite', null, [
@@ -123,14 +123,14 @@ class UsersMembersTest extends TestCase
         $user = UsersModel::where('email', 'mail.me@example.com')->firstOrFail();
         // the invitation remembers its organization; the email goes straight to the address.
         $this->assertDatabaseHas('user_invitations', ['user_id' => $user->id, 'organization_id' => $this->orgA->id]);
-        Mail::assertQueued(MemberInvitationMail::class, fn (MemberInvitationMail $mail) => $mail->hasTo('mail.me@example.com')
+        Mail::assertQueued(UserInvitationMail::class, fn (UserInvitationMail $mail) => $mail->hasTo('mail.me@example.com')
             && $mail->organizationName === $this->orgA->name
             && $mail->inviterName === $this->owner->name
             && str_contains($mail->link, '/accept-invitation?token='));
         $this->assertSame(0, DB::table('notifications')->where('recipient_user_id', $user->id)->count());
     }
 
-    public function test_with_invitations_switched_off_add_user_makes_an_active_member_and_sends_nothing(): void
+    public function test_with_invitations_switched_off_add_user_makes_an_active_user_and_sends_nothing(): void
     {
         $this->app->bind(Invitations::class, NoInvitations::class); // what the platform has without the feature
         $this->req('POST', '/api/users/invite', null, [
@@ -164,7 +164,7 @@ class UsersMembersTest extends TestCase
 
     public function test_an_existing_user_from_another_organization_is_added_not_duplicated(): void
     {
-        $other = $this->makeMember($this->orgB, 'editor', [], null, ['email' => 'shared@example.com']);
+        $other = $this->makeUserIn($this->orgB, 'editor', [], null, ['email' => 'shared@example.com']);
         $before = UsersModel::count();
 
         $this->req('POST', '/api/users/invite', null, ['contact' => 'shared@example.com', 'main_role' => 'viewer', 'locations' => [$this->orgA->uuid]])
@@ -175,7 +175,7 @@ class UsersMembersTest extends TestCase
         $this->req('GET', '/api/users/list?params[per_page]=100', $other, [], $this->orgB)->assertOk()->assertJsonPath('data.data.0.main_role.key', 'editor');
     }
 
-    public function test_inviting_someone_already_a_member_is_refused(): void
+    public function test_inviting_someone_already_in_the_organization_is_refused(): void
     {
         $this->req('POST', '/api/users/invite', null, ['contact' => (string) $this->editor->email, 'main_role' => 'viewer', 'locations' => [$this->orgA->uuid]])
             ->assertStatus(422)->assertJsonValidationErrors('contact');
@@ -239,7 +239,7 @@ class UsersMembersTest extends TestCase
 
     public function test_main_role_cannot_reach_a_user_of_another_organization(): void
     {
-        $other = $this->makeMember($this->orgB, 'editor');
+        $other = $this->makeUserIn($this->orgB, 'editor');
         $this->req('PUT', "/api/users/{$other->uuid}/main-role", null, ['main_role' => 'viewer'])->assertNotFound();
         $this->assertSame(MainRoles::idFor('editor'), UserLocationsModel::withoutGlobalScopes()->where('user_id', $other->id)->value('role_id'));
     }
@@ -253,7 +253,7 @@ class UsersMembersTest extends TestCase
         // one who may not manage users, an Admin on an Owner, and the only Owner on themselves are refused
         $remove($this->admin, $this->editor)->assertForbidden();
         $remove($this->owner, $this->owner)->assertStatus(422);
-        $this->makeMember($this->orgA, 'owner', [], null, ['name' => 'Second Owner']);
+        $this->makeUserIn($this->orgA, 'owner', [], null, ['name' => 'Second Owner']);
         $remove($this->owner, $this->admin)->assertStatus(422)->assertJsonPath('message', 'Only an Owner can remove another Owner.');
 
         $remove($this->editor, $this->admin)->assertOk();

@@ -26,7 +26,7 @@
   "security": "Usalama",
   "require2fa": "Hitaji uthibitishaji wa hatua mbili",
   "require2faBody": "Watumiaji wasio nao wataombwa kuuweka kabla ya kuendelea.",
-  "members2fa": "Mtumiaji {n} bado anahitaji. | Watumiaji {n} bado wanahitaji.",
+  "users2fa": "Mtumiaji {n} bado anahitaji. | Watumiaji {n} bado wanahitaji.",
   "timeout": "Ondoka baada ya kutotumia",
   "timeoutBody": "Inamhusu kila anayeingia, kwenye tovuti na programu ya simu.",
   "timeouts": {

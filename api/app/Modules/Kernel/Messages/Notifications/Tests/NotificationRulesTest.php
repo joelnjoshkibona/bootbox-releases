@@ -28,10 +28,10 @@ class NotificationRulesTest extends TestCase
         Queue::fake();
         $kilima = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Another Shop');
-        $amina = $this->makeMember($kilima, 'owner');
-        $omari = $this->makeMember($other, 'owner');
-        $kilimaOwner = $this->asMember($amina, $kilima);
-        $otherOwner = $this->asMember($omari, $other);
+        $amina = $this->makeUserIn($kilima, 'owner');
+        $omari = $this->makeUserIn($other, 'owner');
+        $kilimaOwner = $this->asUserIn($amina, $kilima);
+        $otherOwner = $this->asUserIn($omari, $other);
 
         $this->withHeaders($kilimaOwner)->putJson('/api/notifications/rules/report.completed', ['on' => false])->assertOk();
 
@@ -50,14 +50,14 @@ class NotificationRulesTest extends TestCase
     public function test_sign_in_messages_are_always_on_and_a_viewer_cannot_switch(): void
     {
         $kilima = $this->makeOrganization('Kilima Retail');
-        $owner = $this->asMember($this->makeMember($kilima, 'owner'), $kilima);
+        $owner = $this->asUserIn($this->makeUserIn($kilima, 'owner'), $kilima);
 
         $this->withHeaders($owner)->putJson('/api/notifications/rules/auth.otp_sent', ['on' => false])->assertStatus(422);
         $this->assertTrue($this->rules($owner)['auth.otp_sent']['always_on']);
         $this->assertTrue($this->rules($owner)['auth.otp_sent']['on']);
 
         $this->app['auth']->forgetGuards();
-        $viewer = $this->asMember($this->makeMember($kilima, 'viewer'), $kilima);
+        $viewer = $this->asUserIn($this->makeUserIn($kilima, 'viewer'), $kilima);
         $this->withHeaders($viewer)->putJson('/api/notifications/rules/report.completed', ['on' => false])->assertForbidden();
         $this->withHeaders($viewer)->getJson('/api/notifications/rules')->assertForbidden();
     }

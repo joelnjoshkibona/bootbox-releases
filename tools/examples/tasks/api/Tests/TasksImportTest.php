@@ -24,8 +24,8 @@ class TasksImportTest extends TestCase
         Storage::fake('local');
         $org = $this->makeOrganization('Kilima Retail');
         $branch = CurrentOrganization::instance()->outside(fn () => LocationsModel::factory()->create(['name' => 'Arusha Branch', 'code' => 'ARU', 'parent_id' => $org->id]));
-        $amina = $this->makeMember($org, 'owner', userAttributes: ['email' => 'amina@kilima.test']);
-        $as = $this->asMember($amina, $org);
+        $amina = $this->makeUserIn($org, 'owner', userAttributes: ['email' => 'amina@kilima.test']);
+        $as = $this->asUserIn($amina, $org);
         CurrentOrganization::instance()->run($org, fn () => TasksModel::factory()->create(['name' => 'Count the shelves', 'location_id' => $branch->id]));
 
         $file = UploadedFile::fake()->createWithContent('tasks.csv', "Name,Status,Due,Assignee,Location\nCount the shelves,Done,,,ARU\nOrder bags,In progress,2026-12-20,amina@kilima.test,ARU\n");

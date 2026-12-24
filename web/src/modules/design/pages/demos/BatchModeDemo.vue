@@ -11,7 +11,7 @@ import { computed, reactive, ref, watch } from 'vue'
  * memory: Resend invitation skips who already joined (the result dialog says why), Delete removes the rows, and All
  * that match answers a background run, as the server does. The panel lists the requests the client would send.
  */
-interface Member {
+interface DemoUser {
   uuid: string
   name: string
   email: string
@@ -19,7 +19,7 @@ interface Member {
   role: string
   status: 'Active' | 'Invited' | 'Inactive'
 }
-const SEED: Member[] = [
+const SEED: DemoUser[] = [
   { uuid: 'u1', name: 'Amina Juma', email: 'amina@kilima.example', branch: 'Head Office', role: 'Owner', status: 'Active' },
   { uuid: 'u2', name: 'Omari Mwinyi', email: 'omari@kilima.example', branch: 'Arusha Branch', role: 'Admin', status: 'Active' },
   { uuid: 'u3', name: 'Rehema Mrema', email: 'rehema@kilima.example', branch: 'Moshi Branch', role: 'Viewer', status: 'Invited' },
@@ -29,12 +29,12 @@ const SEED: Member[] = [
   { uuid: 'u7', name: 'Zawadi Lyimo', email: 'zawadi@kilima.example', branch: 'Mlimani City Branch', role: 'Admin', status: 'Invited' },
   { uuid: 'u8', name: 'Saidi Mollel', email: 'saidi@kilima.example', branch: 'Arusha Warehouse', role: 'Editor', status: 'Active' },
 ]
-const members = ref<Member[]>(SEED.map((m) => ({ ...m })))
+const demoUsers = ref<DemoUser[]>(SEED.map((m) => ({ ...m })))
 
 const q = ref('')
-const client = useClientList<Member>({
+const client = useClientList<DemoUser>({
   noun: 'users',
-  rows: members,
+  rows: demoUsers,
   query: q,
   search: (r, s) => `${r.name} ${r.email} ${r.branch}`.toLowerCase().includes(s),
   sorts: [{ value: 'name', label: 'Name', get: (r) => r.name }],
@@ -77,11 +77,11 @@ async function send(req: BatchRequest): Promise<BatchAnswer> {
   let answer: BatchAnswer
   if (req.mode === 'filter') answer = { run: { uuid: 'run-demo', title: `${req.label} · users` } }
   else {
-    const rows = members.value.filter((m) => req.ids!.includes(m.uuid))
-    const skip = (m: Member) => (req.action === 'reinvite' && m.status !== 'Invited' ? 'Already joined' : req.action === 'delete' && m.role === 'Owner' ? 'The owner cannot be deleted' : req.action === 'deactivate' && m.role === 'Owner' ? 'The owner stays active' : '')
+    const rows = demoUsers.value.filter((m) => req.ids!.includes(m.uuid))
+    const skip = (m: DemoUser) => (req.action === 'reinvite' && m.status !== 'Invited' ? 'Already joined' : req.action === 'delete' && m.role === 'Owner' ? 'The owner cannot be deleted' : req.action === 'deactivate' && m.role === 'Owner' ? 'The owner stays active' : '')
     const skipped = rows.filter(skip).map((m) => ({ uuid: m.uuid, label: m.name, reason: skip(m) }))
     const done = rows.filter((m) => !skip(m))
-    if (req.action === 'delete') members.value = members.value.filter((m) => !done.includes(m))
+    if (req.action === 'delete') demoUsers.value = demoUsers.value.filter((m) => !done.includes(m))
     if (req.action === 'deactivate') done.forEach((m) => (m.status = 'Inactive'))
     answer = { done: done.length, skipped }
   }
@@ -102,8 +102,8 @@ const batch = useBatch(list, {
   openRun: () => toast('A background run opens its page', { description: 'In the app: My exports and reports, with its progress and result.', icon: 'Hourglass' }),
 })
 
-const tone = (s: Member['status']) => (s === 'Active' ? 'success' : s === 'Invited' ? 'warning' : 'secondary')
-const cols: ListColumn<Member>[] = [
+const tone = (s: DemoUser['status']) => (s === 'Active' ? 'success' : s === 'Invited' ? 'warning' : 'secondary')
+const cols: ListColumn<DemoUser>[] = [
   { key: 'name', label: 'Name', identity: true, priority: 1, min: 200, sort: 'name', text: (r) => r.name },
   { key: 'role', label: 'Role', priority: 3, min: 110, fold: 'badge', text: (r) => r.role },
   { key: 'branch', label: 'Branch', priority: 4, min: 160, fold: 'meta', text: (r) => r.branch },
@@ -111,7 +111,7 @@ const cols: ListColumn<Member>[] = [
 ]
 const reset = () => {
   batch.stop()
-  members.value = SEED.map((m) => ({ ...m }))
+  demoUsers.value = SEED.map((m) => ({ ...m }))
 }
 </script>
 

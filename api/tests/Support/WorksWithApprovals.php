@@ -52,9 +52,9 @@ trait WorksWithApprovals
         // assume the seven samples are the only actions.
         ApprovalActions::register(ProductActionDouble::CODE, ProductActionDouble::class);
         [$this->fieldOfficer] = CurrentOrganization::instance()->run($this->org, fn () => [$this->makeFieldOfficerRole(), RequestTypesCatalog::ensure()]);
-        $this->amina = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Amina Juma', 'phone' => '+255700046102']);
-        $this->omari = $this->makeMember($this->org, 'admin', [], null, ['name' => 'Omari Mwinyi', 'phone' => '+255700011707']);
-        $this->rehema = $this->makeMember($this->org, 'viewer', [$this->fieldOfficer], $this->branch, ['name' => 'Rehema Mrema', 'phone' => null]);
+        $this->amina = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Amina Juma', 'phone' => '+255700046102']);
+        $this->omari = $this->makeUserIn($this->org, 'admin', [], null, ['name' => 'Omari Mwinyi', 'phone' => '+255700011707']);
+        $this->rehema = $this->makeUserIn($this->org, 'viewer', [$this->fieldOfficer], $this->branch, ['name' => 'Rehema Mrema', 'phone' => null]);
         CurrentOrganization::instance()->set($this->org);
     }
 
@@ -87,7 +87,7 @@ trait WorksWithApprovals
         $this->branchTokens[$user->id] ??= $user->createToken('test')->plainTextToken;
         $this->app['auth']->forgetGuards(); // the next request signs in afresh as $user
 
-        return $this->asMember($user, $this->org, $this->branchTokens[$user->id]);
+        return $this->asUserIn($user, $this->org, $this->branchTokens[$user->id]);
     }
 
     /** Rehema, the field officer, asks for $code through the gate. */

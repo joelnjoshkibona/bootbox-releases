@@ -29,14 +29,14 @@ class RolesScreensTest extends TestCase
     public function test_list_rows_carry_counts_and_the_response_carries_kpis(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $north = $this->makeBranch($org, 'Northern Zone');
         $zone = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list', 'Roles.list']);
-        $baraka = $this->makeMember($org, 'editor', [$zone], $north);
-        $this->makeMember($org, 'viewer');
+        $baraka = $this->makeUserIn($org, 'editor', [$zone], $north);
+        $this->makeUserIn($org, 'viewer');
         UserLocationsModel::where('user_id', $baraka->id)->first()->update(['granted_permissions' => ['Roles.delete']]);
 
-        $res = $this->as($this->asMember($owner, $org))->getJson('/api/roles/list')->assertOk()->json('data');
+        $res = $this->as($this->asUserIn($owner, $org))->getJson('/api/roles/list')->assertOk()->json('data');
 
         $rows = collect($res['data'])->keyBy('name');
         $product = array_column(array_slice(MainRoles::roles(), 4), 0); // a product's own main roles are listed with them
@@ -59,10 +59,10 @@ class RolesScreensTest extends TestCase
     public function test_list_filters_by_type_users_and_permissions_and_sorts(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $this->makeCustomRole($org, 'Small', ['Notifications.list']);
         $this->makeCustomRole($org, 'Large', ['Notifications.list', 'Roles.list', 'Users.list']);
-        $headers = $this->asMember($owner, $org);
+        $headers = $this->asUserIn($owner, $org);
 
         $custom = $this->as($headers)->getJson('/api/roles/list?filters[type][operator]=in&filters[type][value][]=custom')->json('data.data');
         $this->assertEqualsCanonicalizing(['Small', 'Large'], array_column($custom, 'name'));
@@ -89,7 +89,7 @@ class RolesScreensTest extends TestCase
     public function test_history_says_what_a_save_added_and_removed(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $role = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list', 'Roles.list']);
         $this->as($headers)->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => ['Roles.list', 'Users.list']])->assertOk();
 
@@ -102,9 +102,9 @@ class RolesScreensTest extends TestCase
     public function test_view_adds_the_counts(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
 
-        $view = $this->as($this->asMember($owner, $org))->getJson('/api/roles/'.$this->roleUuid('Editor').'/view')->assertOk()->json('data');
+        $view = $this->as($this->asUserIn($owner, $org))->getJson('/api/roles/'.$this->roleUuid('Editor').'/view')->assertOk()->json('data');
 
         $this->assertFalse($view['locked']);
         $this->assertTrue($view['is_main']);
@@ -117,10 +117,10 @@ class RolesScreensTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $north = $this->makeBranch($org, 'Northern Zone');
-        $owner = $this->makeMember($org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $owner = $this->makeUserIn($org, 'owner', [], null, ['name' => 'Amina Juma']);
         $zone = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
-        $baraka = $this->makeMember($org, 'editor', [$zone], $north, ['name' => 'Baraka Mushi']);
-        $headers = $this->asMember($owner, $org);
+        $baraka = $this->makeUserIn($org, 'editor', [$zone], $north, ['name' => 'Baraka Mushi']);
+        $headers = $this->asUserIn($owner, $org);
 
         $editors = $this->as($headers)->getJson('/api/roles/'.$this->roleUuid('Editor').'/holders')->assertOk()->json('data');
         $this->assertSame(['Baraka Mushi'], array_column($editors, 'name'));
@@ -139,13 +139,13 @@ class RolesScreensTest extends TestCase
         $org = $this->makeOrganization('Kilima Retail');
         $north = $this->makeBranch($org, 'Northern Zone');
         $coast = $this->makeBranch($org, 'Coast Branch');
-        $owner = $this->makeMember($org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $owner = $this->makeUserIn($org, 'owner', [], null, ['name' => 'Amina Juma']);
         $zone = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
-        $baraka = $this->makeMember($org, 'editor', [$zone], $north, ['name' => 'Baraka Mushi']);
-        $this->makeMember($org, 'viewer', [$zone], $coast, ['name' => 'Neema Kimaro']);
+        $baraka = $this->makeUserIn($org, 'editor', [$zone], $north, ['name' => 'Baraka Mushi']);
+        $this->makeUserIn($org, 'viewer', [$zone], $coast, ['name' => 'Neema Kimaro']);
         UserLocationsModel::where('user_id', $baraka->id)->first()->update(['granted_permissions' => ['Roles.delete']]);
         $url = "/api/roles/{$zone->uuid}/holders";
-        $headers = $this->asMember($owner, $org);
+        $headers = $this->asUserIn($owner, $org);
 
         $page = $this->as($headers)->getJson($url.'?params[sort]=name&params[order]=desc')->assertOk()->json('data');
         $this->assertSame(['Neema Kimaro', 'Baraka Mushi'], array_column($page['data'], 'name'));
@@ -172,7 +172,7 @@ class RolesScreensTest extends TestCase
     public function test_the_catalog_lists_permissions_with_their_menu_and_the_menu_tree_without_platform_tools(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
 
         $data = $this->as($headers)->getJson('/api/roles/catalog')->assertOk()->json('data');
 
@@ -190,16 +190,16 @@ class RolesScreensTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $role = $this->makeCustomRole($org, 'Nothing', ['Notifications.list']);
-        $user = $this->makeMember($org, 'viewer', [], null);
+        $user = $this->makeUserIn($org, 'viewer', [], null);
         // A viewer holds no Roles.list.
-        $this->as($this->asMember($user, $org))->getJson('/api/roles/catalog')->assertForbidden();
-        $this->as($this->asMember($user, $org))->getJson("/api/roles/{$role->uuid}/holders")->assertForbidden();
+        $this->as($this->asUserIn($user, $org))->getJson('/api/roles/catalog')->assertForbidden();
+        $this->as($this->asUserIn($user, $org))->getJson("/api/roles/{$role->uuid}/holders")->assertForbidden();
     }
 
     public function test_saving_permissions_is_one_audited_write_and_reports_the_diff(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $role = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list', 'Roles.list']);
 
         $res = $this->as($headers)->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => ['Roles.list', 'Users.list']])->assertOk()->json('data');
@@ -213,7 +213,7 @@ class RolesScreensTest extends TestCase
     public function test_saving_can_empty_a_role_and_validates_names(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $role = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
 
         $this->as($headers)->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => ['Nope.nothing']])->assertStatus(422);
@@ -226,7 +226,7 @@ class RolesScreensTest extends TestCase
     public function test_the_owner_role_is_locked_and_never_copied(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
 
         $this->as($headers)->putJson('/api/roles/'.$this->roleUuid('Owner').'/permissions', ['permissions' => ['Notifications.list']])->assertForbidden();
         $this->assertSame(0, RolesModel::withoutGlobalScopes()->where('organization_id', $org->id)->count());
@@ -237,11 +237,11 @@ class RolesScreensTest extends TestCase
         $this->needsModule('Reports'); // its permission is the example
         $a = $this->makeOrganization('Kilima Retail');
         $b = $this->makeOrganization('Pwani Agro');
-        $ownerA = $this->makeMember($a, 'owner');
-        $editorA = $this->makeMember($a, 'editor');
-        $editorB = $this->makeMember($b, 'editor');
-        $ownerB = $this->makeMember($b, 'owner');
-        $headersA = $this->asMember($ownerA, $a);
+        $ownerA = $this->makeUserIn($a, 'owner');
+        $editorA = $this->makeUserIn($a, 'editor');
+        $editorB = $this->makeUserIn($b, 'editor');
+        $ownerB = $this->makeUserIn($b, 'owner');
+        $headersA = $this->asUserIn($ownerA, $a);
         $sharedId = MainRoles::sharedIdFor('editor');
         $sharedBefore = RolesModel::withoutGlobalScopes()->find($sharedId)->permissions;
 
@@ -256,7 +256,7 @@ class RolesScreensTest extends TestCase
         $this->assertSame($sharedId, UserLocationsModel::where('user_id', $editorB->id)->value('role_id'), 'organization B still holds the shared Editor');
 
         // Organization B is unchanged and sees one Editor, the shared one.
-        $rowsB = collect($this->as($this->asMember($ownerB, $b))->getJson('/api/roles/list')->json('data.data'))->where('name', 'Editor');
+        $rowsB = collect($this->as($this->asUserIn($ownerB, $b))->getJson('/api/roles/list')->json('data.data'))->where('name', 'Editor');
         $this->assertCount(1, $rowsB);
         $this->assertSame($sharedBefore ? count($sharedBefore) : 0, $rowsB->first()['perms_count']);
 
@@ -275,16 +275,16 @@ class RolesScreensTest extends TestCase
 
         // The old shared uuid is no longer reachable from A, but B can still use it.
         $this->as($headersA)->getJson('/api/roles/'.$this->roleUuid('Editor').'/view')->assertNotFound();
-        $this->as($this->asMember($ownerB, $b))->getJson('/api/roles/'.$this->roleUuid('Editor').'/view')->assertOk();
+        $this->as($this->asUserIn($ownerB, $b))->getJson('/api/roles/'.$this->roleUuid('Editor').'/view')->assertOk();
     }
 
     public function test_invite_and_main_role_change_use_the_organizations_copy(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Pwani Agro');
-        $owner = $this->makeMember($org, 'owner');
-        $viewer = $this->makeMember($org, 'viewer');
-        $headers = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $viewer = $this->makeUserIn($org, 'viewer');
+        $headers = $this->asUserIn($owner, $org);
         $this->as($headers)->putJson('/api/roles/'.$this->roleUuid('Editor').'/permissions', ['permissions' => ['Notifications.list']])->assertOk();
         $copyId = RolesModel::withoutGlobalScopes()->where('organization_id', $org->id)->where('name', 'Editor')->value('id');
         $this->assertSame($copyId, MainRoles::idFor('editor'));
@@ -309,31 +309,31 @@ class RolesScreensTest extends TestCase
     {
         $a = $this->makeOrganization('Kilima Retail');
         $b = $this->makeOrganization('Pwani Agro');
-        $editorA = $this->makeMember($a, 'editor');
-        $editorB = $this->makeMember($b, 'editor');
-        $this->as($this->asMember($this->makeMember($a, 'owner'), $a))->putJson('/api/roles/'.$this->roleUuid('Editor').'/permissions', ['permissions' => ['Notifications.list']])->assertOk();
+        $editorA = $this->makeUserIn($a, 'editor');
+        $editorB = $this->makeUserIn($b, 'editor');
+        $this->as($this->asUserIn($this->makeUserIn($a, 'owner'), $a))->putJson('/api/roles/'.$this->roleUuid('Editor').'/permissions', ['permissions' => ['Notifications.list']])->assertOk();
 
-        $this->as($this->asMember($editorA, $a))->getJson('/api/users/list')->assertForbidden();
-        $this->as($this->asMember($editorB, $b))->getJson('/api/users/list')->assertOk();
+        $this->as($this->asUserIn($editorA, $a))->getJson('/api/users/list')->assertForbidden();
+        $this->as($this->asUserIn($editorB, $b))->getJson('/api/users/list')->assertOk();
     }
 
     public function test_saving_permissions_needs_roles_edit(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
         $role = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
-        $viewer = $this->makeMember($org, 'viewer');
+        $viewer = $this->makeUserIn($org, 'viewer');
 
-        $this->as($this->asMember($viewer, $org))->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => []])->assertForbidden();
-        $this->as($this->asMember($viewer, $org))->postJson("/api/roles/{$role->uuid}/duplicate")->assertForbidden();
+        $this->as($this->asUserIn($viewer, $org))->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => []])->assertForbidden();
+        $this->as($this->asUserIn($viewer, $org))->postJson("/api/roles/{$role->uuid}/duplicate")->assertForbidden();
     }
 
     public function test_permission_changes_apply_on_the_next_request(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $ownerHeaders = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $ownerHeaders = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $role = $this->makeCustomRole($org, 'Reader', ['Roles.list']);
-        $user = $this->makeMember($org, 'viewer', [$role]);
-        $headers = $this->asMember($user, $org);
+        $user = $this->makeUserIn($org, 'viewer', [$role]);
+        $headers = $this->asUserIn($user, $org);
 
         $this->as($headers)->getJson('/api/roles/list')->assertOk();
         $this->as($ownerHeaders)->putJson("/api/roles/{$role->uuid}/permissions", ['permissions' => ['Notifications.list']])->assertOk();
@@ -343,7 +343,7 @@ class RolesScreensTest extends TestCase
     public function test_duplicate_makes_a_custom_copy_with_the_same_permissions_and_a_free_name(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $source = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list', 'Roles.list']);
 
         $first = $this->as($headers)->postJson("/api/roles/{$source->uuid}/duplicate")->assertCreated()->json('data');
@@ -361,7 +361,7 @@ class RolesScreensTest extends TestCase
     public function test_create_starts_from_another_role_once_and_is_always_custom(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $source = $this->makeCustomRole($org, 'Zone manager', ['Roles.list']);
 
         $made = $this->as($headers)->postJson('/api/roles/create', ['name' => 'Regional', 'role_type' => 'system', 'start_from' => $source->uuid])->assertCreated()->json('data');
@@ -378,7 +378,7 @@ class RolesScreensTest extends TestCase
     public function test_main_role_names_are_fixed_but_the_description_is_editable(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $uuid = $this->roleUuid('Editor');
 
         $this->as($headers)->putJson("/api/roles/{$uuid}/edit", ['name' => 'Chief editor', 'description' => 'x'])->assertStatus(422);
@@ -397,9 +397,9 @@ class RolesScreensTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $north = $this->makeBranch($org, 'Northern Zone');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $zone = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
-        $this->makeMember($org, 'editor', [$zone], $north);
+        $this->makeUserIn($org, 'editor', [$zone], $north);
 
         $res = $this->as($headers)->deleteJson("/api/roles/{$zone->uuid}/delete")->assertStatus(422);
         $this->assertStringContainsString('1 user holds it at 1 location', $res->json('message'));
@@ -409,10 +409,10 @@ class RolesScreensTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $north = $this->makeBranch($org, 'Northern Zone');
-        $owner = $this->makeMember($org, 'owner');
-        $headers = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $headers = $this->asUserIn($owner, $org);
         $custom = $this->makeCustomRole($org, 'Zone manager', ['Notifications.list']);
-        $user = $this->makeMember($org, 'viewer', [], $north);
+        $user = $this->makeUserIn($org, 'viewer', [], $north);
         $row = UserLocationsModel::where('user_id', $user->id)->first();
         $editorId = MainRoles::idFor('editor');
 
@@ -430,8 +430,8 @@ class RolesScreensTest extends TestCase
         $kilima = $this->makeOrganization('Kilima Retail');
         $pwani = $this->makeOrganization('Pwani Agro');
         $theirs = $this->makeCustomRole($pwani, 'Pwani only', ['Notifications.list']);
-        $this->makeMember($pwani, 'viewer', [$theirs]);
-        $headers = $this->asMember($this->makeMember($kilima, 'owner'), $kilima);
+        $this->makeUserIn($pwani, 'viewer', [$theirs]);
+        $headers = $this->asUserIn($this->makeUserIn($kilima, 'owner'), $kilima);
 
         $names = array_column($this->as($headers)->getJson('/api/roles/list')->json('data.data'), 'name');
         $this->assertNotContains('Pwani only', $names);

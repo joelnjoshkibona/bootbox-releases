@@ -8,7 +8,7 @@ use App\Modules\Kernel\Messages\Notifications\Mail\AdminForcePasswordResetMail;
 use App\Modules\Kernel\Messages\Notifications\Mail\OtpVerificationMail;
 use App\Modules\Kernel\Messages\Notifications\Mail\ReportCompletedMail;
 use App\Modules\Kernel\Messages\Notifications\Mail\UserAccountActivationMail;
-use App\Modules\Kernel\Users\Users\Mail\MemberInvitationMail;
+use App\Modules\Kernel\Users\Users\Mail\UserInvitationMail;
 use App\Platform\Support\Languages;
 use Illuminate\Mail\Mailable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,7 +31,7 @@ class MailLayoutTest extends TestCase
             'sign-in' => [new SignInAlertMail($data + ['when' => '2026-12-06T08:00:00Z', 'ip' => '41.59.0.10', 'place' => 'Arusha, Tanzania', 'device_name' => 'Chrome on Android', 'trusted' => false, 'sign_out_url' => 'https://x.test/sign-in-alert?token=t&do=sign_out', 'not_me_url' => 'https://x.test/sign-in-alert?token=t&do=not_me']), ['41.59.0.10', 'Arusha, Tanzania', 'Chrome on Android', 'do=sign_out', 'do=not_me']],
             'details changed' => [new SignInDetailsChangedMail($data + ['field' => 'email', 'new' => 'd•••@example.com', 'by_admin' => true]), ['d•••@example.com', 'Example Tasks']],
             'confirm a new email' => [new OtpVerificationMail($data + ['action_type' => 'Confirm Email', 'code' => '551203']), ['551203']],
-            'invitation' => [new MemberInvitationMail('https://x.test/join/abc', 'Example', 'Joel'), ['https://x.test/join/abc', 'Example']],
+            'invitation' => [new UserInvitationMail('https://x.test/join/abc', 'Example', 'Joel'), ['https://x.test/join/abc', 'Example']],
         ];
     }
 
@@ -50,7 +50,7 @@ class MailLayoutTest extends TestCase
             $this->assertStringContainsString('border-top:4px solid', $html, 'the layout card');
             $this->assertStringContainsString('role="presentation"', $html);
             $this->assertDoesNotMatchRegularExpression('/\bmail\.(otp|footer|hello|activation|reset|report|sign_in|changed)\b/', $html, "{$locale}: a missing string would show its key");
-            $this->assertStringNotContainsString('member_invitation.', $html);
+            $this->assertStringNotContainsString('user_invitation.', $html);
         }
     }
 

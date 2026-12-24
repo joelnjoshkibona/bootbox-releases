@@ -27,14 +27,14 @@ class AccountSecurityTest extends TestCase
 
     private const PASSWORD = 'Old!Passw0rd';
 
-    private function member(): array
+    private function signedInUser(): array
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor', [], null, [
+        $user = $this->makeUserIn($org, 'editor', [], null, [
             'username' => 'amina', 'email' => 'amina@example.com', 'password' => Hash::make(self::PASSWORD), 'status_id' => StatusesModel::ACTIVE,
         ]);
 
-        return [$user, $this->asMember($user, $org)];
+        return [$user, $this->asUserIn($user, $org)];
     }
 
     private function trust(UsersModel $user, string $name = 'Chrome on Android'): array
@@ -72,7 +72,7 @@ class AccountSecurityTest extends TestCase
 
     public function test_an_authenticator_app_is_set_up_with_its_first_code_and_gives_recovery_codes(): void
     {
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
 
         $start = $this->postJson('/api/profile/two-factor', [], $headers)->assertOk()->json('data');
         $this->assertStringStartsWith('otpauth://totp/', $start['otpauth_url']);
@@ -90,7 +90,7 @@ class AccountSecurityTest extends TestCase
 
     public function test_new_recovery_codes_and_turning_the_app_off_ask_for_the_password(): void
     {
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         $user->forceFill(['two_factor_secret' => (new Google2FA)->generateSecretKey(), 'two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => ['aaaa-bbbb']])->save();
 
         $this->postJson('/api/profile/two-factor/recovery-codes', ['password' => 'wrong'], $headers)->assertStatus(422)->assertJsonValidationErrors(['password']);
@@ -105,8 +105,8 @@ class AccountSecurityTest extends TestCase
     public function test_the_profile_says_whether_the_organization_requires_two_step_verification_for_every_user(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $viewer = $this->makeMember($org, 'viewer');
-        $headers = $this->asMember($viewer, $org);
+        $viewer = $this->makeUserIn($org, 'viewer');
+        $headers = $this->asUserIn($viewer, $org);
         $this->getJson('/api/profile', $headers)->assertOk()->assertJsonPath('data.require_2fa', false);
 
         // the Owner switches it on in Settings; a Viewer, who may not read Settings, still learns it from the profile
@@ -122,7 +122,7 @@ class AccountSecurityTest extends TestCase
 
     public function test_trusted_devices_are_listed_and_forgotten_one_or_all_and_only_the_users_own(): void
     {
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         [, $phone] = $this->trust($user, 'Chrome on Android');
         $this->trust($user, 'Safari on macOS');
         $someoneElse = $this->trust(UsersModel::factory()->create())[1];
@@ -141,7 +141,7 @@ class AccountSecurityTest extends TestCase
     public function test_every_sign_in_is_emailed_and_its_link_signs_that_device_out_once(): void
     {
         Mail::fake();
-        [$user] = $this->member();
+        [$user] = $this->signedInUser();
         [$deviceToken, $device] = $this->trust($user);
 
         $data = $this->signInFromTrustedDevice($deviceToken);
@@ -167,7 +167,7 @@ class AccountSecurityTest extends TestCase
     public function test_it_wasnt_me_signs_out_everywhere_forgets_every_device_and_asks_for_a_new_password(): void
     {
         Mail::fake();
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         [$deviceToken] = $this->trust($user);
         $this->trust($user, 'Safari on macOS');
         $data = $this->signInFromTrustedDevice($deviceToken);
@@ -185,7 +185,7 @@ class AccountSecurityTest extends TestCase
     public function test_an_expired_link_no_longer_acts(): void
     {
         Mail::fake();
-        [$user] = $this->member();
+        [$user] = $this->signedInUser();
         [$deviceToken] = $this->trust($user);
         $token = $this->linkToken($this->signInFromTrustedDevice($deviceToken)['sign_out_url']);
 
@@ -196,7 +196,7 @@ class AccountSecurityTest extends TestCase
 
     public function test_a_new_password_ends_every_other_session(): void
     {
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         $other = $user->createToken('another browser');
 
         $this->putJson('/api/profile/password', ['current_password' => self::PASSWORD, 'password' => 'Longer!Passw0rd', 'password_confirmation' => 'Longer!Passw0rd'], $headers)->assertOk();

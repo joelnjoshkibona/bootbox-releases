@@ -10,7 +10,7 @@ use App\Platform\Modules\ModuleRegistry;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
-/** GET /menus/mine: the active tree as the web MenuNode, `visible` computed for the member. */
+/** GET /menus/mine: the active tree as the web MenuNode, `visible` computed for the user. */
 class MenusMineTest extends TestCase
 {
     use WorksInOrganizations;
@@ -49,7 +49,7 @@ class MenusMineTest extends TestCase
         $this->needsModule('Calendar');
         $this->needsModule('Dashboard');
         $org = $this->makeOrganization('Kilima Retail');
-        $tree = $this->tree($this->asMember($this->makeMember($org, 'owner'), $org));
+        $tree = $this->tree($this->asUserIn($this->makeUserIn($org, 'owner'), $org));
 
         // the platform's entries; a product's own links and sections (Custom modules) are not part of this tree
         $product = $this->productTitles();
@@ -85,8 +85,8 @@ class MenusMineTest extends TestCase
         $this->needsModule('Dashboard');
         $org = $this->makeOrganization('Kilima Retail');
 
-        $owner = $this->tree($this->asMember($this->makeMember($org, 'owner'), $org));
-        $viewer = $this->tree($this->asMember($this->makeMember($org, 'viewer'), $org));
+        $owner = $this->tree($this->asUserIn($this->makeUserIn($org, 'owner'), $org));
+        $viewer = $this->tree($this->asUserIn($this->makeUserIn($org, 'viewer'), $org));
 
         $visible = fn (array $tree) => collect($tree)->flatMap(fn ($n) => $n['children'] ?: [$n])->where('visible', true)->pluck('title')->all();
 
@@ -106,7 +106,7 @@ class MenusMineTest extends TestCase
     public function test_hidden_leaves_are_still_returned_with_their_permission_for_the_no_access_page(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $tree = $this->tree($this->asMember($this->makeMember($org, 'viewer'), $org));
+        $tree = $this->tree($this->asUserIn($this->makeUserIn($org, 'viewer'), $org));
 
         $roles = $this->find($tree, 'Roles');
         $this->assertFalse($roles['visible']);
@@ -119,9 +119,9 @@ class MenusMineTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $rolesOnly = $this->makeCustomRole($org, 'Roles only', ['Roles.list']);
-        $member = $this->makeMember($org, 'viewer', [$rolesOnly]);
+        $user = $this->makeUserIn($org, 'viewer', [$rolesOnly]);
 
-        $tree = $this->tree($this->asMember($member, $org));
+        $tree = $this->tree($this->asUserIn($user, $org));
 
         $access = $this->find($tree, 'Users and access'); // the parent, with Users, Roles and Permissions inside
         $this->assertTrue($access['visible']);
@@ -131,7 +131,7 @@ class MenusMineTest extends TestCase
     public function test_an_inactive_menu_is_not_returned_and_an_emptied_parent_is_hidden(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
 
         MenusModel::where('title', 'Calendar')->update(['is_active' => false]);
         MenusModel::whereIn('title', ['Inbox', 'Delegations'])->update(['is_active' => false]);
@@ -151,16 +151,16 @@ class MenusMineTest extends TestCase
     {
         $orgA = $this->makeOrganization('Kilima Retail');
         $orgB = $this->makeOrganization('Pwani Agro Dealers');
-        $member = $this->makeMember($orgA, 'owner');
+        $user = $this->makeUserIn($orgA, 'owner');
         // The same user is only a viewer in B.
         UserLocationsModel::create([
-            'user_id' => $member->id, 'location_id' => $orgB->id, 'role_id' => MainRoles::idFor('viewer'),
+            'user_id' => $user->id, 'location_id' => $orgB->id, 'role_id' => MainRoles::idFor('viewer'),
             'is_primary' => true, 'roles' => [], 'created_by_id' => 1,
         ]);
-        $token = $member->createToken('t')->plainTextToken;
+        $token = $user->createToken('t')->plainTextToken;
 
-        $inA = $this->tree($this->asMember($member, $orgA, $token));
-        $inB = $this->tree($this->asMember($member, $orgB, $token));
+        $inA = $this->tree($this->asUserIn($user, $orgA, $token));
+        $inB = $this->tree($this->asUserIn($user, $orgB, $token));
 
         $this->assertTrue($this->find($inA, 'Users and access')['visible']);
         $this->assertFalse($this->find($inB, 'Users and access')['visible']);

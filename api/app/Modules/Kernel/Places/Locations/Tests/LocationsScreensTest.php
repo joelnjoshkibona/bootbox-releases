@@ -56,18 +56,18 @@ class LocationsScreensTest extends TestCase
         $this->otherZone = $this->makeBranch($this->orgA, 'Lake Zone', ['code' => 'LZ']);
 
         $custom = $this->custom = $this->makeCustomRole($this->orgA, 'Zone manager', ['Locations.list', 'Locations.view', 'Locations.edit', 'Users.manageRoles']);
-        $this->owner = $this->makeMember($this->orgA, 'owner', [], null, ['name' => 'Amina Juma']);
-        $this->zoneManager = $this->makeMember($this->orgA, 'viewer', [$custom], $this->zone, ['name' => 'Baraka Mushi']);
-        $this->viewer = $this->makeMember($this->orgA, 'viewer', [], $this->orgA, ['name' => 'Vera Viewer']);
-        $this->staff = $this->makeMember($this->orgA, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
-        $this->bob = $this->makeMember($this->orgB, 'owner', [], null, ['name' => 'Bob Beta']);
+        $this->owner = $this->makeUserIn($this->orgA, 'owner', [], null, ['name' => 'Amina Juma']);
+        $this->zoneManager = $this->makeUserIn($this->orgA, 'viewer', [$custom], $this->zone, ['name' => 'Baraka Mushi']);
+        $this->viewer = $this->makeUserIn($this->orgA, 'viewer', [], $this->orgA, ['name' => 'Vera Viewer']);
+        $this->staff = $this->makeUserIn($this->orgA, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
+        $this->bob = $this->makeUserIn($this->orgB, 'owner', [], null, ['name' => 'Bob Beta']);
     }
 
     private function req(string $method, string $url, array $data = [], ?UsersModel $as = null, ?LocationsModel $org = null)
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($as ?? $this->owner, $org ?? $this->orgA))->json($method, $url, $data);
+        return $this->withHeaders($this->asUserIn($as ?? $this->owner, $org ?? $this->orgA))->json($method, $url, $data);
     }
 
     // ---------------------------------------------------------------- tree

@@ -16,15 +16,15 @@ class EachRequestSignsInItsOwnUserTest extends TestCase
     public function test_a_viewer_after_an_owner_in_the_same_test_gets_the_viewers_answer(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $viewer = $this->makeMember($org, 'viewer');
+        $owner = $this->makeUserIn($org, 'owner');
+        $viewer = $this->makeUserIn($org, 'viewer');
 
-        $this->withHeaders($this->asMember($owner, $org))->getJson('/api/users/list')->assertOk();
+        $this->withHeaders($this->asUserIn($owner, $org))->getJson('/api/users/list')->assertOk();
         $this->assertSame($owner->id, auth()->id());
 
-        $this->withHeaders($this->asMember($viewer, $org))->getJson('/api/users/list')->assertForbidden();
+        $this->withHeaders($this->asUserIn($viewer, $org))->getJson('/api/users/list')->assertForbidden();
         $this->assertSame($viewer->id, auth()->id());
 
-        $this->withHeaders($this->asMember($owner, $org))->getJson('/api/users/list')->assertOk();
+        $this->withHeaders($this->asUserIn($owner, $org))->getJson('/api/users/list')->assertOk();
     }
 }

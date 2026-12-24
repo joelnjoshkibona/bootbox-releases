@@ -38,10 +38,10 @@ export const DESIGN_MENUS: MenuNode[] = [
     "animation": "default",
     "children": [
       {
-        "id": "members",
+        "id": "users",
         "title": "Users",
         "icon": "Users",
-        "route": "/members",
+        "route": "/users",
         "permission": "Users.list"
       },
       {

@@ -42,7 +42,7 @@ class RolesModel extends BaseModel
 
     public const DEVELOPER = '1';
 
-    /** the main (system) roles of an organization member, by key. */
+    /** the main (system) roles of a user in an organization, by key. */
     public const OWNER = 'owner';
 
     public const ADMIN = 'admin';

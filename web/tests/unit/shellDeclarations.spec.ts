@@ -40,7 +40,7 @@ describe('the shell, by declaration', () => {
     const out = withScreens(routes, [defineModule({ key: 'Badges', screens: { users: mine } })])
     expect(out[0].children?.[0].component).toBe(mine)
     expect(out[0].children?.[1].component).toBe(none)
-    expect(() => withScreens(routes, [defineModule({ key: 'Badges', screens: { members: mine } })])).toThrow(/no page is named "members"/)
+    expect(() => withScreens(routes, [defineModule({ key: 'Badges', screens: { badges: mine } })])).toThrow(/no page is named "badges"/)
     expect(() => withScreens(routes, [defineModule({ key: 'A', screens: { users: mine } }), defineModule({ key: 'B', screens: { users: mine } })])).toThrow(/already drawn by A/)
   })
 

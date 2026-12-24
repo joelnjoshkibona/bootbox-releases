@@ -28,7 +28,7 @@ class SelectControllerContractTest extends TestCase
         $this->zone = $this->makeBranch($this->org, 'Northern Zone');
         $this->otherZone = $this->makeBranch($this->org, 'Southern Zone');
         // Admin of the northern zone only: the southern zone is outside their locations.
-        $this->headers = $this->asMember($this->makeMember($this->org, 'admin', [], $this->zone), $this->org);
+        $this->headers = $this->asUserIn($this->makeUserIn($this->org, 'admin', [], $this->zone), $this->org);
     }
 
     private function select(string $module, array $query = []): TestResponse
@@ -110,8 +110,8 @@ class SelectControllerContractTest extends TestCase
     public function test_users_outside_the_organization_never_resolve(): void
     {
         $other = $this->makeOrganization('Pwani Agro Dealers');
-        $stranger = $this->makeMember($other, 'viewer', [], null, ['name' => 'Juma Stranger']);
-        $colleague = $this->makeMember($this->org, 'viewer', [], $this->zone, ['name' => 'Neema Kimaro']);
+        $stranger = $this->makeUserIn($other, 'viewer', [], null, ['name' => 'Juma Stranger']);
+        $colleague = $this->makeUserIn($this->org, 'viewer', [], $this->zone, ['name' => 'Neema Kimaro']);
 
         $selected = $this->select('Users', ['ids' => [$stranger->id, $colleague->uuid]])->assertOk()->json('data.selected');
 

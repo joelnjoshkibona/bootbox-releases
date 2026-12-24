@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  * a deny anywhere on the path wins. The organization-wide set (menus, profile) is the union of
  * that over every location the user is assigned to in the organization. Only Active roles grant
  * anything. The developer account holds every permission of the developer role in every organization and at every
- * location, assigned there or not (replacing an earlier membership-only rule).
+ * location, assigned there or not (replacing an earlier rule that asked only whether they were in it).
  *
  * The permission gate, the profile, the menus, "view as" and the role previews all read through
  * here. Results are cached per (user, organization, location) in the app cache under a version
@@ -221,7 +221,7 @@ class EffectivePermissionService
     }
 
     /**
-     * A role preview: a synthetic member holding one main role plus an optional custom
+     * A role preview: a synthetic user holding one main role plus an optional custom
      * role. Reach is a matter of the location scope, not of the names.
      *
      * @return string[]

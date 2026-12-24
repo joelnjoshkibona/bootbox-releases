@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** when the member last entered the organization, stamped on their primary row there. */
+/** when the user last entered the organization, stamped on their primary row there. */
 return new class extends Migration
 {
     public function up(): void

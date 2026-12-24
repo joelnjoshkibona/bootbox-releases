@@ -67,7 +67,7 @@ class OrganizationSettingsService
             'require_2fa' => (bool) SettingsModel::getSetting('require_2fa', false),
             'quiet_hours' => $quiet,
             'summary_view_defaults' => (object) (array) SettingsModel::getSetting('summary_view_defaults', []),
-            'members_without_2fa' => $this->membersWithoutTwoFactor(),
+            'users_without_2fa' => $this->usersWithoutTwoFactor(),
         ];
     }
 
@@ -180,8 +180,8 @@ class OrganizationSettingsService
         OrganizationSettings::put('branding', json_encode($current));
     }
 
-    /** Members of this organization who have not set up two-step verification yet. */
-    private function membersWithoutTwoFactor(): int
+    /** Users of this organization who have not set up two-step verification yet. */
+    private function usersWithoutTwoFactor(): int
     {
         return UsersModel::query()
             ->whereNull('two_factor_confirmed_at')->whereNotNull('password_set_at')

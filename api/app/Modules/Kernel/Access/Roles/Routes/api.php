@@ -35,7 +35,7 @@ Route::middleware(HideDeveloperRole::class)->group(function () {
     // of cross-module read).
     Route::middleware(['auth:sanctum', 'permission:UserLocations.list'])->get('/roles/{uuid}/user-locations', [RolesController::class, 'userLocations']);
     // Holders, catalog, staged permission save, duplicate.
-    // the main roles (names and descriptions) for the pickers any member may see (invite, View as).
+    // the main roles (names and descriptions) for the pickers any user may see (invite, View as).
     Route::middleware(['auth:sanctum'])->get('/roles/main', [RolesController::class, 'mainRoles']);
     Route::middleware(['auth:sanctum', 'permission:Roles.list'])->get('/roles/catalog', [RolesController::class, 'catalog']);
     Route::middleware(['auth:sanctum', 'permission:Roles.list'])->get('/roles/{uuid}/holders', [RolesController::class, 'holders']);

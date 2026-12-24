@@ -30,7 +30,7 @@ Two databases: `main` (everything) and `logs` (request, error and activity logs,
 
 ## Tests
 
-The tests use SQLite (`database/testing_main.sqlite` and `testing_logs.sqlite`), with no setup. They live next to what they test: `app/Modules/**/Tests/` and `app/Platform/**/Tests/`, plus `tests/Feature` and `tests/Unit` for what spans modules. `tests/Support/` holds the shared helpers: `WorksInOrganizations` (organizations, branches, members, roles) and `WorksWithApprovals` (an organization with seven sample approval-gated actions).
+The tests use SQLite (`database/testing_main.sqlite` and `testing_logs.sqlite`), with no setup. They live next to what they test: `app/Modules/**/Tests/` and `app/Platform/**/Tests/`, plus `tests/Feature` and `tests/Unit` for what spans modules. `tests/Support/` holds the shared helpers: `WorksInOrganizations` (organizations, branches, users, roles) and `WorksWithApprovals` (an organization with seven sample approval-gated actions).
 
 ## Add a module
 

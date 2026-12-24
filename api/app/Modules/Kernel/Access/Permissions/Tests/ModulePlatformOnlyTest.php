@@ -39,7 +39,7 @@ class ModulePlatformOnlyTest extends TestCase
     public function test_a_declared_module_is_held_by_no_organization_role_even_from_a_seeded_row(): void
     {
         $org = $this->makeOrganization('Mlimani');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $this->getJson('/api/media/list', $headers)->assertOk();
 
         $this->declareMediaPlatformOnly();

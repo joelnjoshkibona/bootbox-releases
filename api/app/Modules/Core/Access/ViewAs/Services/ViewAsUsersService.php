@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 /**
- * GET /view-as/users: who the dialog's "A user" tab can pick. Members of the current
+ * GET /view-as/users: who the dialog's "A user" tab can pick. Users of the current
  * organization inside the caller's locations (the Users scope), never the caller, the developer or
  * system accounts. Empty search lists the first page by name.
  */

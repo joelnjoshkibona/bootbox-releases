@@ -26,7 +26,7 @@
   "security": "Security",
   "require2fa": "Require two-step verification",
   "require2faBody": "Users without it are asked to set it up before they can continue.",
-  "members2fa": "{n} user still needs to. | {n} users still need to.",
+  "users2fa": "{n} user still needs to. | {n} users still need to.",
   "timeout": "Sign out after inactivity",
   "timeoutBody": "Applies to everyone who signs in, on the website and the phone app.",
   "timeouts": {

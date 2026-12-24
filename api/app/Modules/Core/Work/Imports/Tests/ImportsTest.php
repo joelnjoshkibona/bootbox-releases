@@ -63,9 +63,9 @@ class ImportsTest extends TestCase
 
         $this->org = $this->makeOrganization('Kilima Retail');
         $this->arusha = CurrentOrganization::instance()->outside(fn () => LocationsModel::factory()->create(['name' => 'Arusha Branch', 'code' => 'ARU', 'parent_id' => $this->org->id]));
-        $owner = $this->makeMember($this->org, 'owner', userAttributes: ['name' => 'Amina Juma', 'email' => 'amina@kilima.test']);
-        $this->makeMember($this->org, 'editor', userAttributes: ['name' => 'Omari Said', 'email' => 'omari@kilima.test']);
-        $this->as = $this->asMember($owner, $this->org);
+        $owner = $this->makeUserIn($this->org, 'owner', userAttributes: ['name' => 'Amina Juma', 'email' => 'amina@kilima.test']);
+        $this->makeUserIn($this->org, 'editor', userAttributes: ['name' => 'Omari Said', 'email' => 'omari@kilima.test']);
+        $this->as = $this->asUserIn($owner, $this->org);
     }
 
     protected function tearDown(): void
@@ -172,7 +172,7 @@ class ImportsTest extends TestCase
         $this->get("/api/reports/runs/{$run->uuid}/download", $this->as)->assertOk(); // its rows, with why, still come back
     }
 
-    public function test_a_scoped_list_fixes_its_location_and_a_branch_member_never_reaches_another_branch(): void
+    public function test_a_scoped_list_fixes_its_location_and_a_branch_user_never_reaches_another_branch(): void
     {
         $moshi = CurrentOrganization::instance()->outside(fn () => LocationsModel::factory()->create(['name' => 'Moshi Branch', 'code' => 'MOS', 'parent_id' => $this->org->id]));
         $read = $this->read($this->csv("name,location_id\nLamp,Moshi Branch\nDesk,\n"));
@@ -181,8 +181,8 @@ class ImportsTest extends TestCase
         $this->assertSame([$this->arusha->id, $this->arusha->id], ImportThingsModel::query()->orderBy('id')->pluck('location_id')->map(fn ($v) => (int) $v)->all()); // the fixed location wins
 
         // an admin of Arusha alone: Moshi is not theirs, so it does not resolve
-        $branch = $this->makeMember($this->org, 'admin', location: $this->arusha);
-        $as = $this->asMember($branch, $this->org);
+        $branch = $this->makeUserIn($this->org, 'admin', location: $this->arusha);
+        $as = $this->asUserIn($branch, $this->org);
         $read = $this->post('/api/imports/ImportThings/read', ['file' => $this->csv("name,location_id\nStool,MOS\n")], $as)->assertOk()->json('data');
         $this->postJson('/api/imports/ImportThings/values', ['token' => $read['token'], 'mapping' => ['name' => 'name', 'location_id' => 'location_id']], $as)
             ->assertOk()->assertJsonPath('data.values.0.value', 'MOS')->assertJsonPath('data.values.0.state', 'unknown');
@@ -206,7 +206,7 @@ class ImportsTest extends TestCase
     public function test_only_a_module_with_an_import_block_imports_and_only_for_who_holds_its_permission(): void
     {
         $this->get('/api/imports/Roles/template', $this->as)->assertNotFound();
-        $viewer = $this->asMember($this->makeMember($this->org, 'viewer'), $this->org);
+        $viewer = $this->asUserIn($this->makeUserIn($this->org, 'viewer'), $this->org);
         $this->get('/api/imports/ImportThings/template', $viewer)->assertForbidden();
 
         $template = $this->get('/api/imports/ImportThings/template', $this->as)->assertOk();
@@ -214,7 +214,7 @@ class ImportsTest extends TestCase
 
         // a token is its uploader's own
         $token = $this->read($this->csv("name\nLamp\n"))['token'];
-        $other = $this->asMember($this->makeMember($this->org, 'admin'), $this->org);
+        $other = $this->asUserIn($this->makeUserIn($this->org, 'admin'), $this->org);
         $this->postJson('/api/imports/ImportThings/check', ['token' => $token, 'mapping' => ['name' => 'name']], $other)->assertStatus(422);
     }
 
@@ -231,14 +231,14 @@ class ImportsTest extends TestCase
             $this->postJson("/api/request-types/actions/ImportThings.{$key}/active", ['active' => true], $this->as)->assertOk();
         }
 
-        return $this->fresh($this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Rehema Mrema']));
+        return $this->fresh($this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Rehema Mrema']));
     }
 
     private function fresh($user): array
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $this->org);
+        return $this->asUserIn($user, $this->org);
     }
 
     private function decide(string $request, string $decision): array

@@ -3,18 +3,18 @@
         $org = $this->makeOrganization('Kilima Retail');
         $arusha = $this->makeBranch($org, 'Arusha Branch');
         $moshi = $this->makeBranch($org, 'Moshi Branch');
-        $owner = $this->as($this->makeMember($org, 'owner'), $org);
+        $owner = $this->as($this->makeUserIn($org, 'owner'), $org);
         $atArusha = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'At Arusha', 'location_id' => $arusha->id] + $this->fields($org), $owner)->assertCreated()->json('data.uuid');
         $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'At Moshi', 'location_id' => $moshi->id] + $this->fields($org), $owner)->assertCreated();
 
         // An admin placed at Moshi sees Moshi's rows only, cannot open Arusha's and cannot create there
-        $atMoshi = $this->as($this->makeMember($org, 'admin', [], $moshi), $org);
+        $atMoshi = $this->as($this->makeUserIn($org, 'admin', [], $moshi), $org);
         $this->getJson('/api/{{route}}/list', $atMoshi)->assertOk()->assertJsonCount(1, 'data.data')->assertJsonPath('data.data.0.{{labelColumn}}', 'At Moshi');
         $this->getJson("/api/{{route}}/{$atArusha}/view", $atMoshi)->assertNotFound();
         $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Nope', 'location_id' => $arusha->id] + $this->fields($org), $atMoshi)->assertStatus(422)->assertJsonValidationErrors('location_id');
 
         $other = $this->makeOrganization('Pwani Agro');
-        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/{{route}}/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/{{route}}/{$atArusha}/view", $theirs)->assertNotFound();
     }

@@ -10,8 +10,8 @@ use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Database\Eloquent\Builder;
 
-/** a user's membership of the current organization: the primary row carries the main role. */
-class UsersMembership
+/** a user in the current organization: the primary row carries the main role. */
+class UsersInOrganization
 {
     /** The user's assignments inside the current organization. */
     public static function rows(int $userId): Builder

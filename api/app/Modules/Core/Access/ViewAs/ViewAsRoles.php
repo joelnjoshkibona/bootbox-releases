@@ -6,7 +6,7 @@ use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 
-/** The synthetic member of a role preview: a main role plus an optional custom role, their permissions unioned. */
+/** The synthetic user of a role preview: a main role plus an optional custom role, their permissions unioned. */
 class ViewAsRoles
 {
     public const PREVIEWABLE = [RolesModel::ADMIN, RolesModel::EDITOR, RolesModel::VIEWER];

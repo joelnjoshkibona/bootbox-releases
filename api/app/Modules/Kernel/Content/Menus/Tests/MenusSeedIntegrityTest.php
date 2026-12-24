@@ -95,7 +95,7 @@ class MenusSeedIntegrityTest extends TestCase
     {
         foreach ($this->leaves() as $row) {
             if (in_array($row['url'], self::ALWAYS_VISIBLE, true)) {
-                $this->assertSame([], $this->permissionsOf($row), 'the Dashboard is open to every member');
+                $this->assertSame([], $this->permissionsOf($row), 'the Dashboard is open to every user');
 
                 continue;
             }

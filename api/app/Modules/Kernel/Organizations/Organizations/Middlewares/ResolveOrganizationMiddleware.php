@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 /**
  * picks the organization for the request. The org slug comes from the X-Organization header
  * (sent by the SPA on every call; it reads /{org} from its own URL) or an {org} route segment.
- * Unknown slug: 404. Signed-in user who is not a member: 403. With no slug, a signed-in user
+ * Unknown slug: 404. Signed-in user who is not in it: 403. With no slug, a signed-in user
  * works in their primary organization, the same way X-Location-Id falls back to the primary
  * location. Requests with neither a slug nor a user run unscoped (sign-in, health, public).
  */
@@ -37,7 +37,7 @@ class ResolveOrganizationMiddleware
         $bound = $request->attributes->get(self::BOUND_ORGANIZATION);
         if ($bound !== null) {
             $organization = Organizations::find((int) $bound);
-            if (! $organization || ! $user || ! Organizations::isMember($user, $organization->id)) {
+            if (! $organization || ! $user || ! Organizations::hasUser($user, $organization->id)) {
                 return $this->deny(403, __('messages.organization_forbidden'));
             }
             CurrentOrganization::instance()->set($organization);
@@ -55,7 +55,7 @@ class ResolveOrganizationMiddleware
                 return $this->deny(404, __('messages.organization_not_found'));
             }
 
-            if ($user && ! Organizations::isMember($user, $organization->id)) {
+            if ($user && ! Organizations::hasUser($user, $organization->id)) {
                 return $this->deny(403, __('messages.organization_forbidden'));
             }
         } else {

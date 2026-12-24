@@ -7,7 +7,7 @@ use App\Modules\Core\Users\UserInvitations\Services\UserInvitationsCreateService
 use App\Modules\Kernel\Users\Users\Contracts\Invitations;
 use App\Modules\Kernel\Users\Users\UsersModel;
 
-/** A new member gets an invitation by email or SMS, and joins by accepting it. */
+/** A new user gets an invitation by email or SMS, and joins by accepting it. */
 final class UserInvitationsSender implements Invitations
 {
     public function sends(): bool

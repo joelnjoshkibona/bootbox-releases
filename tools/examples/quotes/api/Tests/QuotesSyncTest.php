@@ -26,7 +26,7 @@ class QuotesSyncTest extends TestCase
     public function test_a_phone_pushes_a_new_record_once_and_reads_it_in_the_feed(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $id = (string) Str::ulid();
         $change = ['key' => 'phone-1', 'module' => 'Quotes', 'op' => 'create', 'id' => $id, 'record' => ['customer' => 'Made offline'] + $this->fields($org)];
 

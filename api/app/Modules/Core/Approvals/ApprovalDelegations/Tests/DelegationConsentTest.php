@@ -153,7 +153,7 @@ class DelegationConsentTest extends TestCase
     {
         $this->assertNull(Delegations::open((int) $this->amina->id, (int) $this->amina->id, now()->toDateString(), now()->addDay()->toDateString()));
         $this->assertNull(Delegations::open((int) $this->amina->id, (int) $this->omari->id, now()->addDay()->toDateString(), now()->toDateString()));
-        $outsider = $this->makeMember($this->makeOrganization('Another organization'), 'owner');
+        $outsider = $this->makeUserIn($this->makeOrganization('Another organization'), 'owner');
         $this->assertNull(Delegations::open((int) $this->amina->id, (int) $outsider->id, now()->toDateString(), now()->addDay()->toDateString()));
     }
 

@@ -33,10 +33,6 @@
       "noun": "@.lower:{'terms.locations'}",
       "create": "@:{'terms.location'} jipya"
     },
-    "members": {
-      "noun": "watu",
-      "create": "Mwalike mtu"
-    },
     "forms": {
       "noun": "fomu"
     },

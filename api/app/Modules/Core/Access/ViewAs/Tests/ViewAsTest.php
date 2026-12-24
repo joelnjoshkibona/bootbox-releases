@@ -40,11 +40,11 @@ class ViewAsTest extends TestCase
         $this->branch = $this->makeBranch($this->org, 'Arusha Branch');
         $this->supervisor = $this->makeCustomRole($this->org, 'Branch supervisor', ['Locations.list', 'Locations.view']);
 
-        $this->owner = $this->makeMember($this->org, 'owner');
-        $this->viewer = $this->makeMember($this->org, 'viewer');
-        $this->editor = $this->makeMember($this->org, 'editor', [$this->supervisor], $this->branch);
+        $this->owner = $this->makeUserIn($this->org, 'owner');
+        $this->viewer = $this->makeUserIn($this->org, 'viewer');
+        $this->editor = $this->makeUserIn($this->org, 'editor', [$this->supervisor], $this->branch);
 
-        $this->ownerHeaders = $this->asMember($this->owner, $this->org);
+        $this->ownerHeaders = $this->asUserIn($this->owner, $this->org);
     }
 
     /** One request as someone: the test process serves many requests, so forget the guard's user between them as a fresh PHP request would. */
@@ -62,7 +62,7 @@ class ViewAsTest extends TestCase
 
     private function viewerPermissions(): array
     {
-        return $this->api($this->asMember($this->viewer, $this->org))->getJson('/api/profile')->json('data.permissions');
+        return $this->api($this->asUserIn($this->viewer, $this->org))->getJson('/api/profile')->json('data.permissions');
     }
 
     public function test_the_mode_migration_renames_a_stored_session_both_ways(): void
@@ -114,7 +114,7 @@ class ViewAsTest extends TestCase
         $this->assertFalse($users['visible']);
     }
 
-    public function test_a_role_preview_is_a_synthetic_member_with_the_main_role_plus_the_custom_role(): void
+    public function test_a_role_preview_is_a_synthetic_user_with_the_main_role_plus_the_custom_role(): void
     {
         $this->start(['mode' => 'role', 'main_role' => 'viewer'])->assertCreated()
             ->assertJsonPath('data.mode', 'role')->assertJsonPath('data.role_label', 'Viewer')->assertJsonPath('data.custom_roles', []);
@@ -205,7 +205,7 @@ class ViewAsTest extends TestCase
         $this->start(['mode' => 'user', 'user_uuid' => $this->viewer->uuid])->assertCreated();
 
         // The same admin on another device / token.
-        $other = $this->asMember($this->owner, $this->org);
+        $other = $this->asUserIn($this->owner, $this->org);
         $this->api($other)->getJson('/api/users/list')->assertOk();
         $this->api($other)->putJson('/api/profile/update', ['name' => 'Still Me'])->assertOk();
         $this->api($other)->getJson('/api/view-as/current')->assertJsonPath('data', null);
@@ -228,7 +228,7 @@ class ViewAsTest extends TestCase
 
     public function test_it_needs_users_impersonate(): void
     {
-        $viewerHeaders = $this->asMember($this->viewer, $this->org);
+        $viewerHeaders = $this->asUserIn($this->viewer, $this->org);
 
         $this->start(['mode' => 'user', 'user_uuid' => $this->editor->uuid], $viewerHeaders)->assertForbidden();
         $this->api($viewerHeaders)->getJson('/api/view-as/preview?main_role=viewer')->assertForbidden();
@@ -239,10 +239,10 @@ class ViewAsTest extends TestCase
         $this->api($viewerHeaders)->postJson('/api/view-as/exit')->assertOk();
     }
 
-    public function test_a_user_must_be_a_member_of_the_current_organization_not_yourself_not_the_developer(): void
+    public function test_a_user_must_be_in_the_current_organization_not_yourself_not_the_developer(): void
     {
         $otherOrg = $this->makeOrganization('Pwani Agro Dealers');
-        $stranger = $this->makeMember($otherOrg, 'owner');
+        $stranger = $this->makeUserIn($otherOrg, 'owner');
 
         $this->start(['mode' => 'user', 'user_uuid' => $stranger->uuid])->assertStatus(422);
         $this->start(['mode' => 'user', 'user_uuid' => $this->owner->uuid])->assertStatus(422);
@@ -304,7 +304,7 @@ class ViewAsTest extends TestCase
         Mail::assertNothingQueued();
     }
 
-    public function test_users_lists_members_with_role_and_locations_for_the_dialog(): void
+    public function test_users_lists_the_organizations_users_with_role_and_locations_for_the_dialog(): void
     {
         $this->editor->update(['name' => 'Amina Juma']);
 
@@ -323,7 +323,7 @@ class ViewAsTest extends TestCase
     public function test_users_excludes_the_caller_the_developer_system_accounts_and_other_organizations(): void
     {
         $otherOrg = $this->makeOrganization('Pwani Agro Dealers');
-        $stranger = $this->makeMember($otherOrg, 'viewer');
+        $stranger = $this->makeUserIn($otherOrg, 'viewer');
 
         $uuids = array_column($this->api($this->ownerHeaders)->getJson('/api/view-as/users')->assertOk()->json('data'), 'uuid');
 
@@ -363,7 +363,7 @@ class ViewAsTest extends TestCase
 
     public function test_users_and_options_need_users_impersonate(): void
     {
-        $viewerHeaders = $this->asMember($this->viewer, $this->org);
+        $viewerHeaders = $this->asUserIn($this->viewer, $this->org);
 
         $this->api($viewerHeaders)->getJson('/api/view-as/users')->assertForbidden();
         $this->api($viewerHeaders)->getJson('/api/view-as/options')->assertForbidden();

@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 
 /*
  * Read-only "view as" banner above the header (prototype ViewAsBanner). Two modes:
- * a real user, or a role preview (synthetic member, never listed). Renders nothing when
+ * a real user, or a role preview (synthetic user, never listed). Renders nothing when
  * viewAs is null. Exit is emitted; the app ends the audited session.
  */
 export interface ViewAs {

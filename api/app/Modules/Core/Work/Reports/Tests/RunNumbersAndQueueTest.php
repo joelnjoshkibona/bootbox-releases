@@ -33,23 +33,23 @@ class RunNumbersAndQueueTest extends ReportsTestCase
         $this->assertContains($page['number'], array_column($this->getJson('/api/reports/runs?tab=running')->assertOk()->json('data.data'), 'number'));
     }
 
-    public function test_queue_sees_anyones_run_read_only_and_a_member_sees_only_their_own(): void
+    public function test_queue_sees_anyones_run_read_only_and_a_user_sees_only_their_own(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $member = $this->makeMember($org, 'editor');
-        $theirs = $this->runFor($member->id);
+        $user = $this->makeUserIn($org, 'editor');
+        $theirs = $this->runFor($user->id);
         $mine = $this->runFor(UsersModel::DEVELOPER);
 
-        // the developer sees the Queue: the member's run opens, read only; canceling it is not theirs to do
+        // the developer sees the Queue: the user's run opens, read only; canceling it is not theirs to do
         $page = $this->getJson("/api/reports/runs/{$theirs->uuid}")->assertOk()->json('data');
         $this->assertFalse($page['mine']);
         $this->postJson("/api/reports/runs/{$theirs->uuid}/cancel")->assertNotFound();
 
-        // a member without the Queue: their own run, never another's
-        Sanctum::actingAs($member);
-        $this->getJson("/api/reports/runs/{$theirs->uuid}", $this->asMember($member, $org))->assertOk();
-        $this->getJson("/api/reports/runs/{$mine->uuid}", $this->asMember($member, $org))->assertNotFound();
-        $this->getJson("/api/reports/runs/{$mine->uuid}/download", $this->asMember($member, $org))->assertNotFound();
+        // a user without the Queue: their own run, never another's
+        Sanctum::actingAs($user);
+        $this->getJson("/api/reports/runs/{$theirs->uuid}", $this->asUserIn($user, $org))->assertOk();
+        $this->getJson("/api/reports/runs/{$mine->uuid}", $this->asUserIn($user, $org))->assertNotFound();
+        $this->getJson("/api/reports/runs/{$mine->uuid}/download", $this->asUserIn($user, $org))->assertNotFound();
     }
 
     public function test_queue_opens_a_report_runs_page(): void

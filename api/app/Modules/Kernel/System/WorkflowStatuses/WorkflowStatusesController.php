@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** The workflow statuses API: read a workflow's statuses (any member: pills, filters and tabs need them), relabel and reset (Settings). */
+/** The workflow statuses API: read a workflow's statuses (any user: pills, filters and tabs need them), relabel and reset (Settings). */
 class WorkflowStatusesController extends Controller
 {
     private const FIELDS = ['id', 'code', 'label', 'labels', 'tone', 'sort_order', 'is_terminal'];

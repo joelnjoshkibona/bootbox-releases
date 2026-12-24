@@ -33,17 +33,17 @@ class UsersPerOrganizationTest extends TestCase
         $this->orgA = $this->makeOrganization('Org A');
         $this->orgB = $this->makeOrganization('Org B');
         $this->branchA = $this->makeBranch($this->orgA, 'A Branch');
-        $this->ownerA = $this->makeMember($this->orgA, 'owner');
-        $this->inA = $this->makeMember($this->orgA, 'editor', [], null, ['name' => 'Ann Alpha']);
-        $this->branchOnlyA = $this->makeMember($this->orgA, 'viewer', [], $this->branchA, ['name' => 'Bea Branch']);
-        $this->onlyInB = $this->makeMember($this->orgB, 'editor', [], null, ['name' => 'Bob Beta']);
+        $this->ownerA = $this->makeUserIn($this->orgA, 'owner');
+        $this->inA = $this->makeUserIn($this->orgA, 'editor', [], null, ['name' => 'Ann Alpha']);
+        $this->branchOnlyA = $this->makeUserIn($this->orgA, 'viewer', [], $this->branchA, ['name' => 'Bea Branch']);
+        $this->onlyInB = $this->makeUserIn($this->orgB, 'editor', [], null, ['name' => 'Bob Beta']);
     }
 
     private function fetch(string $url, ?UsersModel $as = null, ?LocationsModel $org = null)
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($as ?? $this->ownerA, $org ?? $this->orgA))->getJson($url);
+        return $this->withHeaders($this->asUserIn($as ?? $this->ownerA, $org ?? $this->orgA))->getJson($url);
     }
 
     public function test_the_list_only_holds_users_assigned_in_the_current_organization(): void
@@ -83,9 +83,9 @@ class UsersPerOrganizationTest extends TestCase
         $this->fetch("/api/users/{$this->onlyInB->uuid}/view", $this->onlyInB, $this->orgB)->assertOk();
     }
 
-    public function test_a_branch_member_sees_only_users_inside_their_locations(): void
+    public function test_a_branch_user_sees_only_users_inside_their_locations(): void
     {
-        $viewer = $this->makeMember($this->orgA, 'owner', [], $this->branchA);
+        $viewer = $this->makeUserIn($this->orgA, 'owner', [], $this->branchA);
         $uuids = collect($this->fetch('/api/users/list?params[per_page]=100', $viewer)->assertOk()->json('data.data'))->pluck('uuid')->all();
 
         $this->assertEqualsCanonicalizing([$viewer->uuid, $this->branchOnlyA->uuid], $uuids);

@@ -32,16 +32,16 @@ class SendResetLinkTest extends TestCase
     {
         parent::setUp();
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->amina = $this->makeMember($this->org, 'owner', userAttributes: ['name' => 'Amina Juma', 'email' => 'amina@example.com']);
-        $this->omari = $this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi', 'email' => 'omari@example.com']);
-        $this->rehema = $this->makeMember($this->org, 'editor', userAttributes: ['name' => 'Rehema Mrema', 'email' => 'rehema@example.com']);
+        $this->amina = $this->makeUserIn($this->org, 'owner', userAttributes: ['name' => 'Amina Juma', 'email' => 'amina@example.com']);
+        $this->omari = $this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi', 'email' => 'omari@example.com']);
+        $this->rehema = $this->makeUserIn($this->org, 'editor', userAttributes: ['name' => 'Rehema Mrema', 'email' => 'rehema@example.com']);
     }
 
     private function as(UsersModel $user): array
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $this->org);
+        return $this->asUserIn($user, $this->org);
     }
 
     private function send(UsersModel $to, ?UsersModel $by = null)
@@ -99,8 +99,8 @@ class SendResetLinkTest extends TestCase
 
     public function test_it_is_refused_on_yourself_on_a_user_above_you_on_one_who_has_not_joined_and_on_one_with_no_email(): void
     {
-        $invited = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Upendo Lyimo', 'email' => 'upendo@example.com', 'status_id' => StatusesModel::PENDING]);
-        $noEmail = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Zawadi Kileo', 'email' => null, 'phone' => '+255700051787']);
+        $invited = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Upendo Lyimo', 'email' => 'upendo@example.com', 'status_id' => StatusesModel::PENDING]);
+        $noEmail = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Zawadi Kileo', 'email' => null, 'phone' => '+255700051787']);
         $cases = [
             [$this->omari, $this->omari, 'Change your own password in your account, under Password.'],
             [$this->amina, $this->omari, "Amina's main role, Owner, is above yours."],
@@ -116,7 +116,7 @@ class SendResetLinkTest extends TestCase
 
         // the Owner may send one to an Admin, and an Admin to another Admin
         $this->send($this->omari, $this->amina)->assertOk();
-        $other = $this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Neema Kimaro', 'email' => 'neema@example.com']);
+        $other = $this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Neema Kimaro', 'email' => 'neema@example.com']);
         $this->send($other, $this->amina)->assertOk();
     }
 }

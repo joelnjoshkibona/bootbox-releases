@@ -18,7 +18,7 @@ class QuotesSyncLinesTest extends TestCase
     public function test_a_quote_pushed_with_lines_comes_back_with_its_items_and_the_servers_totals(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $tea = ProductsModel::factory()->create(['organization_id' => $org->id, 'name' => 'Tea', 'price' => '1000.00'])->fresh(); // read back: the new instance has no uuid yet
         $id = (string) Str::ulid();
         $record = ['customer' => 'Made offline', 'total' => '1', 'lines' => [['id' => 'l1', 'item_id' => $tea->uuid, 'qty' => 2, 'price' => '1000', 'item' => ['name' => 'Tea']]]];

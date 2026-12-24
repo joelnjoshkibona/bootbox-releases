@@ -3,7 +3,7 @@
 use App\Modules\Kernel\System\WorkflowStatuses\WorkflowStatusesController;
 use Illuminate\Support\Facades\Route;
 
-// any member reads a workflow's statuses; relabeling and reset are Settings.
+// any user reads a workflow's statuses; relabeling and reset are Settings.
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/workflow-statuses', [WorkflowStatusesController::class, 'list']);
     Route::get('/workflow-statuses/workflows', [WorkflowStatusesController::class, 'workflows']);

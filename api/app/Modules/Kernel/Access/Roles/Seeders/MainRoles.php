@@ -15,7 +15,7 @@ use App\Platform\Modules\ModuleRegistry;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The four main (system) roles every organization member holds, shared by all organizations
+ * The four main (system) roles every user of an organization holds, shared by all organizations
  * (organization_id NULL). Permission sets are the prototype's ROLES (parts_shell.js).
  * The prototype's permission names are mapped onto the permissions that exist (PERMISSION_MAP).
  */

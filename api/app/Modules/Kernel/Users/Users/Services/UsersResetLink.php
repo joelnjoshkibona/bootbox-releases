@@ -39,7 +39,7 @@ class UsersResetLink
     /** Why the signed-in user may not send this user a link, or null. Asked before it is sent, and again when a request is approved. */
     public function refusal(UsersModel $user): ?string
     {
-        $row = UsersMembership::primaryRow((int) $user->id);
+        $row = UsersInOrganization::primaryRow((int) $user->id);
         $waiting = $this->open([(int) $user->id])->has((int) $user->id);
 
         return $this->why([
@@ -47,8 +47,8 @@ class UsersResetLink
             'name' => (string) $user->name,
             'email' => $user->email,
             'status_id' => $user->status_id,
-            'member' => $row !== null,
-            'main_role' => UsersMembership::mainRoleKey((int) $user->id),
+            'in_organization' => $row !== null,
+            'main_role' => UsersInOrganization::mainRoleKey((int) $user->id),
             'main_role_label' => $row ? (string) RolesModel::withoutGlobalScopes()->whereKey($row->role_id)->value('name') : null,
             'waiting' => $waiting,
         ]);
@@ -57,7 +57,7 @@ class UsersResetLink
     /**
      * The same, from what a list row already knows of the user.
      *
-     * @param  array{id: int, name: string, email: ?string, status_id: mixed, member: bool, main_role: ?string, main_role_label: ?string, waiting: bool}  $user
+     * @param  array{id: int, name: string, email: ?string, status_id: mixed, in_organization: bool, main_role: ?string, main_role_label: ?string, waiting: bool}  $user
      */
     public function why(array $user, ?string $actorRole = null): ?string
     {
@@ -65,11 +65,11 @@ class UsersResetLink
         if (Auth::id() !== null && (int) Auth::id() === $user['id']) {
             return __('users.resetLink.self');
         }
-        if (! $user['member']) {
+        if (! $user['in_organization']) {
             return __('users.resetLink.left');
         }
-        $actorRole ??= Auth::id() !== null ? UsersMembership::mainRoleKey((int) Auth::id()) : null;
-        if (Auth::id() !== null && UsersMembership::rank($user['main_role']) < UsersMembership::rank($actorRole)) {
+        $actorRole ??= Auth::id() !== null ? UsersInOrganization::mainRoleKey((int) Auth::id()) : null;
+        if (Auth::id() !== null && UsersInOrganization::rank($user['main_role']) < UsersInOrganization::rank($actorRole)) {
             return __('users.resetLink.above', ['name' => $first, 'role' => (string) $user['main_role_label']]);
         }
         if ((int) $user['status_id'] === (int) StatusesModel::PENDING && ! $user['waiting']) {

@@ -18,7 +18,7 @@ class TasksActionsTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function task(array $as, $location, string $name = 'Inspect the roof'): string
@@ -34,7 +34,7 @@ class TasksActionsTest extends TestCase
     public function test_an_owner_closes_and_reassigns_a_task(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $as = $this->as($owner, $org);
         $uuid = $this->task($as, $org);
 
@@ -52,27 +52,27 @@ class TasksActionsTest extends TestCase
         $org = $this->makeOrganization('Kilima Retail');
         $arusha = $this->makeBranch($org, 'Arusha Branch');
         $moshi = $this->makeBranch($org, 'Moshi Branch');
-        $owner = $this->as($this->makeMember($org, 'owner'), $org);
+        $owner = $this->as($this->makeUserIn($org, 'owner'), $org);
         $atArusha = $this->task($owner, $arusha);
         $status = fn () => TasksModel::query()->withoutGlobalScopes()->where('uuid', $atArusha)->value('task_status_id');
         $before = $status();
 
-        $atMoshi = $this->as($this->makeMember($org, 'admin', [], $moshi), $org);
+        $atMoshi = $this->as($this->makeUserIn($org, 'admin', [], $moshi), $org);
         $this->postJson("/api/tasks/{$atArusha}/reassign", ['assignee_id' => 1], $atMoshi)->assertNotFound();
 
         $viewer = $this->makeCustomRole($org, 'Viewer', ['Tasks.list', 'Tasks.view']);
-        $this->postJson("/api/tasks/{$atArusha}/close", [], $this->as($this->makeMember($org, 'viewer', [$viewer]), $org))->assertForbidden();
+        $this->postJson("/api/tasks/{$atArusha}/close", [], $this->as($this->makeUserIn($org, 'viewer', [$viewer]), $org))->assertForbidden();
 
         $other = $this->makeOrganization('Pwani Agro');
-        $this->postJson("/api/tasks/{$atArusha}/close", [], $this->as($this->makeMember($other, 'owner'), $other))->assertNotFound();
+        $this->postJson("/api/tasks/{$atArusha}/close", [], $this->as($this->makeUserIn($other, 'owner'), $other))->assertNotFound();
         $this->assertSame($before, $status()); // nothing ran
     }
 
     public function test_under_its_workflow_close_goes_through_approval_and_runs_once_approved(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $admin = $this->makeMember($org, 'admin');
+        $owner = $this->makeUserIn($org, 'owner');
+        $admin = $this->makeUserIn($org, 'admin');
         $uuid = $this->task($this->as($owner, $org), $org);
         // The catalog gives the organization a workflow for every approval action, Close among them
         CurrentOrganization::instance()->run($org, fn () => RequestTypesCatalog::ensure());
@@ -92,7 +92,7 @@ class TasksActionsTest extends TestCase
     public function test_bulk_close_does_the_rows_it_can_and_skips_the_rest_with_the_reason(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $a = $this->task($as, $org, 'A');
         $b = $this->task($as, $org, 'B');
         $this->postJson("/api/tasks/{$b}/close", [], $as)->assertOk();
@@ -106,8 +106,8 @@ class TasksActionsTest extends TestCase
     public function test_a_batch_that_waits_is_one_request_decided_as_a_whole(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $admin = $this->makeMember($org, 'admin');
+        $owner = $this->makeUserIn($org, 'owner');
+        $admin = $this->makeUserIn($org, 'admin');
         $o = $this->as($owner, $org);
         [$a, $b, $c, $d] = array_map(fn ($n) => $this->task($o, $org, $n), ['A', 'B', 'C', 'D']);
         $this->postJson("/api/tasks/{$b}/close", [], $o)->assertOk();

@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * Home's tiles count what the pages they stand for count (2026-11-25 review: Home said 5 users, 5 roles and 184
- * permissions where Users and Roles said 3, 4 and 160): an organization's members only, never the platform's developer
+ * permissions where Users and Roles said 3, 4 and 160): an organization's users only, never the platform's developer
  * role or its platform-only permissions.
  */
 class DashboardCountsTest extends TestCase
@@ -18,11 +18,11 @@ class DashboardCountsTest extends TestCase
     public function test_users_roles_and_permissions_match_the_users_and_roles_pages(): void
     {
         $org = $this->makeOrganization('Counted Shop');
-        $owner = $this->makeMember($org, 'owner');
-        $this->makeMember($org, 'viewer');
-        $this->makeMember($this->makeOrganization('Another Shop'), 'owner'); // someone else's member: not counted
+        $owner = $this->makeUserIn($org, 'owner');
+        $this->makeUserIn($org, 'viewer');
+        $this->makeUserIn($this->makeOrganization('Another Shop'), 'owner'); // another organization's user: not counted
 
-        $as = $this->asMember($owner, $org);
+        $as = $this->asUserIn($owner, $org);
         $stats = $this->getJson('/api/dashboard/stats', $as)->assertOk()->json('data');
         $users = $this->getJson('/api/users/list', $as)->assertOk()->json('data.meta.total');
 

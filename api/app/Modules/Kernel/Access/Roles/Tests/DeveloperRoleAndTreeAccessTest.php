@@ -21,13 +21,13 @@ class DeveloperRoleAndTreeAccessTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     public function test_nobody_can_be_given_the_developer_role(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
 
         $this->postJson('/api/users/create', [
             'name' => 'Asha Said', 'email' => 'asha@kilima.test', 'username' => 'asha', 'phone' => '+255700000001',
@@ -40,7 +40,7 @@ class DeveloperRoleAndTreeAccessTest extends TestCase
     public function test_an_organization_never_sees_or_changes_the_developer_role(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $developer = RolesModel::withoutGlobalScopes()->findOrFail(RolesModel::DEVELOPER);
 
         $this->assertNotContains('DEVELOPER', array_column($this->getJson('/api/roles/list?per_page=50', $this->as($owner, $org))->json('data.data'), 'name'));
@@ -68,10 +68,10 @@ class DeveloperRoleAndTreeAccessTest extends TestCase
         $org = $this->makeOrganization('Kilima Retail');
         $arusha = $this->makeBranch($org, 'Arusha Branch');
         $moshi = $this->makeBranch($org, 'Moshi Branch');
-        $owner = $this->makeMember($org, 'owner');
-        $manager = $this->makeMember($org, 'viewer', [$this->makeCustomRole($org, 'Branch manager', ['Users.list', 'UserLocations.list'])], $arusha, ['name' => 'Neema Arusha']);
-        $this->makeMember($org, 'viewer', [], $arusha, ['name' => 'Juma Arusha']);
-        $this->makeMember($org, 'viewer', [], $moshi, ['name' => 'Halima Moshi']);
+        $owner = $this->makeUserIn($org, 'owner');
+        $manager = $this->makeUserIn($org, 'viewer', [$this->makeCustomRole($org, 'Branch manager', ['Users.list', 'UserLocations.list'])], $arusha, ['name' => 'Neema Arusha']);
+        $this->makeUserIn($org, 'viewer', [], $arusha, ['name' => 'Juma Arusha']);
+        $this->makeUserIn($org, 'viewer', [], $moshi, ['name' => 'Halima Moshi']);
 
         $names = fn (UsersModel $user) => array_column($this->getJson('/api/users/list?per_page=100', $this->as($user, $org))->json('data.data'), 'name');
         $places = fn (UsersModel $user) => array_values(array_unique(array_column($this->getJson('/api/user-locations/list?per_page=100', $this->as($user, $org))->json('data.data'), 'location_id')));
@@ -90,9 +90,9 @@ class DeveloperRoleAndTreeAccessTest extends TestCase
         $org = $this->makeOrganization('Kilima Retail');
         $arusha = $this->makeBranch($org, 'Arusha Branch');
         $moshi = $this->makeBranch($org, 'Moshi Branch');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $role = $this->makeCustomRole($org, 'Branch manager', ['Locations.list', 'Locations.view', 'Locations.create', 'Locations.edit', 'Locations.delete', 'UserLocations.list']);
-        $manager = $this->makeMember($org, 'viewer', [$role], $arusha);
+        $manager = $this->makeUserIn($org, 'viewer', [$role], $arusha);
 
         $list = fn (UsersModel $user) => array_column($this->getJson('/api/locations/list?per_page=100', $this->as($user, $org))->json('data.data'), 'name');
         $this->assertEqualsCanonicalizing(['Kilima Retail', 'Arusha Branch', 'Moshi Branch'], $list($owner));

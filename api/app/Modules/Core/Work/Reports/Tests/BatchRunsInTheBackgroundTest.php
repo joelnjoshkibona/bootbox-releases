@@ -32,12 +32,12 @@ class BatchRunsInTheBackgroundTest extends TestCase
         Mail::fake();
         $this->org = $this->makeOrganization('Org A');
         $this->other = $this->makeOrganization('Org B');
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Olive Owner']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Olive Owner']);
     }
 
     private function pending(LocationsModel $org, string $name, string $role = 'viewer'): UsersModel
     {
-        $user = $this->makeMember($org, $role, [], null, ['name' => $name]);
+        $user = $this->makeUserIn($org, $role, [], null, ['name' => $name]);
         $user->forceFill(['status_id' => StatusesModel::PENDING, 'password_set_at' => null])->save();
 
         return $user;
@@ -47,7 +47,7 @@ class BatchRunsInTheBackgroundTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($as ?? $this->owner, $this->org))->postJson('/api/users/bulk-action', $body);
+        return $this->withHeaders($this->asUserIn($as ?? $this->owner, $this->org))->postJson('/api/users/bulk-action', $body);
     }
 
     public function test_all_that_match_is_sent_as_the_filter_and_runs_in_the_background(): void
@@ -82,7 +82,7 @@ class BatchRunsInTheBackgroundTest extends TestCase
         $this->assertDatabaseMissing('user_invitations', ['user_id' => $b->id]);
 
         $this->app['auth']->forgetGuards();
-        $this->withHeaders($this->asMember($this->owner, $this->org))->getJson('/api/reports/runs/'.$run->uuid)
+        $this->withHeaders($this->asUserIn($this->owner, $this->org))->getJson('/api/reports/runs/'.$run->uuid)
             ->assertOk()->assertJsonPath('data.result.done', 1)->assertJsonPath('data.type', 'bulk');
     }
 }

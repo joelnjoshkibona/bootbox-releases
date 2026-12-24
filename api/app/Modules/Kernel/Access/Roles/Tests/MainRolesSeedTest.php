@@ -66,7 +66,7 @@ class MainRolesSeedTest extends TestCase
         // the platform's own Viewer set, plus whatever a product's modules give the Viewer in their module.json
         $viewer = $this->names($this->role('Viewer'));
         $fromModules = MainRoles::permissionNames(MainRoles::moduleDefaults(RolesModel::VIEWER));
-        $this->assertEqualsCanonicalizing(['Reports.list', 'Notifications.list', 'Requests.list', 'Requests.view', 'Requests.act', 'Notifications.view', 'Reports.view', 'Calendar.list'], array_values(array_diff($viewer, $fromModules))); // Calendar.list: every member sees the calendar
+        $this->assertEqualsCanonicalizing(['Reports.list', 'Notifications.list', 'Requests.list', 'Requests.view', 'Requests.act', 'Notifications.view', 'Reports.view', 'Calendar.list'], array_values(array_diff($viewer, $fromModules))); // Calendar.list: every user sees the calendar
         $this->assertSame([], array_values(array_diff($fromModules, $viewer)), 'the Viewer holds every module default');
 
         $editor = $this->names($this->role('Editor'));

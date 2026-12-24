@@ -17,7 +17,7 @@ class {{Name}}Test extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     /** A record's fields beyond its name, in $org: what every create here sends (related records are made there). */
@@ -43,7 +43,7 @@ class {{Name}}Test extends TestCase
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
 
         $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'First {{label}}', 'is_admin' => true{{createExtra}}] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.{{labelColumn}}', 'First {{label}}')->json('data.uuid');

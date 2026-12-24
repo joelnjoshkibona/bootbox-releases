@@ -24,15 +24,15 @@
   },
   "words": {
     "about": "Words the kit says to avoid, looked for in English text: whole-line comments in code, the docs outside code blocks, and the values of the English wording files. Each must be one of kit.json's avoided words.",
-    "check": ["tenant", "workspace", "Person", "people", "Starter kit", "mobile", "Golden"],
+    "check": ["tenant", "workspace", "Person", "people", "Starter kit", "mobile", "Golden", "member", "membership"],
     "not_yet": {
       "State, Label, alias, Flag, toggle": "ordinary words in code and text (a form's state, a field's label), so no test can tell the avoided sense"
     }
   },
   "allow": {
-    "about": "Paths not checked (a prefix), files not checked (other projects' lock files, by their ending), file names not checked (a migration keeps its name: a renamed one would run again), and text removed from a line before it is checked (none now).",
+    "about": "Paths not checked (a prefix; CHANGELOG.md is a dated record, which names a renamed word to say what to rename), files not checked (other projects' lock files, by their ending), file names not checked (a migration keeps its name: a renamed one would run again), and text removed from a line before it is checked (none now).",
     "paths": [
-      "tools/glossary/",
+      "tools/glossary/", "CHANGELOG.md",
       "phone/packages/splashscreen/",
       "api/app/Modules/Core/Places/Wards/Seeders/WardsSeederData.json"
     ],
@@ -51,7 +51,13 @@
       { "old": "tools/golden", "new": "tools/examples" },
       { "old": "(?:'|\")people(?:'|\")\\s*(?:=>|:)|\\.people\\b|\\[(?:'|\")people(?:'|\")\\]", "new": "users (an approval step's approvers)" },
       { "old": "MODE_PERSON|(?:'|\")person(?:'|\")", "new": "MODE_USER, 'user' (View as a user)" },
-      { "old": "mobile_downloads_enabled|mobile:publish", "new": "phone_downloads_enabled, phone:publish" }
+      { "old": "mobile_downloads_enabled|mobile:publish", "new": "phone_downloads_enabled, phone:publish" },
+      { "old": "\\bmakeMember(?:Row)?\\b", "new": "makeUserIn, makeUserRow" },
+      { "old": "\\basMember(?:In)?\\b", "new": "asUserIn" },
+      { "old": "UsersMembership", "new": "UsersInOrganization" },
+      { "old": "\\bisMember\\b", "new": "hasUser" },
+      { "old": "MemberInvitationMail|member[-_]invitation", "new": "UserInvitationMail, user-invitation, user_invitation" },
+      { "old": "MemberOfOrganization", "new": "UserInThisOrganization (a validation rule; BelongsToOrganization is the models' trait)" }
     ]
   }
 }

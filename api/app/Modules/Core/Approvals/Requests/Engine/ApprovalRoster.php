@@ -9,7 +9,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Everyone who belongs to one organization, as the approval engine sees them: each member's main role
+ * Everyone who belongs to one organization, as the approval engine sees them: each user's main role
  * (role_id of their primary row, org-wide), the custom roles they hold at each location, and whether they are active
  * (an invited user who has not set a password yet is not). Built once per operation and passed along, so a list of
  * requests reads the organization's users once.
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class ApprovalRoster
 {
     /** @var array<int, object> user id => {id, uuid, name, email, phone, active, main: ?string, rows: [{location_id, roles: int[]}]} */
-    public array $members = [];
+    public array $users = [];
 
     /** @var array<int, object> role id => {id, uuid, name, role_type, key, active} */
     private array $roles = [];
@@ -57,10 +57,10 @@ class ApprovalRoster
 
         foreach ($rows as $row) {
             $userId = (int) $row->user_id;
-            if (! isset($this->members[$userId])) {
+            if (! isset($this->users[$userId])) {
                 // The first row (primary first) carries the main role (as EffectivePermissionService reads it).
                 $main = $this->roles[(int) $row->role_id] ?? null;
-                $this->members[$userId] = (object) [
+                $this->users[$userId] = (object) [
                     'id' => $userId,
                     'uuid' => (string) $row->uuid,
                     'name' => (string) $row->name,
@@ -79,7 +79,7 @@ class ApprovalRoster
                     $custom[] = $roleId;
                 }
             }
-            $this->members[$userId]->rows[] = (object) ['location_id' => (int) $row->location_id, 'roles' => array_values(array_unique($custom))];
+            $this->users[$userId]->rows[] = (object) ['location_id' => (int) $row->location_id, 'roles' => array_values(array_unique($custom))];
         }
     }
 
@@ -88,15 +88,15 @@ class ApprovalRoster
         return new self($organizationId);
     }
 
-    public function member(int $userId): ?object
+    public function find(int $userId): ?object
     {
-        return $this->members[$userId] ?? null;
+        return $this->users[$userId] ?? null;
     }
 
-    /** @return object[] active members, by name */
+    /** @return object[] active users, by name */
     public function active(): array
     {
-        $active = array_values(array_filter($this->members, fn ($m) => $m->active));
+        $active = array_values(array_filter($this->users, fn ($m) => $m->active));
         usort($active, fn ($a, $b) => strcasecmp($a->name, $b->name) ?: $a->id <=> $b->id);
 
         return $active;
@@ -104,7 +104,7 @@ class ApprovalRoster
 
     public function mainOf(int $userId): ?string
     {
-        return $this->members[$userId]->main ?? null;
+        return $this->users[$userId]->main ?? null;
     }
 
     public function isOwner(int $userId): bool
@@ -143,7 +143,7 @@ class ApprovalRoster
         return $this->chains[$locationId];
     }
 
-    /** The member's permission names at a location, or across the organization when $locationId is null. */
+    /** The user's permission names at a location, or across the organization when $locationId is null. */
     public function permissionsOf(int $userId, ?int $locationId): array
     {
         $key = $userId.':'.($locationId ?? 'org');
@@ -161,7 +161,7 @@ class ApprovalRoster
     /** Whether the user has the phone app: an active device token; without one, push is skipped as "no phone app". */
     public function hasPush(int $userId): bool
     {
-        $this->pushUsers ??= DB::table('user_device_tokens')->whereIn('user_id', array_keys($this->members))
+        $this->pushUsers ??= DB::table('user_device_tokens')->whereIn('user_id', array_keys($this->users))
             ->where('is_active', true)->whereNull('deleted_at')->pluck('user_id')->map(fn ($id) => (int) $id)->unique()->all();
 
         return in_array($userId, $this->pushUsers, true);
@@ -170,7 +170,7 @@ class ApprovalRoster
     /** @return array{uuid: string, name: string, initials: string} */
     public function user(int $userId): array
     {
-        $m = $this->members[$userId] ?? null;
+        $m = $this->users[$userId] ?? null;
         $name = $m->name ?? (string) DB::table('users')->where('id', $userId)->value('name');
         $uuid = $m->uuid ?? (string) DB::table('users')->where('id', $userId)->value('uuid');
 

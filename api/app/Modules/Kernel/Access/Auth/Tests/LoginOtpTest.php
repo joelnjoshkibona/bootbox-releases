@@ -418,7 +418,7 @@ class LoginOtpTest extends TestCase
         $this->assertTrue(PersonalAccessToken::findToken($token)->expires_at->equalTo($expires));
     }
 
-    public function test_open_org_is_the_last_organization_slug_when_the_user_opted_in_and_is_still_a_member(): void
+    public function test_open_org_is_the_last_organization_slug_when_the_user_opted_in_and_is_still_in_it(): void
     {
         $user = $this->makeUser();
         $org = Organizations::find($this->organizationId());
@@ -436,7 +436,7 @@ class LoginOtpTest extends TestCase
         $user->update(['open_last_organization' => true]);
         $this->assertSame($org->slug, $confirm()->json('data.open_org'));
 
-        // No longer a member there: back to the picker.
+        // No longer in it: back to the picker.
         UserLocationsModel::query()->where('user_id', $user->id)->delete();
         $this->assertNull($confirm()->json('data.open_org'));
     }

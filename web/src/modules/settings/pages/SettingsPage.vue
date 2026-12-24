@@ -49,7 +49,7 @@ interface Settings {
   branding: { accent: string | null; logo_media_uuid: string | null; email_footer_html: string; accent_tokens?: AccentTokens | null }
   require_2fa: boolean
   quiet_hours: { on: boolean; from: string; to: string }
-  members_without_2fa: number
+  users_without_2fa: number
 }
 
 const { t } = useI18n()
@@ -283,7 +283,7 @@ const zoneLabel = computed(() => server.value?.timezone_abbr ?? server.value?.ti
               <h3 class="font-semibold">{{ t('settingsPage.security') }}</h3>
               <div class="mt-1 divide-y">
                 <div class="flex items-start justify-between gap-6 py-3">
-                  <div><label for="w-2fa" class="text-sm font-medium">{{ t('settingsPage.require2fa') }}</label><p class="mt-1 text-sm text-muted-foreground">{{ t('settingsPage.require2faBody') }}<template v-if="server.members_without_2fa > 0">{{ ' ' }}{{ t('settingsPage.members2fa', { n: server.members_without_2fa }, server.members_without_2fa) }}</template></p><p v-if="errors.require_2fa" class="mt-1 text-xs text-destructive">{{ errors.require_2fa }}</p></div>
+                  <div><label for="w-2fa" class="text-sm font-medium">{{ t('settingsPage.require2fa') }}</label><p class="mt-1 text-sm text-muted-foreground">{{ t('settingsPage.require2faBody') }}<template v-if="server.users_without_2fa > 0">{{ ' ' }}{{ t('settingsPage.users2fa', { n: server.users_without_2fa }, server.users_without_2fa) }}</template></p><p v-if="errors.require_2fa" class="mt-1 text-xs text-destructive">{{ errors.require_2fa }}</p></div>
                   <Switch id="w-2fa" :model-value="server.require_2fa" @update:model-value="(v) => save('require_2fa', { require_2fa: v }, t('settingsPage.require2fa'))" />
                 </div>
                 <div class="flex items-start justify-between gap-6 py-3">

@@ -12,7 +12,7 @@ use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 
 /**
- * Helpers for tests that act as real members of an organization: a member holds a main role
+ * Helpers for tests that act as real users of an organization: a user holds a main role
  * (the seeded Owner / Admin / Editor / Viewer) on a primary row inside it, optionally plus
  * custom roles, and signs in with a real Sanctum token (what "View as" binds to).
  */
@@ -41,8 +41,8 @@ trait WorksInOrganizations
         ])->fresh());
     }
 
-    /** A member of $organization with the main role (owner | admin | editor | viewer), assigned at $location (default: the root). */
-    protected function makeMember(LocationsModel $organization, string $mainRole, array $customRoles = [], ?LocationsModel $location = null, array $userAttributes = []): UsersModel
+    /** A user of $organization with the main role (owner | admin | editor | viewer), assigned at $location (default: the root). */
+    protected function makeUserIn(LocationsModel $organization, string $mainRole, array $customRoles = [], ?LocationsModel $location = null, array $userAttributes = []): UsersModel
     {
         $user = UsersModel::factory()->create($userAttributes);
 
@@ -59,7 +59,7 @@ trait WorksInOrganizations
     }
 
     /** Headers for a request as $user on a real token, inside $organization. */
-    protected function asMember(UsersModel $user, LocationsModel $organization, ?string $token = null): array
+    protected function asUserIn(UsersModel $user, LocationsModel $organization, ?string $token = null): array
     {
         return [
             'Authorization' => 'Bearer '.($token ?? $user->createToken('test')->plainTextToken),

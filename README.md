@@ -12,7 +12,7 @@ The design and the decisions come from the **platform shell kit** ([joelnjoshkib
 A product does not edit Bootbox. It starts from a copy (`tools/new-product`) and adds its own modules under `Custom/`. A product changes core behavior by binding its own class in its own provider (P83), never by editing a core file:
 `$this->app->bind(UsersCreateService::class, ProductUsersCreateService::class)`.
 
-An organization is the root of its location tree (P103): membership and the main role live on `user_locations`.
+An organization is the root of its location tree (P103): a user's place in it and their main role live on `user_locations`.
 
 The phone app runs in one of three data modes (P102): **connected** (the API), **on the phone** (no server; backups to a file) or **sync** (works without signal; changes wait in a queue). In the last two, every module's records live in one generic store on the phone, with a way out per module (P104). A debug build has a read-only database viewer that a release never contains. See `docs/guide/10-phone-app.md`.
 

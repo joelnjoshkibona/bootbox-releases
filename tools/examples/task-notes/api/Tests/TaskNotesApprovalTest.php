@@ -28,14 +28,14 @@ class TaskNotesApprovalTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $this->org);
+        return $this->asUserIn($user, $this->org);
     }
 
     public function test_a_delete_switched_on_waits_whichever_way_it_comes(): void
     {
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->owner = $this->makeMember($this->org, 'owner');
-        $this->admin = $this->makeMember($this->org, 'admin');
+        $this->owner = $this->makeUserIn($this->org, 'owner');
+        $this->admin = $this->makeUserIn($this->org, 'admin');
         $task = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $this->org->id], $this->as($this->owner))->assertCreated()->json('data.uuid');
         $note = $this->postJson("/api/tasks/{$task}/notes/create", ['title' => 'Bring a ladder'], $this->as($this->owner))->assertCreated()->json('data.uuid');
         foreach (['Tasks.delete', 'TaskNotes.delete', 'Tasks.reassign'] as $code) {
@@ -62,8 +62,8 @@ class TaskNotesApprovalTest extends TestCase
     public function test_a_save_switched_on_waits_whichever_way_it_comes(): void
     {
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->owner = $this->makeMember($this->org, 'owner');
-        $this->admin = $this->makeMember($this->org, 'admin');
+        $this->owner = $this->makeUserIn($this->org, 'owner');
+        $this->admin = $this->makeUserIn($this->org, 'admin');
         $task = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $this->org->id], $this->as($this->owner))->assertCreated()->json('data.uuid');
         $note = $this->postJson("/api/tasks/{$task}/notes/create", ['title' => 'Bring a ladder'], $this->as($this->owner))->assertCreated()->json('data.uuid');
         foreach (['Tasks.create', 'Tasks.edit', 'TaskNotes.create', 'TaskNotes.edit'] as $code) {

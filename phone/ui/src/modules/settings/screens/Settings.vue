@@ -44,7 +44,7 @@ interface Settings {
   branding: { accent: string | null; logo_media_uuid: string | null; email_footer_html: string; accent_tokens?: AccentTokens | null }
   require_2fa: boolean
   quiet_hours: { on: boolean; from: string; to: string }
-  members_without_2fa: number
+  users_without_2fa: number
 }
 
 const { t } = useI18n()
@@ -243,7 +243,7 @@ const SECTION = 'mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider 
             <div class="divide-y overflow-hidden rounded-xl border bg-card">
               <div class="px-3.5 py-3">
                 <div class="flex items-center gap-3">
-                  <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ t('settingsPage.require2fa') }}</span><span class="block text-xs text-muted-foreground">{{ t('settingsPage.require2faBody') }}<template v-if="server.members_without_2fa > 0">{{ ' ' }}<span class="font-medium text-foreground" data-testid="twostep-lacking">{{ t('settingsPage.members2fa', { n: server.members_without_2fa }, server.members_without_2fa) }}</span></template></span></span>
+                  <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ t('settingsPage.require2fa') }}</span><span class="block text-xs text-muted-foreground">{{ t('settingsPage.require2faBody') }}<template v-if="server.users_without_2fa > 0">{{ ' ' }}<span class="font-medium text-foreground" data-testid="twostep-lacking">{{ t('settingsPage.users2fa', { n: server.users_without_2fa }, server.users_without_2fa) }}</span></template></span></span>
                   <Toggle :model-value="server.require_2fa" :label="t('settingsPage.require2fa')" :locked="!canEdit" @update:model-value="save('require_2fa', { require_2fa: $event }, t('settingsPage.require2fa'))" />
                 </div>
                 <ErrorLine :show="!!errors.require_2fa">{{ errors.require_2fa }}</ErrorLine>

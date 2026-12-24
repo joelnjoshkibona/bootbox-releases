@@ -6,7 +6,7 @@ use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
-use App\Modules\Kernel\Users\Users\Services\UsersMembership;
+use App\Modules\Kernel\Users\Users\Services\UsersInOrganization;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Actions\ActionGate;
 use App\Platform\Support\Helpers;
@@ -83,24 +83,24 @@ class UserRemovalService
         $ownerRole = MainRoles::idFor(RolesModel::OWNER);
         $staysOwner = $others->contains(fn ($o) => $o->is_primary) || (int) $this->oldest($others)->role_id === $ownerRole;
 
-        return $row->is_primary && (int) $row->role_id === $ownerRole && ! $staysOwner && UsersMembership::ownerCount() <= 1 ? self::ONLY_OWNER : null;
+        return $row->is_primary && (int) $row->role_id === $ownerRole && ! $staysOwner && UsersInOrganization::ownerCount() <= 1 ? self::ONLY_OWNER : null;
     }
 
     /** Why the user cannot be removed from the organization, or null. */
     public function organizationRefusal(UsersModel $user): ?string
     {
-        if (! UsersMembership::rows((int) $user->id)->exists()) {
+        if (! UsersInOrganization::rows((int) $user->id)->exists()) {
             return 'They are not in the organization any more.';
         }
 
-        if (! UsersMembership::isOwner((int) $user->id)) {
+        if (! UsersInOrganization::isOwner((int) $user->id)) {
             return null;
         }
-        if (UsersMembership::ownerCount() <= 1) {
+        if (UsersInOrganization::ownerCount() <= 1) {
             return self::ONLY_OWNER;
         }
 
-        return Auth::id() !== null && ! UsersMembership::isOwner((int) Auth::id()) ? 'Only an Owner can remove another Owner.' : null;
+        return Auth::id() !== null && ! UsersInOrganization::isOwner((int) Auth::id()) ? 'Only an Owner can remove another Owner.' : null;
     }
 
     /** The user keeps their other locations; the primary flag (and with it the main role) moves to the oldest of them. */
@@ -119,14 +119,14 @@ class UserRemovalService
 
     public function fromOrganization(UsersModel $user): void
     {
-        DB::transaction(fn () => UsersMembership::rows((int) $user->id)->get()->each->delete());
+        DB::transaction(fn () => UsersInOrganization::rows((int) $user->id)->get()->each->delete());
         app(EffectivePermissionService::class)->bump();
     }
 
     /** @return Collection<int, UserLocationsModel> the user's other locations in the organization */
     private function others(UserLocationsModel $row): Collection
     {
-        return UsersMembership::rows((int) $row->user_id)->where('id', '!=', $row->id)->get();
+        return UsersInOrganization::rows((int) $row->user_id)->where('id', '!=', $row->id)->get();
     }
 
     private function oldest(Collection $rows): UserLocationsModel

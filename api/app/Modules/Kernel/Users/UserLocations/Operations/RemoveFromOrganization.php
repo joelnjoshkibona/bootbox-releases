@@ -3,7 +3,7 @@
 namespace App\Modules\Kernel\Users\UserLocations\Operations;
 
 use App\Modules\Kernel\Users\UserLocations\Services\UserRemovalService;
-use App\Modules\Kernel\Users\Users\Services\UsersMembership;
+use App\Modules\Kernel\Users\Users\Services\UsersInOrganization;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Actions\RecordOperation;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +26,7 @@ class RemoveFromOrganization implements RecordOperation
     public function find(string $uuid): Model
     {
         $user = UsersModel::applyRecordScope(UsersModel::query())->where('uuid', $uuid)->firstOrFail();
-        abort_unless(UsersMembership::rows((int) $user->id)->exists(), 404);
+        abort_unless(UsersInOrganization::rows((int) $user->id)->exists(), 404);
 
         return $user;
     }
@@ -38,7 +38,7 @@ class RemoveFromOrganization implements RecordOperation
 
     public function locationId(Model $record): ?int
     {
-        return UsersMembership::primaryRow((int) $record->getKey())?->location_id;
+        return UsersInOrganization::primaryRow((int) $record->getKey())?->location_id;
     }
 
     public function refusal(Model $record): ?string

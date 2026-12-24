@@ -17,8 +17,8 @@ class TasksLockedTest extends TestCase
     public function test_a_done_task_is_not_edited_but_its_actions_run_and_record_who_changed_it(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $as = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $as = $this->asUserIn($owner, $org);
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $org->id], $as)->assertCreated()->json('data.uuid');
 
         // the statuses say which are locked: the terminal ones, by default

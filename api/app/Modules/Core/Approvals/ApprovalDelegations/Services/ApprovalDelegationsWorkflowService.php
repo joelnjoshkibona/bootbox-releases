@@ -258,16 +258,16 @@ class ApprovalDelegationsWorkflowService
         ])->validate();
 
         $organizationId = $roster->organizationId;
-        $member = fn (?string $uuid) => $uuid ? $this->memberId($uuid, $organizationId) : null;
+        $user = fn (?string $uuid) => $uuid ? $this->userId($uuid, $organizationId) : null;
 
         $from = $userId;
         if (! empty($valid['from_uuid']) && $valid['from_uuid'] !== $this->uuidOf($userId)) {
             if (! $roster->isOwnerOrAdmin($userId)) {
                 throw ValidationException::withMessages(['from_uuid' => ['You can only hand on your own approvals.']]);
             }
-            $from = $member($valid['from_uuid']) ?? throw ValidationException::withMessages(['from_uuid' => ['Pick someone in this organization.']]);
+            $from = $user($valid['from_uuid']) ?? throw ValidationException::withMessages(['from_uuid' => ['Pick someone in this organization.']]);
         }
-        $to = $member($valid['to_uuid']) ?? throw ValidationException::withMessages(['to_uuid' => ['Pick someone in this organization.']]);
+        $to = $user($valid['to_uuid']) ?? throw ValidationException::withMessages(['to_uuid' => ['Pick someone in this organization.']]);
         if ($to === $from) {
             throw ValidationException::withMessages(['to_uuid' => ['Pick someone else.']]);
         }
@@ -341,7 +341,7 @@ class ApprovalDelegationsWorkflowService
         return $out;
     }
 
-    private function memberId(string $uuid, int $organizationId): ?int
+    private function userId(string $uuid, int $organizationId): ?int
     {
         $user = UsersModel::query()->where('uuid', $uuid)->first();
 

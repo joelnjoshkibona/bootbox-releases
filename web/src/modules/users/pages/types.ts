@@ -1,4 +1,4 @@
-/** One row of GET /users/list: the member columns on top of the user. */
+/** One row of GET /users/list: the organization columns on top of the user. */
 export interface UserRow {
   id: number
   uuid: string

@@ -70,11 +70,11 @@ class ApprovalResolutionService
             return array_values($userIds);
         }
 
-        $members = UserLocationsModel::query()->withoutGlobalScopes()
+        $users = UserLocationsModel::query()->withoutGlobalScopes()
             ->whereIn('user_id', $userIds)
             ->whereIn('location_id', Organizations::locationIdsIn($organizationId))
             ->pluck('user_id')->map(fn ($id) => (int) $id)->unique()->all();
 
-        return array_values(array_filter(array_map('intval', $userIds), fn ($id) => in_array($id, $members, true)));
+        return array_values(array_filter(array_map('intval', $userIds), fn ($id) => in_array($id, $users, true)));
     }
 }

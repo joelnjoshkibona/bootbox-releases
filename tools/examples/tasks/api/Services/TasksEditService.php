@@ -4,7 +4,7 @@ namespace App\Modules\Custom\Work\Tasks\Services;
 
 use App\Modules\Custom\Work\Tasks\TasksModel;
 use App\Platform\Rules\AccessibleLocation;
-use App\Platform\Rules\MemberOfOrganization;
+use App\Platform\Rules\UserInThisOrganization;
 use App\Platform\Services\BaseService;
 
 class TasksEditService extends BaseService
@@ -18,7 +18,7 @@ class TasksEditService extends BaseService
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'task_status_id' => ['sometimes', 'required', 'integer', 'exists_in_org:task_statuses,id'], // a status from the organization's own table
             'due_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'assignee_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id', new MemberOfOrganization],
+            'assignee_id' => ['sometimes', 'nullable', 'integer', 'exists:users,id', new UserInThisOrganization],
             'photo' => ['sometimes', 'nullable', 'string', 'exists_in_org:media,uuid'], // a file in the Media library, by its uuid
             'location_id' => ['sometimes', 'required', 'integer', 'exists_in_org:locations,id', new AccessibleLocation],
         ];

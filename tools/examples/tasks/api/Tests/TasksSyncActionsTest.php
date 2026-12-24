@@ -18,7 +18,7 @@ class TasksSyncActionsTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function push(array $as, array $change): array
@@ -29,7 +29,7 @@ class TasksSyncActionsTest extends TestCase
     public function test_an_action_made_offline_runs_through_its_own_service_once(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $as = $this->as($owner, $org);
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $org->id], $as)->assertCreated()->json('data.uuid');
 
@@ -58,15 +58,15 @@ class TasksSyncActionsTest extends TestCase
     public function test_an_action_waiting_for_approval_or_without_permission_is_refused_offline(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $org->id], $this->as($owner, $org))->assertCreated()->json('data.uuid');
 
-        $reader = $this->makeMember($org, 'viewer', [$this->makeCustomRole($org, 'Readers', ['Tasks.list', 'Tasks.view', 'Tasks.edit'])]);
+        $reader = $this->makeUserIn($org, 'viewer', [$this->makeCustomRole($org, 'Readers', ['Tasks.list', 'Tasks.view', 'Tasks.edit'])]);
         $refused = $this->push($this->as($reader, $org), ['key' => 'phone-b1', 'module' => 'Tasks', 'op' => 'action', 'name' => 'close', 'id' => $uuid, 'version' => 1]);
         $this->assertSame(['refused', 'You may not do this (Tasks.close).'], [$refused['status'], $refused['reason']]);
 
         CurrentOrganization::instance()->run($org, fn () => RequestTypesCatalog::ensure()); // Close now waits for approval
-        $admin = $this->makeMember($org, 'admin'); // whom the workflow asks to wait (as TasksActionsTest)
+        $admin = $this->makeUserIn($org, 'admin'); // whom the workflow asks to wait (as TasksActionsTest)
         $waits = $this->push($this->as($admin, $org), ['key' => 'phone-b2', 'module' => 'Tasks', 'op' => 'action', 'name' => 'close', 'id' => $uuid, 'version' => 1]);
         $this->assertSame('refused', $waits['status']);
         $this->assertStringContainsString('needs approval', $waits['reason']);

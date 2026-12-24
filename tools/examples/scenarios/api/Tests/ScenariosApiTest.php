@@ -33,16 +33,16 @@ class ScenariosApiTest extends TestCase
     private function owner(): array
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
 
-        return [$org, $owner, $this->asMember($owner, $org)];
+        return [$org, $owner, $this->asUserIn($owner, $org)];
     }
 
     public function test_api_01_a_sign_in_method_of_its_own_ends_in_the_platforms_session(): void
     {
         config(['scenarios.example_id_url' => 'https://id.kilima.test', 'scenarios.example_id_secret' => 'shared-secret', 'app.frontend_url' => 'https://app.test']);
         [$org] = $this->owner();
-        $amina = $this->makeMember($org, 'editor', userAttributes: ['email' => 'amina@kilima.test']);
+        $amina = $this->makeUserIn($org, 'editor', userAttributes: ['email' => 'amina@kilima.test']);
 
         $this->getJson('/api/auth/methods')->assertOk()->assertJsonFragment(['key' => 'example-id', 'label' => 'Continue with the staff ID']);
         $to = (string) $this->get('/api/auth/example-id/redirect')->assertRedirect()->headers->get('Location');
@@ -86,7 +86,7 @@ class ScenariosApiTest extends TestCase
     {
         [$org] = $this->owner();
         $org->forceFill(['gate_code' => 'NORTH'])->save();
-        $this->makeMember($org, 'editor', userAttributes: ['username' => 'omari', 'password' => 'Omari-pass#2026']);
+        $this->makeUserIn($org, 'editor', userAttributes: ['username' => 'omari', 'password' => 'Omari-pass#2026']);
 
         $this->postJson('/api/auth/login', ['username' => 'omari', 'password' => 'Omari-pass#2026', 'extra' => ['gate' => 'south']])->assertStatus(422)->assertJsonValidationErrors('gate');
         $this->postJson('/api/auth/login', ['username' => 'omari', 'password' => 'Omari-pass#2026', 'extra' => ['gate' => 'north']])->assertOk();
@@ -108,7 +108,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_06_the_field_is_validated_when_a_user_is_added(): void
     {
         [$org, , $as] = $this->owner();
-        $this->makeMember($org, 'viewer', userAttributes: ['badge_number' => 'B-7']);
+        $this->makeUserIn($org, 'viewer', userAttributes: ['badge_number' => 'B-7']);
 
         $this->postJson('/api/users/invite', ['contact' => 'a@kilima.test', 'main_role' => 'viewer', 'locations' => [(string) $org->id], 'badge_number' => 'badge 9'], $as)->assertStatus(422)->assertJsonValidationErrors('badge_number');
         $this->postJson('/api/users/invite', ['contact' => 'b@kilima.test', 'main_role' => 'viewer', 'locations' => [(string) $org->id], 'badge_number' => 'B-7'], $as)->assertStatus(422)->assertJsonValidationErrors('badge_number');
@@ -126,17 +126,17 @@ class ScenariosApiTest extends TestCase
     public function test_api_08_a_user_action_of_its_own_behind_its_own_permission(): void
     {
         [$org, , $as] = $this->owner();
-        $omari = $this->makeMember($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-12']);
+        $omari = $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-12']);
 
         $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $as)->assertOk()->assertJsonPath('data.name', 'Omari')->assertJsonPath('data.badge_number', 'B-12');
-        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asMember($omari, $org))->assertForbidden();
+        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asUserIn($omari, $org))->assertForbidden();
     }
 
     public function test_api_09_users_sort_and_filter_by_its_field(): void
     {
         [$org, , $as] = $this->owner();
-        $this->makeMember($org, 'viewer', userAttributes: ['name' => 'Second', 'badge_number' => 'B-2']);
-        $this->makeMember($org, 'viewer', userAttributes: ['name' => 'First', 'badge_number' => 'B-1']);
+        $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'Second', 'badge_number' => 'B-2']);
+        $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'First', 'badge_number' => 'B-1']);
 
         $names = collect($this->getJson('/api/users/list?filters[badge_number][operator]=eq&filters[badge_number][value]=B-1', $as)->assertOk()->json('data.data'))->pluck('name')->all();
         $this->assertSame(['First'], $names);
@@ -149,20 +149,20 @@ class ScenariosApiTest extends TestCase
     {
         $this->assertArrayHasKey('gatekeeper', MainRoles::roles());
         [$org] = $this->owner();
-        $keeper = $this->makeMember($org, 'gatekeeper');
-        $omari = $this->makeMember($org, 'viewer');
+        $keeper = $this->makeUserIn($org, 'gatekeeper');
+        $omari = $this->makeUserIn($org, 'viewer');
 
-        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asMember($keeper, $org))->assertOk();
+        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asUserIn($keeper, $org))->assertOk();
     }
 
     public function test_api_11_owners_and_admins_hold_its_permission(): void
     {
         [$org] = $this->owner();
-        $admin = $this->makeMember($org, 'admin');
-        $omari = $this->makeMember($org, 'viewer');
+        $admin = $this->makeUserIn($org, 'admin');
+        $omari = $this->makeUserIn($org, 'viewer');
 
-        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asMember($admin, $org))->assertOk();
-        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asMember($this->makeMember($org, 'editor'), $org))->assertForbidden();
+        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asUserIn($admin, $org))->assertOk();
+        $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $this->asUserIn($this->makeUserIn($org, 'editor'), $org))->assertForbidden();
     }
 
     public function test_api_12_a_location_field_is_saved_and_shown(): void
@@ -217,7 +217,7 @@ class ScenariosApiTest extends TestCase
         [$org, $owner, $as] = $this->owner();
         $action = NotificationActionsModel::query()->where('action_key', 'scenarios.id_card_printed')->firstOrFail();
         $this->postJson('/api/notification-subscriptions/create', ['notification_action_id' => $action->id, 'subscriber_type' => 'user', 'subscriber_id' => $owner->id, 'channels' => ['inapp']], $as)->assertSuccessful();
-        $omari = $this->makeMember($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-31']);
+        $omari = $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-31']);
 
         $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $as)->assertOk();
 
@@ -228,7 +228,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_19_a_report_of_its_own(): void
     {
         [$org, , $as] = $this->owner();
-        $this->makeMember($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-44']);
+        $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'Omari', 'badge_number' => 'B-44']);
 
         $this->assertContains('badges', collect($this->getJson('/api/reports/catalog', $as)->assertOk()->json('data.data'))->pluck('key')->all());
         $rows = $this->getJson('/api/reports/view/badges/rows', $as)->assertOk()->json('data.data');
@@ -238,7 +238,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_20_a_figure_on_home(): void
     {
         [$org, , $as] = $this->owner();
-        $this->makeMember($org, 'viewer', userAttributes: ['badge_number' => 'B-50']);
+        $this->makeUserIn($org, 'viewer', userAttributes: ['badge_number' => 'B-50']);
 
         $figure = collect($this->getJson('/api/dashboard/stats', $as)->assertOk()->json('data.figures'))->firstWhere('key', 'badged_users');
         $this->assertSame(['Users with a badge', 'IdCard'], [$figure['label'], $figure['icon']]);
@@ -280,7 +280,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_24_one_english_message_in_its_own_words(): void
     {
         [$org, , $as] = $this->owner();
-        $omari = $this->makeMember($org, 'viewer', userAttributes: ['name' => 'Omari']);
+        $omari = $this->makeUserIn($org, 'viewer', userAttributes: ['name' => 'Omari']);
 
         $this->putJson("/api/users/{$omari->uuid}/edit", ['name' => 'Omari', 'username' => $omari->username, 'status_id' => $omari->status_id], $as)
             ->assertOk()->assertJsonPath('message', 'Saved. The user sees the change when they next open the app.');
@@ -289,7 +289,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_25_a_field_left_out_of_a_users_page(): void
     {
         [$org, , $as] = $this->owner();
-        $omari = $this->makeMember($org, 'viewer');
+        $omari = $this->makeUserIn($org, 'viewer');
 
         $this->assertArrayNotHasKey('password_set_at', $this->getJson("/api/users/{$omari->uuid}/view", $as)->assertOk()->json('data'));
     }
@@ -306,7 +306,7 @@ class ScenariosApiTest extends TestCase
     public function test_api_27_its_column_on_a_platform_table_is_in_the_records_history(): void
     {
         [$org, , $as] = $this->owner();
-        $omari = $this->makeMember($org, 'viewer', userAttributes: ['badge_number' => 'B-70']);
+        $omari = $this->makeUserIn($org, 'viewer', userAttributes: ['badge_number' => 'B-70']);
 
         $this->putJson("/api/users/{$omari->uuid}/edit", ['name' => $omari->name, 'username' => $omari->username, 'status_id' => $omari->status_id, 'badge_number' => 'B-71'], $as)->assertOk();
         $update = collect($this->getJson("/api/users/{$omari->uuid}/activity", $as)->assertOk()->json('data'))->firstWhere('action', 'update');
@@ -326,7 +326,7 @@ class ScenariosApiTest extends TestCase
         [$org, $owner, $as] = $this->owner();
         $action = NotificationActionsModel::query()->where('action_key', 'scenarios.id_card_printed')->firstOrFail();
         $this->postJson('/api/notification-subscriptions/create', ['notification_action_id' => $action->id, 'subscriber_type' => 'user', 'subscriber_id' => $owner->id, 'channels' => ['inapp']], $as)->assertSuccessful();
-        $omari = $this->makeMember($org, 'viewer', userAttributes: ['badge_number' => 'B-90']);
+        $omari = $this->makeUserIn($org, 'viewer', userAttributes: ['badge_number' => 'B-90']);
         $this->postJson("/api/scenarios/users/{$omari->uuid}/id-card", [], $as)->assertOk();
 
         $row = $this->getJson('/api/my-notifications', $as)->assertOk()->json('data.0');

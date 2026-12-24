@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.1.0 - 2026-12-24
+
+Follows platform shell kit 2.30.0. **Generator contract 18** (was 17): the test helpers the generator writes into a module's tests are renamed.
+
+**Changed**
+
+- **User, never member, in the code** (#271). The kit's glossary avoids "member" and "membership" (kit 2.30.0), and Bootbox's glossary check now refuses them and the old names:
+  - test helpers `makeMember` → `makeUserIn`, `asMember` → `asUserIn`, `makeMemberRow` → `makeUserRow`;
+  - `Organizations::isMember` → `Organizations::hasUser`, `UsersMembership` → `UsersInOrganization` (`applyMembershipFilters` → `applyOrganizationFilters`);
+  - `MemberInvitationMail` → `UserInvitationMail` (views `user-invitation`, words `user_invitation`), the rule `MemberOfOrganization` → `UserInThisOrganization`;
+  - keys `members_without_2fa` → `users_without_2fa`, `members2fa` → `users2fa`, `view_as_not_a_member` → `view_as_not_in_organization`; the search group `members` → `users` (`?module=users`).
+- "This user is already a member of this organization" says "This user is already in this organization" (#271).
+- The release tool publishes a release to the public release repository, `joelnjoshkibona/bootbox-releases` (#270).
+
+**For a product made before this release**
+
+Rename the old names in the product's own files (its modules' tests use the helpers), from the product's folder:
+
+```
+git grep -lE 'makeMember|asMember|isMember|UsersMembership|applyMembershipFilters|MemberInvitationMail|member[-_]invitation|MemberOfOrganization|members_without_2fa|members2fa|view_as_not_a_member' -- ':!**/vendor/**' ':!**/node_modules/**' | xargs sed -i -E 's/\bmakeMemberRow\b/makeUserRow/g; s/\bmakeMember\b/makeUserIn/g; s/\basMember\b/asUserIn/g; s/Organizations::isMember\b/Organizations::hasUser/g; s/UsersMembership/UsersInOrganization/g; s/applyMembershipFilters/applyOrganizationFilters/g; s/MemberInvitationMail/UserInvitationMail/g; s/member-invitation/user-invitation/g; s/member_invitation/user_invitation/g; s/MemberOfOrganization/UserInThisOrganization/g; s/members_without_2fa/users_without_2fa/g; s/\bmembers2fa\b/users2fa/g; s/view_as_not_a_member/view_as_not_in_organization/g'
+```
+
+A product that asks search for the Users group by its key changes `members` to `users` there too. An invitation email still waiting in the queue under the old class name fails: send the invitation again.
+
 ## v1.0.1 - 2026-12-24
 
 Follows platform shell kit 2.29.2 and generator contract 17 (unchanged).

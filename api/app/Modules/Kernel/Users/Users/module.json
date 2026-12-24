@@ -5,7 +5,7 @@
   "enabled": true,
   "description": "User accounts: list, invite, import, main role, direct permissions, deactivate, reset password",
   "search": {
-    "key": "members",
+    "key": "users",
     "label": "Users",
     "icon": "Users",
     "route": "users",

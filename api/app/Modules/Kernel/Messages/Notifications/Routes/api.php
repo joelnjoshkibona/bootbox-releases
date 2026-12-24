@@ -19,7 +19,7 @@ Route::middleware(['auth:sanctum'])
 Route::middleware(['auth:sanctum'])
     ->put('/my-notifications/mark-all-read', [NotificationsController::class, 'markAllReadNotifications']);
 
-// "Request access" -- any signed-in member of the organization may ask its owners and admins.
+// "Request access" -- any signed-in user of the organization may ask its owners and admins.
 Route::middleware(['auth:sanctum'])
     ->post('/access-requests', [NotificationsController::class, 'requestAccess']);
 

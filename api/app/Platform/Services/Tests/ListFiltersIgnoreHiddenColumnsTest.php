@@ -34,9 +34,9 @@ class ListFiltersIgnoreHiddenColumnsTest extends TestCase
     public function test_filtering_by_a_hidden_column_does_not_change_the_result_set(): void
     {
         // the list only holds users assigned in the current organization.
-        $member = UsersModel::factory()->create();
+        $user = UsersModel::factory()->create();
         UserLocationsModel::create([
-            'user_id' => $member->id, 'location_id' => $this->organizationId(), 'role_id' => MainRoles::idFor('viewer'),
+            'user_id' => $user->id, 'location_id' => $this->organizationId(), 'role_id' => MainRoles::idFor('viewer'),
             'is_primary' => true, 'roles' => [], 'created_by_id' => UsersModel::SYSTEM,
         ]);
 

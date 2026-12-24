@@ -24,8 +24,8 @@ class FcmSenderTest extends TestCase
     {
         parent::setUp();
         $org = $this->makeOrganization('Kilima Retail');
-        $this->viewer = $this->makeMember($org, 'viewer');
-        $this->owner = $this->makeMember($org, 'owner');
+        $this->viewer = $this->makeUserIn($org, 'viewer');
+        $this->owner = $this->makeUserIn($org, 'owner');
         config(['firebase.project_id' => 'bootbox-demo']);
         FcmSender::$accessToken = fn () => 'access-token';
     }

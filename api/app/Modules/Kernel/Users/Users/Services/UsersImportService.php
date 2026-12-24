@@ -11,12 +11,12 @@ use Illuminate\Validation\ValidationException;
 /**
  * A row of a Users import. A new one is invited as Add user invites (UsersInviteService: by email, else phone, with
  * a main role and a location, and the invitation sent), then given its name and its other contact. An existing
- * member (found by email or phone) is updated in its name and phone only: an import never changes a role or where
+ * user (found by email or phone) is updated in its name and phone only: an import never changes a role or where
  * someone works, nor makes an owner.
  */
 class UsersImportService
 {
-    /** @param  array{uuid?: string}  $params  set when the row updates an existing member */
+    /** @param  array{uuid?: string}  $params  set when the row updates an existing user */
     public function execute(array $data, array $params = []): array
     {
         return isset($params['uuid']) ? $this->update($data, (string) $params['uuid']) : $this->invite($data);

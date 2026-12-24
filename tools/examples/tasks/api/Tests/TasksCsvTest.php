@@ -15,7 +15,7 @@ class TasksCsvTest extends TestCase
     public function test_the_list_exports_its_view_with_the_webs_words(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $other = $this->makeOrganization('Another Shop');
         CurrentOrganization::instance()->run($org, fn () => TasksModel::factory()->create(['name' => 'Count the shelves', 'due_date' => '2026-12-01']));
         CurrentOrganization::instance()->run($other, fn () => TasksModel::factory()->create(['name' => 'Not ours']));

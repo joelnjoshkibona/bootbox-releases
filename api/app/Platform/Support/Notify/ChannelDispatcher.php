@@ -86,16 +86,16 @@ class ChannelDispatcher
     /**
      * [status, skip_reason] for one user and channel.
      *
-     * @param  object|null  $member  {phone, email}
+     * @param  object|null  $user  {phone, email}
      */
-    public static function status(string $channel, int $userId, ?object $member, bool $hasPush, array $optedOut, bool $required, array $quiet, CarbonImmutable $now): array
+    public static function status(string $channel, int $userId, ?object $user, bool $hasPush, array $optedOut, bool $required, array $quiet, CarbonImmutable $now): array
     {
         return match (true) {
             $channel === 'in_app' => [NotificationDeliveriesModel::STATUS_SENT, null],
             ! $required && in_array($userId.':'.$channel, $optedOut, true) => [NotificationDeliveriesModel::STATUS_SKIPPED, 'opted_out'],
-            $channel === 'sms' && ! ($member->phone ?? null) => [NotificationDeliveriesModel::STATUS_SKIPPED, 'no_phone'],
+            $channel === 'sms' && ! ($user->phone ?? null) => [NotificationDeliveriesModel::STATUS_SKIPPED, 'no_phone'],
             $channel === 'push' && ! $hasPush => [NotificationDeliveriesModel::STATUS_SKIPPED, 'no_app'],
-            $channel === 'email' && ! ($member->email ?? null) => [NotificationDeliveriesModel::STATUS_SKIPPED, 'no_email'],
+            $channel === 'email' && ! ($user->email ?? null) => [NotificationDeliveriesModel::STATUS_SKIPPED, 'no_email'],
             in_array($channel, ['sms', 'push'], true) && ! $required && self::inQuiet($now, $quiet) => [NotificationDeliveriesModel::STATUS_HELD, null],
             default => [NotificationDeliveriesModel::STATUS_SENT, null],
         };

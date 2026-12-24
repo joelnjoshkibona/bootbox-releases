@@ -9,7 +9,7 @@ Route::middleware(['auth:sanctum', 'permission:Media.list'])->get('/media/list',
 Route::middleware(['auth:sanctum', 'permission:Media.bulkAction'])->post('/media/bulk-action', [MediaController::class, 'bulkAction']);
 
 Route::middleware(['auth:sanctum', 'permission:Media.create', 'throttle:30,1,media'])->post('/media/create', [MediaController::class, 'createMedia']);
-// A file attached in a form (FilePicker): any member may upload one for a form they can save; it is private to the
+// A file attached in a form (FilePicker): any user may upload one for a form they can save; it is private to the
 // organization, is only kept when the form saves it (unattached media is cleaned after 24 hours), and its uploader
 // may see it. Media.create stays for uploading into the Media library itself.
 Route::middleware(['auth:sanctum', 'throttle:30,1,media'])->post('/media/attach', [MediaController::class, 'createMedia']);

@@ -123,9 +123,9 @@ class ApprovalNotifier
             $optedOut = ChannelDispatcher::optedOut($userIds, (int) $request->organization_id);
 
             foreach ($userIds as $userId) {
-                $member = $roster->member($userId) ?? self::looseMember($userId);
+                $user = $roster->find($userId) ?? self::looseUser($userId);
                 foreach ($channels as $channel) {
-                    [$status, $reason] = ChannelDispatcher::status($channel, $userId, $member, $roster->hasPush($userId), $optedOut, $required, $quiet, $now);
+                    [$status, $reason] = ChannelDispatcher::status($channel, $userId, $user, $roster->hasPush($userId), $optedOut, $required, $quiet, $now);
 
                     $delivery = NotificationDeliveriesModel::query()->create([
                         'organization_id' => $request->organization_id,
@@ -239,7 +239,7 @@ class ApprovalNotifier
         return (string) ($first ?? DB::table('request_approvals')->where('request_id', $request->id)->where('step_no', '<', $request->current_step)->max('acted_at') ?? $request->created_at);
     }
 
-    private static function looseMember(int $userId): ?object
+    private static function looseUser(int $userId): ?object
     {
         $user = DB::table('users')->where('id', $userId)->first(['id', 'email', 'phone']);
 

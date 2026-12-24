@@ -83,7 +83,7 @@ class ApprovalsInboxTest extends TestCase
 
         // Someone else's request at another location stays out of her "My locations".
         $branch = $this->makeBranch($this->org, 'Second branch');
-        $other = $this->makeMember($this->org, 'viewer', [$this->fieldOfficer], $branch);
+        $other = $this->makeUserIn($this->org, 'viewer', [$this->fieldOfficer], $branch);
         $uuid = $this->postJson('/api/approvals/gate/requests', ['action' => 'Assets.count', 'subject_type' => 'count', 'subject_id' => $branch->uuid], $this->as($other))
             ->assertCreated()->json('data.uuid');
         $theirs = RequestsModel::withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail();

@@ -28,7 +28,7 @@ class QueueRunsApiTest extends TestCase
         $home = CurrentOrganization::instance()->outside(fn () => LocationsModel::withoutGlobalScopes()->find(
             UserLocationsModel::withoutGlobalScopes()->where('user_id', $developer->id)->where('is_primary', true)->value('location_id')
         ));
-        $this->headers = $this->asMember($developer, $home);
+        $this->headers = $this->asUserIn($developer, $home);
     }
 
     private function conn()

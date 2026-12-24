@@ -144,8 +144,8 @@ class NotificationDispatchService
             }
         }
 
-        $members = UserLocationsModel::query()->whereIn('location_id', $here)->whereIn('user_id', array_keys($channelsFor))->pluck('user_id')->all();
-        $active = UsersModel::query()->whereIn('id', $members)->where('status_id', StatusesModel::ACTIVE)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $hereUsers = UserLocationsModel::query()->whereIn('location_id', $here)->whereIn('user_id', array_keys($channelsFor))->pluck('user_id')->all();
+        $active = UsersModel::query()->whereIn('id', $hereUsers)->where('status_id', StatusesModel::ACTIVE)->pluck('id')->map(fn ($id) => (int) $id)->all();
         $allNotificationIds = [];
         foreach ($channelsFor as $userId => $channels) {
             if (in_array($userId, $active, true)) {

@@ -129,7 +129,7 @@ class ApprovalWorkflowsEditorTest extends TestCase
         $this->postJson("/api/request-types/{$transfer->uuid}/active", ['active' => true], $this->as($this->amina))->assertStatus(422)
             ->assertJsonPath('message', 'Fix the workflow first');
 
-        $this->makeMember($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
+        $this->makeUserIn($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
         $this->postJson("/api/request-types/{$transfer->uuid}/active", ['active' => true], $this->as($this->amina))->assertOk()->assertJsonPath('data.active', true);
         $this->postJson("/api/request-types/{$transfer->uuid}/active", ['active' => false], $this->as($this->rehema))->assertForbidden();
     }

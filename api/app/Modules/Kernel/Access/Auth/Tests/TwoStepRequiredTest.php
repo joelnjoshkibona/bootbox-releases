@@ -21,8 +21,8 @@ class TwoStepRequiredTest extends TestCase
     public function test_a_user_without_the_app_sets_it_up_before_working_in_an_organization_that_requires_it(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $rehema = $this->makeMember($org, 'viewer');
-        $headers = $this->asMember($rehema, $org);
+        $rehema = $this->makeUserIn($org, 'viewer');
+        $headers = $this->asUserIn($rehema, $org);
 
         // not required: the emailed code is enough
         $this->getJson('/api/profile/locations', $headers)->assertOk();
@@ -48,12 +48,12 @@ class TwoStepRequiredTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         CurrentOrganization::instance()->run($org->id, fn () => OrganizationSettings::put('require_2fa', 'true'));
-        $omari = $this->makeMember($org, 'viewer');
+        $omari = $this->makeUserIn($org, 'viewer');
         $google = $omari->createToken('test', ['*', TwoStepOwed::BY_METHOD])->plainTextToken;
-        $this->getJson('/api/profile/locations', $this->asMember($omari, $org, $google))->assertOk();
+        $this->getJson('/api/profile/locations', $this->asUserIn($omari, $org, $google))->assertOk();
 
         // an organization created now starts with it off: its Owner, with no app, works in it at once
-        $owner = $this->makeMember($org, 'viewer');
+        $owner = $this->makeUserIn($org, 'viewer');
         $headers = ['Authorization' => 'Bearer '.$owner->createToken('test')->plainTextToken, 'Accept' => 'application/json'];
         $slug = $this->postJson('/api/organizations/create', ['name' => 'Moshi Traders', 'slug' => 'moshi-traders'], $headers)->assertSuccessful()->json('data.slug') ?? 'moshi-traders';
         $this->getJson('/api/profile/locations', $headers + ['X-Organization' => $slug])->assertOk();

@@ -117,7 +117,7 @@ class RolesController extends Controller
         return response()->json($result, $result['code']);
     }
 
-    /** GET /api/roles/main: the main roles a member can hold (the platform's and the product's). */
+    /** GET /api/roles/main: the main roles a user can hold (the platform's and the product's). */
     public function mainRoles()
     {
         $result = app(RolesMainService::class)->execute();

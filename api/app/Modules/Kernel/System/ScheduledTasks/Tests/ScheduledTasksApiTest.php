@@ -26,7 +26,7 @@ class ScheduledTasksApiTest extends TestCase
         $home = CurrentOrganization::instance()->outside(fn () => LocationsModel::withoutGlobalScopes()->find(
             UserLocationsModel::withoutGlobalScopes()->where('user_id', $developer->id)->where('is_primary', true)->value('location_id')
         ));
-        $this->headers = $this->asMember($developer, $home);
+        $this->headers = $this->asUserIn($developer, $home);
     }
 
     protected function tearDown(): void
@@ -155,7 +155,7 @@ class ScheduledTasksApiTest extends TestCase
         $this->needsModule('Announcements'); // its scheduled task is the example
         $this->runOf('command:drafts:prune', 'failed', now()->subHour(), ['cron_expression' => '0 0 * * *']);
         $this->runOf('command:drafts:prune', 'completed', now()->subMinutes(10), ['cron_expression' => '0 0 * * *']);
-        $owner = $this->makeMember($this->makeOrganization('Kaskazini'), 'owner');
+        $owner = $this->makeUserIn($this->makeOrganization('Kaskazini'), 'owner');
         $this->modelOf('Announcements')::factory()->create([
             'title' => 'Monday digest', 'status' => 'scheduled', 'is_recurring' => true, 'cron_expression' => '30 8 * * 1',
             'next_run_at' => now()->addDay(), 'created_by_id' => $owner->id, 'recipients' => [['type' => 'user', 'id' => $owner->id]],

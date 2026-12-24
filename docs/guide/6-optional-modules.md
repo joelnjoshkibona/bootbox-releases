@@ -10,7 +10,7 @@ Every Core feature can be switched off per product, in `api/.env` (read by `api/
 | `MODULE_PHONE_RELEASES` | PhoneReleases, PhoneReleaseChangelogEntries | on | |
 | `MODULE_CALENDAR` | Calendar | on | |
 | `MODULE_DASHBOARD` | Dashboard | on | The organization opens on the first page its menu offers |
-| `MODULE_INVITATIONS` | UserInvitations | on | Add user makes an active member and sends nothing; they set a password with Forgot password (or sign in with Google when it is on) |
+| `MODULE_INVITATIONS` | UserInvitations | on | Add user makes an active user and sends nothing; they set a password with Forgot password (or sign in with Google when it is on) |
 | `MODULE_API_KEYS` | ApiKeys | on | The user menu has no API keys |
 | `MODULE_OFFLINE` | Sync | on | The phone app cannot use sync mode (`new_product.py` refuses `--data-mode sync --offline off`) |
 | `MODULE_VIEW_AS` | ViewAs | on | No View as on Users, a location's Users tab or Roles |

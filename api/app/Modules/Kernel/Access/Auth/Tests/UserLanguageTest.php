@@ -35,8 +35,8 @@ class UserLanguageTest extends TestCase
     public function test_the_user_chooses_their_language_and_the_profile_offers_the_products(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'viewer');
-        $as = $this->asMember($user, $org);
+        $user = $this->makeUserIn($org, 'viewer');
+        $as = $this->asUserIn($user, $org);
 
         $profile = $this->getJson('/api/profile', $as)->assertOk()->json('data');
         $this->assertNull($profile['language']);
@@ -52,8 +52,8 @@ class UserLanguageTest extends TestCase
     public function test_a_request_speaks_lang_then_the_users_choice_then_the_browsers_then_the_organizations_then_english(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'viewer');
-        $as = $this->asMember($user, $org);
+        $user = $this->makeUserIn($org, 'viewer');
+        $as = $this->asUserIn($user, $org);
 
         $this->assertSame('en', $this->localeAs($as));
         $this->assertSame('sw', $this->localeAs($as + ['Accept-Language' => 'sw-TZ,sw;q=0.9']));

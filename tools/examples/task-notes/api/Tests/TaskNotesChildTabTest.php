@@ -16,7 +16,7 @@ class TaskNotesChildTabTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function task($org): TasksModel
@@ -27,7 +27,7 @@ class TaskNotesChildTabTest extends TestCase
     public function test_a_tasks_tab_lists_creates_views_edits_and_deletes_only_its_own_notes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         [$a, $b] = [$this->task($org), $this->task($org)];
 
         // Created under a task: the task is set by the route, whatever the body says about it
@@ -50,11 +50,11 @@ class TaskNotesChildTabTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $task = $this->task($org);
-        $this->postJson("/api/tasks/{$task->uuid}/notes/create", ['title' => 'Mine'], $this->as($this->makeMember($org, 'owner'), $org))->assertCreated();
+        $this->postJson("/api/tasks/{$task->uuid}/notes/create", ['title' => 'Mine'], $this->as($this->makeUserIn($org, 'owner'), $org))->assertCreated();
 
-        $this->postJson("/api/tasks/{$task->uuid}/notes/create", ['title' => 'Nope'], $this->as($this->makeMember($org, 'viewer'), $org))->assertForbidden();
+        $this->postJson("/api/tasks/{$task->uuid}/notes/create", ['title' => 'Nope'], $this->as($this->makeUserIn($org, 'viewer'), $org))->assertForbidden();
 
         $other = $this->makeOrganization('Pwani Agro');
-        $this->getJson("/api/tasks/{$task->uuid}/notes/list", $this->as($this->makeMember($other, 'owner'), $other))->assertNotFound();
+        $this->getJson("/api/tasks/{$task->uuid}/notes/list", $this->as($this->makeUserIn($other, 'owner'), $other))->assertNotFound();
     }
 }

@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * a product module declares main roles of its own ("main_roles" in module.json) and any module gives them its
- * permissions ("role_defaults.<key>"). They are seeded like the platform's four (shared, system), held as a member's one
+ * permissions ("role_defaults.<key>"). They are seeded like the platform's four (shared, system), held as a user's one
  * main role, listed by GET /roles/main, previewed in View as and offered as approvers.
  */
 class ProductMainRolesTest extends TestCase
@@ -34,7 +34,7 @@ class ProductMainRolesTest extends TestCase
         MainRoles::ensure();
         MainRoles::syncPermissions();
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->owner = $this->makeMember($this->org, RolesModel::OWNER);
+        $this->owner = $this->makeUserIn($this->org, RolesModel::OWNER);
     }
 
     protected function tearDown(): void
@@ -72,8 +72,8 @@ class ProductMainRolesTest extends TestCase
 
     public function test_get_roles_main_lists_the_platform_roles_then_the_products(): void
     {
-        $member = $this->makeMember($this->org, RolesModel::VIEWER);
-        $rows = $this->getJson('/api/roles/main', $this->asMember($member, $this->org))->assertOk()->json('data');
+        $user = $this->makeUserIn($this->org, RolesModel::VIEWER);
+        $rows = $this->getJson('/api/roles/main', $this->asUserIn($user, $this->org))->assertOk()->json('data');
 
         $this->assertSame(['owner', 'admin', 'editor', 'viewer'], array_slice(array_column($rows, 'key'), 0, 4));
         $this->assertSame('probe_keeper', end($rows)['key']);
@@ -81,9 +81,9 @@ class ProductMainRolesTest extends TestCase
         $this->assertSame(['Probe keeper', 'Reviews and closes tasks.', true, false, true], [$last['name'], $last['description'], $last['product'], $last['owner_only'], $last['previewable']]);
     }
 
-    public function test_a_member_is_invited_with_it_and_holds_it_as_the_one_main_role(): void
+    public function test_a_user_is_invited_with_it_and_holds_it_as_the_one_main_role(): void
     {
-        $this->postJson('/api/users/invite', ['contact' => 'store@example.com', 'main_role' => 'probe_keeper', 'locations' => [$this->org->uuid]], $this->asMember($this->owner, $this->org))
+        $this->postJson('/api/users/invite', ['contact' => 'store@example.com', 'main_role' => 'probe_keeper', 'locations' => [$this->org->uuid]], $this->asUserIn($this->owner, $this->org))
             ->assertCreated()->assertJsonPath('data.user.main_role.key', 'probe_keeper')->assertJsonPath('data.user.main_role.label', 'Probe keeper');
 
         $user = UsersModel::where('email', 'store@example.com')->firstOrFail();
@@ -94,9 +94,9 @@ class ProductMainRolesTest extends TestCase
 
     public function test_the_organization_list_names_it_for_the_apps(): void
     {
-        $member = $this->makeMember($this->org, 'probe_keeper');
+        $user = $this->makeUserIn($this->org, 'probe_keeper');
         $this->app['auth']->forgetGuards();
-        $mine = collect($this->getJson('/api/organizations/mine', $this->asMember($member, $this->org))->assertOk()->json('data'))->firstWhere('slug', $this->org->slug);
+        $mine = collect($this->getJson('/api/organizations/mine', $this->asUserIn($user, $this->org))->assertOk()->json('data'))->firstWhere('slug', $this->org->slug);
 
         $this->assertSame(['probe_keeper', 'Probe keeper'], [$mine['role'], $mine['role_name']], 'the apps show the name: a product role has no translation');
     }
@@ -104,7 +104,7 @@ class ProductMainRolesTest extends TestCase
     public function test_view_as_previews_it_and_approval_workflows_offer_it(): void
     {
         $this->needsModule('ViewAs');
-        $headers = $this->asMember($this->owner, $this->org);
+        $headers = $this->asUserIn($this->owner, $this->org);
         $this->getJson('/api/view-as/preview?main_role=probe_keeper', $headers)->assertOk();
         $this->getJson('/api/view-as/preview?main_role=owner', $headers)->assertStatus(422);
 

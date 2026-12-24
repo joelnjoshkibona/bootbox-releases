@@ -7,6 +7,10 @@ Bootbox's numbered releases: a version in kit.json, its section in CHANGELOG.md,
     python3 tools/release/release.py check           says whether main, as it is, can be released (no checks run)
     python3 tools/release/release.py tag             on main, after the prepare change is merged: checks, runs every check
                                                      group, and makes the tag here (it pushes nothing)
+    python3 tools/release/release.py publish 1.1.0 <folder>
+                                                     adds a tagged release to a checkout of the public release repository:
+                                                     one commit holding that version's files (less PUBLIC_LEAVES_OUT), and
+                                                     the same tag (it pushes nothing)
 
 A release is final only as vMAJOR.MINOR.PATCH; an unfinished one carries a suffix (v1.1.0-rc.1), which updaters skip.
 A published tag never moves. A change of kit.json's generator_contract is at least a minor version, and its changelog
@@ -25,8 +29,13 @@ VERSION = re.compile(r'^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$')
 SECTION = re.compile(r'^## v(\S+) - (\d{4}-\d{2}-\d{2})\s*$', re.M)
 
 
-def git(*args, check=True):
-    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, check=check).stdout.strip()
+# what the public release repository never holds: the product-name list names the owner's products (its check, which
+# keeps them out of Bootbox, skips itself without it and keeps running here, where every change is made)
+PUBLIC_LEAVES_OUT = ('tools/product-names.json',)
+
+
+def git(*args, check=True, cwd=ROOT):
+    return subprocess.run(['git', *args], cwd=cwd, capture_output=True, text=True, check=check).stdout.strip()
 
 
 def parse(v):
@@ -149,6 +158,49 @@ def tag():
     print(f'Tagged v{v} on {git("rev-parse", "--short", "HEAD")}. Publish it with: git push origin v{v}')
 
 
+def publish_problems(version, here, there):
+    """Why a release can't go to the public repository: `here` are this repository's final tags, `there` the public one's."""
+    out = []
+    if not VERSION.match(version) or not final(version):
+        return [f'{version} is not a final version (vMAJOR.MINOR.PATCH)']
+    if version not in here:
+        out.append(f'v{version} is not tagged here: tag it first (release.py tag)')
+    if version in there:
+        out.append(f'v{version} is already in the public repository: a published tag never moves')
+    elif there and parse(version)[:3] <= max(parse(t)[:3] for t in there):
+        out.append(f'v{version} is not newer than the public repository\'s last release')
+    return out
+
+
+def publish(v, dest):
+    dest = os.path.abspath(dest)
+    if not os.path.isdir(os.path.join(dest, '.git')):
+        os.makedirs(dest, exist_ok=True)
+        git('init', '-q', '-b', 'main', cwd=dest)
+    if git('status', '--porcelain', cwd=dest):
+        sys.exit(f'Not published: {dest} has uncommitted changes')
+    there = [t[1:] for t in git('tag', '--list', 'v*', cwd=dest).split() if VERSION.match(t[1:])]
+    found = publish_problems(v, releases(), there)
+    if found:
+        sys.exit('Not published:\n- ' + '\n- '.join(found))
+    for name in os.listdir(dest):  # the release's files replace the last one's, so a removed file goes too
+        if name != '.git':
+            subprocess.run(['rm', '-rf', '--', os.path.join(dest, name)], check=True)
+    # every tracked file of the tag, as it is (git archive would drop the files a part's .gitattributes marks export-ignore)
+    index = os.path.join(dest, '.git', 'release-export-index')
+    env = {**os.environ, 'GIT_INDEX_FILE': index}
+    subprocess.run(['git', 'read-tree', f'v{v}^{{tree}}'], cwd=ROOT, env=env, check=True)
+    subprocess.run(['git', f'--work-tree={dest}', 'checkout-index', '-a', '-f'], cwd=ROOT, env=env, check=True)
+    os.remove(index)
+    for rel in PUBLIC_LEAVES_OUT:
+        subprocess.run(['rm', '-rf', '--', os.path.join(dest, rel)], check=True)
+    message = git('tag', '-l', '--format=%(contents)', f'v{v}').strip() + '\n'
+    git('add', '-A', cwd=dest)
+    git('commit', '-q', '-m', message, cwd=dest)
+    git('tag', '-a', f'v{v}', '-m', message, cwd=dest)
+    print(f'v{v} is committed and tagged in {dest}. Publish it with: git -C {dest} push origin main v{v}')
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ['prepare'] and len(args) == 2:
@@ -157,6 +209,8 @@ def main():
         print(f'v{check()} can be tagged (the check groups run when it is).')
     elif args == ['tag']:
         tag()
+    elif args[:1] == ['publish'] and len(args) == 3:
+        publish(args[1].lstrip('v'), args[2])
     else:
         sys.exit(__doc__)
 

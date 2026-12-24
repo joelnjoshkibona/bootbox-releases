@@ -24,7 +24,7 @@ class OrganizationsEndpointsTest extends TestCase
 
     private LocationsModel $orgB;
 
-    private UsersModel $member;
+    private UsersModel $user;
 
     protected function setUp(): void
     {
@@ -33,10 +33,10 @@ class OrganizationsEndpointsTest extends TestCase
         $this->orgA = Organizations::find($this->organizationId());
         $this->orgA->update(['name' => 'Kilima Retail']);
         $this->orgB = LocationsModel::factory()->root()->create(['name' => 'Aardvark Traders']);
-        $this->member = UsersModel::factory()->create();
+        $this->user = UsersModel::factory()->create();
 
-        $this->assign($this->member, $this->orgA, 'Owner');
-        $this->assign($this->member, $this->orgB, 'Viewer');
+        $this->assign($this->user, $this->orgA, 'Owner');
+        $this->assign($this->user, $this->orgB, 'Viewer');
         CurrentOrganization::instance()->run($this->orgA, fn () => OrganizationSettings::putBranding('teal'));
     }
 
@@ -59,7 +59,7 @@ class OrganizationsEndpointsTest extends TestCase
 
     public function test_mine_lists_the_users_organizations_by_name_with_role_and_accent(): void
     {
-        Sanctum::actingAs($this->member);
+        Sanctum::actingAs($this->user);
 
         $response = $this->getJson('/api/organizations/mine')->assertOk();
 
@@ -111,30 +111,30 @@ class OrganizationsEndpointsTest extends TestCase
 
     public function test_enter_remembers_the_organization_and_the_open_last_choice(): void
     {
-        Sanctum::actingAs($this->member);
+        Sanctum::actingAs($this->user);
 
         $this->postJson('/api/organizations/enter', ['slug' => $this->orgB->slug])
             ->assertOk()->assertJsonPath('data.slug', $this->orgB->slug)->assertJsonPath('data.role', 'viewer');
-        $user = $this->member->fresh();
+        $user = $this->user->fresh();
         $this->assertSame($this->orgB->id, $user->last_organization_id);
         $this->assertFalse($user->open_last_organization);
 
         $this->postJson('/api/organizations/enter', ['slug' => $this->orgA->slug, 'open_last' => true])->assertOk();
-        $user = $this->member->fresh();
+        $user = $this->user->fresh();
         $this->assertSame($this->orgA->id, $user->last_organization_id);
         $this->assertTrue($user->open_last_organization);
 
         // Entering without the flag keeps the choice.
         $this->postJson('/api/organizations/enter', ['slug' => $this->orgB->slug])->assertOk();
-        $this->assertTrue($this->member->fresh()->open_last_organization);
+        $this->assertTrue($this->user->fresh()->open_last_organization);
 
         $this->postJson('/api/organizations/enter', ['slug' => $this->orgB->slug, 'open_last' => false])->assertOk();
-        $this->assertFalse($this->member->fresh()->open_last_organization);
+        $this->assertFalse($this->user->fresh()->open_last_organization);
     }
 
     public function test_mine_marks_the_organization_home_opens(): void
     {
-        Sanctum::actingAs($this->member);
+        Sanctum::actingAs($this->user);
         $opens = fn () => array_column($this->getJson('/api/organizations/mine')->assertOk()->json('data'), 'opens_at_start', 'slug');
 
         // nothing chosen yet, so "/" shows the chooser.
@@ -151,7 +151,7 @@ class OrganizationsEndpointsTest extends TestCase
         $this->assertSame([], array_keys(array_filter($opens())));
     }
 
-    public function test_enter_refuses_non_members_and_unknown_slugs(): void
+    public function test_enter_refuses_users_outside_it_and_unknown_slugs(): void
     {
         $outsider = UsersModel::factory()->create();
         $this->assign($outsider, $this->orgB, 'Viewer');
@@ -165,7 +165,7 @@ class OrganizationsEndpointsTest extends TestCase
 
     public function test_slug_available(): void
     {
-        Sanctum::actingAs($this->member);
+        Sanctum::actingAs($this->user);
 
         $this->getJson('/api/organizations/slug-available?slug=fresh-name')->assertOk()->assertJsonPath('data.available', true);
         $this->getJson('/api/organizations/slug-available?slug='.$this->orgA->slug)->assertOk()->assertJsonPath('data.available', false);
@@ -199,7 +199,7 @@ class OrganizationsEndpointsTest extends TestCase
         $this->assertSame($organization->id, $assignment->location_id);
         $this->assertTrue($assignment->is_primary);
         $this->assertSame('owner', RolesModel::keyFor(RolesModel::withoutGlobalScopes()->find($assignment->role_id)->name));
-        $this->assertTrue(Organizations::isMember($creator, $organization->id));
+        $this->assertTrue(Organizations::hasUser($creator, $organization->id));
 
         CurrentOrganization::instance()->run($organization, function () {
             $this->assertFalse(SettingsModel::getSetting('require_2fa')); // the Owner switches it on when ready
@@ -208,7 +208,7 @@ class OrganizationsEndpointsTest extends TestCase
         // Other organizations keep the app-wide defaults.
         CurrentOrganization::instance()->run($this->orgB, fn () => $this->assertFalse(SettingsModel::getSetting('require_2fa')));
 
-        // The new member can list it and work in it.
+        // The new user can list it and work in it.
         $this->getJson('/api/organizations/mine')->assertOk()->assertJsonPath('data.0.slug', 'mwanga-seeds');
     }
 

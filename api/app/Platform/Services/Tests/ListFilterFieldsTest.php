@@ -22,7 +22,7 @@ class ListFilterFieldsTest extends TestCase
         parent::setUp();
 
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->headers = $this->asMember($this->makeMember($this->org, 'owner'), $this->org);
+        $this->headers = $this->asUserIn($this->makeUserIn($this->org, 'owner'), $this->org);
     }
 
     public static function lists(): array
@@ -113,7 +113,7 @@ class ListFilterFieldsTest extends TestCase
 
     public function test_the_search_filter_reaches_through_relations(): void
     {
-        $this->makeMember($this->org, 'viewer', [], null, ['name' => 'Neema Kimaro']);
+        $this->makeUserIn($this->org, 'viewer', [], null, ['name' => 'Neema Kimaro']);
 
         $rows = $this->withHeaders($this->headers)->getJson('/api/user-locations/list?'.http_build_query(['filters' => ['search' => 'Neema']]))
             ->assertOk()->json('data.data');
@@ -138,12 +138,12 @@ class ListFilterFieldsTest extends TestCase
         $this->assertSame([], $names(['operator' => 'in', 'value' => [$outpost->id], 'below' => 1]));
     }
 
-    /** The Users list filters by the member's primary location, one of its columns; "below" expands it. */
+    /** The Users list filters by the user's primary location, one of its columns; "below" expands it. */
     public function test_below_works_on_the_users_primary_location_filter(): void
     {
         $zone = $this->makeBranch($this->org, 'Northern Zone');
         $branch = $this->makeBranch($zone, 'Arusha Branch');
-        $this->makeMember($this->org, 'viewer', [], $branch, ['name' => 'Amina Juma']);
+        $this->makeUserIn($this->org, 'viewer', [], $branch, ['name' => 'Amina Juma']);
 
         $names = fn (array $filter) => collect($this->withHeaders($this->headers)->getJson('/api/users/list?'.http_build_query(['filters' => ['primary_location' => $filter]]))
             ->assertOk()->json('data.data'))->pluck('name')->all();

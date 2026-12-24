@@ -33,7 +33,7 @@ class NewPasswordLinkTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
 
-        return $this->makeMember($org, 'editor', [], null, [
+        return $this->makeUserIn($org, 'editor', [], null, [
             'username' => 'amina', 'email' => 'amina@example.com', 'password' => Hash::make(self::OLD), 'status_id' => StatusesModel::ACTIVE,
         ]);
     }

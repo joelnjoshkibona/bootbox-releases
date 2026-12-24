@@ -17,7 +17,7 @@ class ProductsTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     /** A record's fields beyond its name, in $org: what every create here sends (related records are made there). */
@@ -42,7 +42,7 @@ class ProductsTest extends TestCase
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
 
         $uuid = $this->postJson('/api/products/create', ['name' => 'First Product', 'is_admin' => true] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.name', 'First Product')->json('data.uuid');
@@ -71,13 +71,13 @@ class ProductsTest extends TestCase
     public function test_a_viewer_is_refused_and_another_organization_sees_nothing(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $viewer = $this->makeMember($org, 'viewer');
-        $uuid = $this->postJson('/api/products/create', ['name' => 'Private'] + $this->fields($org), $this->as($this->makeMember($org, 'owner'), $org))->assertCreated()->json('data.uuid');
+        $viewer = $this->makeUserIn($org, 'viewer');
+        $uuid = $this->postJson('/api/products/create', ['name' => 'Private'] + $this->fields($org), $this->as($this->makeUserIn($org, 'owner'), $org))->assertCreated()->json('data.uuid');
 
         $this->postJson('/api/products/create', ['name' => 'Nope'], $this->as($viewer, $org))->assertForbidden();
 
         $other = $this->makeOrganization('Pwani Agro');
-        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/products/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/products/{$uuid}/view", $theirs)->assertNotFound();
     }

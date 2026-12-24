@@ -32,7 +32,7 @@ class SyncTest extends TestCase
         $this->arusha = $this->makeBranch($this->org, 'Arusha Branch');
         $this->moshi = $this->makeBranch($this->org, 'Moshi Branch');
         $role = $this->makeCustomRole($this->org, 'Note taker', ['Notes.list', 'Notes.create', 'Notes.edit', 'Notes.delete']);
-        $this->writer = $this->makeMember($this->org, 'viewer', [$role], $this->org);
+        $this->writer = $this->makeUserIn($this->org, 'viewer', [$role], $this->org);
     }
 
     protected function tearDown(): void
@@ -45,7 +45,7 @@ class SyncTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org ?? $this->org);
+        return $this->asUserIn($user, $org ?? $this->org);
     }
 
     private function note(string $name, ?LocationsModel $at = null, ?LocationsModel $org = null): NotesModel
@@ -93,11 +93,11 @@ class SyncTest extends TestCase
         $this->assertEqualsCanonicalizing(['At the top', 'In Arusha', 'In Moshi'], $all);
 
         $role = $this->makeCustomRole($this->org, 'Arusha notes', ['Notes.list']);
-        $branchUser = $this->makeMember($this->org, 'viewer', [$role], $this->arusha);
+        $branchUser = $this->makeUserIn($this->org, 'viewer', [$role], $this->arusha);
         $mine = array_column(array_column($this->getJson('/api/sync/changes', $this->as($branchUser))->json('data.changes'), 'record'), 'name');
         $this->assertSame(['In Arusha'], $mine);
 
-        $this->assertSame([], $this->getJson('/api/sync/changes', $this->as($this->makeMember($this->org, 'viewer')))->json('data.changes'), 'no Notes.list, nothing');
+        $this->assertSame([], $this->getJson('/api/sync/changes', $this->as($this->makeUserIn($this->org, 'viewer')))->json('data.changes'), 'no Notes.list, nothing');
     }
 
     public function test_a_change_is_applied_once_through_the_modules_services(): void
@@ -161,7 +161,7 @@ class SyncTest extends TestCase
 
     public function test_a_change_without_permission_or_with_bad_data_is_refused_with_why(): void
     {
-        $reader = $this->makeMember($this->org, 'viewer', [$this->makeCustomRole($this->org, 'Reader', ['Notes.list'])], $this->org);
+        $reader = $this->makeUserIn($this->org, 'viewer', [$this->makeCustomRole($this->org, 'Reader', ['Notes.list'])], $this->org);
         $refused = $this->push([['key' => 'r-1', 'module' => 'Notes', 'op' => 'create', 'id' => (string) Str::ulid(), 'record' => ['name' => 'Nope']]], $reader);
         $this->assertSame('refused', $refused[0]['status']);
         $this->assertStringContainsString('Notes.create', $refused[0]['reason']);
@@ -205,9 +205,9 @@ class SyncTest extends TestCase
     public function test_reference_data_is_sent_read_only_narrowed_and_scoped(): void
     {
         $this->syncNotes([], ['Locations', 'Users']); // the probe Notes points at them
-        $colleague = $this->makeMember($this->org, 'viewer', [], $this->arusha, ['name' => 'Baraka Mushi']);
+        $colleague = $this->makeUserIn($this->org, 'viewer', [], $this->arusha, ['name' => 'Baraka Mushi']);
         $other = $this->makeOrganization('Pwani Agro');
-        $stranger = $this->makeMember($other, 'owner', [], null, ['name' => 'Someone Else']);
+        $stranger = $this->makeUserIn($other, 'owner', [], null, ['name' => 'Someone Else']);
 
         $changes = collect($this->getJson('/api/sync/changes', $this->as($this->writer))->assertOk()->json('data.changes'));
         $locations = $changes->where('module', 'Locations');
@@ -227,7 +227,7 @@ class SyncTest extends TestCase
         $this->assertSame(['Users'], collect($this->getJson('/api/sync/changes?modules=Users', $this->as($this->writer))->json('data.changes'))->pluck('module')->unique()->values()->all());
 
         // nothing for someone who may not list a module that names them
-        $outsider = $this->makeMember($this->org, 'viewer', [], $this->org);
+        $outsider = $this->makeUserIn($this->org, 'viewer', [], $this->org);
         $this->assertSame([], $this->getJson('/api/sync/changes', $this->as($outsider))->assertOk()->json('data.changes'));
 
         // a reference may ask for more than a picker shows (a document's catalog needs its items' prices)

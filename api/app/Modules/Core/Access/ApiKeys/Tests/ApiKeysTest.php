@@ -30,7 +30,7 @@ class ApiKeysTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function withKey(string $secret, array $more = []): array
@@ -43,7 +43,7 @@ class ApiKeysTest extends TestCase
     public function test_a_key_is_shown_once_kept_as_a_hash_and_offered_only_open_scopes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $as = $this->as($owner, $org);
 
         $list = $this->getJson('/api/api-keys', $as)->assertOk();
@@ -73,7 +73,7 @@ class ApiKeysTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Another Shop');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $secret = $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Locations.list']], $this->as($owner, $org))->json('data.secret');
 
         $this->getJson('/api/key-probe/places', $this->withKey($secret))->assertOk()->assertJsonPath('org', $org->id);
@@ -94,8 +94,8 @@ class ApiKeysTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $role = $this->makeCustomRole($org, 'Integrations', ['ApiKeys.list', 'ApiKeys.create', 'ApiKeys.delete', 'Locations.list']);
-        $member = $this->makeMember($org, 'viewer', [$role]);
-        $secret = $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Locations.list']], $this->as($member, $org))->json('data.secret');
+        $user = $this->makeUserIn($org, 'viewer', [$role]);
+        $secret = $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Locations.list']], $this->as($user, $org))->json('data.secret');
         $this->getJson('/api/key-probe/places', $this->withKey($secret))->assertOk();
 
         $role->update(['permissions' => ['ApiKeys.list', 'ApiKeys.create', 'ApiKeys.delete']]);
@@ -106,9 +106,9 @@ class ApiKeysTest extends TestCase
         PersonalAccessToken::query()->where('name', 'apikey:Sync')->update(['expires_at' => now()->subMinute()]);
         $this->getJson('/api/key-probe/places', $this->withKey($secret))->assertUnauthorized();
 
-        $second = $this->postJson('/api/api-keys', ['name' => 'Second', 'scopes' => ['Locations.list'], 'expires_at' => now()->addMonth()->toDateString()], $this->as($member, $org))->assertCreated();
+        $second = $this->postJson('/api/api-keys', ['name' => 'Second', 'scopes' => ['Locations.list'], 'expires_at' => now()->addMonth()->toDateString()], $this->as($user, $org))->assertCreated();
         $this->getJson('/api/key-probe/places', $this->withKey($second->json('data.secret')))->assertOk();
-        $this->deleteJson('/api/api-keys/'.$second->json('data.uuid'), [], $this->as($member, $org))->assertOk();
+        $this->deleteJson('/api/api-keys/'.$second->json('data.uuid'), [], $this->as($user, $org))->assertOk();
         $this->getJson('/api/key-probe/places', $this->withKey($second->json('data.secret')))->assertUnauthorized();
         $this->assertFalse(ApiKeysModel::withoutGlobalScopes()->where('uuid', $second->json('data.uuid'))->exists());
     }
@@ -116,7 +116,7 @@ class ApiKeysTest extends TestCase
     public function test_a_key_has_its_own_limit_and_every_call_is_recorded_with_its_real_status(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $made = $this->postJson('/api/api-keys', ['name' => 'Busy', 'scopes' => ['Locations.list'], 'rate_limit' => 2], $this->as($owner, $org))->json('data');
 
         $this->getJson('/api/key-probe/places', $this->withKey($made['secret']))->assertOk();
@@ -137,17 +137,17 @@ class ApiKeysTest extends TestCase
     public function test_a_user_sees_her_own_keys_and_manage_all_sees_and_revokes_every_one(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $role = $this->makeCustomRole($org, 'Integrations', ['ApiKeys.list', 'ApiKeys.create', 'ApiKeys.delete', 'Locations.list']);
-        $member = $this->makeMember($org, 'viewer', [$role]);
-        $hers = $this->postJson('/api/api-keys', ['name' => 'Hers', 'scopes' => ['Locations.list']], $this->as($member, $org))->json('data.uuid');
+        $user = $this->makeUserIn($org, 'viewer', [$role]);
+        $hers = $this->postJson('/api/api-keys', ['name' => 'Hers', 'scopes' => ['Locations.list']], $this->as($user, $org))->json('data.uuid');
         $this->postJson('/api/api-keys', ['name' => 'Owners', 'scopes' => []], $this->as($owner, $org))->assertCreated();
 
-        $this->assertSame(['Hers'], array_column($this->getJson('/api/api-keys', $this->as($member, $org))->json('data.keys'), 'name'));
+        $this->assertSame(['Hers'], array_column($this->getJson('/api/api-keys', $this->as($user, $org))->json('data.keys'), 'name'));
         $all = $this->getJson('/api/api-keys', $this->as($owner, $org))->assertJsonPath('data.all', true)->json('data.keys');
         $this->assertSame(['Owners', 'Hers'], array_column($all, 'name'));
         $ownersKey = $all[0]['uuid'];
-        $this->deleteJson("/api/api-keys/{$ownersKey}", [], $this->as($member, $org))->assertNotFound(); // not hers
+        $this->deleteJson("/api/api-keys/{$ownersKey}", [], $this->as($user, $org))->assertNotFound(); // not hers
         $this->deleteJson("/api/api-keys/{$hers}", [], $this->as($owner, $org))->assertOk(); // manageAll
         $this->assertSame(0, DB::table('personal_access_tokens')->where('name', 'apikey:Hers')->count());
     }

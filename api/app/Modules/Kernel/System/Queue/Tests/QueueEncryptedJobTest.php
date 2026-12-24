@@ -3,7 +3,7 @@
 namespace App\Modules\Kernel\System\Queue\Tests;
 
 use App\Modules\Kernel\System\Queue\Driver\QueuedCommand;
-use App\Modules\Kernel\Users\Users\Mail\MemberInvitationMail;
+use App\Modules\Kernel\Users\Users\Mail\UserInvitationMail;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * A job that implements ShouldBeEncrypted (the member invitation email: it carries a sign-in link) goes onto the
+ * A job that implements ShouldBeEncrypted (the user invitation email: it carries a sign-in link) goes onto the
  * priority queue encrypted. The queue used to unserialize every command it stored, so the encrypted one failed with
  * "unserialize(): Error at offset 0", which a web request turns into an exception: the invitation was never queued
  * while the page said it was sent. The queue now reads a command the way Laravel's worker does.
@@ -32,7 +32,7 @@ class QueueEncryptedJobTest extends TestCase
         config(['queue.default' => 'priority-database']);
         $before = $this->runs()->count();
 
-        Mail::to('member@example.test')->queue(new MemberInvitationMail('https://app.example.test/accept-invitation?token=secret-token', 'Kilima Retail', 'Amina'));
+        Mail::to('invited@example.test')->queue(new UserInvitationMail('https://app.example.test/accept-invitation?token=secret-token', 'Kilima Retail', 'Amina'));
 
         $this->assertSame($before + 1, $this->runs()->count());
         $payload = json_decode((string) $this->runs()->orderByDesc('id')->value('payload'), true);

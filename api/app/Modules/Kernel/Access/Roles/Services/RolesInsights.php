@@ -130,7 +130,7 @@ class RolesInsights
         return array_values(array_unique($this->custom[$role->id][$userId] ?? []));
     }
 
-    /** @return string[] names of the first holders (the AvatarStack of the list), oldest member first */
+    /** @return string[] names of the first holders (the AvatarStack of the list), oldest holder first */
     public function holderNames(RolesModel $role, int $limit = 3): array
     {
         $names = $this->names ??= UsersModel::query()->whereIn('id', array_keys(array_replace(...array_values($this->loaded() ?: [[]]))))->orderBy('id')->pluck('name', 'id')->all();

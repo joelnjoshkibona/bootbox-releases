@@ -28,9 +28,9 @@ class ListExportRunTest extends TestCase
     public function test_post_makes_the_same_file_as_get_in_a_run_with_its_first_rows(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner', userAttributes: ['name' => 'Amina Juma']);
-        $this->makeMember($org, 'editor', userAttributes: ['name' => 'Omari Said']);
-        $as = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner', userAttributes: ['name' => 'Amina Juma']);
+        $this->makeUserIn($org, 'editor', userAttributes: ['name' => 'Omari Said']);
+        $as = $this->asUserIn($owner, $org);
         $path = "/api/locations/{$org->uuid}/users/export";
 
         $csv = $this->get($path, $as)->assertOk()->streamedContent();
@@ -54,8 +54,8 @@ class ListExportRunTest extends TestCase
     public function test_a_waiting_list_export_can_be_canceled_and_a_lost_permission_fails_it(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $as = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $as = $this->asUserIn($owner, $org);
 
         Queue::fake();
         $waiting = $this->postJson("/api/locations/{$org->uuid}/users/export", [], $as)->assertStatus(202)->json('data');
@@ -77,7 +77,7 @@ class ListExportRunTest extends TestCase
     public function test_with_no_module_keeping_runs_post_sends_the_file_at_once(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $this->app->offsetUnset(ListExportRuns::class);
 
         $this->post("/api/locations/{$org->uuid}/users/export", [], $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8');

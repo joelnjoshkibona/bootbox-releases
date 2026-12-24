@@ -51,8 +51,8 @@ class ApprovalRoutingTest extends TestCase
         $this->arusha = $this->makeBranch($this->north, 'Arusha');
         $this->mwanza = $this->makeBranch($this->org, 'Mwanza');
         $this->supervisor = $this->makeCustomRole($this->org, 'Supervisor', ['Requests.list']);
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
-        $this->admin = $this->makeMember($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $this->admin = $this->makeUserIn($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
         CurrentOrganization::instance()->set($this->org);
     }
 
@@ -78,9 +78,9 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_a_custom_role_counts_only_at_the_requests_location_or_above(): void
     {
-        $zone = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->north, ['name' => 'Baraka Mushi']);
-        $here = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
-        $elsewhere = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->mwanza, ['name' => 'Upendo Lyimo']);
+        $zone = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->north, ['name' => 'Baraka Mushi']);
+        $here = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
+        $elsewhere = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->mwanza, ['name' => 'Upendo Lyimo']);
 
         $route = $this->resolve([$this->role($this->supervisor)], 1, $this->arusha, null);
 
@@ -93,8 +93,8 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_main_roles_and_named_users_apply_across_the_organization(): void
     {
-        $editor = $this->makeMember($this->org, 'editor', [], $this->mwanza, ['name' => 'Rehema Mrema']);
-        $named = $this->makeMember($this->org, 'viewer', [], $this->mwanza, ['name' => 'Upendo Lyimo']);
+        $editor = $this->makeUserIn($this->org, 'editor', [], $this->mwanza, ['name' => 'Rehema Mrema']);
+        $named = $this->makeUserIn($this->org, 'viewer', [], $this->mwanza, ['name' => 'Upendo Lyimo']);
 
         $route = $this->resolve([ApprovalRouting::mainChip('editor'), $this->user($named)], 1, $this->arusha, null);
 
@@ -106,8 +106,8 @@ class ApprovalRoutingTest extends TestCase
     public function test_a_permission_counts_where_the_user_holds_it_at_the_location(): void
     {
         $exporter = $this->makeCustomRole($this->org, 'Exporter', ['Requests.create']);
-        $this->makeMember($this->org, 'viewer', [$exporter], $this->arusha, ['name' => 'Hamisi Swai']);
-        $this->makeMember($this->org, 'viewer', [$exporter], $this->mwanza, ['name' => 'Upendo Lyimo']);
+        $this->makeUserIn($this->org, 'viewer', [$exporter], $this->arusha, ['name' => 'Hamisi Swai']);
+        $this->makeUserIn($this->org, 'viewer', [$exporter], $this->mwanza, ['name' => 'Upendo Lyimo']);
 
         $route = $this->resolve([['kind' => 'perm', 'id' => 'Requests.create', 'label' => 'Anyone with Requests.create', 'ref' => 'Requests.create']], 1, $this->arusha, null);
 
@@ -117,8 +117,8 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_and_needs_every_chip(): void
     {
-        $both = $this->makeMember($this->org, 'editor', [$this->supervisor], $this->arusha, ['name' => 'Both']);
-        $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Only role']);
+        $both = $this->makeUserIn($this->org, 'editor', [$this->supervisor], $this->arusha, ['name' => 'Both']);
+        $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Only role']);
 
         $route = $this->resolve([$this->role($this->supervisor), ApprovalRouting::mainChip('editor')], 1, $this->arusha, null, 'and');
 
@@ -127,8 +127,8 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_the_requester_is_never_one_of_the_users(): void
     {
-        $requester = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
-        $other = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Baraka Mushi']);
+        $requester = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
+        $other = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Baraka Mushi']);
 
         $route = $this->resolve([$this->role($this->supervisor)], 1, $this->arusha, $requester);
 
@@ -150,7 +150,7 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_a_short_step_adds_the_owner_and_needs_only_what_users_can_give(): void
     {
-        $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
+        $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
 
         $route = $this->resolve([$this->role($this->supervisor)], 3, $this->arusha, null);
 
@@ -163,7 +163,7 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_invited_users_who_are_not_active_do_not_approve(): void
     {
-        $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Invited', 'status_id' => StatusesModel::PENDING]);
+        $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Invited', 'status_id' => StatusesModel::PENDING]);
 
         $this->assertTrue($this->resolve([$this->role($this->supervisor)], 1, $this->arusha, null)['escalated']);
     }
@@ -176,7 +176,7 @@ class ApprovalRoutingTest extends TestCase
         $this->assertSame(['n' => 2, 'min' => 1, 'ok' => true], ApprovalRouting::capacity($chips, 'or', 1, $this->roster()));
 
         // Anywhere in the organization: a supervisor at Mwanza counts for the capacity.
-        $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->mwanza);
+        $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->mwanza);
         $this->assertSame(['n' => 1, 'min' => 1, 'ok' => true], ApprovalRouting::capacity([$this->role($this->supervisor)], 'or', 1, $this->roster()));
     }
 
@@ -200,8 +200,8 @@ class ApprovalRoutingTest extends TestCase
 
     public function test_a_delegate_acts_for_an_approver_but_never_for_the_requester(): void
     {
-        $approver = $this->makeMember($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
-        $delegate = $this->makeMember($this->org, 'viewer', [], $this->mwanza, ['name' => 'Upendo Lyimo']);
+        $approver = $this->makeUserIn($this->org, 'viewer', [$this->supervisor], $this->arusha, ['name' => 'Hamisi Swai']);
+        $delegate = $this->makeUserIn($this->org, 'viewer', [], $this->mwanza, ['name' => 'Upendo Lyimo']);
         ApprovalDelegationsModel::query()->create([
             'delegator_user_id' => $approver->id, 'delegate_user_id' => $delegate->id, 'valid_from' => now()->subDay()->toDateString(),
             'valid_to' => now()->addDays(2)->toDateString(), 'status' => 'active', 'created_by_id' => $approver->id,

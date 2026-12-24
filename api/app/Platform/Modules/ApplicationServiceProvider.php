@@ -65,7 +65,7 @@ class ApplicationServiceProvider extends ServiceProvider
         $this->app->scoped(PreviewedAccess::class, NoPreviewedAccess::class);
         // a declared action that waits for an approval: none, unless a feature binds its own (Approvals)
         $this->app->bind(ActionApprovals::class, NoActionApprovals::class);
-        // how a new member joins: nothing is sent, unless a feature binds its own (Invitations)
+        // how a new user joins: nothing is sent, unless a feature binds its own (Invitations)
         $this->app->bind(Invitations::class, NoInvitations::class);
         // rights held on someone else's behalf: none, unless a feature binds its own (Approvals' acting as)
         $this->app->scoped(DelegatedRights::class, NoDelegatedRights::class);

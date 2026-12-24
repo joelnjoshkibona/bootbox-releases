@@ -30,8 +30,8 @@ class PasswordPolicyTest extends TestCase
     {
         $this->minLength('12');
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor', [], null, ['password' => Hash::make('Old!Passw0rd')]);
-        $headers = $this->asMember($user, $org);
+        $user = $this->makeUserIn($org, 'editor', [], null, ['password' => Hash::make('Old!Passw0rd')]);
+        $headers = $this->asUserIn($user, $org);
 
         $this->getJson('/api/profile', $headers)->assertOk()->assertJsonPath('data.password_min_length', 12);
         $this->putJson('/api/profile/password', ['current_password' => 'Old!Passw0rd', 'password' => 'Short!Pas1', 'password_confirmation' => 'Short!Pas1'], $headers)
@@ -46,7 +46,7 @@ class PasswordPolicyTest extends TestCase
     {
         $this->minLength('12');
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor', [], null, ['email' => 'rehema@example.com', 'status_id' => StatusesModel::ACTIVE, 'password_set_at' => null]);
+        $user = $this->makeUserIn($org, 'editor', [], null, ['email' => 'rehema@example.com', 'status_id' => StatusesModel::ACTIVE, 'password_set_at' => null]);
         OTPModel::query()->create(['id' => (string) Str::uuid(), 'user_id' => $user->id, 'code' => Hash::make('123456'), 'type' => 'reset_password', 'channel' => 'email', 'expires_at' => now()->addMinutes(10)]);
         $send = fn (string $password) => $this->postJson('/api/auth/reset-password', ['recovery_identifier' => 'rehema@example.com', 'code' => '123456', 'password' => $password, 'password_confirmation' => $password]);
 
@@ -59,7 +59,7 @@ class PasswordPolicyTest extends TestCase
     public function test_forgot_password_sends_a_code_that_resets_the_password(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor', [], null, ['email' => 'rehema@example.com', 'status_id' => StatusesModel::ACTIVE]);
+        $user = $this->makeUserIn($org, 'editor', [], null, ['email' => 'rehema@example.com', 'status_id' => StatusesModel::ACTIVE]);
         $this->minLength('10');
 
         // the answer is the same for an account and for no account, and carries the rule the reset screen shows
@@ -82,7 +82,7 @@ class PasswordPolicyTest extends TestCase
     public function test_a_reset_link_from_an_admin_sets_the_password(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor');
+        $user = $this->makeUserIn($org, 'editor');
         $token = Str::random(64);
         ForcePasswordResetModel::query()->create(['user_id' => $user->id, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDay(), 'created_by_id' => $user->id]);
 
@@ -94,7 +94,7 @@ class PasswordPolicyTest extends TestCase
     public function test_a_setting_outside_its_bounds_is_brought_back_inside(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'editor'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'editor'), $org);
 
         $this->minLength('2');
         $this->getJson('/api/profile', $headers)->assertJsonPath('data.password_min_length', 6);

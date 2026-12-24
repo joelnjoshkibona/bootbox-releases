@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from release import problems  # noqa: E402
+from release import PUBLIC_LEAVES_OUT, problems, publish_problems  # noqa: E402
 
 LOG = '# Changelog\n\n## v{v} - 2026-12-24\n\n{body}\n\n## v1.0.0 - 2026-12-20\n\n- The first release.\n'
 
@@ -36,6 +36,17 @@ class ReleaseRules(unittest.TestCase):
         self.assertEqual(problems(kit={'version': '1.1.0', 'generator_contract': 18},
                                   text=log('1.1.0', body='- Contract 18: a module declares its record actions.'),
                                   last='1.0.0', last_kit={'generator_contract': 17}), [])
+
+    def test_the_public_repository_takes_only_tagged_final_releases_in_order(self):
+        self.assertEqual([], publish_problems('1.0.1', ['1.0.0', '1.0.1'], []))
+        self.assertEqual([], publish_problems('1.1.0', ['1.0.1', '1.1.0'], ['1.0.1']))
+        self.assertTrue(publish_problems('1.2.0', ['1.0.1'], []))                  # not tagged here
+        self.assertTrue(publish_problems('1.0.1', ['1.0.1'], ['1.0.1']))           # never moves
+        self.assertTrue(publish_problems('1.0.0', ['1.0.0', '1.0.1'], ['1.0.1']))  # only newer
+        self.assertTrue(publish_problems('1.1.0-rc.1', ['1.1.0-rc.1'], []))       # unfinished
+
+    def test_the_public_repository_never_holds_the_product_names(self):
+        self.assertIn('tools/product-names.json', PUBLIC_LEAVES_OUT)
 
     def test_the_first_release_needs_only_its_section(self):
         self.assertEqual(problems(kit={'version': '1.0.0', 'generator_contract': 17},

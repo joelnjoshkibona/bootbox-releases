@@ -39,7 +39,7 @@ class DashboardController
 
         // ── Users ──────────────────────────────────────────────────────────────
         // the same users, roles and permissions the Users and Roles pages count (2026-11-25 review: Home said 5 users,
-        // 5 roles and 184 permissions where those pages said 3, 4 and 160): the organization's members, never the
+        // 5 roles and 184 permissions where those pages said 3, 4 and 160): the organization's users, never the
         // platform's developer role or its platform-only permissions
         $scoped = fn () => UsersModel::applyRecordScope(UsersModel::query());
         $totalUsers = $scoped()->count();

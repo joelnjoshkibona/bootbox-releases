@@ -114,11 +114,11 @@ A status users see and filter by is a lookup table, not an enum: its words (in e
 3. On the model: `use HasWorkflowStatus;` and `public const WORKFLOW = 'task';`. Then `$task->statusCode() === 'done'` and `TasksModel::whereStatus('open', 'doing')`; a record created without a status starts in the first one. An organization gets its rows the first time its statuses are read, so a code a later migration adds appears by itself.
 4. On the web: `<StatusPill workflow="task" :code="…" />`, and `useWorkflow('task')` (`@/app/lib/workflowStatuses`) for filter options and quick tabs in `sort_order`.
 
-Admins rename, translate, recolor and reorder the statuses in **Settings › Statuses** (a core tab, after the modules' tabs), and Reset to defaults there; codes are shown, never edited. `GET /workflow-statuses/workflows` lists the workflows of the enabled modules, `GET /workflow-statuses?workflow=task` (any member), `PATCH /workflow-statuses/task/{id}` (label, label_sw, tone, sort_order only; `Settings.edit`), `POST /workflow-statuses/task/reset`.
+Admins rename, translate, recolor and reorder the statuses in **Settings › Statuses** (a core tab, after the modules' tabs), and Reset to defaults there; codes are shown, never edited. `GET /workflow-statuses/workflows` lists the workflows of the enabled modules, `GET /workflow-statuses?workflow=task` (any user), `PATCH /workflow-statuses/task/{id}` (label, label_sw, tone, sort_order only; `Settings.edit`), `POST /workflow-statuses/task/reset`.
 
 ### A user picked on a record
 
-A column that names a user (an assignee, an owner) takes `['nullable', 'integer', 'exists:users,id', new MemberOfOrganization]` (`App\Platform\Rules\MemberOfOrganization`): someone who works in the current organization, never a user of another.
+A column that names a user (an assignee, an owner) takes `['nullable', 'integer', 'exists:users,id', new UserInThisOrganization]` (`App\Platform\Rules\UserInThisOrganization`): someone who works in the current organization, never a user of another.
 
 ### What may stop a delete
 
@@ -230,7 +230,7 @@ The next seed adds them to those roles (and to organizations' copies that did no
 ### Files it keeps, and demo records
 
 - A file the form reads itself or sends with its own request (an import, a list of recipients): `FilePicker local` keeps it in the page, `v-model` is the `File`, with no upload and no Media library; `:extensions="['csv']"` takes only those endings (P150). There is no other file control.
-- A file in a form: `FilePicker` uploads it with `POST /media/attach`, which any member may use (no Media permission), and the user may open what they uploaded; the form sends the file's uuid and the service stores its id (`exists_in_org:media,uuid`). Opening a record's file is the record's own route (its permission, then `MediaService::getFileResponseForDownload`). The Media library (browse, `POST /media/create`) keeps its own permissions.
+- A file in a form: `FilePicker` uploads it with `POST /media/attach`, which any user may use (no Media permission), and the user may open what they uploaded; the form sends the file's uuid and the service stores its id (`exists_in_org:media,uuid`). Opening a record's file is the record's own route (its permission, then `MediaService::getFileResponseForDownload`). The Media library (browse, `POST /media/create`) keeps its own permissions.
 - A column that holds a Media id (`cover_media_id`): declare it in `module.json`, `"media_references": { "tasks": ["cover_media_id"] }`, so the Media library refuses to delete a file a task still shows. When your own code replaces or deletes the file, name the row letting go of it so only other records block the delete: `app(MediaService::class)->deleteFile($oldId, [['tasks', $task->id]])`. `MediaDeleteCheckServiceTest` checks that every declared column exists.
 - The same without writing the swap yourself (P131): `use HasMediaColumns` with `public const MEDIA = ['photo' => 'image'];`
   stores `photo` (a media uuid in the request) as `photo_media_id` and gives it back as the uuid, never the id; the rule

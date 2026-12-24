@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { autoTone, initialsOf } from '@/components/app/avatar/initials'
 
 /**
- * Initials avatar (prototype: role holders, members, location users). Sizes xs 24 · sm 28 · md 32 (default) · lg 40.
+ * Initials avatar (prototype: role holders, users, location users). Sizes xs 24 · sm 28 · md 32 (default) · lg 40.
  * `tone`: primary (tinted brand, default), muted (stacks), auto (stable tint from the name). Decorative unless `label`
  * is given.
  */

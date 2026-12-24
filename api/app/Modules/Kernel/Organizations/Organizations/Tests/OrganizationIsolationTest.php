@@ -27,8 +27,8 @@ class OrganizationIsolationTest extends TestCase
 
     private LocationsModel $orgB;
 
-    /** Member of both organizations, with every permission (the DEVELOPER role). */
-    private UsersModel $member;
+    /** A user of both organizations, with every permission (the DEVELOPER role). */
+    private UsersModel $user;
 
     protected function setUp(): void
     {
@@ -36,9 +36,9 @@ class OrganizationIsolationTest extends TestCase
 
         $this->orgA = Organizations::find($this->organizationId());
         $this->orgB = LocationsModel::factory()->root()->create(['name' => 'Pwani Agro Dealers']);
-        $this->member = UsersModel::factory()->create();
-        $this->assign($this->member, $this->orgA, primary: true);
-        $this->assign($this->member, $this->orgB, primary: true);
+        $this->user = UsersModel::factory()->create();
+        $this->assign($this->user, $this->orgA, primary: true);
+        $this->assign($this->user, $this->orgB, primary: true);
     }
 
     private function assign(UsersModel $user, LocationsModel $location, bool $primary = false, int $roleId = RolesModel::DEVELOPER): UserLocationsModel
@@ -58,9 +58,9 @@ class OrganizationIsolationTest extends TestCase
         return CurrentOrganization::instance()->run($this->orgB, $callback);
     }
 
-    private function asMemberIn(LocationsModel $organization): static
+    private function signedInTo(LocationsModel $organization): static
     {
-        Sanctum::actingAs($this->member);
+        Sanctum::actingAs($this->user);
 
         return $this->withHeader('X-Organization', $organization->slug);
     }
@@ -86,7 +86,7 @@ class OrganizationIsolationTest extends TestCase
         );
     }
 
-    public function test_an_unknown_organization_is_not_found_and_a_non_member_is_refused(): void
+    public function test_an_unknown_organization_is_not_found_and_a_user_outside_it_is_refused(): void
     {
         $outsider = UsersModel::factory()->create();
         $this->assign($outsider, $this->orgA, primary: true);
@@ -97,7 +97,7 @@ class OrganizationIsolationTest extends TestCase
         $this->withHeader('X-Organization', $this->orgA->slug)->getJson('/api/locations/list')->assertOk();
     }
 
-    public function test_without_a_header_a_member_works_in_their_primary_organization(): void
+    public function test_without_a_header_a_user_works_in_their_primary_organization(): void
     {
         $userInB = UsersModel::factory()->create();
         $this->assign($userInB, $this->orgB, primary: true);
@@ -119,7 +119,7 @@ class OrganizationIsolationTest extends TestCase
             'request-types' => $this->modelOf('RequestTypes')::factory()->create(),
             'requests' => $this->modelOf('Requests')::factory()->create(),
             // Owners and Admins see every delegation; anyone else sees those from or to them.
-            'approval-delegations' => $this->modelOf('ApprovalDelegations')::factory()->create(['delegator_user_id' => $this->member->id]),
+            'approval-delegations' => $this->modelOf('ApprovalDelegations')::factory()->create(['delegator_user_id' => $this->user->id]),
         ]);
 
         foreach ($rows as $path => $row) {
@@ -129,11 +129,11 @@ class OrganizationIsolationTest extends TestCase
             $row = $row->fresh();
             $this->assertSame($this->orgB->id, $row->organization_id, "{$path} row was not stamped with org B");
 
-            $this->asMemberIn($this->orgA);
+            $this->signedInTo($this->orgA);
             $this->assertNotContains($row->uuid, $this->listUuids($path), "{$path} list leaked an org B row into org A");
             $this->getJson("/api/{$path}/{$row->uuid}/view")->assertStatus(404);
 
-            $this->asMemberIn($this->orgB);
+            $this->signedInTo($this->orgB);
             $this->assertContains($row->uuid, $this->listUuids($path), "{$path} list is missing its own org's row");
         }
     }
@@ -143,7 +143,7 @@ class OrganizationIsolationTest extends TestCase
         $systemRole = RolesModel::find(MainRoles::idFor('editor')); // the platform developer role is not listed in organizations
         $this->assertNull($systemRole->organization_id);
 
-        $this->asMemberIn($this->orgB);
+        $this->signedInTo($this->orgB);
         $this->assertContains($systemRole->uuid, $this->listUuids('roles'));
     }
 
@@ -158,11 +158,11 @@ class OrganizationIsolationTest extends TestCase
             'status_id' => StatusesModel::ACTIVE,
         ];
 
-        $this->asMemberIn($this->orgA)
+        $this->signedInTo($this->orgA)
             ->postJson('/api/locations/create', $payload + ['parent_id' => $parentInB->id])
             ->assertStatus(422)->assertJsonValidationErrors(['parent_id']);
 
-        $this->asMemberIn($this->orgA)
+        $this->signedInTo($this->orgA)
             ->postJson('/api/locations/create', $payload + ['parent_id' => $this->orgA->id])
             ->assertStatus(201)->assertJsonPath('data.organization_id', $this->orgA->id);
     }
@@ -173,8 +173,8 @@ class OrganizationIsolationTest extends TestCase
 
         $payload = ['name' => 'Arusha', 'code' => 'ARU', 'location_type_id' => 7, 'parent_id' => $this->orgA->id, 'status_id' => StatusesModel::ACTIVE];
 
-        $this->asMemberIn($this->orgA)->postJson('/api/locations/create', $payload)->assertStatus(201);
-        $this->asMemberIn($this->orgA)->postJson('/api/locations/create', $payload)
+        $this->signedInTo($this->orgA)->postJson('/api/locations/create', $payload)->assertStatus(201);
+        $this->signedInTo($this->orgA)->postJson('/api/locations/create', $payload)
             ->assertStatus(422)->assertJsonValidationErrors(['name', 'code']);
     }
 
@@ -184,7 +184,7 @@ class OrganizationIsolationTest extends TestCase
             ->where('is_readonly', false)->where('is_env_backed', false)->firstOrFail();
         $appDefault = SettingsModel::getSetting($setting->key);
 
-        $this->asMemberIn($this->orgB)
+        $this->signedInTo($this->orgB)
             ->putJson("/api/settings/group/{$setting->group}", ['settings' => [$setting->key => 'Pwani value']])
             ->assertOk();
 
@@ -199,7 +199,7 @@ class OrganizationIsolationTest extends TestCase
         $inA = $this->assign($user, $this->orgA, primary: true);
         $branchInB = $this->inB(fn () => LocationsModel::factory()->create(['parent_id' => $this->orgB->id]));
 
-        $this->asMemberIn($this->orgB)->postJson('/api/user-locations/create', [
+        $this->signedInTo($this->orgB)->postJson('/api/user-locations/create', [
             'user_id' => $user->id,
             'location_id' => $branchInB->id,
             'role_id' => MainRoles::idFor(RolesModel::ADMIN),
@@ -208,6 +208,6 @@ class OrganizationIsolationTest extends TestCase
 
         $this->assertTrue((bool) $inA->fresh()->is_primary, 'a primary in org B must not unset the primary in org A');
         $this->assertSame((int) MainRoles::idFor(RolesModel::ADMIN, $this->orgB->id), Organizations::mainRoleId($user, $this->orgB->id));
-        $this->assertTrue(Organizations::isMember($user, $this->orgB->id));
+        $this->assertTrue(Organizations::hasUser($user, $this->orgB->id));
     }
 }

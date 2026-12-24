@@ -1,6 +1,6 @@
 {
   "source": "the kit's CONTEXT.md",
-  "kit_commit": "d210f03",
+  "kit_commit": "ca7d7d2",
   "spelling": "American",
   "terms": [
     {
@@ -56,7 +56,9 @@
       "term": "User",
       "avoid": [
         "Person",
-        "people"
+        "people",
+        "member",
+        "membership"
       ]
     },
     {

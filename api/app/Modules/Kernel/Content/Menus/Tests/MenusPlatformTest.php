@@ -111,7 +111,7 @@ class MenusPlatformTest extends MenusTestCase
         $this->needsModule('Calendar');
         $this->needsModule('Dashboard');
         $org = Organizations::find($this->organizationId());
-        $viewer = $this->makeMember($org, 'viewer');
+        $viewer = $this->makeUserIn($org, 'viewer');
         $headers = ['X-Organization' => $org->slug];
         $viewerRole = RolesModel::withoutGlobalScopes()->whereNull('organization_id')->where('name', 'Viewer')->firstOrFail();
         $reports = MenusModel::query()->where('url', 'reports')->firstOrFail();
@@ -138,7 +138,7 @@ class MenusPlatformTest extends MenusTestCase
     {
         $org = Organizations::find($this->organizationId());
         $other = $this->makeOrganization('Pwani Agro Dealers');
-        $stranger = $this->makeMember($other, 'owner');
+        $stranger = $this->makeUserIn($other, 'owner');
         $headers = ['X-Organization' => $org->slug];
 
         $this->withHeaders($headers)->getJson('/api/menus/access-check')->assertStatus(422);
@@ -149,7 +149,7 @@ class MenusPlatformTest extends MenusTestCase
     public function test_menu_management_is_not_held_by_an_organization_owner(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $owner = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $this->app['auth']->forgetGuards(); // setUp signs the developer in, who holds everything
 
         $this->withHeaders($owner)->getJson('/api/menus/access-check?role_uuid=x')->assertForbidden();

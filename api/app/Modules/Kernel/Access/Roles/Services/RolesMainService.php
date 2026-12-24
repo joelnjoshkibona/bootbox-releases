@@ -7,7 +7,7 @@ use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Platform\Support\Helpers;
 
 /**
- * GET /roles/main: the main roles a member can hold, the platform's then the product's, in order, for the
+ * GET /roles/main: the main roles a user can hold, the platform's then the product's, in order, for the
  * main-role pickers (invite, change main role), View as's role preview and the Users filter. Names and descriptions only.
  */
 class RolesMainService

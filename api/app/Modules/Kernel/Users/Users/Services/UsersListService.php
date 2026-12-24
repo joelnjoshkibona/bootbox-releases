@@ -113,10 +113,10 @@ class UsersListService
         return $this->processBulkAction($data, UsersModel::applyRecordScope($query ?? UsersModel::query()));
     }
 
-    /** Batch mode's All that match: the membership filters (main role, primary location, two-step) as the list applies them. */
+    /** Batch mode's All that match: the organization filters (main role, primary location, two-step) as the list applies them. */
     protected function applyBulkFilters(Builder $query, array $filters, array $extra = []): void
     {
-        $this->applyListScope($query, ['filters' => $this->applyMembershipFilters($query, $filters)] + $extra);
+        $this->applyListScope($query, ['filters' => $this->applyOrganizationFilters($query, $filters)] + $extra);
     }
 
     public function export(array $data, string $format = 'csv', ?Builder $query = null): mixed
@@ -163,7 +163,7 @@ class UsersListService
         $processListQuery = UsersModel::applyRecordScope($query ?? UsersModel::query()); // only the records the caller may see
 
         // Filters and sorts that live on the user's rows in this organization (main role, primary location, two-step).
-        $data['filters'] = $this->applyMembershipFilters($processListQuery, $data['filters'] ?? []);
+        $data['filters'] = $this->applyOrganizationFilters($processListQuery, $data['filters'] ?? []);
         if (($data['params']['sort'] ?? null) === 'main_role') {
             $this->orderByMainRole($processListQuery, ($data['params']['order'] ?? 'asc') === 'desc' ? 'desc' : 'asc');
             $data['params']['sort'] = 'name';
@@ -195,7 +195,7 @@ class UsersListService
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    private function applyMembershipFilters(Builder $query, array $filters): array
+    private function applyOrganizationFilters(Builder $query, array $filters): array
     {
         $values = fn ($f) => array_values(array_filter((array) (is_array($f) && array_key_exists('value', $f) ? $f['value'] : $f), fn ($v) => $v !== '' && $v !== null));
 
@@ -230,7 +230,7 @@ class UsersListService
 
     private function orderByMainRole(Builder $query, string $direction): void
     {
-        $rank = collect(array_keys(MainRoles::roles()))->map(fn ($key) => 'WHEN '.(int) MainRoles::idFor($key).' THEN '.UsersMembership::rank($key))->implode(' ');
+        $rank = collect(array_keys(MainRoles::roles()))->map(fn ($key) => 'WHEN '.(int) MainRoles::idFor($key).' THEN '.UsersInOrganization::rank($key))->implode(' ');
         $query->orderByRaw('(SELECT CASE ul.role_id '.$rank.' ELSE 9 END FROM user_locations ul WHERE ul.user_id = users.id AND ul.is_primary = 1 AND ul.deleted_at IS NULL AND ul.location_id IN (SELECT id FROM locations WHERE organization_id = ?) LIMIT 1) '.$direction, [(int) CurrentOrganization::instance()->id()]);
     }
 
@@ -251,7 +251,7 @@ class UsersListService
         $flags = UsersFlags::for(array_map('intval', $ids)); // the flags other modules add to each row
         $resetLink = app(UsersResetLink::class);
         $links = $resetLink->open(array_map('intval', $ids));
-        $me = Auth::id() !== null ? UsersMembership::mainRoleKey((int) Auth::id()) : null;
+        $me = Auth::id() !== null ? UsersInOrganization::mainRoleKey((int) Auth::id()) : null;
 
         return array_map(function (array $row) use ($primary, $roles, $locations, $flags, $resetLink, $links, $me) {
             $ul = $primary->get($row['id']);
@@ -263,7 +263,7 @@ class UsersListService
             $link = $pending ? $links->get((int) $row['id']) : null;
             $why = $resetLink->why([
                 'id' => (int) $row['id'], 'name' => (string) ($row['name'] ?? ''), 'email' => $row['email'] ?? null, 'status_id' => $row['status_id'] ?? null,
-                'member' => $ul !== null, 'main_role' => $name ? RolesModel::keyFor($name) : null, 'main_role_label' => $name, 'waiting' => $link !== null,
+                'in_organization' => $ul !== null, 'main_role' => $name ? RolesModel::keyFor($name) : null, 'main_role_label' => $name, 'waiting' => $link !== null,
             ], $me);
 
             return $row + [

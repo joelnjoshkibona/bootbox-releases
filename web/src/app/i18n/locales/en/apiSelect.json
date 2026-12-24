@@ -33,10 +33,6 @@
       "noun": "@.lower:{'terms.locations'}",
       "create": "New @.lower:{'terms.location'}"
     },
-    "members": {
-      "noun": "users",
-      "create": "Invite someone"
-    },
     "forms": {
       "noun": "forms"
     },

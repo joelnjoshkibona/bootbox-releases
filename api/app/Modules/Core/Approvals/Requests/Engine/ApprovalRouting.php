@@ -91,7 +91,7 @@ class ApprovalRouting
                 'user' => DB::table('users')->where('uuid', $id)->whereNull('deleted_at')->value('id'),
                 default => null,
             };
-            if ($kind === 'user' && $found && ! Organizations::isMember(UsersModel::find($found), $organizationId)) {
+            if ($kind === 'user' && $found && ! Organizations::hasUser(UsersModel::find($found), $organizationId)) {
                 $found = null;
             }
             if (! $found) {
@@ -190,7 +190,7 @@ class ApprovalRouting
     }
 
     /**
-     * Why the member can approve (the first chip they match), or null. $chain null = anywhere in the organization.
+     * Why the user can approve (the first chip they match), or null. $chain null = anywhere in the organization.
      */
     private static function match(object $m, array $chips, string $combinator, ApprovalRoster $roster, ?array $chain, ?int $locationId): ?string
     {

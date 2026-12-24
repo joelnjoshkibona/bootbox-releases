@@ -108,7 +108,7 @@
     "view_as_read_only": "Unaangalia kama mtu mwingine: huwezi kubadilisha chochote.",
     "view_as_at": "katika",
     "view_as_needs_token": "Kuangalia kama mtu mwingine kunahitaji kipindi cha kuingia. Ingia tena kisha ujaribu.",
-    "view_as_not_a_member": "Mtumiaji huyo si wa @.lower:{'terms.organization'} hili.",
+    "view_as_not_in_organization": "Mtumiaji huyo si wa @.lower:{'terms.organization'} hili.",
     "view_as_not_yourself": "Huwezi kuangalia kama wewe mwenyewe.",
     "view_as_not_developer": "Akaunti ya msanidi programu haiwezi kuangaliwa.",
     "view_as_not_custom_role": "Chagua mojawapo ya majukumu maalum ya @.lower:{'terms.organization'} hili.",

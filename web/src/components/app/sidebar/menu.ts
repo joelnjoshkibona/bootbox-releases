@@ -24,7 +24,7 @@ export interface MenuNode {
   permission?: string | null
   /** `menus.is_active`: false hides it for everyone. */
   visible?: boolean
-  /** Small count after the label (forms, members). */
+  /** Small count after the label (forms, users). */
   count?: number | string | null
   /** Warning pill inside a panel (e.g. failed jobs). */
   badge?: number | string | null

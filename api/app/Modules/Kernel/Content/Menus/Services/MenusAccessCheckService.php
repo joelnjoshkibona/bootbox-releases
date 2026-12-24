@@ -66,7 +66,7 @@ class MenusAccessCheckService
     {
         $organizationId = (int) CurrentOrganization::instance()->id();
         $user = UsersModel::query()->where('uuid', $uuid)->firstOrFail();
-        abort_unless(Organizations::isMember($user, $organizationId), 404);
+        abort_unless(Organizations::hasUser($user, $organizationId), 404);
 
         $mainRoleId = Organizations::mainRoleId($user, $organizationId);
         $main = $mainRoleId ? RolesModel::withoutGlobalScopes()->find($mainRoleId) : null;

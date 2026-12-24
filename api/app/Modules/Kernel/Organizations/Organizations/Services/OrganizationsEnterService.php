@@ -43,7 +43,7 @@ class OrganizationsEnterService
             throw new \Exception(__('messages.organization_not_found'), 404);
         }
 
-        if (! Organizations::isMember($user, $organization->id)) {
+        if (! Organizations::hasUser($user, $organization->id)) {
             throw new \Exception(__('messages.organization_forbidden'), 403);
         }
 

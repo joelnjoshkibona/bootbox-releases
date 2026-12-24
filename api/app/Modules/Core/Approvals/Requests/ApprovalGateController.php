@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 /**
  * The generic approval gate behind useApprovalGate. Authorization is the gated action's own permission at the
- * subject's location (checked by the action), so these routes only need a signed-in member.
+ * subject's location (checked by the action), so these routes only need a signed-in user.
  */
 class ApprovalGateController extends Controller
 {

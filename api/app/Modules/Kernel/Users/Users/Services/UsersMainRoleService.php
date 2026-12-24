@@ -19,20 +19,20 @@ class UsersMainRoleService
     {
         $validData = validator($data, ['main_role' => ['required', 'string', 'in:'.implode(',', array_keys(MainRoles::roles()))]])->validate();
         $user = UsersModel::applyRecordScope(UsersModel::query())->where('uuid', $uuid)->first();
-        $row = $user ? UsersMembership::primaryRow($user->id) : null;
+        $row = $user ? UsersInOrganization::primaryRow($user->id) : null;
         if (! $user || ! $row) {
             return Helpers::error('Record not found', 404);
         }
 
-        $actor = UsersMembership::actor();
-        $actorIsOwner = $actor && UsersMembership::isOwner($actor->id);
-        $current = UsersMembership::mainRoleKey($user->id);
+        $actor = UsersInOrganization::actor();
+        $actorIsOwner = $actor && UsersInOrganization::isOwner($actor->id);
+        $current = UsersInOrganization::mainRoleKey($user->id);
         $target = $validData['main_role'];
 
         if (($current === 'owner' || $target === 'owner') && ! $actorIsOwner) {
             return Helpers::error('Only an owner can change an owner\'s role or make someone an owner.', 403);
         }
-        if ($current === 'owner' && $target !== 'owner' && UsersMembership::ownerCount() <= 1) {
+        if ($current === 'owner' && $target !== 'owner' && UsersInOrganization::ownerCount() <= 1) {
             return Helpers::error('The last owner cannot be demoted.', 422);
         }
 
@@ -49,7 +49,7 @@ class UsersMainRoleService
                 // The primary row's model event writes the one activity-log entry (HasHistory).
                 $row->forceFill(['role_id' => $roleId, 'updated_by_id' => auth()->id()])->save();
                 // The user's other rows here carry the same main role (the seeded convention); a bulk update logs nothing more.
-                UsersMembership::rows($user->id)->where('is_primary', false)->update(['role_id' => $roleId]);
+                UsersInOrganization::rows($user->id)->where('is_primary', false)->update(['role_id' => $roleId]);
             });
             app(EffectivePermissionService::class)->bump();
         }

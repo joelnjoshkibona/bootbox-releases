@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * Users import a file as Add user invites: a new row is invited (its name, both contacts, its main role at its
- * location, the invitation); an existing member found by email is updated in name and phone only, never in role; an
+ * location, the invitation); an existing user found by email is updated in name and phone only, never in role; an
  * owner is never made by a file; a row with no way to sign in is wrong. From a location's Users tab, every row
  * works there.
  */
@@ -34,12 +34,12 @@ class UsersImportTest extends TestCase
         $this->org = $this->makeOrganization('Kilima Retail');
         $this->arusha = $this->makeBranch($this->org, 'Arusha Branch');
         $this->arusha->update(['code' => 'ARU']);
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
     }
 
     private function import(string $csv, array $plan, ?UsersModel $as = null): array
     {
-        $headers = $this->asMember($as ?? $this->owner, $this->org);
+        $headers = $this->asUserIn($as ?? $this->owner, $this->org);
         $read = $this->withHeaders($headers)->post('/api/imports/Users/read', ['file' => UploadedFile::fake()->createWithContent('staff.csv', $csv)])->assertOk()->json('data');
         $this->app['auth']->forgetGuards();
         $run = $this->withHeaders($headers)->postJson('/api/imports/Users/start', ['token' => $read['token'], 'mapping' => $read['mapping']] + $plan)->assertStatus(202)->json('data');
@@ -48,11 +48,11 @@ class UsersImportTest extends TestCase
         return $this->withHeaders($headers)->getJson("/api/reports/runs/{$run['uuid']}")->assertOk()->json('data');
     }
 
-    public function test_a_file_invites_new_users_and_updates_members_in_name_and_phone_only(): void
+    public function test_a_file_invites_new_users_and_updates_existing_users_in_name_and_phone_only(): void
     {
         $this->needsModule('Imports');
         $this->needsModule('UserInvitations');
-        $omari = $this->makeMember($this->org, 'viewer', [], null, ['name' => 'Omari', 'email' => 'omari@kilima.test']);
+        $omari = $this->makeUserIn($this->org, 'viewer', [], null, ['name' => 'Omari', 'email' => 'omari@kilima.test']);
         $csv = "Name,Email,Phone,Main role,Location\n"
             ."Zawadi Mollel,Zawadi@Kilima.test,+255 700 023 551,Editor,ARU\n"
             ."Omari Said,omari@kilima.test,+255 700 024 688,Admin,Arusha Branch\n"
@@ -87,7 +87,7 @@ class UsersImportTest extends TestCase
         $rehema = UsersModel::query()->where('email', 'rehema@kilima.test')->firstOrFail();
         $this->assertSame($this->arusha->id, UserLocationsModel::withoutGlobalScopes()->where('user_id', $rehema->id)->value('location_id'));
 
-        $editor = $this->makeMember($this->org, 'editor');
-        $this->withHeaders($this->asMember($editor, $this->org))->get('/api/imports/Users/template')->assertForbidden();
+        $editor = $this->makeUserIn($this->org, 'editor');
+        $this->withHeaders($this->asUserIn($editor, $this->org))->get('/api/imports/Users/template')->assertForbidden();
     }
 }

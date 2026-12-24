@@ -22,7 +22,7 @@ class StoredClassNamesMigrationTest extends TestCase
     public function test_a_token_and_any_type_column_stored_under_the_old_names_still_reach_their_user_and_down_puts_them_back(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor');
+        $user = $this->makeUserIn($org, 'editor');
         $token = $user->createToken('a browser from before the rename');
         $old = 'App\\Modules\\Core\\People\\Users\\UsersModel';  // glossary: allow (a name stored before the rename)
         DB::table('personal_access_tokens')->where('id', $token->accessToken->id)->update(['tokenable_type' => $old]);

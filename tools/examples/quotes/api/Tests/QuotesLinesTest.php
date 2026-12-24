@@ -17,7 +17,7 @@ class QuotesLinesTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function product($org, string $name, string $price): int
@@ -34,7 +34,7 @@ class QuotesLinesTest extends TestCase
     public function test_a_quote_and_its_lines_are_one_save_and_the_server_works_out_the_totals(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $tea = $this->product($org, 'Tea', '1000.00');
         $rice = $this->product($org, 'Rice', '2500.00');
 
@@ -68,7 +68,7 @@ class QuotesLinesTest extends TestCase
     public function test_a_wrong_total_is_a_409_and_a_bad_line_is_named_by_its_id(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $tea = $this->product($org, 'Tea', '1000.00');
 
         $this->postJson('/api/quotes/create', ['customer' => 'Amina', 'total' => 1, 'lines' => [['id' => 'a', 'item_id' => $tea, 'qty' => 1, 'price' => 1000]]], $as)
@@ -88,7 +88,7 @@ class QuotesLinesTest extends TestCase
     public function test_once_sent_its_lines_are_locked_and_deleting_it_takes_them_too(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $tea = $this->product($org, 'Tea', '1000.00');
         $s = $this->statuses($as);
         $uuid = $this->postJson('/api/quotes/create', ['customer' => 'Amina', 'lines' => [['id' => 'a', 'item_id' => $tea, 'qty' => 1, 'price' => 1000]]], $as)->assertCreated()->json('data.uuid');
@@ -107,7 +107,7 @@ class QuotesLinesTest extends TestCase
     public function test_one_create_or_edit_is_one_version_lines_and_all(): void // what a phone's sync compares
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $tea = $this->product($org, 'Tea', '1000.00');
         $quote = $this->postJson('/api/quotes/create', ['customer' => 'Amina', 'lines' => [['id' => 'a', 'item_id' => $tea, 'qty' => 1, 'price' => 1000]]], $as)->assertCreated();
         $uuid = $quote->json('data.uuid');
@@ -115,18 +115,18 @@ class QuotesLinesTest extends TestCase
         $line = QuotesLineModel::query()->sole();
 
         // the lines alone changed: one version
-        $edited = $this->putJson("/api/quotes/{$uuid}/edit", ['lines' => [['id' => 'a', 'uuid' => $line->uuid, 'item_id' => $tea, 'qty' => 3, 'price' => 1000]]], $this->as($this->makeMember($org, 'owner'), $org))->assertOk();
+        $edited = $this->putJson("/api/quotes/{$uuid}/edit", ['lines' => [['id' => 'a', 'uuid' => $line->uuid, 'item_id' => $tea, 'qty' => 3, 'price' => 1000]]], $this->as($this->makeUserIn($org, 'owner'), $org))->assertOk();
         $this->assertSame([2, '3540.00'], [$edited->json('data.version'), (string) $edited->json('data.total')]);
         // the header and its lines: one version too
-        $both = $this->putJson("/api/quotes/{$uuid}/edit", ['customer' => 'Amina Juma', 'lines' => [['id' => 'a', 'uuid' => $line->uuid, 'item_id' => $tea, 'qty' => 2, 'price' => 1000]]], $this->as($this->makeMember($org, 'owner'), $org))->assertOk();
+        $both = $this->putJson("/api/quotes/{$uuid}/edit", ['customer' => 'Amina Juma', 'lines' => [['id' => 'a', 'uuid' => $line->uuid, 'item_id' => $tea, 'qty' => 2, 'price' => 1000]]], $this->as($this->makeUserIn($org, 'owner'), $org))->assertOk();
         $this->assertSame(3, $both->json('data.version'));
     }
 
     public function test_a_change_that_waits_shows_each_line_and_the_total(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $admin = $this->makeMember($org, 'admin');
+        $owner = $this->makeUserIn($org, 'owner');
+        $admin = $this->makeUserIn($org, 'admin');
         $tea = $this->product($org, 'Tea', '1000.00');
         $rice = $this->product($org, 'Rice', '2500.00');
         $quote = $this->postJson('/api/quotes/create', ['customer' => 'Amina Juma', 'lines' => [['id' => 'a', 'item_id' => $tea, 'qty' => 2, 'price' => 1000]]], $this->as($owner, $org))->assertCreated()->json('data');
@@ -149,8 +149,8 @@ class QuotesLinesTest extends TestCase
     public function test_lines_put_in_another_order_wait_and_the_same_lines_do_not(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $admin = $this->makeMember($org, 'admin');
+        $owner = $this->makeUserIn($org, 'owner');
+        $admin = $this->makeUserIn($org, 'admin');
         $tea = $this->product($org, 'Tea', '1000.00');
         $quote = $this->postJson('/api/quotes/create', ['customer' => 'Amina Juma', 'lines' => [['id' => 'a', 'item_id' => $tea, 'qty' => 2, 'price' => 1000], ['id' => 'b', 'item_id' => $tea, 'qty' => 1, 'price' => 1000]]], $this->as($owner, $org))->assertCreated()->json('data');
         $lines = array_map(fn ($l) => ['id' => $l['uuid']] + array_intersect_key($l, array_flip(['uuid', 'item_id', 'qty', 'price', 'disc', 'vat'])), $this->getJson("/api/quotes/{$quote['uuid']}/view", $this->as($owner, $org))->json('data.lines'));

@@ -17,7 +17,7 @@ class TierMoveMigrationTest extends TestCase
     public function test_names_stored_under_a_moved_module_reach_their_class_and_down_puts_them_back(): void
     {
         $migration = require base_path('app/Modules/Kernel/Organizations/Organizations/Migrations/2026_12_13_000001_move_stored_class_names_to_their_tier.php');
-        $user = $this->makeMember($this->makeOrganization('Kilima Retail'), 'editor');
+        $user = $this->makeUserIn($this->makeOrganization('Kilima Retail'), 'editor');
         $token = $user->createToken('a browser from before the move');
         $before = 'App\\Modules\\Core\\Users\\Users\\UsersModel';
         DB::table('personal_access_tokens')->where('id', $token->accessToken->id)->update(['tokenable_type' => $before]);

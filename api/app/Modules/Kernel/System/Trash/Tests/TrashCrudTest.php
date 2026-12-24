@@ -106,9 +106,9 @@ class TrashCrudTest extends TestCase
     public function test_the_trash_needs_its_permissions(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $editor = $this->makeMember($org, 'editor');
+        $editor = $this->makeUserIn($org, 'editor');
         $type = $this->trashedTypeOf($org, 'Kiosk');
-        $headers = $this->asMember($editor, $org);
+        $headers = $this->asUserIn($editor, $org);
 
         $this->getJson('/api/trash/list', $headers)->assertForbidden();
         $this->postJson("/api/trash/location-types/{$type->uuid}/restore", [], $headers)->assertForbidden();
@@ -121,12 +121,12 @@ class TrashCrudTest extends TestCase
     {
         $mine = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Other Org');
-        $admin = $this->makeMember($mine, 'admin');
+        $admin = $this->makeUserIn($mine, 'admin');
         $own = $this->trashedTypeOf($mine, 'Kiosk');
         $theirs = $this->trashedTypeOf($other, 'Depot');
         $shared = LocationTypesModel::factory()->create(['name' => 'Shared', 'organization_id' => null]);
         $shared->delete();
-        $headers = $this->asMember($admin, $mine);
+        $headers = $this->asUserIn($admin, $mine);
 
         $uuids = collect($this->getJson('/api/trash/list', $headers)->assertOk()->json('data.data'))->pluck('uuid');
         $this->assertTrue($uuids->contains($own->uuid));
@@ -145,7 +145,7 @@ class TrashCrudTest extends TestCase
         $first = $this->trashedTypeOf($org, 'Kiosk', 'req-1');
         $second = $this->trashedTypeOf($org, 'Stall', 'req-1');
         $alone = $this->trashedTypeOf($org, 'Depot', 'req-2');
-        $headers = $this->asMember($this->makeMember($org, 'admin'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'admin'), $org);
 
         $row = collect($this->getJson('/api/trash/list', $headers)->json('data.data'))->firstWhere('uuid', $first->uuid);
         $this->assertSame([['module' => 'LocationTypes', 'module_label' => 'Location Types', 'count' => 1]], $row['with']);
@@ -200,10 +200,10 @@ class TrashCrudTest extends TestCase
     public function test_an_admin_can_delete_for_good(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $admin = $this->makeMember($org, 'admin');
+        $admin = $this->makeUserIn($org, 'admin');
         $type = $this->trashedTypeOf($org, 'Kiosk');
 
-        $this->deleteJson("/api/trash/location-types/{$type->uuid}/force-delete", [], $this->asMember($admin, $org))->assertOk();
+        $this->deleteJson("/api/trash/location-types/{$type->uuid}/force-delete", [], $this->asUserIn($admin, $org))->assertOk();
 
         $this->assertDatabaseMissing('location_types', ['id' => $type->id]);
     }
@@ -217,11 +217,11 @@ class TrashCrudTest extends TestCase
     {
         $mine = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Other Org');
-        $admin = $this->makeMember($mine, 'admin');
+        $admin = $this->makeUserIn($mine, 'admin');
         $own = $this->trashedTypeOf($mine, 'Kiosk');
         $theirs = $this->trashedTypeOf($other, 'Depot');
 
-        $this->deleteJson('/api/trash/empty', [], $this->asMember($admin, $mine))->assertOk()->assertJsonPath('data.kept', 0);
+        $this->deleteJson('/api/trash/empty', [], $this->asUserIn($admin, $mine))->assertOk()->assertJsonPath('data.kept', 0);
 
         $this->assertDatabaseMissing('location_types', ['id' => $own->id]);
         $this->assertSoftDeleted('location_types', ['id' => $theirs->id]);

@@ -100,7 +100,7 @@ class ActingAsTest extends TestCase
     public function test_it_does_not_chain(): void
     {
         config(['acting_as.enabled' => true]);
-        $hamisi = $this->makeMember($this->org, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
+        $hamisi = $this->makeUserIn($this->org, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
         $this->delegate($this->amina, $hamisi); // the owner's cover
         $this->delegate($hamisi, $this->rehema); // the cover's cover
 

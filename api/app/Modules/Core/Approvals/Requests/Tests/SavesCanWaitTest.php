@@ -38,15 +38,15 @@ class SavesCanWaitTest extends TestCase
         parent::setUp();
         $this->org = $this->makeOrganization('Kilima Retail');
         $this->branch = $this->makeBranch($this->org, 'Arusha Branch');
-        $this->amina = $this->makeMember($this->org, 'owner', userAttributes: ['name' => 'Amina Juma']);
-        $this->omari = $this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi']);
+        $this->amina = $this->makeUserIn($this->org, 'owner', userAttributes: ['name' => 'Amina Juma']);
+        $this->omari = $this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi']);
     }
 
     private function as(UsersModel $user): array
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $this->org);
+        return $this->asUserIn($user, $this->org);
     }
 
     private function switchOn(string ...$codes): void

@@ -50,9 +50,9 @@ class SubscribersAreToldTest extends TestCase
     public function test_a_user_and_the_holders_of_a_role_are_told_once_on_the_channels_chosen(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $amina = $this->makeMember($org, 'viewer');
-        $omari = $this->makeMember($org, 'admin');
-        $rehema = $this->makeMember($org, 'admin');
+        $amina = $this->makeUserIn($org, 'viewer');
+        $omari = $this->makeUserIn($org, 'admin');
+        $rehema = $this->makeUserIn($org, 'admin');
         $this->follow('user', $amina->id, ['sms']);
         $this->follow('role', MainRoles::idFor('admin'));
         $this->follow('user', $omari->id, ['inapp']); // also an admin: told once, on every channel
@@ -66,9 +66,9 @@ class SubscribersAreToldTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $other = $this->makeOrganization('Pwani Stores');
-        $here = $this->makeMember($org, 'admin');
-        $this->makeMember($other, 'admin');
-        $gone = $this->makeMember($org, 'admin', userAttributes: ['status_id' => StatusesModel::INACTIVE]);
+        $here = $this->makeUserIn($org, 'admin');
+        $this->makeUserIn($other, 'admin');
+        $gone = $this->makeUserIn($org, 'admin', userAttributes: ['status_id' => StatusesModel::INACTIVE]);
         $this->follow('role', MainRoles::idFor('admin'));
 
         CurrentOrganization::instance()->run($org, fn () => app(NotificationDispatchService::class)->dispatchToSubscribers('stock.low'));

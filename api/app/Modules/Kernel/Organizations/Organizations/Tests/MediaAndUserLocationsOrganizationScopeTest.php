@@ -33,8 +33,8 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
 
         $this->orgA = $this->makeOrganization('Kilima Retail');
         $this->orgB = $this->makeOrganization('Pwani Agro Dealers');
-        $this->ownerA = $this->makeMember($this->orgA, 'owner');
-        $this->ownerB = $this->makeMember($this->orgB, 'owner');
+        $this->ownerA = $this->makeUserIn($this->orgA, 'owner');
+        $this->ownerB = $this->makeUserIn($this->orgB, 'owner');
     }
 
     private function mediaIn($organization, ?UsersModel $uploader = null): MediaModel
@@ -44,7 +44,7 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
 
     public function test_a_new_media_row_is_stamped_with_the_organization_of_the_request(): void
     {
-        $response = $this->withHeaders($this->asMember($this->ownerB, $this->orgB))
+        $response = $this->withHeaders($this->asUserIn($this->ownerB, $this->orgB))
             ->postJson('/api/media/create', ['file' => UploadedFile::fake()->create('notes.txt', 4, 'text/plain')]);
 
         $response->assertCreated();
@@ -62,7 +62,7 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
     {
         $mine = $this->mediaIn($this->orgA);
         $theirs = $this->mediaIn($this->orgB, $this->ownerB);
-        $headers = $this->asMember($this->ownerA, $this->orgA);
+        $headers = $this->asUserIn($this->ownerA, $this->orgA);
 
         $uuids = array_column($this->withHeaders($headers)->getJson('/api/media/list?params[per_page]=100')->assertOk()->json('data.data'), 'uuid');
         $this->assertContains($mine->uuid, $uuids);
@@ -95,7 +95,7 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
     public function test_user_locations_list_and_view_show_only_the_current_organization(): void
     {
         // One user, assigned in both organizations.
-        $both = $this->makeMember($this->orgA, 'viewer');
+        $both = $this->makeUserIn($this->orgA, 'viewer');
         $rowB = UserLocationsModel::create([
             'user_id' => $both->id, 'location_id' => $this->orgB->id, 'role_id' => UserLocationsModel::where('user_id', $both->id)->value('role_id'),
             'is_primary' => true, 'roles' => [], 'created_by_id' => UsersModel::SYSTEM,
@@ -106,7 +106,7 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
             'user_id' => $this->ownerA->id, 'location_id' => $this->orgB->id, 'role_id' => UserLocationsModel::where('user_id', $this->ownerA->id)->value('role_id'),
             'is_primary' => true, 'roles' => [], 'created_by_id' => UsersModel::SYSTEM,
         ]);
-        $headers = $this->asMember($this->ownerA, $this->orgA);
+        $headers = $this->asUserIn($this->ownerA, $this->orgA);
 
         $listed = $this->withHeaders($headers)->getJson('/api/user-locations/list?params[per_page]=100')->assertOk()->json('data.data');
         $this->assertContains($rowA->uuid, array_column($listed, 'uuid'));
@@ -118,7 +118,7 @@ class MediaAndUserLocationsOrganizationScopeTest extends TestCase
         $this->withHeaders($headers)->getJson("/api/user-locations/{$rowA->uuid}/view")->assertOk();
         $this->assertGreaterThanOrEqual(400, $this->withHeaders($headers)->getJson("/api/user-locations/{$rowB->uuid}/view")->getStatusCode());
 
-        $inB = $this->withHeaders($this->asMember($this->ownerA, $this->orgB))->getJson('/api/user-locations/list?params[per_page]=100')->assertOk()->json('data.data');
+        $inB = $this->withHeaders($this->asUserIn($this->ownerA, $this->orgB))->getJson('/api/user-locations/list?params[per_page]=100')->assertOk()->json('data.data');
         $this->assertContains($rowB->uuid, array_column($inB, 'uuid'));
         $this->assertNotContains($rowA->uuid, array_column($inB, 'uuid'));
     }

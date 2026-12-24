@@ -6,7 +6,7 @@ class UsersViewServiceTest extends UsersTestCase
 {
     public function test_can_view_user(): void
     {
-        $fixture = $this->createMemberFixture();
+        $fixture = $this->createOrganizationUserFixture();
 
         $response = $this->getJson("/api/users/{$fixture->uuid}/view");
 

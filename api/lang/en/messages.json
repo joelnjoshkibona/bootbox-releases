@@ -108,7 +108,7 @@
     "view_as_read_only": "Read-only while viewing as someone else.",
     "view_as_at": "at",
     "view_as_needs_token": "View as needs a signed-in session. Sign in again and retry.",
-    "view_as_not_a_member": "That user doesn't belong to this @.lower:{'terms.organization'}.",
+    "view_as_not_in_organization": "That user doesn't belong to this @.lower:{'terms.organization'}.",
     "view_as_not_yourself": "You cannot view as yourself.",
     "view_as_not_developer": "The developer account cannot be viewed.",
     "view_as_not_custom_role": "Choose one of this @.lower:{'terms.organization'}'s custom roles.",

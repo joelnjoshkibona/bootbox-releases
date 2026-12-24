@@ -41,18 +41,18 @@ class MainRoleCopiesTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->getJson("/api/roles/{$uuid}/view", $this->asMember($admin, $org))->json('data.description');
+        return $this->getJson("/api/roles/{$uuid}/view", $this->asUserIn($admin, $org))->json('data.description');
     }
 
     public function test_editing_a_shared_main_role_description_is_per_organization(): void
     {
         $original = $this->shared('Editor');
-        $adminA = $this->makeMember($this->a, 'admin');
-        $adminB = $this->makeMember($this->b, 'admin');
+        $adminA = $this->makeUserIn($this->a, 'admin');
+        $adminB = $this->makeUserIn($this->b, 'admin');
         $name = fn ($d) => ['name' => 'Editor', 'description' => $d];
 
         $this->app['auth']->forgetGuards();
-        $res = $this->putJson("/api/roles/{$original->uuid}/edit", $name('A text'), $this->asMember($adminA, $this->a))->assertOk();
+        $res = $this->putJson("/api/roles/{$original->uuid}/edit", $name('A text'), $this->asUserIn($adminA, $this->a))->assertOk();
         $copy = $this->copy($this->a, 'Editor');
         $this->assertNotNull($copy);
         $this->assertSame($copy->uuid, $res->json('data.uuid'));
@@ -63,7 +63,7 @@ class MainRoleCopiesTest extends TestCase
         $this->assertSame($original->description, $this->description($this->b, $adminB, $original->uuid));
 
         $this->app['auth']->forgetGuards();
-        $this->putJson("/api/roles/{$copy->uuid}/edit", $name('A again'), $this->asMember($adminA, $this->a))->assertOk();
+        $this->putJson("/api/roles/{$copy->uuid}/edit", $name('A again'), $this->asUserIn($adminA, $this->a))->assertOk();
         $this->assertSame('A again', $copy->fresh()->description);
         $this->assertSame(1, CurrentOrganization::instance()->outside(fn () => RolesModel::withoutGlobalScopes()->where('organization_id', $this->a->id)->where('name', 'Editor')->count()));
     }
@@ -71,8 +71,8 @@ class MainRoleCopiesTest extends TestCase
     public function test_the_owner_role_cannot_be_edited(): void
     {
         $owner = $this->shared('Owner');
-        $adminA = $this->makeMember($this->a, 'admin');
-        $this->putJson("/api/roles/{$owner->uuid}/edit", ['name' => 'Owner', 'description' => 'x'], $this->asMember($adminA, $this->a))->assertStatus(403);
+        $adminA = $this->makeUserIn($this->a, 'admin');
+        $this->putJson("/api/roles/{$owner->uuid}/edit", ['name' => 'Owner', 'description' => 'x'], $this->asUserIn($adminA, $this->a))->assertStatus(403);
         $this->assertNull($this->copy($this->a, 'Owner'));
     }
 
@@ -83,8 +83,8 @@ class MainRoleCopiesTest extends TestCase
 
     public function test_copies_gain_new_permissions_unless_the_organization_removed_them(): void
     {
-        $adminA = $this->makeMember($this->a, 'admin');
-        $headers = $this->asMember($adminA, $this->a);
+        $adminA = $this->makeUserIn($this->a, 'admin');
+        $headers = $this->asUserIn($adminA, $this->a);
         $editor = $this->shared('Editor');
         $removedByOrg = $editor->permissions[0];
         $kept = array_values(array_diff($editor->permissions, [$removedByOrg]));

@@ -50,8 +50,8 @@ class UsersInviteService
                 ?? throw ValidationException::withMessages(['contact' => ['Enter a valid email address or phone number.']]);
         }
 
-        $actor = UsersMembership::actor();
-        if ($valid['main_role'] === 'owner' && ! ($actor && UsersMembership::isOwner($actor->id))) {
+        $actor = UsersInOrganization::actor();
+        if ($valid['main_role'] === 'owner' && ! ($actor && UsersInOrganization::isOwner($actor->id))) {
             return Helpers::error('Only an owner can invite another owner.', 403);
         }
 
@@ -75,13 +75,13 @@ class UsersInviteService
         }
 
         $existing = UsersModel::query()->where($isEmail ? 'email' : 'phone', $contact)->first();
-        // The system and developer accounts are the platform's, never a member: an address they hold (DEVELOPER_EMAIL
+        // The system and developer accounts are the platform's, never a user of an organization: an address they hold (DEVELOPER_EMAIL
         // can be a real user's) is refused rather than handing that account to the organization.
         if ($existing && in_array((string) $existing->id, [UsersModel::SYSTEM, UsersModel::DEVELOPER], true)) {
             throw ValidationException::withMessages(['contact' => ['This address belongs to a platform account. Invite them with another address, or give the platform account a different one (DEVELOPER_EMAIL).']]);
         }
-        if ($existing && UsersMembership::rows($existing->id)->exists()) {
-            throw ValidationException::withMessages(['contact' => ['This user is already a member of this organization.']]);
+        if ($existing && UsersInOrganization::rows($existing->id)->exists()) {
+            throw ValidationException::withMessages(['contact' => ['This user is already in this organization.']]);
         }
 
         $roleId = MainRoles::idFor($valid['main_role']);

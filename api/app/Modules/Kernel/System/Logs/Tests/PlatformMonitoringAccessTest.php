@@ -32,7 +32,7 @@ class PlatformMonitoringAccessTest extends TestCase
     {
         $org = $this->makeOrganization('Mlimani');
         foreach (['owner', 'admin'] as $role) {
-            $headers = $this->asMember($this->makeMember($org, $role), $org);
+            $headers = $this->asUserIn($this->makeUserIn($org, $role), $org);
             foreach (self::ENDPOINTS as $url) {
                 $this->getJson($url, $headers)->assertForbidden();
             }
@@ -43,14 +43,14 @@ class PlatformMonitoringAccessTest extends TestCase
     public function test_a_role_row_or_direct_grant_that_still_holds_them_grants_nothing(): void
     {
         $org = $this->makeOrganization('Kaskazini');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         // As a role saved before the monitoring screens became platform-only would: the shared Owner row and a direct grant carry Logs.list.
         CurrentOrganization::instance()->outside(fn () => RolesModel::withoutGlobalScopes()->whereKey(MainRoles::idFor('owner'))
             ->update(['permissions' => json_encode(array_merge(MainRoles::permissionNames('*'), ['Logs.list', 'QueueManager.list']))]));
         UserLocationsModel::withoutGlobalScopes()->where('user_id', $owner->id)->update(['granted_permissions' => json_encode(['ScheduledTasks.list'])]);
         app(EffectivePermissionService::class)->bump();
 
-        $headers = $this->asMember($owner, $org);
+        $headers = $this->asUserIn($owner, $org);
         $this->getJson('/api/logs/errors/list', $headers)->assertForbidden();
         $this->getJson('/api/queue-manager/runs', $headers)->assertForbidden();
         $this->getJson('/api/scheduled-tasks/runs', $headers)->assertForbidden();
@@ -60,7 +60,7 @@ class PlatformMonitoringAccessTest extends TestCase
     public function test_reseeding_strips_them_from_organization_roles_and_grants_but_not_the_developer_role(): void
     {
         $org = $this->makeOrganization('Kaskazini');
-        $owner = $this->makeMember($org, 'owner');
+        $owner = $this->makeUserIn($org, 'owner');
         $custom = $this->makeCustomRole($org, 'Ops', ['Notifications.list']);
         CurrentOrganization::instance()->outside(fn () => RolesModel::withoutGlobalScopes()->whereKey($custom->id)->update(['permissions' => json_encode(['Notifications.list', 'Logs.view'])]));
         UserLocationsModel::withoutGlobalScopes()->where('user_id', $owner->id)->update(['granted_permissions' => json_encode(['Reports.list', 'QueueManager.create'])]);
@@ -83,7 +83,7 @@ class PlatformMonitoringAccessTest extends TestCase
         $home = CurrentOrganization::instance()->outside(fn () => LocationsModel::withoutGlobalScopes()->find(
             UserLocationsModel::withoutGlobalScopes()->where('user_id', $developer->id)->where('is_primary', true)->value('location_id')
         ));
-        $headers = $this->asMember($developer, $home);
+        $headers = $this->asUserIn($developer, $home);
 
         foreach (['/api/logs/errors/list', '/api/queue-manager/runs', '/api/scheduled-tasks/runs', '/api/scheduled-tasks/upcoming'] as $url) {
             $this->getJson($url, $headers)->assertOk();
@@ -93,7 +93,7 @@ class PlatformMonitoringAccessTest extends TestCase
     public function test_an_owner_does_not_see_the_monitoring_menu_items(): void
     {
         $org = $this->makeOrganization('Mlimani');
-        $leaves = collect($this->getJson('/api/menus/mine', $this->asMember($this->makeMember($org, 'owner'), $org))->assertOk()->json('data'))
+        $leaves = collect($this->getJson('/api/menus/mine', $this->asUserIn($this->makeUserIn($org, 'owner'), $org))->assertOk()->json('data'))
             ->flatMap(fn ($menu) => array_merge([$menu], $menu['children'] ?? []))
             ->whereIn('permission', ['Logs.list', 'QueueManager.list', 'ScheduledTasks.list']);
 
@@ -104,7 +104,7 @@ class PlatformMonitoringAccessTest extends TestCase
     public function test_the_role_picker_does_not_offer_them_and_a_role_cannot_be_given_them(): void
     {
         $org = $this->makeOrganization('Mlimani');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
 
         $this->postJson('/api/roles/create', ['name' => 'Ops', 'permissions' => ['Notifications.list', 'Logs.list']], $headers)
             ->assertStatus(422)->assertJsonValidationErrors('permissions.1');

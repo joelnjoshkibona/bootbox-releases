@@ -3,7 +3,7 @@
 namespace App\Modules\Kernel\Users\Users\Operations;
 
 use App\Modules\Kernel\Users\Users\Services\UsersForceResetPasswordService;
-use App\Modules\Kernel\Users\Users\Services\UsersMembership;
+use App\Modules\Kernel\Users\Users\Services\UsersInOrganization;
 use App\Modules\Kernel\Users\Users\Services\UsersResetLink;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Actions\RecordOperation;
@@ -40,7 +40,7 @@ class ForceResetPassword implements RecordOperation
 
     public function locationId(Model $record): ?int
     {
-        return UsersMembership::primaryRow((int) $record->getKey())?->location_id;
+        return UsersInOrganization::primaryRow((int) $record->getKey())?->location_id;
     }
 
     public function refusal(Model $record): ?string

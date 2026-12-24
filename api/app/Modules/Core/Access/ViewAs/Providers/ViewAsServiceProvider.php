@@ -25,7 +25,7 @@ class ViewAsServiceProvider extends ServiceProvider
         // an open View as session makes this token's requests read-only, as the viewed user or role (after the token's expiry slides)
         ApiMiddleware::after(SlideTokenExpiryMiddleware::class, ViewAsMiddleware::class);
 
-        // a role preview is a synthetic member; its permissions are not any user's
+        // a role preview is a synthetic user; its permissions are not any user's
         Gate::before(function (UsersModel $user, string $ability, array $arguments) {
             $viewAs = ViewAsContext::instance();
             if ($ability === 'permission' && $viewAs->isRole() && (int) $user->id === (int) $viewAs->session()->admin_user_id) {

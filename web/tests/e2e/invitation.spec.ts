@@ -4,7 +4,7 @@ import { API_ORIGIN, OWNER } from './env'
 import { signInWithCode, submitSignIn } from './signIn'
 
 /*
- * Accept a member invitation on the real app and the real API. An owner invites a user by phone; with no SMS
+ * Accept a user invitation on the real app and the real API. An owner invites a user by phone; with no SMS
  * sender the API hands back the link, as the admin would copy it. Opening that link signed out shows the
  * invitation, not the sign-in page; the user chooses a password and can then sign in with their phone number.
  */

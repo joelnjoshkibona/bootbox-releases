@@ -13,7 +13,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-/** a member's permissions are those of the organization in the request, never the union across organizations. */
+/** a user's permissions are those of the organization in the request, never the union across organizations. */
 class OrganizationPermissionScopeTest extends TestCase
 {
     private LocationsModel $orgA;

@@ -33,17 +33,17 @@ class AccessRequestsAndBellTest extends TestCase
         parent::setUp();
 
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->owner = $this->makeMember($this->org, 'owner');
-        $this->admin = $this->makeMember($this->org, 'admin');
-        $this->editor = $this->makeMember($this->org, 'editor');
-        $this->viewer = $this->makeMember($this->org, 'viewer', [], null, ['name' => 'Hamisi Swai']);
+        $this->owner = $this->makeUserIn($this->org, 'owner');
+        $this->admin = $this->makeUserIn($this->org, 'admin');
+        $this->editor = $this->makeUserIn($this->org, 'editor');
+        $this->viewer = $this->makeUserIn($this->org, 'viewer', [], null, ['name' => 'Hamisi Swai']);
     }
 
     private function as(UsersModel $user, ?LocationsModel $org = null)
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($user, $org ?? $this->org));
+        return $this->withHeaders($this->asUserIn($user, $org ?? $this->org));
     }
 
     private function inbox(UsersModel $user)
@@ -115,13 +115,13 @@ class AccessRequestsAndBellTest extends TestCase
     public function test_only_owners_and_admins_of_this_organization_are_told(): void
     {
         $other = $this->makeOrganization('Pwani Agro Dealers');
-        $foreignOwner = $this->makeMember($other, 'owner');
+        $foreignOwner = $this->makeUserIn($other, 'owner');
 
         $this->as($this->viewer)->postJson('/api/access-requests', ['permission' => 'Users.list'])->assertCreated();
 
         $this->assertSame(0, $this->inbox($foreignOwner)->count());
         // The same user is a plain viewer here but an owner elsewhere: only their main role in THIS organization counts.
-        $crossOwner = $this->makeMember($this->org, 'viewer');
+        $crossOwner = $this->makeUserIn($this->org, 'viewer');
         UserLocationsModel::create([
             'user_id' => $crossOwner->id, 'location_id' => $other->id,
             'role_id' => MainRoles::idFor('owner'), 'is_primary' => true, 'roles' => [], 'created_by_id' => 1,
@@ -143,11 +143,11 @@ class AccessRequestsAndBellTest extends TestCase
         $this->assertSame(0, NotificationsModel::where('source_type', 'access_request')->count());
     }
 
-    public function test_it_needs_a_member_of_the_organization(): void
+    public function test_it_needs_a_user_of_the_organization(): void
     {
         $this->postJson('/api/access-requests', ['permission' => 'Users.list'])->assertUnauthorized();
 
-        $outsider = $this->makeMember($this->makeOrganization('Pwani Agro Dealers'), 'owner');
+        $outsider = $this->makeUserIn($this->makeOrganization('Pwani Agro Dealers'), 'owner');
         $this->as($outsider)->postJson('/api/access-requests', ['permission' => 'Users.list'])->assertForbidden();
     }
 
@@ -198,9 +198,9 @@ class AccessRequestsAndBellTest extends TestCase
         ]);
         $token = $this->owner->createToken('t')->plainTextToken;
         $this->app['auth']->forgetGuards();
-        $inKilima = $this->withHeaders($this->asMember($this->owner, $this->org, $token))->getJson('/api/my-notifications')->json();
+        $inKilima = $this->withHeaders($this->asUserIn($this->owner, $this->org, $token))->getJson('/api/my-notifications')->json();
         $this->app['auth']->forgetGuards();
-        $inPwani = $this->withHeaders($this->asMember($this->owner, $other, $token))->getJson('/api/my-notifications')->json();
+        $inPwani = $this->withHeaders($this->asUserIn($this->owner, $other, $token))->getJson('/api/my-notifications')->json();
 
         $this->assertCount(1, $inKilima['data']);
         $this->assertSame(1, $inKilima['unread']);

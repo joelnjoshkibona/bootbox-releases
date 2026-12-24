@@ -58,7 +58,7 @@ abstract class TestCase extends BaseTestCase
             $this->needsModule($m[1]);
         }
 
-        // work inside the seeded organization, as a signed-in member's request does, so
+        // work inside the seeded organization, as a signed-in user's request does, so
         // fixtures created outside a request get its organization_id.
         CurrentOrganization::instance()->set(Organizations::query()->orderBy('id')->first());
     }

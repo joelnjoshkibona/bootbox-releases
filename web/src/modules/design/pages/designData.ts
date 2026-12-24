@@ -333,7 +333,7 @@ export const DS_BP: [string, string, string][] = [
   [
     "md",
     "≥ 768",
-    "Tables replace card lists in Responses, Members and Menu Management"
+    "Tables replace card lists in Responses, Users and Menu Management"
   ],
   [
     "lg",
@@ -753,7 +753,7 @@ export const DS_COMPONENTS: DsComponent[] = [
       ]
     ],
     "variants": "table, card list, empty state",
-    "used": "Forms list, responses, members, menu management."
+    "used": "Forms list, responses, users, menu management."
   },
   {
     "name": "Sidebar item",
@@ -1261,7 +1261,7 @@ DS_COMPONENTS.push(
     tag: 'Display',
     specs: [['Sizes', 'xs 24 / sm 28 / md 32 / lg 40, rounded-full, uppercase initials, font-semibold'], ['Tones', 'primary (bg-primary/10), muted, auto (chart tint per name)'], ['Stack', '-ml-1.5 overlap with ring-2 ring-card, then "+n" in muted text']],
     variants: 'sizes, tones, stack with overflow, empty stack',
-    used: 'User columns, holders, members.',
+    used: 'User columns, holders, users.',
   },
   {
     name: 'Grant dialog',

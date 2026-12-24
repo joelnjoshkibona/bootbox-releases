@@ -7,16 +7,16 @@ use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-/** A user who works in the current organization (membership lives on user_locations). */
-class MemberOfOrganization implements ValidationRule
+/** A user who works in the current organization (a user's place in an organization lives on user_locations). */
+class UserInThisOrganization implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $member = UserLocationsModel::query()
+        $user = UserLocationsModel::query()
             ->where('user_id', (int) $value)
             ->whereIn('location_id', LocationsModel::query()->select('id'))
             ->exists();
-        if (! $member) {
+        if (! $user) {
             $fail('The selected :attribute does not work in this organization.');
         }
     }

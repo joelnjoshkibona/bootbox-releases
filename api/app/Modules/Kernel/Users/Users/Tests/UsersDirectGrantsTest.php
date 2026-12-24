@@ -23,8 +23,8 @@ class UsersDirectGrantsTest extends TestCase
     {
         parent::setUp();
         $this->org = $this->makeOrganization('Kilima Retail');
-        $this->viewer = $this->makeMember($this->org, 'viewer');
-        $this->owner = $this->asMember($this->makeMember($this->org, 'owner'), $this->org);
+        $this->viewer = $this->makeUserIn($this->org, 'viewer');
+        $this->owner = $this->asUserIn($this->makeUserIn($this->org, 'owner'), $this->org);
     }
 
     private function primaryRow(): UserLocationsModel
@@ -67,7 +67,7 @@ class UsersDirectGrantsTest extends TestCase
 
     public function test_without_users_manage_permissions_it_is_403(): void
     {
-        $editor = $this->asMember($this->makeMember($this->org, 'editor'), $this->org);
+        $editor = $this->asUserIn($this->makeUserIn($this->org, 'editor'), $this->org);
 
         $this->withHeaders($editor)->postJson("/api/users/{$this->viewer->uuid}/direct-grants", ['permission' => 'Media.list'])->assertForbidden();
     }
@@ -75,7 +75,7 @@ class UsersDirectGrantsTest extends TestCase
     public function test_a_user_of_another_organization_is_not_found(): void
     {
         $other = $this->makeOrganization('Pwani Agro Dealers');
-        $stranger = $this->makeMember($other, 'viewer');
+        $stranger = $this->makeUserIn($other, 'viewer');
 
         $this->withHeaders($this->owner)->postJson("/api/users/{$stranger->uuid}/direct-grants", ['permission' => 'Media.list'])->assertNotFound();
         $this->assertSame([], (array) UserLocationsModel::withoutGlobalScopes()->where('user_id', $stranger->id)->firstOrFail()->granted_permissions);
@@ -84,7 +84,7 @@ class UsersDirectGrantsTest extends TestCase
     public function test_nobody_can_give_a_permission_they_do_not_hold(): void
     {
         $role = $this->makeCustomRole($this->org, 'Grant keeper', ['Users.managePermissions']);
-        $keeper = $this->asMember($this->makeMember($this->org, 'viewer', [$role]), $this->org);
+        $keeper = $this->asUserIn($this->makeUserIn($this->org, 'viewer', [$role]), $this->org);
 
         $this->withHeaders($keeper)->postJson("/api/users/{$this->viewer->uuid}/direct-grants", ['permission' => 'Roles.delete'])->assertStatus(422);
     }

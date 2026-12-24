@@ -43,8 +43,8 @@ abstract class UsersTestCase extends TestCase
         ], $overrides))->fresh();
     }
 
-    /** users are listed and viewed per organization, so these fixtures are members of the current one. */
-    protected function createMemberFixture(array $overrides = []): UsersModel
+    /** users are listed and viewed per organization, so these fixtures are users of the current one. */
+    protected function createOrganizationUserFixture(array $overrides = []): UsersModel
     {
         $user = $this->createUserFixture($overrides);
 

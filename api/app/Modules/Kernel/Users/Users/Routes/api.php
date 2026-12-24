@@ -25,7 +25,7 @@ Route::middleware(['auth:sanctum', 'permission:Users.managePermissions'])->post(
 Route::middleware(['auth:sanctum', 'permission:Users.managePermissions'])->delete('/users/{uuid}/direct-grants/{permission}', [UsersController::class, 'revokeDirect']);
 
 // [generator:region:custom-routes:start]
-// users: invite by email or phone and the main role of a member
+// users: invite by email or phone and the main role of a user
 Route::middleware(['auth:sanctum', 'permission:Users.create'])->post('/users/invite', [UsersController::class, 'invite']);
 Route::middleware(['auth:sanctum', 'permission:Users.manageRoles'])->put('/users/{uuid}/main-role', [UsersController::class, 'changeMainRole']);
 // User-scoped log endpoints — user_id filter applied server-side

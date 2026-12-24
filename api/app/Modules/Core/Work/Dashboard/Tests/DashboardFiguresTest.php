@@ -26,7 +26,7 @@ class DashboardFiguresTest extends TestCase
         DashboardFigures::register('secret', SecretFigure::class);
         $org = $this->makeOrganization('Kilima Retail');
 
-        $figures = $this->getJson('/api/dashboard/stats', $this->asMember($this->makeMember($org, 'owner'), $org))->assertOk()->json('data.figures');
+        $figures = $this->getJson('/api/dashboard/stats', $this->asUserIn($this->makeUserIn($org, 'owner'), $org))->assertOk()->json('data.figures');
         $this->assertSame([['key' => 'open_jobs', 'label' => 'Open jobs', 'icon' => 'Briefcase', 'value' => 7, 'hint' => '2 late', 'trend' => -12.5], ['key' => 'secret', 'label' => 'Open jobs', 'icon' => 'Briefcase', 'value' => 7, 'hint' => '2 late', 'trend' => -12.5]], $figures);
     }
 
@@ -36,7 +36,7 @@ class DashboardFiguresTest extends TestCase
         DashboardFigures::register('secret', SecretFigure::class);
         $org = $this->makeOrganization('Kilima Retail');
 
-        $figures = $this->getJson('/api/dashboard/stats', $this->asMember($this->makeMember($org, 'viewer'), $org))->assertOk()->json('data.figures');
+        $figures = $this->getJson('/api/dashboard/stats', $this->asUserIn($this->makeUserIn($org, 'viewer'), $org))->assertOk()->json('data.figures');
         $this->assertSame(['open_jobs'], array_column($figures, 'key'));
         $this->assertSame($figures, $this->getJson('/api/dashboard/figures')->assertOk()->json('data'));
     }

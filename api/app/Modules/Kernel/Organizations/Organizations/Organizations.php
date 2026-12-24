@@ -10,7 +10,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * organizations are root locations (parent_id NULL); membership and the main role live on
+ * organizations are root locations (parent_id NULL); a user's place in it and their main role live on
  * user_locations. Lookups here ignore OrganizationScope, since they decide which organization
  * the request may enter in the first place.
  */
@@ -66,8 +66,8 @@ class Organizations
                 ->select('id')->where('organization_id', $organizationId));
     }
 
-    /** A member is anyone assigned anywhere in the organization's tree. The developer account reaches every organization. */
-    public static function isMember(UsersModel $user, int $organizationId): bool
+    /** A user is in an organization when assigned anywhere in the organization's tree. The developer account reaches every organization. */
+    public static function hasUser(UsersModel $user, int $organizationId): bool
     {
         if ((string) $user->id === UsersModel::DEVELOPER) {
             return true;
@@ -99,7 +99,7 @@ class Organizations
         return $organizationId ? static::find($organizationId) : null;
     }
 
-    /** The member's main role in the organization: role_id on their primary row there. */
+    /** The user's main role in the organization: role_id on their primary row there. */
     public static function mainRoleId(UsersModel $user, int $organizationId): ?int
     {
         return static::assignments($user, $organizationId)

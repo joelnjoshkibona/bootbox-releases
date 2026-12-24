@@ -25,8 +25,8 @@ class TasksReverseTest extends TestCase
     private function start(): array
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $as = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $as = $this->asUserIn($owner, $org);
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'Inspect the roof', 'location_id' => $org->id], $as)->assertCreated()->json('data.uuid');
 
         return [$as, $uuid, fn () => TasksModel::query()->withoutGlobalScopes()->where('uuid', $uuid)->first()];

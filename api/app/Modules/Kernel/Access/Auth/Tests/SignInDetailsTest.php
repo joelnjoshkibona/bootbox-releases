@@ -27,15 +27,15 @@ class SignInDetailsTest extends TestCase
     /** @var string[] the texts sent, "to: text" */
     private array $texts = [];
 
-    private function member(): array
+    private function signedInUser(): array
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $user = $this->makeMember($org, 'editor', [], null, [
+        $user = $this->makeUserIn($org, 'editor', [], null, [
             'name' => 'Amina Juma', 'username' => 'amina', 'email' => 'amina@example.com', 'phone' => '+255700054298',
             'password' => Hash::make(self::PASSWORD), 'status_id' => StatusesModel::ACTIVE,
         ]);
 
-        return [$user, $this->asMember($user, $org), $org];
+        return [$user, $this->asUserIn($user, $org), $org];
     }
 
     private function fakeTexts(): void
@@ -70,7 +70,7 @@ class SignInDetailsTest extends TestCase
     public function test_a_new_email_is_saved_only_with_the_code_sent_to_it_and_the_old_one_is_told(): void
     {
         Mail::fake();
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
 
         $this->postJson('/api/profile/contact', ['field' => 'email', 'value' => 'amina.new@example.com', 'password' => 'wrong'], $headers)
             ->assertStatus(422)->assertJsonValidationErrors(['password']);
@@ -89,7 +89,7 @@ class SignInDetailsTest extends TestCase
     public function test_five_wrong_codes_end_the_attempt(): void
     {
         Mail::fake();
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         $this->postJson('/api/profile/contact', ['field' => 'email', 'value' => 'amina.new@example.com', 'password' => self::PASSWORD], $headers)->assertOk();
         $code = $this->sentCode('amina.new@example.com');
 
@@ -103,7 +103,7 @@ class SignInDetailsTest extends TestCase
     public function test_an_address_another_account_uses_is_refused(): void
     {
         Mail::fake();
-        [, $headers] = $this->member();
+        [, $headers] = $this->signedInUser();
         UsersModel::factory()->create(['email' => 'omari@example.com']);
 
         $this->postJson('/api/profile/contact', ['field' => 'email', 'value' => 'omari@example.com', 'password' => self::PASSWORD], $headers)
@@ -116,7 +116,7 @@ class SignInDetailsTest extends TestCase
     public function test_a_new_phone_is_confirmed_by_text_and_the_old_phone_is_told(): void
     {
         $this->fakeTexts();
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
 
         $this->postJson('/api/profile/contact', ['field' => 'phone', 'value' => '0700 057 709', 'password' => self::PASSWORD], $headers)->assertOk();
         $this->assertCount(1, $this->texts);
@@ -130,7 +130,7 @@ class SignInDetailsTest extends TestCase
 
     public function test_a_phone_cannot_be_confirmed_where_texts_are_not_set_up(): void
     {
-        [, $headers] = $this->member();
+        [, $headers] = $this->signedInUser();
 
         $this->postJson('/api/profile/contact', ['field' => 'phone', 'value' => '+255700057709', 'password' => self::PASSWORD], $headers)
             ->assertStatus(422)->assertJsonPath('message', 'Text messages are not set up here, so a new phone number cannot be confirmed. Ask an administrator to change it.');
@@ -139,7 +139,7 @@ class SignInDetailsTest extends TestCase
     public function test_a_username_changes_with_the_password_and_the_email_is_told(): void
     {
         Mail::fake();
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
         UsersModel::factory()->create(['username' => 'omari']);
 
         $this->putJson('/api/profile/username', ['username' => 'amina.j', 'password' => 'wrong'], $headers)->assertStatus(422)->assertJsonValidationErrors(['password']);
@@ -152,7 +152,7 @@ class SignInDetailsTest extends TestCase
 
     public function test_the_plain_profile_update_changes_only_the_name(): void
     {
-        [$user, $headers] = $this->member();
+        [$user, $headers] = $this->signedInUser();
 
         $this->putJson('/api/profile/update', ['name' => 'Amina J.', 'email' => 'taken@example.com', 'username' => 'taken', 'phone' => '+255700000000'], $headers)->assertOk();
 
@@ -165,12 +165,12 @@ class SignInDetailsTest extends TestCase
     {
         Mail::fake();
         $this->fakeTexts();
-        [$user, , $org] = $this->member();
-        $owner = $this->makeMember($org, 'owner');
+        [$user, , $org] = $this->signedInUser();
+        $owner = $this->makeUserIn($org, 'owner');
 
         $this->putJson("/api/users/{$user->uuid}/edit", [
             'name' => $user->name, 'username' => 'amina', 'email' => 'amina.work@example.com', 'phone' => '+255700058846', 'status_id' => StatusesModel::ACTIVE,
-        ], $this->asMember($owner, $org))->assertOk();
+        ], $this->asUserIn($owner, $org))->assertOk();
 
         $this->assertSame('amina.work@example.com', $user->fresh()->email);
         Mail::assertQueued(SignInDetailsChangedMail::class, fn (SignInDetailsChangedMail $m) => $m->hasTo('amina@example.com') && $m->data['by_admin']);

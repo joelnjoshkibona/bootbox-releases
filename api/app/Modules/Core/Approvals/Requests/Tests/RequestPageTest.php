@@ -56,7 +56,7 @@ class RequestPageTest extends TestCase
     public function test_someone_outside_the_request_cannot_see_it(): void
     {
         $request = $this->raised('Jobs.reopen');
-        $stranger = $this->makeMember($this->org, 'viewer', [], $this->makeBranch($this->org, 'Other branch'));
+        $stranger = $this->makeUserIn($this->org, 'viewer', [], $this->makeBranch($this->org, 'Other branch'));
 
         $this->getJson("/api/requests/{$request->uuid}/view", $this->as($stranger))->assertNotFound();
     }
@@ -64,7 +64,7 @@ class RequestPageTest extends TestCase
     public function test_a_two_user_step_waits_for_both_and_moves_to_in_review(): void
     {
         $this->twoUsersTransfer();
-        $third = $this->makeMember($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
+        $third = $this->makeUserIn($this->org, 'admin', [], null, ['name' => 'Neema Kimaro']);
         $request = $this->raised('Assets.transfer');
 
         $this->postJson("/api/requests/{$request->uuid}/act", ['decision' => 'approve', 'comment' => 'OK'], $this->as($this->omari))->assertOk()
@@ -97,8 +97,8 @@ class RequestPageTest extends TestCase
     {
         // Amina asks on a workflow needing 2 of Hamisi and Baraka; Hamisi approves, Baraka leaves: the step is short,
         // has every approval it can get, and the Owner (Amina) completes it.
-        $hamisi = $this->makeMember($this->org, 'viewer', [], $this->branch, ['name' => 'Hamisi Swai']);
-        $baraka = $this->makeMember($this->org, 'viewer', [], $this->branch, ['name' => 'Baraka Mushi']);
+        $hamisi = $this->makeUserIn($this->org, 'viewer', [], $this->branch, ['name' => 'Hamisi Swai']);
+        $baraka = $this->makeUserIn($this->org, 'viewer', [], $this->branch, ['name' => 'Baraka Mushi']);
         $type = $this->type('Assets.adjust');
         RequestTypeStepsModel::query()->where('request_type_id', $type->id)->update([
             'approver_role_ids' => json_encode([]), 'approver_user_ids' => json_encode([$hamisi->id, $baraka->id]), 'required_approvals' => 2,
@@ -139,7 +139,7 @@ class RequestPageTest extends TestCase
     public function test_the_requester_owner_and_admins_can_send_a_reminder_to_who_has_not_acted(): void
     {
         $request = $this->raised('Assets.count');
-        $officer2 = $this->makeMember($this->org, 'viewer', [$this->fieldOfficer], $this->branch, ['name' => 'Juma']);
+        $officer2 = $this->makeUserIn($this->org, 'viewer', [$this->fieldOfficer], $this->branch, ['name' => 'Juma']);
 
         $this->postJson("/api/requests/{$request->uuid}/remind", [], $this->as($officer2))->assertForbidden();
         foreach ([$this->rehema, $this->omari, $this->amina] as $who) {

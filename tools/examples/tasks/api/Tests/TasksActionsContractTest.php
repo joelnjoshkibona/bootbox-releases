@@ -19,7 +19,7 @@ class TasksActionsContractTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function fields($org): array
@@ -38,10 +38,10 @@ class TasksActionsContractTest extends TestCase
     public function test_every_action_needs_its_permission_and_a_record_in_reach(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $uuid = $this->record($org, $this->as($this->makeMember($org, 'owner'), $org));
-        $viewer = $this->as($this->makeMember($org, 'viewer', [$this->makeCustomRole($org, 'Readers', ['Tasks.list', 'Tasks.view'])]), $org);
+        $uuid = $this->record($org, $this->as($this->makeUserIn($org, 'owner'), $org));
+        $viewer = $this->as($this->makeUserIn($org, 'viewer', [$this->makeCustomRole($org, 'Readers', ['Tasks.list', 'Tasks.view'])]), $org);
         $other = $this->makeOrganization('Pwani Agro');
-        $stranger = $this->as($this->makeMember($other, 'owner'), $other);
+        $stranger = $this->as($this->makeUserIn($other, 'owner'), $other);
         foreach (['close', 'reopen', 'reassign'] as $action) {
             $this->postJson("/api/tasks/{$uuid}/{$action}", [], $viewer)->assertForbidden();
             $this->postJson("/api/tasks/{$uuid}/{$action}", [], $stranger)->assertNotFound();
@@ -51,7 +51,7 @@ class TasksActionsContractTest extends TestCase
     public function test_an_actions_fields_are_validated(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $uuid = $this->record($org, $as);
         foreach (['reassign' => ['assignee_id']] as $action => $fields) {
             $this->postJson("/api/tasks/{$uuid}/{$action}", [], $as)->assertStatus(422)->assertJsonValidationErrors($fields);
@@ -61,9 +61,9 @@ class TasksActionsContractTest extends TestCase
     public function test_an_approval_action_waits_for_approval_while_its_workflow_applies(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $uuid = $this->record($org, $this->as($this->makeMember($org, 'owner'), $org));
+        $uuid = $this->record($org, $this->as($this->makeUserIn($org, 'owner'), $org));
         CurrentOrganization::instance()->run($org, fn () => RequestTypesCatalog::ensure()); // a workflow per approval action
-        $admin = $this->as($this->makeMember($org, 'admin'), $org);
+        $admin = $this->as($this->makeUserIn($org, 'admin'), $org);
         foreach (['close'] as $action) {
             $this->postJson("/api/tasks/{$uuid}/{$action}", [], $admin)->assertStatus(409)->assertJsonPath('data.approval', true);
         }
@@ -72,7 +72,7 @@ class TasksActionsContractTest extends TestCase
     public function test_a_reverse_action_with_nothing_to_undo_is_refused(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $uuid = $this->record($org, $as);
         foreach (['reopen' => 'done'] as $action => $status) {
             TasksModel::withoutEvents(fn () => TasksModel::query()->withoutGlobalScopes()->where('uuid', $uuid)->firstOrFail()

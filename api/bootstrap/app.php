@@ -75,7 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
             NoStoreApiMiddleware::class,
             CheckUserActiveMiddleware::class,
             // (a feature puts its own middleware among these from its provider: App\Platform\Http\ApiMiddleware)
-            // resolve the organization (X-Organization / {org}) and check membership.
+            // resolve the organization (X-Organization / {org}) and check the user is in it.
             ResolveOrganizationMiddleware::class,
             // an organization that requires two-step verification waits for a user's authenticator app
             TwoStepRequiredMiddleware::class,

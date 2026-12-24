@@ -18,7 +18,7 @@ import { useFieldControl } from '@/components/ui/field/context'
 // One component for single and multiple files. Sources: Upload (drop, browse, paste, camera on
 // phones) or the Media library. Uploads go to Media at once; the field holds media ids. `kinds` limits the choice to a
 // list of pdf / image / doc / sheet; `library` false hides the Media library (shown by default to users with Media.list,
-// who may browse it); an upload goes to POST /media/attach, which any member may use for a form; `viewable` false hides Preview and Download.
+// who may browse it); an upload goes to POST /media/attach, which any user may use for a form; `viewable` false hides Preview and Download.
 // A file question uses all three with the respondent's source (provideMediaSource) and holds response_file uuids.
 // `local` keeps the chosen file in the page (v-model is the File, or Files; no upload, no Media library, no
 // Download): an import, or a file the form sends with its own request. `extensions` takes only those endings (['csv']):

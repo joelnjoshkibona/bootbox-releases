@@ -35,8 +35,8 @@ class UsersDeclaredFieldsTest extends TestCase
     public function test_a_declared_field_is_validated_saved_and_sent_with_a_user(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $owner = $this->makeMember($org, 'owner');
-        $as = $this->asMember($owner, $org);
+        $owner = $this->makeUserIn($org, 'owner');
+        $as = $this->asUserIn($owner, $org);
         $branch = $org->id;
 
         $this->postJson('/api/users/invite', ['contact' => 'omari@example.com', 'main_role' => 'viewer', 'locations' => [(string) $branch], 'employee_number' => 'way too long for the field'], $as)->assertStatus(422)->assertJsonValidationErrors('employee_number');

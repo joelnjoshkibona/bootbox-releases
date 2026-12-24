@@ -24,7 +24,7 @@ class NotificationCatalogIsPlatformToolTest extends TestCase
 
         foreach (['owner', 'admin'] as $role) {
             $this->app['auth']->forgetGuards();
-            $headers = $this->asMember($this->makeMember($org, $role), $org);
+            $headers = $this->asUserIn($this->makeUserIn($org, $role), $org);
             $this->withHeaders($headers)->putJson("/api/notification-actions/{$otp->uuid}/edit", ['is_active' => false])->assertForbidden();
             $this->withHeaders($headers)->putJson("/api/notification-mappings/{$mapping->uuid}/edit", ['is_active' => false])->assertForbidden();
         }

@@ -20,12 +20,12 @@ import { collectExtraFields, modules } from '@/app/modules'
 import { filled, hiddenFields } from '@/app/extensions'
 
 /*
- * Invite a member (prototype MembersPage dialog): one "Email or phone" field, the main role and one or more
+ * Invite a user (prototype UsersPage dialog): one "Email or phone" field, the main role and one or more
  * locations (the first is the primary). A half-filled invitation is kept as a draft when the form closes, like any
  * form's. With no SMS sender the response
  * carries the link, which the admin copies instead of the toast.
  */
-// with Invitations switched off nothing is sent: the member is added and sets a password with Forgot password
+// with Invitations switched off nothing is sent: the user is added and sets a password with Forgot password
 const w = (key: string) => (useAuthStore().feature('invitations') ? `users.inviteDialog.${key}` : `users.inviteDialog.add.${key}`)
 
 const props = withDefaults(defineProps<{ open?: boolean; page?: boolean; context?: FormContext; isOwner?: boolean; onInvited?: (result: InviteResult) => void }>(), {

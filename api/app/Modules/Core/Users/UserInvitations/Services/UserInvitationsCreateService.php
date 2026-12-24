@@ -7,7 +7,7 @@ use App\Modules\Kernel\Messages\Notifications\Services\NotificationDispatchServi
 use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Organizations\Organizations\Organizations;
 use App\Modules\Kernel\System\Settings\SettingsModel;
-use App\Modules\Kernel\Users\Users\Mail\MemberInvitationMail;
+use App\Modules\Kernel\Users\Users\Mail\UserInvitationMail;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
@@ -74,7 +74,7 @@ class UserInvitationsCreateService
                 $organization = $organizationId ? Organizations::find($organizationId) : null;
                 $locale = Languages::pick((string) SettingsModel::getSetting('language', 'en'));
                 Mail::to($user->email)->queue(
-                    (new MemberInvitationMail($invitation_url, $organization?->name ?? (string) config('app.name'), Auth::user()?->name))->locale($locale)
+                    (new UserInvitationMail($invitation_url, $organization?->name ?? (string) config('app.name'), Auth::user()?->name))->locale($locale)
                 );
             } else {
                 app(NotificationDispatchService::class)->dispatch($userId, 'user.registered', [

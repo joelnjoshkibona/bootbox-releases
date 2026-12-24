@@ -84,7 +84,7 @@ class IssueSessionService
         return [$token, $device];
     }
 
-    /** the slug sign-in goes straight to, when the user asked for it and is still a member there. */
+    /** the slug sign-in goes straight to, when the user asked for it and is still in it. */
     private function openOrganization(UsersModel $user): ?string
     {
         if (! $user->open_last_organization || ! $user->last_organization_id) {
@@ -93,7 +93,7 @@ class IssueSessionService
 
         $organization = Organizations::find((int) $user->last_organization_id);
 
-        return $organization && Organizations::isMember($user, $organization->id) ? $organization->slug : null;
+        return $organization && Organizations::hasUser($user, $organization->id) ? $organization->slug : null;
     }
 
     /** "Chrome on Windows": a short label from the user agent. */

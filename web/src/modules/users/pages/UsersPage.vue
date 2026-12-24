@@ -28,7 +28,7 @@ import InviteUserDialog from '@/modules/users/pages/InviteUserDialog.vue'
 import type { UserRow } from '@/modules/users/pages/types'
 
 /*
- * Users (prototype MembersPage): one ListCard whose rows (priority columns; a row opens the user's record page) carry the user, main role, primary location, two-step status, last activity and
+ * Users (prototype UsersPage): one ListCard whose rows (priority columns; a row opens the user's record page) carry the user, main role, primary location, two-step status, last activity and
  * sign-in IDs, plus direct grants. Buttons check the permission of
  * the endpoint they call: Invite = Users.create, role select = Users.manageRoles, View as = Users.impersonate.
  * batch mode resends the invitation to the ticked users who have not joined yet (Users.bulkAction and

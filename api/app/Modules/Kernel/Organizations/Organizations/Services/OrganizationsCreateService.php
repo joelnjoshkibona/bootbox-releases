@@ -82,7 +82,7 @@ class OrganizationsCreateService
                 'user_id' => $user->id,
                 'location_id' => $organization->id,
                 'role_id' => $ownerRoleId,
-                'is_primary' => true, // the main role lives on the member's primary row in the organization
+                'is_primary' => true, // the main role lives on the user's primary row in the organization
                 'roles' => [],
                 'created_by_id' => $user->id,
             ]);

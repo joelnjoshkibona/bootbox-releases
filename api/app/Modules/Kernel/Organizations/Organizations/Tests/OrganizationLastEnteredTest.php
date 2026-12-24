@@ -11,7 +11,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
-/** The last entered organization, per user, and the developer is a member of every organization, with no permissions in it). */
+/** The last entered organization, per user, and the developer is in every organization, with no permissions in it). */
 class OrganizationLastEnteredTest extends TestCase
 {
     use WorksInOrganizations;
@@ -35,8 +35,8 @@ class OrganizationLastEnteredTest extends TestCase
 
     public function test_enter_stamps_the_primary_row_in_that_organization_only(): void
     {
-        $user = $this->makeMember($this->orgA, 'owner');
-        $this->makeMemberRow($user, $this->orgB);
+        $user = $this->makeUserIn($this->orgA, 'owner');
+        $this->makeUserRow($user, $this->orgB);
         Sanctum::actingAs($user);
 
         $this->assertNull($this->primaryRow($user, $this->orgA)->last_entered_at);
@@ -53,8 +53,8 @@ class OrganizationLastEnteredTest extends TestCase
 
     public function test_mine_returns_last_used_at_per_organization(): void
     {
-        $user = $this->makeMember($this->orgA, 'owner');
-        $this->makeMemberRow($user, $this->orgB);
+        $user = $this->makeUserIn($this->orgA, 'owner');
+        $this->makeUserRow($user, $this->orgB);
         Sanctum::actingAs($user);
 
         $before = collect($this->getJson('/api/organizations/mine')->assertOk()->json('data'))->pluck('last_used_at', 'slug');
@@ -94,13 +94,13 @@ class OrganizationLastEnteredTest extends TestCase
         $mine = collect($this->getJson('/api/organizations/mine')->assertOk()->json('data'))->firstWhere('slug', 'fresh-fields');
         $this->assertSame('developer', $mine['role'], 'the chooser names the developer, never a blank role');
         $this->withHeader('X-Organization', 'fresh-fields')->getJson('/api/menus/mine')->assertOk();
-        // Replacing the earlier membership-only rule: unassigned, the developer still holds every permission there.
+        // Replacing the earlier rule that asked only whether they were in it: unassigned, the developer still holds every permission there.
         $this->withHeader('X-Organization', 'fresh-fields')->getJson('/api/locations/list')->assertOk();
         $this->withHeader('X-Organization', 'fresh-fields')->getJson('/api/users/list')->assertOk();
         $this->assertSame(0, Organizations::assignments($developer, Organizations::query()->where('slug', 'fresh-fields')->value('id'))->count());
     }
 
-    private function makeMemberRow(UsersModel $user, LocationsModel $organization): void
+    private function makeUserRow(UsersModel $user, LocationsModel $organization): void
     {
         $row = $this->primaryRow($user, $this->orgA);
         UserLocationsModel::create([

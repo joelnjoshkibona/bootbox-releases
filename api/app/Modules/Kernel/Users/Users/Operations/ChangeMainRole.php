@@ -4,8 +4,8 @@ namespace App\Modules\Kernel\Users\Users\Operations;
 
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
+use App\Modules\Kernel\Users\Users\Services\UsersInOrganization;
 use App\Modules\Kernel\Users\Users\Services\UsersMainRoleService;
-use App\Modules\Kernel\Users\Users\Services\UsersMembership;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Actions\ActionApprovals;
 use App\Platform\Actions\ActionGate;
@@ -33,7 +33,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
     public function find(string $uuid): Model
     {
         $user = UsersModel::applyRecordScope(UsersModel::query())->where('uuid', $uuid)->firstOrFail();
-        abort_unless(UsersMembership::primaryRow((int) $user->id) !== null, 404);
+        abort_unless(UsersInOrganization::primaryRow((int) $user->id) !== null, 404);
 
         return $user;
     }
@@ -45,17 +45,17 @@ class ChangeMainRole implements KeepsValues, RecordOperation
 
     public function locationId(Model $record): ?int
     {
-        return UsersMembership::primaryRow((int) $record->getKey())?->location_id;
+        return UsersInOrganization::primaryRow((int) $record->getKey())?->location_id;
     }
 
     public function now(Model $record): array
     {
-        return ['main_role' => UsersMembership::mainRoleKey((int) $record->getKey())];
+        return ['main_role' => UsersInOrganization::mainRoleKey((int) $record->getKey())];
     }
 
     public function refusal(Model $record): ?string
     {
-        return UsersMembership::primaryRow((int) $record->getKey()) === null ? 'They are no longer a user of this organization.' : null;
+        return UsersInOrganization::primaryRow((int) $record->getKey()) === null ? 'They are no longer a user of this organization.' : null;
     }
 
     public function run(Model $record, array $values = []): void
@@ -75,7 +75,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         if ($roleId === null || $roleId === '') {
             return;
         }
-        $row = UsersMembership::primaryRow($userId);
+        $row = UsersInOrganization::primaryRow($userId);
         if ($row === null) {
             $why = self::refusalForNew($roleId);
             if ($why !== null) {

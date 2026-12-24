@@ -22,7 +22,7 @@ class TasksMediaTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->app->forgetScopedInstances();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     private function media($org): MediaModel
@@ -37,7 +37,7 @@ class TasksMediaTest extends TestCase
     {
         Storage::fake('local');
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $photo = $this->media($org);
 
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'Count the shelves', 'location_id' => $org->id, 'photo' => $photo->uuid], $as)
@@ -57,7 +57,7 @@ class TasksMediaTest extends TestCase
     {
         Storage::fake('local');
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
         $id = (string) Str::ulid();
         $png = base64_encode((string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
         $changes = [

@@ -30,14 +30,14 @@ class WardsLocationFieldsTest extends TestCase
         parent::setUp();
         $this->org = $this->makeOrganization('Kilima Test');
         $this->office = $this->makeBranch($this->org, 'Arusha Office', ['code' => 'ARU-S']);
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
     }
 
     private function edit(array $extra)
     {
         $l = $this->office;
 
-        return $this->withHeaders($this->asMember($this->owner, $this->org))->putJson("/api/locations/{$l->uuid}/edit", $extra + [
+        return $this->withHeaders($this->asUserIn($this->owner, $this->org))->putJson("/api/locations/{$l->uuid}/edit", $extra + [
             'name' => $l->name, 'code' => $l->code, 'location_type_id' => $l->location_type_id, 'parent_id' => $l->parent_id, 'status_id' => $l->status_id,
         ]);
     }
@@ -50,7 +50,7 @@ class WardsLocationFieldsTest extends TestCase
         $row = $this->office->fresh();
         $this->assertSame([$ward->id, 'Arusha', 'Arusha City'], [(int) $row->ward_id, $row->region, $row->district]);
 
-        $view = $this->withHeaders($this->asMember($this->owner, $this->org))->getJson("/api/locations/{$this->office->uuid}/view")->assertOk();
+        $view = $this->withHeaders($this->asUserIn($this->owner, $this->org))->getJson("/api/locations/{$this->office->uuid}/view")->assertOk();
         $view->assertJsonPath('data.ward', ['id' => $ward->id, 'label' => 'Kati', 'sub' => 'Arusha City, Arusha']);
     }
 
@@ -71,7 +71,7 @@ class WardsLocationFieldsTest extends TestCase
         $this->assertNull($row->ward_id, 'a ward sent anyway is not saved');
         $this->assertSame('Kati Road', $row->district, 'the district is the location\'s own field');
 
-        $view = $this->withHeaders($this->asMember($this->owner, $this->org))->getJson("/api/locations/{$this->office->uuid}/view")->assertOk();
+        $view = $this->withHeaders($this->asUserIn($this->owner, $this->org))->getJson("/api/locations/{$this->office->uuid}/view")->assertOk();
         $this->assertArrayNotHasKey('ward', $view->json('data'));
     }
 

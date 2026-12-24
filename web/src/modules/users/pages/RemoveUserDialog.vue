@@ -13,7 +13,7 @@ import { I18nT, useI18n } from 'vue-i18n'
 import { usersClient } from '@/modules/users/pages/client'
 
 /*
- * Removes a user from the organization (prototype MembersPage's action): type YES; they lose their access, their account
+ * Removes a user from the organization (prototype UsersPage's action): type YES; they lose their access, their account
  * stays. While it waits for approval it asks for one instead, with no YES to type: nobody is removed yet.
  */
 const props = defineProps<{ open?: boolean; uuid: string; name: string }>()

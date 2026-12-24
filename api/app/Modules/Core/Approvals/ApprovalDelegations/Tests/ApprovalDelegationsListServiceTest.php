@@ -8,9 +8,9 @@ class ApprovalDelegationsListServiceTest extends ApprovalDelegationsTestCase
 {
     public function test_can_list_approval_delegations(): void
     {
-        $f1 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a member sees the delegations they gave or hold
-        $f2 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a member sees the delegations they gave or hold
-        $f3 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a member sees the delegations they gave or hold
+        $f1 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a user sees the delegations they gave or hold
+        $f2 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a user sees the delegations they gave or hold
+        $f3 = $this->createApprovalDelegationFixture(['delegator_user_id' => UsersModel::DEVELOPER]); // a user sees the delegations they gave or hold
 
         $response = $this->getJson('/api/approval-delegations/list');
 

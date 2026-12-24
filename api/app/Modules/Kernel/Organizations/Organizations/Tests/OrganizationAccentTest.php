@@ -49,7 +49,7 @@ class OrganizationAccentTest extends TestCase
     public function test_the_settings_patch_accepts_a_preset_or_a_color(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $patch = function (string $accent) use ($headers) {
             $this->app['auth']->forgetGuards();
 
@@ -79,7 +79,7 @@ class OrganizationAccentTest extends TestCase
     {
         $org = $this->makeOrganization('Kilima Retail');
         $image = CurrentOrganization::instance()->run($org, fn () => MediaModel::factory()->create(['mime_type' => 'image/png']));
-        $headers = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         $patch = function (array $branding) use ($headers) {
             $this->app['auth']->forgetGuards();
 

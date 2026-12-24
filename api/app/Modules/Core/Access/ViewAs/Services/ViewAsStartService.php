@@ -92,8 +92,8 @@ class ViewAsStartService
     {
         $viewed = UsersModel::where('uuid', $data['user_uuid'])->first();
 
-        if (! $viewed || ! Organizations::isMember($viewed, $organizationId)) {
-            throw ValidationException::withMessages(['user_uuid' => [__('messages.view_as_not_a_member')]]);
+        if (! $viewed || ! Organizations::hasUser($viewed, $organizationId)) {
+            throw ValidationException::withMessages(['user_uuid' => [__('messages.view_as_not_in_organization')]]);
         }
         if ($viewed->id === $admin->id) {
             throw ValidationException::withMessages(['user_uuid' => [__('messages.view_as_not_yourself')]]);

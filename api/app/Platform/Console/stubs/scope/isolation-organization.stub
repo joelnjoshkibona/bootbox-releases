@@ -1,13 +1,13 @@
     public function test_a_viewer_is_refused_and_another_organization_sees_nothing(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $viewer = $this->makeMember($org, 'viewer');
-        $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Private'] + $this->fields($org), $this->as($this->makeMember($org, 'owner'), $org))->assertCreated()->json('data.uuid');
+        $viewer = $this->makeUserIn($org, 'viewer');
+        $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Private'] + $this->fields($org), $this->as($this->makeUserIn($org, 'owner'), $org))->assertCreated()->json('data.uuid');
 
         $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Nope'], $this->as($viewer, $org))->assertForbidden();
 
         $other = $this->makeOrganization('Pwani Agro');
-        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/{{route}}/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/{{route}}/{$uuid}/view", $theirs)->assertNotFound();
     }

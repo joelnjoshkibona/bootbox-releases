@@ -51,15 +51,15 @@ class AnyActionCanWaitTest extends TestCase
         parent::setUp();
         $this->org = $this->makeOrganization('Kilima Retail');
         $this->branch = $this->makeBranch($this->org, 'Arusha Branch');
-        $this->amina = $this->makeMember($this->org, 'owner', userAttributes: ['name' => 'Amina Juma']);
-        $this->omari = $this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi']);
+        $this->amina = $this->makeUserIn($this->org, 'owner', userAttributes: ['name' => 'Amina Juma']);
+        $this->omari = $this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Omari Mwinyi']);
     }
 
     private function as(UsersModel $user, ?LocationsModel $org = null): array
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org ?? $this->org);
+        return $this->asUserIn($user, $org ?? $this->org);
     }
 
     private function switchOn(string $code, bool $on = true): void
@@ -98,7 +98,7 @@ class AnyActionCanWaitTest extends TestCase
 
         $other = $this->makeOrganization('Pwani Agro');
         $theirs = $this->makeBranch($other, 'Bagamoyo');
-        $this->deleteJson("/api/locations/{$theirs->uuid}/delete", [], $this->as($this->makeMember($other, 'admin'), $other))->assertOk();
+        $this->deleteJson("/api/locations/{$theirs->uuid}/delete", [], $this->as($this->makeUserIn($other, 'admin'), $other))->assertOk();
 
         // the Owner's own actions run at once, and switched off it runs at once for everyone again
         $dodoma = $this->makeBranch($this->org, 'Dodoma Branch');
@@ -157,7 +157,7 @@ class AnyActionCanWaitTest extends TestCase
 
     public function test_removing_a_user_from_a_location_waits_whichever_route_it_comes_by(): void
     {
-        $rehema = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
+        $rehema = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
         $row = $this->assign($rehema, $this->branch);
         $this->switchOn('Users.removeFromLocation');
         Route::middleware(['api', 'auth:sanctum', 'apikey', 'permission:Users.manageRoles'])->delete('api/key-probe/user-locations/{uuid}', [LocationsController::class, 'removeAssignment']);
@@ -189,12 +189,12 @@ class AnyActionCanWaitTest extends TestCase
 
     public function test_removing_a_user_from_the_organization_waits_and_never_takes_the_last_owner(): void
     {
-        $rehema = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
-        $grace = $this->makeMember($this->org, 'admin', userAttributes: ['name' => 'Grace Mollel']);
+        $rehema = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
+        $grace = $this->makeUserIn($this->org, 'admin', userAttributes: ['name' => 'Grace Mollel']);
         $this->switchOn('Users.removeFromOrganization');
         $only = fn (UsersModel $u) => $this->at($u, $this->org)->uuid;
 
-        // taking away their last location ends the membership: the user's own locations route does it, the other two refuse to
+        // taking away their last location takes them out of the organization: the user's own locations route does it, the other two refuse to
         $unassign = fn (UsersModel $u) => $this->postJson("/api/users/{$u->uuid}/manage-locations", ['operation' => 'unassign', 'location_id' => $this->org->id], $this->as($this->omari));
         $unassign($rehema)->assertStatus(409)->assertJsonPath('data.action', 'Users.removeFromOrganization')->assertJsonPath('data.subject_id', $rehema->uuid);
         $this->deleteJson("/api/user-locations/{$only($rehema)}/delete", [], $this->as($this->omari))->assertStatus(422);
@@ -219,8 +219,8 @@ class AnyActionCanWaitTest extends TestCase
 
     public function test_a_reset_link_waits_and_the_approval_sends_it_or_says_why_not(): void
     {
-        $rehema = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema', 'email' => 'rehema@example.com']);
-        $grace = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Grace Mollel', 'email' => 'grace@example.com']);
+        $rehema = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema', 'email' => 'rehema@example.com']);
+        $grace = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Grace Mollel', 'email' => 'grace@example.com']);
         $this->switchOn('Users.forceResetPassword');
         $pending = fn (UsersModel $u) => (int) $u->fresh()->status_id === (int) StatusesModel::PENDING;
         $link = fn (UsersModel $u) => NotificationsModel::query()->where('recipient_user_id', $u->id)->latest('id')->first()?->data['reset_url'] ?? null;
@@ -247,7 +247,7 @@ class AnyActionCanWaitTest extends TestCase
 
     public function test_a_main_role_waits_with_the_role_that_was_chosen_and_no_other_form_gets_round_it(): void
     {
-        $rehema = $this->makeMember($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
+        $rehema = $this->makeUserIn($this->org, 'viewer', userAttributes: ['name' => 'Rehema Mrema']);
         $this->switchOn('Users.changeMainRole');
         $roleOf = fn () => $this->at($rehema, $this->org)->role_id;
         [$viewer, $editor, $admin] = [$roleOf(), MainRoles::idFor('editor'), MainRoles::idFor('admin')];

@@ -19,7 +19,7 @@ class ThrottlesCountApartTest extends TestCase
     {
         Storage::fake('local');
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         for ($i = 0; $i < 31; $i++) {
             $this->getJson('/api/select/locations?search=Ki', $as)->assertOk();
         }

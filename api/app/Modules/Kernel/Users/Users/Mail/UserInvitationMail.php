@@ -11,9 +11,9 @@ use Illuminate\Queue\SerializesModels;
 /**
  * The invitation to join an organization. Like the form invitation it goes straight to the address, never
  * through the notification pipeline, whose rows would keep the raw token in the link; the queued payload is encrypted
- * for the same reason. Strings are in lang/{en,sw}/member_invitation.php.
+ * for the same reason. Strings are in lang/{en,sw}/user_invitation.php.
  */
-class MemberInvitationMail extends Mailable implements ShouldBeEncrypted, ShouldQueue
+class UserInvitationMail extends Mailable implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable, SerializesModels;
 
@@ -25,8 +25,8 @@ class MemberInvitationMail extends Mailable implements ShouldBeEncrypted, Should
 
     public function build(): self
     {
-        return $this->subject(__('member_invitation.subject', ['org' => $this->organizationName]))
-            ->view('users::emails.member-invitation')
-            ->text('users::texts.member-invitation');
+        return $this->subject(__('user_invitation.subject', ['org' => $this->organizationName]))
+            ->view('users::emails.user-invitation')
+            ->text('users::texts.user-invitation');
     }
 }

@@ -6,7 +6,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
 
 /**
  * Rights a user holds for this request on someone else's behalf (a delegation that lets them act as its delegator).
- * The permission gate, a user's locations, organization membership and the audit ask it. Without a feature that
+ * The permission gate, a user's locations, whether they are in an organization, and the audit ask it. Without a feature that
  * grants them (Approvals' acting as), nobody acts for anyone: NoDelegatedRights.
  */
 interface DelegatedRights

@@ -3,7 +3,7 @@ import { api, apiContext, API_URL } from '@/app/lib/api'
 
 /**
  * Media module client (FRONTEND_RULES → "Backend contract"):
- *   POST /media/attach (multipart, field `file`: any member, for a form), GET /media/list, GET /media/{uuid}/info,
+ *   POST /media/attach (multipart, field `file`: any user, for a form), GET /media/list, GET /media/{uuid}/info,
  *   GET /media/{uuid}/download (needs the bearer token, so it is fetched as a blob).
  * Fields hold media uuids; uploads land in Media at once (unattached media is cleaned after 24h).
  */

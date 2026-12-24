@@ -33,12 +33,12 @@ class UsersBatchModeTest extends TestCase
         Mail::fake();
         $this->org = $this->makeOrganization('Org A');
         $this->other = $this->makeOrganization('Org B');
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Olive Owner']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Olive Owner']);
     }
 
     private function pending(LocationsModel $org, string $name, string $role = 'viewer'): UsersModel
     {
-        $user = $this->makeMember($org, $role, [], null, ['name' => $name]);
+        $user = $this->makeUserIn($org, $role, [], null, ['name' => $name]);
         $user->forceFill(['status_id' => StatusesModel::PENDING, 'password_set_at' => null])->save();
 
         return $user;
@@ -48,14 +48,14 @@ class UsersBatchModeTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->withHeaders($this->asMember($as ?? $this->owner, $this->org))->postJson('/api/users/bulk-action', $body);
+        return $this->withHeaders($this->asUserIn($as ?? $this->owner, $this->org))->postJson('/api/users/bulk-action', $body);
     }
 
     public function test_ticked_rows_are_done_at_once_and_the_skipped_ones_say_why(): void
     {
         $this->needsModule('UserInvitations'); // the batch resends invitations
         $pending = $this->pending($this->org, 'Paula Pending');
-        $joined = $this->makeMember($this->org, 'editor', [], null, ['name' => 'Jonas Joined']);
+        $joined = $this->makeUserIn($this->org, 'editor', [], null, ['name' => 'Jonas Joined']);
 
         $this->bulk(['action' => 'reinvite', 'mode' => 'ids', 'ids' => [$pending->uuid, $joined->uuid]])
             ->assertOk()
@@ -80,7 +80,7 @@ class UsersBatchModeTest extends TestCase
     public function test_the_action_needs_its_own_permission(): void
     {
         $this->needsModule('UserInvitations'); // the batch resends invitations
-        $editor = $this->makeMember($this->org, 'editor', [], null, ['name' => 'Edna Editor']);
+        $editor = $this->makeUserIn($this->org, 'editor', [], null, ['name' => 'Edna Editor']);
         $pending = $this->pending($this->org, 'Paula Pending');
 
         $this->bulk(['action' => 'reinvite', 'mode' => 'ids', 'ids' => [$pending->uuid]], $editor)->assertForbidden();

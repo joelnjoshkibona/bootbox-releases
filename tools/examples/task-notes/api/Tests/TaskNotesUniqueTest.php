@@ -14,7 +14,7 @@ class TaskNotesUniqueTest extends TestCase
     public function test_a_title_is_used_once_per_task(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
         [$a, $b] = [TasksModel::factory()->create(['organization_id' => $org->id, 'location_id' => $org->id]), TasksModel::factory()->create(['organization_id' => $org->id, 'location_id' => $org->id])];
 
         $this->postJson('/api/task-notes/create', ['title' => 'Check the plan', 'task_id' => $a->id], $as)->assertCreated();

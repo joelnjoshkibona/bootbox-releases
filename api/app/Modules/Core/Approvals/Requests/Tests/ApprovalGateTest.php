@@ -39,10 +39,10 @@ class ApprovalGateTest extends TestCase
         ApprovalActions::register(GatedLocationAction::PERMISSION, GatedLocationAction::class);
         $this->org = $this->makeOrganization('Kilima Retail');
         $this->branch = $this->makeBranch($this->org, 'Arusha Branch');
-        $this->owner = $this->makeMember($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
+        $this->owner = $this->makeUserIn($this->org, 'owner', [], null, ['name' => 'Amina Juma']);
         // The Owner's own actions never need approval, so the gate is used by an Admin.
-        $this->admin = $this->makeMember($this->org, 'admin', [], null, ['name' => 'Omari Mwinyi']);
-        $this->headers = $this->asMember($this->admin, $this->org);
+        $this->admin = $this->makeUserIn($this->org, 'admin', [], null, ['name' => 'Omari Mwinyi']);
+        $this->headers = $this->asUserIn($this->admin, $this->org);
     }
 
     protected function tearDown(): void
@@ -139,11 +139,11 @@ class ApprovalGateTest extends TestCase
         $this->gate()->assertJsonPath('data.needed', true); // a location is its own location
     }
 
-    public function test_a_member_without_the_permission_cannot_use_the_gate(): void
+    public function test_a_user_without_the_permission_cannot_use_the_gate(): void
     {
         $this->activateWorkflow();
-        $viewer = $this->makeMember($this->org, 'viewer');
+        $viewer = $this->makeUserIn($this->org, 'viewer');
 
-        $this->gate($this->asMember($viewer, $this->org))->assertForbidden();
+        $this->gate($this->asUserIn($viewer, $this->org))->assertForbidden();
     }
 }

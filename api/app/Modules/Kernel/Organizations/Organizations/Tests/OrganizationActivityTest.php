@@ -57,12 +57,12 @@ class OrganizationActivityTest extends TestCase
         $entry = $this->log($this->mlimani);
 
         foreach (['owner', 'admin'] as $role) {
-            $headers = $this->asMember($this->makeMember($this->mlimani, $role), $this->mlimani);
+            $headers = $this->asUserIn($this->makeUserIn($this->mlimani, $role), $this->mlimani);
             $this->get_('/api/activity/list', $headers)->assertOk();
             $this->get_("/api/activity/{$entry->uuid}/view", $headers)->assertOk();
         }
         foreach (['editor', 'viewer'] as $role) {
-            $headers = $this->asMember($this->makeMember($this->mlimani, $role), $this->mlimani);
+            $headers = $this->asUserIn($this->makeUserIn($this->mlimani, $role), $this->mlimani);
             $this->get_('/api/activity/list', $headers)->assertForbidden();
             $this->get_("/api/activity/{$entry->uuid}/view", $headers)->assertForbidden();
         }
@@ -71,19 +71,19 @@ class OrganizationActivityTest extends TestCase
     public function test_a_reseed_gives_the_permissions_to_owner_and_admin_including_an_admin_copy_of_an_existing_organization(): void
     {
         // An organization whose Admin copy was made (and saved) before the permissions existed.
-        $admin = $this->makeMember($this->mlimani, 'admin');
+        $admin = $this->makeUserIn($this->mlimani, 'admin');
         $copy = CurrentOrganization::instance()->run($this->mlimani, fn () => MainRoles::saveSet(RolesModel::find(MainRoles::idFor('admin')), ['Notifications.list'], null));
         CurrentOrganization::instance()->outside(fn () => RolesModel::withoutGlobalScopes()->whereKey($copy->id)->update(['removed_permissions' => json_encode([])]));
         app(EffectivePermissionService::class)->bump();
 
-        $headers = $this->asMember($admin, $this->mlimani);
+        $headers = $this->asUserIn($admin, $this->mlimani);
         $this->get_('/api/activity/list', $headers)->assertForbidden();
 
         MainRoles::syncPermissions();
 
         $this->get_('/api/activity/list', $headers)->assertOk();
         $fresh = $this->makeOrganization('Fresh');
-        $this->get_('/api/activity/list', $this->asMember($this->makeMember($fresh, 'owner'), $fresh))->assertOk();
+        $this->get_('/api/activity/list', $this->asUserIn($this->makeUserIn($fresh, 'owner'), $fresh))->assertOk();
         foreach (['Editor', 'Viewer'] as $name) {
             $this->assertNotContains('ActivityLogs.list', MainRoles::permissionNames(MainRoles::ROLES[strtolower($name)][2]));
         }
@@ -94,7 +94,7 @@ class OrganizationActivityTest extends TestCase
         $mine = $this->log($this->mlimani, ['new_data' => json_encode(['name' => 'Mine'])]);
         $theirs = $this->log($this->kaskazini, ['new_data' => json_encode(['name' => 'Theirs'])]);
         $platform = $this->log($this->mlimani, ['organization_id' => null, 'new_data' => json_encode(['name' => 'Platform'])]);
-        $headers = $this->asMember($this->makeMember($this->mlimani, 'owner'), $this->mlimani);
+        $headers = $this->asUserIn($this->makeUserIn($this->mlimani, 'owner'), $this->mlimani);
 
         $rows = $this->get_('/api/activity/list', $headers)->assertOk()->json('data.data');
         $this->assertSame([$mine->uuid], array_column($rows, 'uuid'));
@@ -104,7 +104,7 @@ class OrganizationActivityTest extends TestCase
         $this->get_("/api/activity/{$mine->uuid}/view", $headers)->assertOk();
 
         // The other organization reads its own, only.
-        $other = $this->asMember($this->makeMember($this->kaskazini, 'owner'), $this->kaskazini);
+        $other = $this->asUserIn($this->makeUserIn($this->kaskazini, 'owner'), $this->kaskazini);
         $this->assertSame([$theirs->uuid], array_column($this->get_('/api/activity/list', $other)->json('data.data'), 'uuid'));
         $this->get_("/api/activity/{$mine->uuid}/view", $other)->assertNotFound();
     }
@@ -112,7 +112,7 @@ class OrganizationActivityTest extends TestCase
     public function test_a_filter_cannot_reach_another_organizations_rows(): void
     {
         $this->log($this->kaskazini, ['module' => 'FormsModel']);
-        $headers = $this->asMember($this->makeMember($this->mlimani, 'owner'), $this->mlimani);
+        $headers = $this->asUserIn($this->makeUserIn($this->mlimani, 'owner'), $this->mlimani);
 
         $rows = $this->post_('/api/activity/list', ['filters' => ['module' => ['operator' => 'eq', 'value' => 'FormsModel']]], $headers)->assertOk()->json('data.data');
         $this->assertSame([], $rows);
@@ -126,14 +126,14 @@ class OrganizationActivityTest extends TestCase
         $this->log($this->kaskazini);
 
         // the developer holds every permission everywhere, but still sees only the organization it is in.
-        $this->get_('/api/activity/list', $this->asMember($developer, $this->mlimani))->assertOk()->assertJsonCount(1, 'data.data');
+        $this->get_('/api/activity/list', $this->asUserIn($developer, $this->mlimani))->assertOk()->assertJsonCount(1, 'data.data');
     }
 
     public function test_rows_carry_a_summary_user_and_icon(): void
     {
-        $owner = $this->makeMember($this->mlimani, 'owner', userAttributes: ['name' => 'Asha Mwanga']);
+        $owner = $this->makeUserIn($this->mlimani, 'owner', userAttributes: ['name' => 'Asha Mwanga']);
         $this->log($this->mlimani, ['user_id' => $owner->id, 'action' => 'delete', 'old_data' => json_encode(['name' => 'Old Branch']), 'new_data' => null]);
-        $headers = $this->asMember($owner, $this->mlimani);
+        $headers = $this->asUserIn($owner, $this->mlimani);
 
         $json = $this->get_('/api/activity/list', $headers)->assertOk();
         $row = $json->json('data.data.0');
@@ -149,8 +149,8 @@ class OrganizationActivityTest extends TestCase
 
     public function test_filters_search_and_sort(): void
     {
-        $owner = $this->makeMember($this->mlimani, 'owner');
-        $headers = $this->asMember($owner, $this->mlimani);
+        $owner = $this->makeUserIn($this->mlimani, 'owner');
+        $headers = $this->asUserIn($owner, $this->mlimani);
         $a = $this->log($this->mlimani, ['module' => 'FormsModel', 'action' => 'update', 'message' => 'published the form', 'user_id' => $owner->id, 'created_at' => now()->subDays(3)]);
         $b = $this->log($this->mlimani, ['module' => 'RolesModel', 'action' => 'create', 'message' => 'create', 'created_at' => now()->subDay()]);
         $uuids = fn ($body) => array_column($this->post_('/api/activity/list', $body, $headers)->assertOk()->json('data.data'), 'uuid');
@@ -172,7 +172,7 @@ class OrganizationActivityTest extends TestCase
             'old_data' => json_encode(['id' => 7, 'name' => 'Old', 'status' => 'active', 'updated_at' => '2026-01-01']),
             'new_data' => json_encode(['id' => 7, 'name' => 'New', 'status' => 'active', 'updated_at' => '2026-02-02']),
         ]);
-        $headers = $this->asMember($this->makeMember($this->mlimani, 'owner'), $this->mlimani);
+        $headers = $this->asUserIn($this->makeUserIn($this->mlimani, 'owner'), $this->mlimani);
 
         $data = $this->get_("/api/activity/{$entry->uuid}/view", $headers)->assertOk()->json('data');
 
@@ -186,7 +186,7 @@ class OrganizationActivityTest extends TestCase
     public function test_the_view_of_a_create_has_no_changes_and_a_null_old_data(): void
     {
         $entry = $this->log($this->mlimani);
-        $headers = $this->asMember($this->makeMember($this->mlimani, 'admin'), $this->mlimani);
+        $headers = $this->asUserIn($this->makeUserIn($this->mlimani, 'admin'), $this->mlimani);
 
         $data = $this->get_("/api/activity/{$entry->uuid}/view", $headers)->assertOk()->json('data');
 
@@ -201,7 +201,7 @@ class OrganizationActivityTest extends TestCase
         $this->assertSame(['Activity', 'activity', 'Activity', 'Monitoring'], [$leaf->title, $leaf->url, $leaf->icon, $leaf->group_label]);
 
         $visible = function (string $role) {
-            $headers = $this->asMember($this->makeMember($this->mlimani, $role), $this->mlimani);
+            $headers = $this->asUserIn($this->makeUserIn($this->mlimani, $role), $this->mlimani);
 
             return collect($this->get_('/api/menus/mine', $headers)->assertOk()->json('data'))
                 ->flatMap(fn ($menu) => $menu['children'] ?? [])->where('permission', 'ActivityLogs.list')->first()['visible'] ?? null;

@@ -20,7 +20,7 @@ export const rootRoutes: RouteRecordRaw[] = [
       // back from a sign-in method's provider (Google): /login/google#code=…
       { path: 'login/:method([a-z][a-z0-9-]*)', name: 'sign-in-method', component: () => import('@/modules/auth/pages/SignInMethodPage.vue'), meta: { public: true, area: 'auth', label: 'curtain.pages.login' } },
       { path: 'login/forgot', name: 'forgot', component: () => import('@/modules/auth/pages/ForgotPage.vue'), meta: { public: true, area: 'auth', label: 'curtain.pages.login' } },
-      // The link in the member invitation email; reachable signed in or not.
+      // The link in the user invitation email; reachable signed in or not.
       { path: 'accept-invitation', name: 'accept-invitation', component: () => import('@/modules/auth/pages/AcceptInvitationPage.vue'), meta: { public: true, area: 'auth', label: 'curtain.pages.invitation' } },
       // The sign-in email's two links, signed in or not: it asks before signing a device out.
       { path: 'sign-in-alert', name: 'sign-in-alert', component: () => import('@/modules/auth/pages/SignInAlertPage.vue'), meta: { public: true, area: 'auth', label: 'curtain.pages.signInAlert' } },

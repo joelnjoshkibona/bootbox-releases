@@ -147,17 +147,17 @@ class LocationsUsersService
 
         $user = $this->userFrom($valid);
         $organizationId = (int) CurrentOrganization::instance()->id();
-        $members = $this->orgRows((int) $user->id);
-        if ($members->isEmpty() || in_array((int) $user->id, [(int) UsersModel::DEVELOPER, (int) UsersModel::SYSTEM], true)) {
+        $orgRows = $this->orgRows((int) $user->id);
+        if ($orgRows->isEmpty() || in_array((int) $user->id, [(int) UsersModel::DEVELOPER, (int) UsersModel::SYSTEM], true)) {
             throw ValidationException::withMessages(['user_uuid' => ["This user doesn't belong to the organization. Invite them first."]]);
         }
-        if ($members->contains('location_id', $location->id)) {
+        if ($orgRows->contains('location_id', $location->id)) {
             throw ValidationException::withMessages(['user_uuid' => ['This user is already assigned here.']]);
         }
         $roleIds = $this->resolveRoles($valid['roles'] ?? []);
 
-        $row = DB::transaction(function () use ($user, $location, $roleIds, $valid, $members, $organizationId) {
-            $main = $members->firstWhere('is_primary', true) ?? $members->first();
+        $row = DB::transaction(function () use ($user, $location, $roleIds, $valid, $orgRows, $organizationId) {
+            $main = $orgRows->firstWhere('is_primary', true) ?? $orgRows->first();
             $makePrimary = (bool) ($valid['is_primary'] ?? false);
             if ($makePrimary) {
                 $this->clearPrimary((int) $user->id, $organizationId);

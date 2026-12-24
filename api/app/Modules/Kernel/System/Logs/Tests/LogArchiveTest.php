@@ -72,7 +72,7 @@ class LogArchiveTest extends TestCase
         $developer = UsersModel::find(UsersModel::DEVELOPER);
         $home = CurrentOrganization::instance()->outside(fn () => LocationsModel::withoutGlobalScopes()->find(
             UserLocationsModel::withoutGlobalScopes()->where('user_id', $developer->id)->where('is_primary', true)->value('location_id')));
-        $headers = $this->asMember($developer, $home);
+        $headers = $this->asUserIn($developer, $home);
         $rows = $this->postJson('/api/logs/archives/list', ['params' => ['sort' => 'month', 'order' => 'desc'], 'filters' => ['log' => ['operator' => 'eq', 'value' => 'requests']]], $headers)->assertOk()->json('data.data');
         $this->assertSame(['2026-08', '2026-07'], array_column($rows, 'month'));
         $this->assertArrayNotHasKey('path', $rows[0]);

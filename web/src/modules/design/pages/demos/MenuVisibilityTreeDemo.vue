@@ -11,7 +11,7 @@ const menus: MenuNode[] = [
     icon: 'ShieldCheck',
     mode: 'dropdown',
     children: [
-      { id: 'members', title: 'Users', icon: 'Users', route: '/users', permission: 'Users.list' },
+      { id: 'users', title: 'Users', icon: 'Users', route: '/users', permission: 'Users.list' },
       { id: 'roles', title: 'Roles', icon: 'Shield', route: '/roles', permission: 'Roles.list' },
     ],
   },

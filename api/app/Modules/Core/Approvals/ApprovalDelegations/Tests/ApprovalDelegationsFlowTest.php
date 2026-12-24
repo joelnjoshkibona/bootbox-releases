@@ -16,7 +16,7 @@ class ApprovalDelegationsFlowTest extends TestCase
     {
         parent::setUp();
         $this->setUpApprovals();
-        $this->editor = $this->makeMember($this->org, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
+        $this->editor = $this->makeUserIn($this->org, 'editor', [], $this->branch, ['name' => 'Hamisi Swai']);
     }
 
     protected function tearDown(): void
@@ -72,7 +72,7 @@ class ApprovalDelegationsFlowTest extends TestCase
         $this->create($this->amina, ['to_uuid' => $this->omari->uuid, 'starts' => now()->toDateString(), 'ends' => now()->subDay()->toDateString()])
             ->assertStatus(422)->assertJsonPath('errors.ends', ['Ends before it starts.']);
         $this->create($this->amina, [])->assertStatus(422)->assertJsonValidationErrors(['to_uuid', 'ends']);
-        $outsider = $this->makeMember($this->makeOrganization('Another organization'), 'owner');
+        $outsider = $this->makeUserIn($this->makeOrganization('Another organization'), 'owner');
         $this->create($this->amina, ['to_uuid' => $outsider->uuid, 'ends' => now()->addDay()->toDateString()])->assertStatus(422)->assertJsonValidationErrors(['to_uuid']);
     }
 

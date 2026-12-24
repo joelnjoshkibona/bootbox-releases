@@ -13,7 +13,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
  * impersonation_sessions row of the request's token. User mode swaps the request's user for
  * the viewed user, so everything downstream just works. Role mode keeps the admin as the user
  * but the permission gate and the location scope consult this context, whose permissions are a
- * synthetic member's (main role plus an optional custom role) that is never persisted.
+ * synthetic user's (main role plus an optional custom role) that is never persisted.
  */
 class ViewAsContext implements PreviewedAccess
 {

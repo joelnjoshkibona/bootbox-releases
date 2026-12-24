@@ -17,7 +17,7 @@ class TasksTest extends TestCase
     {
         $this->app['auth']->forgetGuards();
 
-        return $this->asMember($user, $org);
+        return $this->asUserIn($user, $org);
     }
 
     /** A record's fields beyond its name, in $org: what every create here sends (related records are made there). */
@@ -42,7 +42,7 @@ class TasksTest extends TestCase
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
-        $as = $this->as($this->makeMember($org, 'owner'), $org);
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
 
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'First Task', 'is_admin' => true, 'location_id' => $org->id] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.name', 'First Task')->json('data.uuid');
@@ -73,18 +73,18 @@ class TasksTest extends TestCase
         $org = $this->makeOrganization('Kilima Retail');
         $arusha = $this->makeBranch($org, 'Arusha Branch');
         $moshi = $this->makeBranch($org, 'Moshi Branch');
-        $owner = $this->as($this->makeMember($org, 'owner'), $org);
+        $owner = $this->as($this->makeUserIn($org, 'owner'), $org);
         $atArusha = $this->postJson('/api/tasks/create', ['name' => 'At Arusha', 'location_id' => $arusha->id] + $this->fields($org), $owner)->assertCreated()->json('data.uuid');
         $this->postJson('/api/tasks/create', ['name' => 'At Moshi', 'location_id' => $moshi->id] + $this->fields($org), $owner)->assertCreated();
 
         // An admin placed at Moshi sees Moshi's rows only, cannot open Arusha's and cannot create there
-        $atMoshi = $this->as($this->makeMember($org, 'admin', [], $moshi), $org);
+        $atMoshi = $this->as($this->makeUserIn($org, 'admin', [], $moshi), $org);
         $this->getJson('/api/tasks/list', $atMoshi)->assertOk()->assertJsonCount(1, 'data.data')->assertJsonPath('data.data.0.name', 'At Moshi');
         $this->getJson("/api/tasks/{$atArusha}/view", $atMoshi)->assertNotFound();
         $this->postJson('/api/tasks/create', ['name' => 'Nope', 'location_id' => $arusha->id] + $this->fields($org), $atMoshi)->assertStatus(422)->assertJsonValidationErrors('location_id');
 
         $other = $this->makeOrganization('Pwani Agro');
-        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/tasks/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/tasks/{$atArusha}/view", $theirs)->assertNotFound();
     }
