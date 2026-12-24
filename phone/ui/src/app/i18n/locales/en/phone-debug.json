@@ -1,0 +1,15 @@
+{
+  "debug": {
+    "title": "Database viewer",
+    "rowSub": "Debug build: see this phone's data in a computer's browser",
+    "sub": "Debug builds only. Read-only.",
+    "code": "Type this code in the browser",
+    "notRunning": "Not running here: open it in the app on a phone.",
+    "usb": "Over USB",
+    "wifi": "On the same Wi-Fi",
+    "readOnly": "It only reads. It stops when you close it or the app.",
+    "stop": "Stop the viewer",
+    "design": "Design",
+    "designSub": "Debug build: the shell's pieces, live"
+  }
+}

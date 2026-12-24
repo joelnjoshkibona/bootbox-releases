@@ -1,0 +1,17 @@
+{
+  "label": "Log output",
+  "connecting": "Connecting…",
+  "live": "Live",
+  "paused": "Paused",
+  "ended": "Ended",
+  "error": "Connection lost",
+  "pause": "Pause",
+  "resume": "Resume",
+  "clear": "Clear",
+  "follow": "Follow",
+  "jump": "Jump to latest",
+  "reconnect": "Reconnect",
+  "waiting": "Waiting for log lines…",
+  "none": "No log lines were received.",
+  "lineCount": "{n} lines"
+}

@@ -1,0 +1,38 @@
+{
+  "module_name": "SuiteLedgers",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Ledger entry",
+  "label_column": "reference",
+  "icon": "BookOpen",
+  "description": "Capability fixture: ledger entrys",
+  "columns": [
+    {
+      "name": "reference",
+      "type": "string",
+      "length": 64
+    },
+    {
+      "name": "narration",
+      "type": "string",
+      "length": 255,
+      "nullable": true
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "precision": 15,
+      "scale": 2
+    },
+    {
+      "name": "posted_on",
+      "type": "date",
+      "nullable": true,
+      "label": "Posted",
+      "form_label": "Posted on"
+    }
+  ],
+  "phone": true,
+  "sync": true,
+  "keep_days": 30
+}

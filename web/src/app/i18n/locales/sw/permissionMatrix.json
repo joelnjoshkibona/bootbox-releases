@@ -1,0 +1,12 @@
+{
+  "show": "Onyesha",
+  "all": "Zote",
+  "applied": "Zilizotumika",
+  "notApplied": "Zisizotumika",
+  "search": "Tafuta ruhusa",
+  "clearSearch": "Futa utafutaji",
+  "counts": "zimetumika · {n} hazijatumika",
+  "toggleModule": "Badilisha ruhusa zote za {module}",
+  "shows": "Inaonyesha {menu}",
+  "none": "Hakuna ruhusa zinazolingana."
+}

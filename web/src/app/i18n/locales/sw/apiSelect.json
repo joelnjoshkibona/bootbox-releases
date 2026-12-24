@@ -1,0 +1,50 @@
+{
+  "placeholder": "Chagua",
+  "defaultNoun": "machaguo",
+  "search": "Tafuta {noun}",
+  "choose": "Chagua {noun}",
+  "oneMore": "Andika herufi moja zaidi ili kutafuta.",
+  "loadFailed": "Imeshindikana kupakia {noun}.",
+  "retry": "Jaribu tena",
+  "selected": "Vilivyochaguliwa",
+  "noMatch": "Hakuna {noun} zinazolingana na \"{query}\".",
+  "nothingYet": "Hakuna {noun} bado.",
+  "loadingMore": "Inapakia zaidi…",
+  "moreFailed": "Imeshindikana kupakia zaidi.",
+  "thatsAll": "Ndivyo vyote {n}",
+  "archived": "(imehifadhiwa kumbukumbu)",
+  "restricted": "Rekodi yenye vikwazo",
+  "deleted": "Rekodi iliyofutwa",
+  "staleArchived": "{label} imehifadhiwa kumbukumbu",
+  "staleRestricted": "Thamani moja iko nje ya unachoruhusiwa kuona",
+  "staleDeleted": "Thamani moja imefutwa",
+  "staleSuffix": ". Itabaki imehifadhiwa hadi uibadilishe.",
+  "remove": "Ondoa {label}",
+  "save": "Hifadhi",
+  "clear": "Futa",
+  "selectedCount": "{n} vimechaguliwa",
+  "showSelected": "Onyesha vilivyochaguliwa",
+  "showAll": "Onyesha vyote",
+  "done": "Imekamilika",
+  "loading": "Inapakia",
+  "createNew": "Unda mpya",
+  "modules": {
+    "locations": {
+      "noun": "@.lower:{'terms.locations'}",
+      "create": "@:{'terms.location'} jipya"
+    },
+    "members": {
+      "noun": "watu",
+      "create": "Mwalike mtu"
+    },
+    "forms": {
+      "noun": "fomu"
+    },
+    "wards": {
+      "noun": "kata"
+    },
+    "users": {
+      "noun": "watu"
+    }
+  }
+}

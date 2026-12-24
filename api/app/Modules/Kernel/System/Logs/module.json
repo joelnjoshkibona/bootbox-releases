@@ -1,0 +1,35 @@
+{
+  "key": "Logs",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Activity, error, request and sign-in logs; entries older than 90 days move to monthly archive files",
+  "schedule": [
+    {
+      "command": "logs:archive",
+      "frequency": "dailyAt",
+      "at": "01:30",
+      "without_overlapping": true,
+      "note": "Requests, sign-ins, errors and technical lines older than 90 days move to monthly files."
+    }
+  ],
+  "menu": [
+    {
+      "title": "Logs",
+      "url": "logs",
+      "icon": "History",
+      "section": "system",
+      "position": 0,
+      "group_label": "Monitoring"
+    },
+    {
+      "title": "Activity",
+      "url": "activity",
+      "icon": "Activity",
+      "section": "system",
+      "position": 0,
+      "group_label": "Monitoring",
+      "permission": "ActivityLogs.list"
+    }
+  ]
+}

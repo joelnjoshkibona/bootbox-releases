@@ -1,0 +1,9 @@
+{
+  "motion": {
+    "opening": "Inafungua {app}",
+    "done": {
+      "close": "Funga",
+      "label": "Imekamilika"
+    }
+  }
+}

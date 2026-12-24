@@ -1,0 +1,10 @@
+{
+  "drag": "Drag to reorder",
+  "reorder": "Reorder {name}",
+  "position": "position {n} of {total}",
+  "positionIn": "position {n} of {total} in {parent}",
+  "grabbed": "Picked up {name}, {where}. Use the up and down arrows to move it, Enter to drop, Escape to cancel.",
+  "moved": "{name} moved to {where}.",
+  "dropped": "{name} dropped at {where}.",
+  "canceled": "Move canceled, {name} is back where it was."
+}

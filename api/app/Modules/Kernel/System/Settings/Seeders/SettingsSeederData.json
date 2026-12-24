@@ -1,0 +1,740 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "key": "app_name",
+      "group": "general",
+      "label": "Application Name",
+      "value": null,
+      "type": "string",
+      "options": null,
+      "default_value": "My Application",
+      "validation_rules": "nullable|string|max:100",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "APP_NAME",
+      "sort_order": 1,
+      "created_by_id": 1,
+      "description": "The name of the application, shown in the browser title and header."
+    },
+    {
+      "id": 2,
+      "key": "app_url",
+      "group": "general",
+      "label": "Application URL",
+      "value": null,
+      "type": "url",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|url|max:500",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "APP_URL",
+      "sort_order": 2,
+      "created_by_id": 1,
+      "description": "The base URL of the application, used for generating links."
+    },
+    {
+      "id": 24,
+      "key": "frontend_url",
+      "group": "general",
+      "label": "Frontend URL",
+      "value": null,
+      "type": "url",
+      "options": null,
+      "default_value": "http://localhost:5173",
+      "validation_rules": "nullable|url|max:500",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "FRONTEND_URL",
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "The base URL of the frontend SPA. Used in outbound emails (invitations, password reset) to build clickable links back into the app."
+    },
+    {
+      "id": 3,
+      "key": "timezone",
+      "group": "general",
+      "label": "Timezone",
+      "value": "Africa/Dar_es_Salaam",
+      "type": "select",
+      "options": [
+        {
+          "label": "Africa/Dar_es_Salaam",
+          "value": "Africa/Dar_es_Salaam"
+        },
+        {
+          "label": "UTC",
+          "value": "UTC"
+        },
+        {
+          "label": "Africa/Nairobi",
+          "value": "Africa/Nairobi"
+        },
+        {
+          "label": "Africa/Lagos",
+          "value": "Africa/Lagos"
+        },
+        {
+          "label": "Africa/Johannesburg",
+          "value": "Africa/Johannesburg"
+        },
+        {
+          "label": "America/New_York",
+          "value": "America/New_York"
+        },
+        {
+          "label": "America/Chicago",
+          "value": "America/Chicago"
+        },
+        {
+          "label": "America/Los_Angeles",
+          "value": "America/Los_Angeles"
+        },
+        {
+          "label": "Europe/London",
+          "value": "Europe/London"
+        },
+        {
+          "label": "Europe/Paris",
+          "value": "Europe/Paris"
+        },
+        {
+          "label": "Europe/Berlin",
+          "value": "Europe/Berlin"
+        },
+        {
+          "label": "Asia/Dubai",
+          "value": "Asia/Dubai"
+        },
+        {
+          "label": "Asia/Kolkata",
+          "value": "Asia/Kolkata"
+        },
+        {
+          "label": "Asia/Singapore",
+          "value": "Asia/Singapore"
+        },
+        {
+          "label": "Asia/Tokyo",
+          "value": "Asia/Tokyo"
+        },
+        {
+          "label": "Australia/Sydney",
+          "value": "Australia/Sydney"
+        }
+      ],
+      "default_value": "Africa/Dar_es_Salaam",
+      "validation_rules": "nullable|string|max:100",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "The default timezone used for dates and times throughout the application."
+    },
+    {
+      "id": 4,
+      "key": "date_format",
+      "group": "general",
+      "label": "Date Format",
+      "value": "Y-m-d",
+      "type": "select",
+      "options": [
+        {
+          "label": "YYYY-MM-DD (2025-01-31)",
+          "value": "Y-m-d"
+        },
+        {
+          "label": "DD/MM/YYYY (31/01/2025)",
+          "value": "d/m/Y"
+        },
+        {
+          "label": "MM/DD/YYYY (01/31/2025)",
+          "value": "m/d/Y"
+        },
+        {
+          "label": "DD-MM-YYYY (31-01-2025)",
+          "value": "d-m-Y"
+        },
+        {
+          "label": "DD MMM YYYY (31 Jan 2025)",
+          "value": "d M Y"
+        },
+        {
+          "label": "MMM DD, YYYY (Jan 31, 2025)",
+          "value": "M d, Y"
+        }
+      ],
+      "default_value": "Y-m-d",
+      "validation_rules": "nullable|string|max:20",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 4,
+      "created_by_id": 1,
+      "description": "The format used to display dates across the application interface."
+    },
+    {
+      "id": 5,
+      "key": "language",
+      "group": "general",
+      "label": "Language",
+      "value": "en",
+      "type": "select",
+      "options": [
+        {
+          "label": "English",
+          "value": "en"
+        },
+        {
+          "label": "Kiswahili",
+          "value": "sw"
+        }
+      ],
+      "default_value": "en",
+      "validation_rules": "nullable|string|max:10",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 5,
+      "created_by_id": 1,
+      "description": "The language for users who chose none and whose browser asks for none of the product's; invitations are written in it. The choices are the product's languages."
+    },
+    {
+      "id": 6,
+      "key": "mail_driver",
+      "group": "mail",
+      "label": "Mail Driver",
+      "value": null,
+      "type": "select",
+      "options": [
+        {
+          "label": "SMTP",
+          "value": "smtp"
+        },
+        {
+          "label": "Sendmail",
+          "value": "sendmail"
+        },
+        {
+          "label": "Mailgun",
+          "value": "mailgun"
+        },
+        {
+          "label": "Log (Testing)",
+          "value": "log"
+        }
+      ],
+      "default_value": "smtp",
+      "validation_rules": "nullable|string|max:50",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_MAILER",
+      "sort_order": 1,
+      "created_by_id": 1,
+      "description": "The mail driver used for sending outbound emails."
+    },
+    {
+      "id": 7,
+      "key": "mail_host",
+      "group": "mail",
+      "label": "SMTP Host",
+      "value": null,
+      "type": "string",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|string|max:200",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_HOST",
+      "sort_order": 2,
+      "created_by_id": 1,
+      "description": "The hostname of the outbound SMTP mail server (e.g., smtp.mailgun.org)."
+    },
+    {
+      "id": 8,
+      "key": "mail_port",
+      "group": "mail",
+      "label": "SMTP Port",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "587",
+      "validation_rules": "nullable|integer|min:1|max:65535",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_PORT",
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "The TCP port used to connect to the SMTP server (common values: 25, 465, 587)."
+    },
+    {
+      "id": 9,
+      "key": "mail_encryption",
+      "group": "mail",
+      "label": "Mail Encryption",
+      "value": null,
+      "type": "select",
+      "options": [
+        {
+          "label": "TLS",
+          "value": "tls"
+        },
+        {
+          "label": "SSL",
+          "value": "ssl"
+        },
+        {
+          "label": "None",
+          "value": ""
+        }
+      ],
+      "default_value": "tls",
+      "validation_rules": "nullable|string|max:10",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_ENCRYPTION",
+      "sort_order": 4,
+      "created_by_id": 1,
+      "description": "The encryption protocol for outbound mail connections."
+    },
+    {
+      "id": 10,
+      "key": "mail_from_address",
+      "group": "mail",
+      "label": "From Address",
+      "value": null,
+      "type": "email",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|email|max:200",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_FROM_ADDRESS",
+      "sort_order": 5,
+      "created_by_id": 1,
+      "description": "The email address that outbound messages are sent from."
+    },
+    {
+      "id": 11,
+      "key": "mail_from_name",
+      "group": "mail",
+      "label": "From Name",
+      "value": null,
+      "type": "string",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|string|max:100",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "MAIL_FROM_NAME",
+      "sort_order": 6,
+      "created_by_id": 1,
+      "description": "The display name shown in the From field of outbound emails."
+    },
+    {
+      "id": 12,
+      "key": "default_disk",
+      "group": "storage",
+      "label": "Default Storage Disk",
+      "value": null,
+      "type": "select",
+      "options": [
+        {
+          "label": "Local",
+          "value": "local"
+        },
+        {
+          "label": "Public",
+          "value": "public"
+        },
+        {
+          "label": "S3",
+          "value": "s3"
+        }
+      ],
+      "default_value": "public",
+      "validation_rules": "nullable|string|max:50",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 1,
+      "created_by_id": 1,
+      "description": "The default filesystem disk used for file uploads and storage."
+    },
+    {
+      "id": 13,
+      "key": "max_upload_size_mb",
+      "group": "storage",
+      "label": "Max Upload Size (MB)",
+      "value": "500",
+      "type": "integer",
+      "options": null,
+      "default_value": "500",
+      "validation_rules": "nullable|integer|min:1|max:500",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 2,
+      "created_by_id": 1,
+      "description": "The largest file an upload may be, in megabytes (at most 500)."
+    },
+    {
+      "id": 14,
+      "key": "allowed_file_types",
+      "group": "storage",
+      "label": "Allowed File Types",
+      "value": "jpg,jpeg,png,gif,svg,webp,bmp,ico,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,csv,zip,rar,7z,tar,gz,apk,mp3,wav,ogg,mp4,webm,mov,avi",
+      "type": "string",
+      "options": null,
+      "default_value": "jpg,jpeg,png,gif,svg,webp,bmp,ico,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,rtf,csv,zip,rar,7z,tar,gz,apk,mp3,wav,ogg,mp4,webm,mov,avi",
+      "validation_rules": "nullable|string|max:500",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "The file types an upload may have, separated by commas. Only types the app itself accepts can be added."
+    },
+    {
+      "id": 15,
+      "key": "session_lifetime",
+      "group": "security",
+      "label": "Session Lifetime (minutes)",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "120",
+      "validation_rules": "nullable|integer|min:5|max:43200",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": true,
+      "env_key": "SESSION_LIFETIME",
+      "sort_order": 1,
+      "created_by_id": 1,
+      "description": "How long (in minutes) a user session remains active without interaction."
+    },
+    {
+      "id": 16,
+      "key": "max_login_attempts",
+      "group": "security",
+      "label": "Max Login Attempts",
+      "value": "5",
+      "type": "integer",
+      "options": null,
+      "default_value": "5",
+      "validation_rules": "nullable|integer|min:1|max:20",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 2,
+      "created_by_id": 1,
+      "description": "Maximum number of failed login attempts before the account is temporarily locked."
+    },
+    {
+      "id": 17,
+      "key": "lockout_duration",
+      "group": "security",
+      "label": "Lockout Duration (minutes)",
+      "value": "15",
+      "type": "integer",
+      "options": null,
+      "default_value": "15",
+      "validation_rules": "nullable|integer|min:1|max:1440",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "How long (in minutes) an account remains locked after exceeding max login attempts."
+    },
+    {
+      "id": 18,
+      "key": "password_min_length",
+      "group": "security",
+      "label": "Minimum Password Length",
+      "value": "8",
+      "type": "integer",
+      "options": null,
+      "default_value": "8",
+      "validation_rules": "nullable|integer|min:6|max:32",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 4,
+      "created_by_id": 1,
+      "description": "The minimum number of characters required for user passwords."
+    },
+    {
+      "id": 19,
+      "key": "logo_url",
+      "group": "branding",
+      "label": "Logo URL",
+      "value": null,
+      "type": "url",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|url|max:500",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 1,
+      "created_by_id": 1,
+      "description": "URL to the application logo image, displayed in the header and login page."
+    },
+    {
+      "id": 20,
+      "key": "favicon_url",
+      "group": "branding",
+      "label": "Favicon URL",
+      "value": null,
+      "type": "url",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|url|max:500",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 2,
+      "created_by_id": 1,
+      "description": "URL to the favicon image shown in browser tabs."
+    },
+    {
+      "id": 21,
+      "key": "primary_color",
+      "group": "branding",
+      "label": "Primary Color",
+      "value": "#3b82f6",
+      "type": "color",
+      "options": null,
+      "default_value": "#3b82f6",
+      "validation_rules": "nullable|string|regex:/^#[0-9A-Fa-f]{6}$/",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 3,
+      "created_by_id": 1,
+      "description": "The primary brand color used across the application UI (hex format, e.g. #3b82f6)."
+    },
+    {
+      "id": 22,
+      "key": "footer_text",
+      "group": "branding",
+      "label": "Footer Text",
+      "value": null,
+      "type": "string",
+      "options": null,
+      "default_value": null,
+      "validation_rules": "nullable|string|max:200",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 4,
+      "created_by_id": 1,
+      "description": "Text displayed in the application footer (e.g., copyright notice)."
+    },
+    {
+      "id": 23,
+      "key": "phone_downloads_enabled",
+      "group": "general",
+      "label": "Phone App Downloads Enabled",
+      "value": "true",
+      "type": "boolean",
+      "options": null,
+      "default_value": "true",
+      "validation_rules": "nullable|string",
+      "is_public": true,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 6,
+      "created_by_id": 1,
+      "description": "Global toggle to enable or disable all phone release downloads. When disabled, public download links will return an error."
+    },
+    {
+      "id": 24,
+      "key": "require_2fa",
+      "group": "security",
+      "label": "Require two-step verification",
+      "value": null,
+      "type": "boolean",
+      "default_value": "false",
+      "sort_order": 4,
+      "description": "Whether every user of an organization who signs in with a password must set up an authenticator app before working in it. Off for a new organization; signing in with Google counts as two-step.",
+      "options": null,
+      "validation_rules": "nullable|boolean",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "created_by_id": 1
+    },
+    {
+      "id": 25,
+      "key": "branding",
+      "group": "branding",
+      "label": "Organization branding",
+      "value": null,
+      "type": "json",
+      "default_value": "{\"accent\":\"teal\",\"logo_media_uuid\":null,\"email_footer_html\":\"\"}",
+      "sort_order": 5,
+      "description": "The organization's look: accent (a preset key or any #rrggbb, with its derived tokens), logo media uuid and invitation email footer (HTML).",
+      "options": null,
+      "validation_rules": "nullable|json",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "created_by_id": 1
+    },
+    {
+      "group": "security",
+      "options": null,
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "created_by_id": 1,
+      "id": 28,
+      "key": "quiet_hours",
+      "label": "Quiet hours",
+      "value": null,
+      "type": "json",
+      "default_value": "{\"on\":true,\"from\":\"20:00\",\"to\":\"07:00\"}",
+      "sort_order": 6,
+      "description": "SMS and push raised inside the window are held until it ends.",
+      "validation_rules": "nullable|json"
+    },
+    {
+      "group": "general",
+      "options": null,
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "created_by_id": 1,
+      "id": 29,
+      "key": "summary_view_defaults",
+      "label": "Result chart defaults",
+      "value": null,
+      "type": "json",
+      "default_value": "{}",
+      "sort_order": 7,
+      "description": "The organization's default chart view per question type; empty means the built-in defaults.",
+      "validation_rules": "nullable|json"
+    },
+    {
+      "id": 30,
+      "key": "app_lock_minutes",
+      "group": "security",
+      "label": "Lock the phone app after",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "0",
+      "validation_rules": "nullable|integer|in:0,1,5,15",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 5,
+      "created_by_id": 1,
+      "description": "Minutes away after which the phone app asks for a fingerprint or PIN again; 0 is off. The app also locks when it was closed."
+    },
+    {
+      "id": 31,
+      "key": "report_all_rows_limit",
+      "group": "general",
+      "label": "Rows a report shows at once",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "5000",
+      "validation_rules": "nullable|integer|min:100|max:100000",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 8,
+      "created_by_id": 1,
+      "description": "A report's All rows switch shows every matching row up to this many; above it the report offers an export instead."
+    },
+    {
+      "id": 32,
+      "key": "report_files_keep_days",
+      "group": "general",
+      "label": "Days an export is kept",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "7",
+      "validation_rules": "nullable|integer|min:1|max:365",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 9,
+      "created_by_id": 1,
+      "description": "An export's or report run's file is its requester's own and is deleted this many days after it was made; the run stays and can be run again."
+    },
+    {
+      "id": 33,
+      "key": "import_rows_limit",
+      "group": "general",
+      "label": "Rows an import takes",
+      "value": null,
+      "type": "integer",
+      "options": null,
+      "default_value": "10000",
+      "validation_rules": "nullable|integer|min:1|max:100000",
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "sort_order": 10,
+      "created_by_id": 1,
+      "description": "The most rows one imported file may hold; a bigger file is refused when it is chosen, with its count."
+    },
+    {
+      "group": "security",
+      "options": null,
+      "is_public": false,
+      "is_readonly": false,
+      "is_env_backed": false,
+      "env_key": null,
+      "created_by_id": 1,
+      "id": 34,
+      "key": "notifications_off",
+      "label": "Notifications switched off",
+      "value": null,
+      "type": "json",
+      "default_value": "[]",
+      "sort_order": 8,
+      "description": "The notifications this organization does not send; sign-in and account messages are always on.",
+      "validation_rules": "nullable|json"
+    }
+  ]
+}

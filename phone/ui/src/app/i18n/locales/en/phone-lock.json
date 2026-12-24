@@ -1,0 +1,27 @@
+{
+  "lock": {
+    "title": "{product} is locked",
+    "sub": "{org} locks the app after {n} minute away. | {org} locks the app after {n} minutes away.",
+    "newTitle": "Choose a PIN",
+    "newText": "{product} locks after {n} minute away. Choose four digits to open it with. | {product} locks after {n} minutes away. Choose four digits to open it with.",
+    "confirmTitle": "Type it again",
+    "currentTitle": "Your current PIN",
+    "stepText": "Four digits.",
+    "mismatch": "The two PINs were not the same. Choose again.",
+    "wrong": "Wrong PIN. {n} try left. | Wrong PIN. {n} tries left.",
+    "fingerprint": "Use fingerprint",
+    "usePin": "Use PIN",
+    "bioTitle": "Unlock {product}",
+    "signOutTitle": "Sign out of this phone?",
+    "signOutText": "The phone forgets you and anything not yet sent. You will have to sign in again.",
+    "signedOutWrong": "Signed out after five wrong PINs",
+    "saved": "PIN saved",
+    "dots": "{n} of {of} digits",
+    "back": "Delete a digit",
+    "row": "App lock",
+    "rowOn": "Set by {org}: after {n} minute away, fingerprint then PIN | Set by {org}: after {n} minutes away, fingerprint then PIN",
+    "rowOff": "Off. The owner can turn it on in Settings.",
+    "change": "Change PIN",
+    "now": "Lock now"
+  }
+}

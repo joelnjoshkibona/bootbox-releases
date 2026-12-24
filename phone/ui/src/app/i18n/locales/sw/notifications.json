@@ -1,0 +1,25 @@
+{
+  "title": "Arifa",
+  "markAll": "Weka zote zimesomwa",
+  "marked": "{n} zimewekwa zimesomwa",
+  "nothingUnread": "Hakuna isiyosomwa",
+  "bell": {
+    "all": "Ona arifa zote"
+  },
+  "failed": "Imeshindwa. Jaribu tena.",
+  "today": "Leo",
+  "yesterday": "Jana",
+  "channels": {
+    "in_app": "Ndani ya programu",
+    "push": "Push",
+    "sms": "SMS",
+    "email": "Barua pepe"
+  },
+  "settings": "Arifa na vikumbusho",
+  "subtitle": "Ulichoambiwa na mfumo.",
+  "unread": "Haijasomwa",
+  "empty": {
+    "title": "Hakuna kitu hapa",
+    "hint": "Taarifa mpya zinaonekana hapa na kwenye kengele."
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "title": "Kumbukumbu",
+  "subtitle": "Makosa, maombi na shughuli katika jukwaa zima. Maombi, kuingia na makosa huhamia Hifadhi baada ya siku 90, pamoja na historia ya Foleni na ya Kazi Zilizopangwa.",
+  "loadFailed": "Imeshindwa kupakia kumbukumbu. Angalia muunganisho wako kisha ujaribu tena.",
+  "retry": "Jaribu tena",
+  "noUser": "Hakuna mtumiaji",
+  "noOrganization": "Hakuna @.lower:{'terms.organization'}",
+  "tabs": {
+    "errors": "Makosa",
+    "requests": "Maombi",
+    "activity": "Shughuli",
+    "live": "Moja kwa moja",
+    "archives": "Hifadhi"
+  },
+  "search": {
+    "placeholder": "Tafuta kumbukumbu",
+    "label": "Tafuta kumbukumbu",
+    "noun": "rekodi za kumbukumbu",
+    "nounOne": "rekodi ya kumbukumbu"
+  },
+  "when": {
+    "justNow": "Sasa hivi",
+    "minutes": "Dakika {n} zilizopita",
+    "hours": "Saa {n} zilizopita",
+    "yesterday": "Jana",
+    "days": "Siku {n} zilizopita",
+    "lastWeek": "Wiki iliyopita",
+    "weeks": "Wiki {n} zilizopita"
+  },
+  "sorts": {
+    "created_at": "Muda",
+    "module": "Moduli",
+    "action": "Kitendo",
+    "message": "Ujumbe",
+    "request_id": "Kitambulisho cha ombi",
+    "method": "Njia",
+    "response_status": "Hali",
+    "url": "URL",
+    "duration": "Muda uliochukua",
+    "ip_address": "Anwani ya IP",
+    "user_id": "Mtumiaji",
+    "organization_id": "@:{'terms.organization'}",
+    "month": "Mwezi",
+    "log": "Aina",
+    "rows": "Maingizo",
+    "bytes": "Ukubwa"
+  },
+  "columns": {
+    "time": "Muda",
+    "moduleAction": "Moduli · kitendo",
+    "message": "Ujumbe",
+    "requestId": "Ombi",
+    "method": "Njia",
+    "status": "Hali",
+    "url": "URL",
+    "duration": "Muda uliochukua",
+    "user": "Mtumiaji",
+    "organization": "@:{'terms.organization'}",
+    "summary": "Kilichotokea",
+    "module": "Moduli",
+    "month": "Mwezi",
+    "log": "Aina",
+    "entries": "Maingizo",
+    "size": "Ukubwa"
+  },
+  "errors": {
+    "noun": "makosa",
+    "empty": {
+      "title": "Hakuna makosa yaliyorekodiwa",
+      "hint": "Makosa yatakayorekodiwa na jukwaa yataonekana hapa.",
+      "filtered": "Hakuna makosa yanayolingana na vichujio hivi."
+    }
+  },
+  "requests": {
+    "noun": "maombi",
+    "empty": {
+      "title": "Hakuna maombi yaliyorekodiwa",
+      "hint": "Maombi ya API yataonekana hapa yanapofanywa.",
+      "filtered": "Hakuna maombi yanayolingana na vichujio hivi."
+    }
+  },
+  "activity": {
+    "noun": "rekodi za shughuli",
+    "empty": {
+      "title": "Hakuna shughuli iliyorekodiwa",
+      "hint": "Kinachofanywa na watu katika @.lower:{'terms.organization'} lolote kitaonekana hapa.",
+      "filtered": "Hakuna shughuli inayolingana na vichujio hivi."
+    }
+  },
+  "archives": {
+    "noun": "kumbukumbu",
+    "entries": "ingizo | maingizo",
+    "log": {
+      "requests": "Maombi",
+      "sign_ins": "Kuingia",
+      "errors": "Makosa",
+      "app": "Mistari ya kiufundi",
+      "jobs": "Kazi za usuli",
+      "scheduled": "Kazi zilizopangwa"
+    },
+    "restored": "Imerejeshwa kwa sasa",
+    "download": "Pakua {name}",
+    "downloaded": "Faili limehifadhiwa",
+    "downloadFailed": "Imeshindwa kupakua faili",
+    "empty": {
+      "title": "Hakuna kumbukumbu bado",
+      "hint": "Maombi, kuingia na makosa huhamia hapa, faili moja kwa kila mwezi, mwezi mzima ukishapita siku 90.",
+      "filtered": "Hakuna kumbukumbu zinazolingana na vichujio hivi."
+    }
+  },
+  "job": {
+    "PENDING": "Inasubiri",
+    "RUNNING": "Inaendelea",
+    "COMPLETED": "Imekamilika",
+    "FAILED": "Imeshindwa"
+  },
+  "details": {
+    "label": {
+      "error": "Kumbukumbu ya kosa",
+      "request": "Kumbukumbu ya ombi",
+      "activity": "Kumbukumbu ya shughuli"
+    },
+    "tabs": {
+      "overview": "Muhtasari",
+      "timeline": "Mfuatano wa matukio"
+    },
+    "loading": "Inapakia rekodi ya kumbukumbu",
+    "all": "Rudi kwenye Kumbukumbu",
+    "notFound": "Rekodi hii ya kumbukumbu haikupatikana",
+    "notFoundHelp": "Huenda imefutwa, au kiungo si sahihi.",
+    "forbidden": "Huwezi kufungua rekodi hii ya kumbukumbu",
+    "forbiddenHelp": "Ni akaunti ya msanidi wa jukwaa pekee inayoweza kusoma kumbukumbu.",
+    "failed": "Imeshindwa kupakia rekodi hii ya kumbukumbu",
+    "openRequest": "Fungua ombi",
+    "findRequest": "Tafuta ombi",
+    "moduleAction": "Moduli · kitendo",
+    "time": "Muda",
+    "environment": "Mazingira",
+    "requestId": "Kitambulisho cha ombi",
+    "message": "Ujumbe",
+    "exception": "Hitilafu",
+    "exceptionClass": "Darasa",
+    "location": "Faili na mstari",
+    "request": "Ombi",
+    "url": "URL",
+    "ip": "Anwani ya IP",
+    "user": "Mtumiaji",
+    "userId": "Mtumiaji #{id}",
+    "userAgent": "Kivinjari (user agent)",
+    "stackTrace": "Ufuatiliaji wa hitilafu (stack trace)",
+    "noTrace": "Hakuna ufuatiliaji wa hitilafu uliorekodiwa.",
+    "phoneApp": "Programu ya simu",
+    "appVersion": "Toleo la programu",
+    "versionBuild": "{version} (toleo {build})",
+    "phone": "Simu",
+    "page": "Ukurasa",
+    "happened": "Ilitokea",
+    "times": "mara moja | mara {n}",
+    "phoneLog": "Kumbukumbu za programu, mistari ya mwisho",
+    "previous": "Hitilafu za awali",
+    "headers": "Vichwa (headers)",
+    "query": "Vigezo vya URL (query)",
+    "body": "Mwili (body)",
+    "payload": "Data iliyotumwa (payload)",
+    "responseBody": "Mwili wa jibu",
+    "noneCaptured": "Hakuna kilichonaswa.",
+    "status": "Hali",
+    "duration": "Muda uliochukua",
+    "route": "Njia (route)",
+    "queuedJobs": "Kazi za foleni",
+    "noJobs": "Ombi hili halikuanzisha kazi yoyote ya foleni.",
+    "unknownJob": "Kazi isiyojulikana",
+    "openJob": "Fungua utekelezaji wa {name}",
+    "organization": "@:{'terms.organization'}",
+    "changes": "Kilichobadilika",
+    "field": "Sehemu",
+    "old": "Kabla",
+    "new": "Baada",
+    "oldData": "Data ya kabla",
+    "newData": "Data ya baada",
+    "noData": "Hakuna data iliyohifadhiwa."
+  },
+  "timeline": {
+    "loading": "Inapakia mfuatano wa matukio",
+    "loadFailed": "Imeshindwa kupakia mfuatano wa matukio.",
+    "noRequestId": "Ombi hili halina kitambulisho cha ombi, kwa hiyo halina mfuatano wa matukio.",
+    "empty": "Hakuna kilichorekodiwa chini ya kitambulisho hiki cha ombi.",
+    "summary": "Muhtasari wa mfuatano wa matukio",
+    "counts": {
+      "total_events": "tukio | matukio",
+      "activity_count": "rekodi ya shughuli | rekodi za shughuli",
+      "error_count": "kosa | makosa",
+      "queue_count": "kazi ya foleni | kazi za foleni"
+    },
+    "type": {
+      "request_in": "Ombi limefika",
+      "activity": "Shughuli",
+      "error": "Kosa",
+      "queue": "Kazi ya foleni",
+      "response_out": "Jibu limetumwa"
+    },
+    "responseOut": "Jibu limetumwa",
+    "error": "Kosa",
+    "activity": "Shughuli",
+    "attempts": "jaribio {n} | majaribio {n}",
+    "openEntry": "Fungua",
+    "open": "Fungua {what}",
+    "data": "Data",
+    "dataOf": "Data ya {what}"
+  }
+}

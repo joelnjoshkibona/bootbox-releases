@@ -1,0 +1,15 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use {{Namespace}}\{{Name}}Model;
+use App\Platform\Services\BaseActivityListService;
+
+/** The record's History tab: who changed what, newest first. */
+class {{Name}}ActivityListService extends BaseActivityListService
+{
+    protected function getModelClass(): string
+    {
+        return {{Name}}Model::class;
+    }
+}

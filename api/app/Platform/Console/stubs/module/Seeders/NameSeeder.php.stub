@@ -1,0 +1,17 @@
+<?php
+
+namespace {{Namespace}}\Seeders;
+
+use App\Platform\Support\Helpers;
+use Illuminate\Database\Seeder;
+
+/** The module's permissions ({{Name}}.list, .view, .create, .edit, .delete, .bulkAction). Add extra actions here. */
+class {{Name}}Seeder extends Seeder
+{
+    public function run(): void
+    {
+        Helpers::saveModuleCRUDPermissions('{{Name}}');
+        // @generated:permissions begin
+        // @generated:permissions end
+    }
+}

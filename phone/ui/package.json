@@ -1,0 +1,46 @@
+{
+  "name": "bootbox-phone",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "The Bootbox phone app's interface: its own router, shell, components and modules, and its own API client; it shares no code with the web app. Self-contained: its own dependencies, at the web app's versions, so the phone app also stands alone at a repository's root.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:shell": "playwright test -c tests/e2e/playwright.phone.config.ts",
+    "test:emulator": "playwright test -c tests/e2e/playwright.emulator.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/geist": "5.2.8",
+    "@fontsource/geist-mono": "5.2.8",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "leaflet": "1.9.4",
+    "lucide-vue-next": "0.453.0",
+    "pinia": "3.0.4",
+    "reka-ui": "2.5.1",
+    "vue": "3.5.43",
+    "vue-i18n": "11.5.2",
+    "vue-router": "4.5.1",
+    "vue-sonner": "2.0.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/leaflet": "1.9.20",
+    "@types/node": "22.15.30",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.4.6",
+    "autoprefixer": "10.4.21",
+    "jsdom": "26.1.0",
+    "postcss": "8.5.35",
+    "source-map-js": "1.2.4",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.8.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.2"
+  }
+}

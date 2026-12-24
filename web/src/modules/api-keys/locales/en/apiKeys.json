@@ -1,0 +1,41 @@
+{
+  "title": "API keys",
+  "subtitle": "Keys let another program call this app as you, with only the permissions you give them.",
+  "new": "New key",
+  "empty": "No API keys yet",
+  "emptyHelp": "Make one for a script or another system that needs to call this app.",
+  "failed": "Could not load the keys. Try again.",
+  "noScopes": "No routes of this app are open to API keys yet.",
+  "columns": {
+    "prefix": "Starts with",
+    "scopes": "Can",
+    "lastUsed": "Last used",
+    "expires": "Expires",
+    "never": "Never",
+    "user": "User",
+    "noScope": "Only say who it is"
+  },
+  "status": {
+    "active": "Active",
+    "expired": "Expired"
+  },
+  "revoke": "Revoke",
+  "revoked": "Revoked",
+  "revokeFailed": "Could not revoke the key.",
+  "form": {
+    "title": "New API key",
+    "name": "Name",
+    "nameHint": "What will use it, e.g. Nightly sync.",
+    "scopes": "What it can do",
+    "scopesHint": "Only permissions you hold, on the routes open to keys.",
+    "rate": "Requests a minute",
+    "expires": "Expires",
+    "expiresHint": "Optional. Without a date it lasts until it is revoked.",
+    "make": "Make key",
+    "failed": "Could not make the key. Try again.",
+    "shownOnce": "Copy the key now: it will not be shown again.",
+    "key": "Your new key",
+    "done": "I have copied it"
+  },
+  "all": "Every key in this @.lower:{'terms.organization'}"
+}

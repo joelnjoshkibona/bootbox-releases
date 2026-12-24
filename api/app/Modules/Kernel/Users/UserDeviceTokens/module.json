@@ -1,0 +1,7 @@
+{
+  "key": "UserDeviceTokens",
+  "tier": "Kernel",
+  "group": "Users",
+  "enabled": true,
+  "description": "Registers a user's phone or browser for push messages and turns dead tokens off"
+}

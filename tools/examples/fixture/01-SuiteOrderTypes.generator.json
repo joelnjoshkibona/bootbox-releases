@@ -1,0 +1,37 @@
+{
+  "module_name": "SuiteOrderTypes",
+  "module_group_name": "Suite",
+  "scope": "global",
+  "label": "Order type",
+  "label_column": "name",
+  "icon": "Shapes",
+  "description": "Capability fixture: order types",
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "length": 120,
+      "unique": true
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "length": 12,
+      "unique": true
+    },
+    {
+      "name": "is_active",
+      "type": "boolean",
+      "label": "Active",
+      "label_sw": "Inatumika"
+    }
+  ],
+  "actions": {
+    "retire": {
+      "label": "Retire",
+      "icon": "Archive",
+      "bulk": true
+    }
+  },
+  "phone": true
+}

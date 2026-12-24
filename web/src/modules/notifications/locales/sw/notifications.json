@@ -1,0 +1,81 @@
+{
+  "title": "Arifa",
+  "markAll": "Weka zote zimesomwa",
+  "marked": "{n} zimewekwa zimesomwa",
+  "nothingUnread": "Hakuna isiyosomwa",
+  "bell": {
+    "all": "Ona arifa zote"
+  },
+  "failed": "Imeshindwa. Jaribu tena.",
+  "today": "Leo",
+  "yesterday": "Jana",
+  "channels": {
+    "in_app": "Ndani ya programu",
+    "push": "Push",
+    "sms": "SMS",
+    "email": "Barua pepe"
+  },
+  "settings": "Arifa na vikumbusho",
+  "subtitle": "Ulichoambiwa na mfumo.",
+  "unread": "Haijasomwa",
+  "empty": {
+    "title": "Hakuna kitu hapa",
+    "hint": "Taarifa mpya zinaonekana hapa na kwenye kengele."
+  },
+  "tabs": {
+    "inbox": "Kikasha",
+    "settings": "Mipangilio yangu",
+    "rules": "Kanuni",
+    "announcements": "Matangazo"
+  },
+  "retry": "Jaribu tena",
+  "quietHours": "SMS na push zinasubiri wakati wa saa za utulivu za shirika; ndani ya programu na barua pepe zinaenda mara moja.",
+  "quietHoursLink": "Weka saa za utulivu",
+  "rules": {
+    "intro": "Kila arifa ambayo jukwaa hutuma, jinsi inavyotoka na nani mwingine anaifuata. Kuizima kunaisimamisha kwa shirika hili tu.",
+    "failed": "Kanuni hazikuweza kupakiwa.",
+    "empty": "Hakuna arifa bado.",
+    "alsoTells": "Pia inawaambia {list}",
+    "alwaysOn": "Huwa imewashwa",
+    "switch": "Tuma: {name}",
+    "on": "Kanuni imewashwa",
+    "off": "Kanuni imezimwa"
+  },
+  "announce": {
+    "title": "Tuma tangazo",
+    "body": "Kila aliyechaguliwa ataliona ndani ya programu, na kwa njia utakazochagua (saa za utulivu zinahusika).",
+    "intro": "Ujumbe mmoja kwa wote au kwa majukumu uliyochagua.",
+    "titleLabel": "Kichwa",
+    "titleHint": "Masasisho ya mfumo Jumamosi",
+    "message": "Ujumbe",
+    "messageHint": "Kile kila mtu anahitaji kujua",
+    "who": "Kwa nani",
+    "everyone": "Wote",
+    "byRole": "Kwa jukumu",
+    "also": "Pia kwa",
+    "inApp": "Huonekana ndani ya programu kila mara.",
+    "when": "Lini",
+    "now": "Sasa",
+    "later": "Baadaye",
+    "at": "Tuma saa",
+    "send": "Tuma",
+    "waits": "Hii inahitaji idhini. Likiidhinishwa litakuwa rasimu kwenye orodha, na utalituma kutoka hapo.",
+    "schedule": "Panga",
+    "sent": "Tangazo limetumwa",
+    "scheduled": "Tangazo limepangwa",
+    "failed": "Matangazo hayakuweza kupakiwa.",
+    "empty": "Hakuna matangazo bado",
+    "emptyHint": "Tuma moja kuwaambia wote, au baadhi ya majukumu, kwa wakati mmoja.",
+    "line": "Kwa {to} · {channels} · na {by}",
+    "someone": "mtu fulani",
+    "aRole": "jukumu",
+    "users": "mtumiaji 1 | watumiaji {n}",
+    "status": {
+      "draft": "Rasimu",
+      "scheduled": "Limepangwa",
+      "running": "Linatumwa",
+      "sent": "Limetumwa"
+    },
+    "day": "Siku"
+  }
+}

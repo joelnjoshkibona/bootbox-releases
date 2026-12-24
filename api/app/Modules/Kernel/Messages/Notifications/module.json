@@ -1,0 +1,22 @@
+{
+  "key": "Notifications",
+  "tier": "Kernel",
+  "group": "Messages",
+  "enabled": true,
+  "description": "The log of every notification sent and each user's own inbox; sends by email, SMS, push and in-app",
+  "location_bearing": false,
+  "menu": [
+    {
+      "title": "Notifications",
+      "url": "notifications",
+      "icon": "Bell",
+      "section": "system",
+      "position": 3,
+      "group_label": "Messaging"
+    }
+  ],
+  "delete": {
+    "approval": false,
+    "approval_why": "It is a copy of a message already sent, not a record of the organization's work."
+  }
+}

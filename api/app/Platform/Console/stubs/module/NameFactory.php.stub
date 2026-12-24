@@ -1,0 +1,23 @@
+<?php
+
+namespace {{Namespace}};
+
+use App\Modules\Kernel\Users\Users\UsersModel;
+{{factoryImport}}use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<{{Name}}Model> */
+class {{Name}}Factory extends Factory
+{
+    protected $model = {{Name}}Model::class;
+
+    public function definition(): array
+    {
+        return [
+            // @generated:definition begin
+            '{{labelColumn}}' => $this->faker->unique()->words(3, true),
+            'description' => $this->faker->sentence(),
+            // @generated:definition end
+{{factoryLocation}}            'created_by_id' => UsersModel::SYSTEM,
+        ];
+    }
+}

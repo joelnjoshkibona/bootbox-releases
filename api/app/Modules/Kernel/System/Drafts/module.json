@@ -1,0 +1,14 @@
+{
+  "key": "Drafts",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Saves a half-filled create or edit form as a private draft, kept 14 days from the last save",
+  "schedule": [
+    {
+      "command": "drafts:prune",
+      "frequency": "daily",
+      "note": "Drafts past their 14-day sliding expiry are deleted."
+    }
+  ]
+}

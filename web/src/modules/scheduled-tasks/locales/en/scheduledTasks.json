@@ -1,0 +1,110 @@
+{
+  "title": "Scheduled Tasks",
+  "subtitle": "Jobs the server runs on a schedule. Runs move to Logs, Archives after 90 days.",
+  "noun": "runs",
+  "loadFailed": "We couldn't load the scheduled tasks.",
+  "retry": "Try again",
+  "search": {
+    "placeholder": "Search task runs",
+    "label": "Search task runs",
+    "noun": "runs",
+    "nounOne": "run"
+  },
+  "sorts": {
+    "started_at": "Started",
+    "duration_ms": "Duration",
+    "status": "Status",
+    "task_key": "Task",
+    "task_type": "Type"
+  },
+  "tabs": {
+    "all": "All",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed"
+  },
+  "columns": {
+    "task": "Task",
+    "type": "Type",
+    "status": "Status",
+    "started": "Started",
+    "duration": "Duration",
+    "error": "Error"
+  },
+  "type": {
+    "command": "Command",
+    "announcement": "Announcement"
+  },
+  "status": {
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed"
+  },
+  "when": {
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "yesterday": "Yesterday",
+    "days": "{n} days ago",
+    "lastWeek": "Last week",
+    "weeks": "{n} weeks ago",
+    "soon": "In a moment",
+    "inMinutes": "in {n} min",
+    "inHours": "in {n} h",
+    "inDays": "in {n} days"
+  },
+  "span": {
+    "minutes": "{n} minute | {n} minutes",
+    "hours": "{n} hour | {n} hours",
+    "days": "{n} day | {n} days"
+  },
+  "health": {
+    "region": "Scheduler health",
+    "staleTitle": "The scheduler isn't running",
+    "staleBody": "No scheduled task has started for {span}.",
+    "staleNever": "No scheduled task has ever run.",
+    "cronHelp": "The server needs a cron entry that runs php artisan schedule:run every minute.",
+    "cronLabel": "Crontab entry",
+    "ok": "Scheduler last ran {when}"
+  },
+  "upcoming": {
+    "title": "Upcoming",
+    "hint": "What the scheduler runs next, soonest first.",
+    "empty": "Nothing is scheduled.",
+    "next": "Next run",
+    "last": "Last run",
+    "neverRun": "Not run yet",
+    "recurring": "Recurring",
+    "once": "One time",
+    "organization": "@:{'terms.organization'}: {name}",
+    "createdBy": "Created by {name}"
+  },
+  "runs": {
+    "title": "Runs",
+    "hint": "Every run of a scheduled task, newest first."
+  },
+  "empty": {
+    "title": "No task runs yet",
+    "hint": "Runs show up here once the scheduler starts them.",
+    "filtered": "No runs match these filters"
+  },
+  "details": {
+    "breadcrumb": "Scheduled Tasks",
+    "title": "Task run",
+    "loading": "Loading the task run",
+    "notFound": "This task run was not found",
+    "notFoundHelp": "It may have been cleared, or the link is wrong.",
+    "failed": "We couldn't load this task run",
+    "all": "All task runs",
+    "timing": "Timing",
+    "startedAt": "Started",
+    "completedAt": "Completed",
+    "duration": "Duration",
+    "stillRunning": "Still running",
+    "output": "Output",
+    "noOutput": "No output",
+    "error": "Error",
+    "referenceId": "Reference id",
+    "recordedAt": "Recorded"
+  }
+}

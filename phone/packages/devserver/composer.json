@@ -1,0 +1,25 @@
+{
+    "name": "bootbox/devserver",
+    "description": "DEBUG BUILDS ONLY: a read-only viewer of the app's SQLite database, opened in a computer's browser at the phone's address. Listed in NativeServiceProvider only when APP_DEBUG is true; release.sh refuses a debug release and the bundle leaves it out.",
+    "type": "nativephp-plugin",
+    "license": "Apache-2.0",
+    "autoload": {
+        "psr-4": {
+            "Bootbox\\DevServer\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Bootbox\\DevServer\\DevServerServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.0"
+    }
+}

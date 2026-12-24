@@ -1,0 +1,45 @@
+/*
+ * Design tokens, ported verbatim from the prototype (docs/design/prototype/index.html <style>).
+ * change them on the prototype's Design system page first, then here.
+ * Themes: light by default; dark follows the OS unless <html data-theme="light|dark"> forces one.
+ */
+:root{
+  --background:0 0% 100%; --foreground:240 10% 3.9%; --canvas:220 14% 96%;
+  --card:0 0% 100%; --card-foreground:240 10% 3.9%; --popover:0 0% 100%; --popover-foreground:240 10% 3.9%;
+  --primary:174 72% 26%; --primary-foreground:0 0% 98%;
+  --secondary:240 4.8% 95.9%; --secondary-foreground:240 5.9% 10%;
+  --muted:240 4.8% 95.9%; --muted-foreground:240 3.8% 42%;
+  --accent:240 4.8% 95.9%; --accent-foreground:240 5.9% 10%;
+  --destructive:0 72% 48%; --destructive-foreground:0 0% 98%; --warning:32 92% 38%; --success:152 64% 28%;
+  --border:240 5.9% 90%; --input:240 5.9% 86%; --ring:174 72% 30%; --radius:0.6rem;
+  --fa-l:174 72% 26%; --fa-d:170 62% 46%; --form-accent:var(--fa-l); --form-accent-fg:0 0% 100%;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --background:240 10% 3.9%; --foreground:0 0% 96%; --canvas:240 10% 3.9%;
+  --card:240 6% 7.5%; --card-foreground:0 0% 96%; --popover:240 6% 9%; --popover-foreground:0 0% 96%;
+  --primary:170 62% 46%; --primary-foreground:240 10% 4%;
+  --secondary:240 3.7% 15.9%; --secondary-foreground:0 0% 96%;
+  --muted:240 3.7% 14%; --muted-foreground:240 5% 64.9%;
+  --accent:240 3.7% 15.9%; --accent-foreground:0 0% 96%;
+  --destructive:0 70% 58%; --destructive-foreground:0 0% 98%; --warning:38 92% 56%; --success:152 52% 52%;
+  --border:240 3.7% 16%; --input:240 3.7% 20%; --ring:170 62% 46%;
+  color-scheme:dark; }
+  :root:not([data-theme="light"]) .form-theme{ --form-accent:var(--fa-d); --form-accent-fg:240 10% 4% } }
+:root[data-theme="dark"]{
+  --background:240 10% 3.9%; --foreground:0 0% 96%; --canvas:240 10% 3.9%;
+  --card:240 6% 7.5%; --card-foreground:0 0% 96%; --popover:240 6% 9%; --popover-foreground:0 0% 96%;
+  --primary:170 62% 46%; --primary-foreground:240 10% 4%;
+  --secondary:240 3.7% 15.9%; --secondary-foreground:0 0% 96%;
+  --muted:240 3.7% 14%; --muted-foreground:240 5% 64.9%;
+  --accent:240 3.7% 15.9%; --accent-foreground:0 0% 96%;
+  --destructive:0 70% 58%; --destructive-foreground:0 0% 98%; --warning:38 92% 56%; --success:152 52% 52%;
+  --border:240 3.7% 16%; --input:240 3.7% 20%; --ring:170 62% 46%;
+  color-scheme:dark; }
+:root[data-theme="dark"] .form-theme{ --form-accent:var(--fa-d); --form-accent-fg:240 10% 4% }
+.form-theme{ --form-accent:var(--fa-l); --form-accent-fg:0 0% 100% }
+
+/* chart palette: accent family stepped for charts, validated in both modes; max 5 series then "Other" */
+:root{ --c1:#14937f; --c2:#d06d0a; --c3:#2f6fe0; --c4:#d6456a; --c5:#7c5ad8; --c-other:#94a3b8 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --c1:#1f9e89; --c2:#c97514; --c3:#4c82e8; --c4:#dc5577; --c5:#8f73e3; --c-other:#64748b } }
+:root[data-theme="dark"]{ --c1:#1f9e89; --c2:#c97514; --c3:#4c82e8; --c4:#dc5577; --c5:#8f73e3; --c-other:#64748b }
+

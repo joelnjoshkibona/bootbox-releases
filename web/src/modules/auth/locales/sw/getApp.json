@@ -1,0 +1,13 @@
+{
+  "title": "{product} kwa Android",
+  "subtitle": "Pata {product} kwenye simu yako na uendelee ulipoishia. Android 8 au mpya zaidi.",
+  "icon": "Aikoni ya programu ya {product}",
+  "download": "Pakua programu",
+  "version": "Toleo {version} · {size}",
+  "notYet": "Programu bado haipatikani kupakuliwa. Muulize mmiliki wa @.lower:{'terms.organization'} lako, au jaribu tena baadaye.",
+  "loading": "Inapakia toleo jipya",
+  "step1": "Fungua faili likimaliza kupakuliwa.",
+  "step2": "Simu ikiuliza, ruhusu kusakinisha programu kutoka kwenye kivinjari hiki.",
+  "step3": "Fungua {product} na uingie kama unavyofanya hapa.",
+  "back": "Rudi kuingia"
+}

@@ -1,0 +1,128 @@
+{
+  "usersAndApprovals": {
+    "roleSays": {
+      "owner": "Mmiliki anaweza kufanya kila kitu.",
+      "admin": "Husimamia watumiaji, @.lower:{'terms.locations'} na mipangilio.",
+      "editor": "Hufanya kazi za kila siku.",
+      "viewer": "Huangalia, lakini habadilishi chochote."
+    },
+    "user": {
+      "notFound": "Mtumiaji hakupatikana",
+      "call": "Piga simu",
+      "email": "Barua pepe",
+      "active": "Hai",
+      "notJoined": "Bado hajajiunga",
+      "notJoinedText": "Mwaliko ulitumwa kwa {contact}. Atajiunga akishaweka nenosiri.",
+      "resend": "Tuma mwaliko tena",
+      "resent": "Mwaliko umetumwa tena",
+      "resentBody": "Kiungo kipya kimetumwa kwa {contact}.",
+      "resendFailed": "Imeshindwa kutuma mwaliko. Jaribu tena.",
+      "emailK": "Barua pepe",
+      "phoneK": "Simu",
+      "usernameK": "Jina la mtumiaji",
+      "notSet": "Haijawekwa",
+      "notYet": "Bado",
+      "noLocations": "Hakuna @.lower:{'terms.locations'} bado.",
+      "primary": "Kuu",
+      "activity": "Shughuli za karibuni",
+      "noActivity": "Hakuna bado.",
+      "neverSignedIn": "Bado hajaingia"
+    },
+    "activity": {
+      "create": "Imeundwa",
+      "update": "Imebadilishwa",
+      "delete": "Imefutwa",
+      "restore": "Imerejeshwa",
+      "changed": "Imebadilishwa: {fields}"
+    },
+    "remove": {
+      "button": "Ondoa kwenye @.lower:{'terms.organization'}",
+      "request": "Omba kuondoa",
+      "waiting": "Inasubiri idhini",
+      "title": "Ondoa {name} kwenye {org}?",
+      "text": "{name} hataweza tena kuingia {org}, na @.lower:{'terms.locations'} na majukumu yake hapa yataondoka. Alichofanya kinabaki kwenye historia, kwa jina lake.",
+      "action": "Ondoa",
+      "keep": "Acha",
+      "done": "{name} ameondolewa",
+      "doneBody": "Akaunti yake inabaki. Anaweza kualikwa tena.",
+      "failed": "Imeshindwa kumwondoa. Jaribu tena.",
+      "waits": "Kumwondoa {name} kunasubiri idhini ({no}).",
+      "owner": "Mmiliki hawezi kuondolewa.",
+      "self": "Huyu ni wewe."
+    },
+    "resetLink": {
+      "button": "Tuma kiungo cha kuweka upya",
+      "again": "Tuma kiungo tena",
+      "request": "Omba kutuma kiungo cha kuweka upya",
+      "waiting": "Inasubiri idhini",
+      "title": "Mtumie {name} kiungo cha kuweka nenosiri jipya?",
+      "text": "{name} anaondolewa kwenye kila simu na kivinjari, na hawezi kuingia hadi nenosiri jipya liwekwe kutoka kwenye barua pepe iliyotumwa kwa {email}. Kiungo kinafanya kazi mara moja, kwa siku 7.",
+      "before": "Kiungo kilichotumwa awali kinaacha kufanya kazi.",
+      "action": "Tuma kiungo",
+      "done": "Kiungo kimetumwa",
+      "doneBody": "{name} anaweza kuweka nenosiri jipya kutoka kwenye barua pepe.",
+      "failed": "Imeshindwa kutuma kiungo. Jaribu tena.",
+      "status": "Anasubiri nenosiri jipya",
+      "sent": "Kiungo kilikwenda kwa {email} tarehe {when}; kinafanya kazi mara moja, hadi {until}. Hadi hapo {name} hawezi kuingia.",
+      "waits": "Kumtumia {name} kiungo cha kuweka upya kunasubiri idhini ({no})."
+    },
+    "delegations": {
+      "title": "Uwakilishi",
+      "intro": "Ukiwa mbali, mwenzako anaidhinisha kwa niaba yako. Anajibu kwanza, na kila uamuzi unaonyesha majina yote mawili.",
+      "loadFailed": "Imeshindwa kupakia uwakilishi.",
+      "ofYou": "Umeombwa",
+      "yours": "Wako",
+      "none": "Hakuna anayeidhinisha kwa niaba yako bado.",
+      "forYou": "Anaidhinisha kwa niaba yako, {from} hadi {to}",
+      "youFor": "Unaidhinisha kwa niaba yake, {from} hadi {to}",
+      "pill": "Uwakilishi",
+      "asksYou": "{name} anakuomba uidhinishe kwa niaba yake",
+      "fromTo": "{from} hadi {to}",
+      "ownName": "Unaidhinisha kwa jina lako, ukionyeshwa kuwa unamwakilisha.",
+      "accept": "Kubali",
+      "accepted": "Umekubali: unaidhinisha kwa niaba ya {name} kuanzia {day}",
+      "declined": "Umekataa: {name} ataarifiwa",
+      "end": "Maliza",
+      "endTitle": "Maliza uwakilishi huu?",
+      "endMine": "{name} ataacha kuidhinisha kwa niaba yako sasa.",
+      "endTheirs": "Utaacha kuidhinisha kwa niaba ya {name} sasa.",
+      "endIt": "Maliza",
+      "ended": "Uwakilishi umemalizika",
+      "failed": "Imeshindwa. Jaribu tena.",
+      "state": {
+        "asked": "Umeombwa",
+        "accepted": "Umekubaliwa",
+        "declined": "Umekataliwa",
+        "ended": "Umemalizika"
+      }
+    },
+    "ask": {
+      "title": "Muombe mwenzako",
+      "sub": "Anaidhinisha kwa niaba yako, kwa jina lake",
+      "who": "Nani",
+      "from": "Kuanzia",
+      "until": "Hadi",
+      "note": "Maelezo",
+      "notePh": "Likizo ya mwaka",
+      "ask": "Omba",
+      "askName": "Muombe {name}",
+      "errTo": "Chagua atakayeidhinisha kwa niaba yako.",
+      "errEnds": "Chagua tarehe ya mwisho.",
+      "errOrder": "Inaisha kabla ya kuanza.",
+      "sent": "Umeomba: {name} atajibu kwenye Yanayokusubiri"
+    },
+    "requests": {
+      "step": "hatua {n} kati ya {of}",
+      "askedBy": "Imeombwa na {name}",
+      "stepState": {
+        "current": "Inasubiri sasa",
+        "waiting": "Bado",
+        "canceled": "Imeghairiwa"
+      }
+    },
+    "profile": {
+      "approvals": "Idhini",
+      "delegationsSub": "Mtu anaidhinisha kwa niaba yako ukiwa mbali"
+    }
+  }
+}

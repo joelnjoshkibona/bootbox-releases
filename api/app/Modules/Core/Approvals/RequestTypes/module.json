@@ -1,0 +1,18 @@
+{
+  "key": "RequestTypes",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "refers_to": { "Statuses": { "request_types": "status_id" } },
+  "description": "Approval workflows: one per gated action, with its scope and notification settings",
+  "menu": [
+    {
+      "title": "Approval workflows",
+      "url": "approval-workflows",
+      "icon": "Workflow",
+      "section": "configuration",
+      "position": 2
+    }
+  ],
+  "switch": "approvals"
+}

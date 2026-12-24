@@ -1,0 +1,41 @@
+{
+  "title": "Funguo za API",
+  "subtitle": "Funguo huruhusu programu nyingine kuita programu hii kama wewe, kwa ruhusa unazozipa tu.",
+  "new": "Ufunguo mpya",
+  "empty": "Bado hakuna funguo za API",
+  "emptyHelp": "Tengeneza mmoja kwa hati au mfumo mwingine unaohitaji kuita programu hii.",
+  "failed": "Imeshindikana kupakia funguo. Jaribu tena.",
+  "noScopes": "Bado hakuna njia za programu hii zilizo wazi kwa funguo za API.",
+  "columns": {
+    "prefix": "Inaanza na",
+    "scopes": "Inaweza",
+    "lastUsed": "Ilitumika mwisho",
+    "expires": "Inaisha",
+    "never": "Kamwe",
+    "user": "Mtu",
+    "noScope": "Kusema ni nani tu"
+  },
+  "status": {
+    "active": "Hai",
+    "expired": "Imeisha"
+  },
+  "revoke": "Batilisha",
+  "revoked": "Imebatilishwa",
+  "revokeFailed": "Imeshindikana kubatilisha ufunguo.",
+  "form": {
+    "title": "Ufunguo mpya wa API",
+    "name": "Jina",
+    "nameHint": "Kitakachoutumia, mf. Usawazishaji wa usiku.",
+    "scopes": "Unachoweza kufanya",
+    "scopesHint": "Ruhusa ulizo nazo tu, kwenye njia zilizo wazi kwa funguo.",
+    "rate": "Maombi kwa dakika",
+    "expires": "Unaisha",
+    "expiresHint": "Si lazima. Bila tarehe unadumu hadi ubatilishwe.",
+    "make": "Tengeneza ufunguo",
+    "failed": "Imeshindikana kutengeneza ufunguo. Jaribu tena.",
+    "shownOnce": "Nakili ufunguo sasa: hautaonyeshwa tena.",
+    "key": "Ufunguo wako mpya",
+    "done": "Nimeunakili"
+  },
+  "all": "Funguo zote za @.lower:{'terms.organization'} hili"
+}

@@ -1,0 +1,23 @@
+{
+  "module_name": "SuiteWarehouses",
+  "module_group_name": "Suite",
+  "scope": "location",
+  "label": "Warehouse",
+  "label_column": "name",
+  "icon": "Warehouse",
+  "description": "Capability fixture: warehouses",
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "length": 120
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "length": 16,
+      "unique": true
+    }
+  ],
+  "phone": true
+}

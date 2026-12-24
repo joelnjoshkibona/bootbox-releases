@@ -1,0 +1,145 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "bootbox/phone",
+    "type": "project",
+    "description": "The Bootbox phone app: NativePHP 4, its own Laravel for the phone's work, and its own interface in ui.",
+    "keywords": [
+        "bootbox",
+        "nativephp"
+    ],
+    "license": "Apache-2.0",
+    "require": {
+        "php": "^8.3",
+        "blutrixx/nativephp-alarms": "^1.2.0",
+        "blutrixx/nativephp-device-utils": "^1.11",
+        "blutrixx/nativephp-mobile-updater": "^1.3",
+        "blutrixx/push": "*@dev",
+        "blutrixx/share-file": "*@dev",
+        "bootbox/biometric": "*@dev",
+        "laravel/framework": "^13.17",
+        "nativephp/mobile": "~4.6.1",
+        "nativephp/mobile-browser": "^1.2.1",
+        "s2br/nativephp-mobile-splashscreen": "*@dev",
+        "wikimedia/composer-merge-plugin": "^2.1"
+    },
+    "require-dev": {
+        "bootbox/devserver": "*@dev",
+        "fakerphp/faker": "^1.23",
+        "laravel/pail": "^1.2.5",
+        "laravel/pao": "^1.0.6",
+        "laravel/pint": "^1.27",
+        "laravel/tinker": "^3.0",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [
+                "bootbox/devserver",
+                "bootbox/biometric"
+            ]
+        },
+        "merge-plugin": {
+            "include": ["composer.product.json"],
+            "recurse": false,
+            "replace": false,
+            "merge-dev": true,
+            "merge-extra": false,
+            "merge-scripts": false
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/joelnjoshkibona/nativephp-mobile-updater"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/joelnjoshkibona/nativephp-device-utils"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/joelnjoshkibona/nativephp-alarms"
+        },
+        {
+            "type": "path",
+            "url": "packages/share-file",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/push",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/devserver",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/biometric",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/splashscreen",
+            "options": {
+                "symlink": false
+            }
+        }
+    ]
+}

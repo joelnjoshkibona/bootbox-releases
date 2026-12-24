@@ -1,0 +1,114 @@
+# Bootbox's checks, run on this machine (never on a hosted CI service: no GitHub Actions, 2026-11-25):
+#
+#   python3 tools/ci/run.py               every job (these and each part's ci.yml), on HEAD; changes compared with origin/main
+#   python3 tools/ci/run.py api web       some jobs;  --list names them;  --base <ref> compares with another commit
+#   python3 tools/ci/run.py --changed     before merging: only the jobs whose `paths` the branch changed (no `paths`: always)
+#   composer run ci / npm run ci          in a part: that part's own jobs (api/ci.yml, web/ci.yml, phone/ci.yml)
+#
+# These are the jobs that need more than one part or Bootbox's own tools; a part's own checks are in its ci.yml.
+# Each job runs in a fresh worktree of the commit with fresh installs (as a CI machine would), its steps in order in
+# their working-directory, and stops at its first failing step. Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip,
+# bcmath), Composer, Node 22.12+, Python 3 with PyYAML. $CI_BASE is the commit the change checks compare with.
+# The ports the end-to-end tests read from these variables: the runner moves each off a port already in use on this
+# machine (another session's server), keeping its offsets free too (the phone's own API at +10, its Laravel at +20).
+ports:
+  E2E_API_PORT: {default: 8121, offsets: [0, 10, 20]}
+  E2E_WEB_PORT: {default: 4191}
+  E2E_PHONE_PORT: {default: 4192}
+jobs:
+  phone-tracker:
+    name: Phone platform tracker
+    steps:
+    - name: A phone change carries its tracker row
+      run: bash tools/check-phone-tracker.sh "$CI_BASE"
+  runner:
+    name: The runner leaves out only changes of whitespace or comments
+    paths: [tools/ci]
+    steps:
+    - name: Install the web (TypeScript, which tells a comment from code)
+      working-directory: web
+      run: npm ci
+    - run: python3 tools/ci/test/only_comments_test.py
+  release:
+    name: A release goes out only when its version, its changelog and the last release agree
+    paths: [tools/release]
+    steps:
+    - run: python3 tools/release/test/release_test.py
+  guide:
+    name: Guide and help move with the code
+    steps:
+    - name: The check's own test
+      run: bash tools/guide/test/run.sh
+    - name: A code change carries its guide, a screen change its help articles
+      run: bash tools/guide/check.sh "$CI_BASE"
+  help:
+    name: The user guide is built
+    paths: [docs/help, tools/help, api/resources/help, api/app/Modules]
+    steps:
+    - name: Install the web (the guide's pictures are drawn with its Playwright)
+      working-directory: web
+      run: npm ci
+    - run: node tools/help/build.js --check && bash tools/help/test/run.sh
+  starter:
+    name: A product made from Bootbox keeps working code (tools/new-product stops if its name lands in an identifier)
+    paths: [tools/new-product, tools/examples, kit.json, api/composer.json, web/package.json, phone/composer.json, phone/ui/package.json]
+    steps:
+    - run: |
+        # a product made from Bootbox has no tools/new-product (new_product.py leaves it out): nothing to check there
+        [ -f tools/new-product/new_product.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }
+        out="$(mktemp -d)"; trap 'rm -rf -- "$out"' EXIT   # its own folder: this machine keeps /tmp between runs
+        python3 tools/new-product/new_product.py --name "Example Tasks" --slug example-tasks --to "$out/example-tasks" --accent '#2e7d32' --app-id com.example.tasks --data-mode connected --approvals on --reports on --announcements on --phone-releases on
+        find "$out/example-tasks/api/app" "$out/example-tasks/api/tests" -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+    - name: A product made from an older Bootbox migrates to this one (new_product.py --migrate)
+      run: |
+        [ -f tools/examples/migrate.sh ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
+        bash tools/examples/migrate.sh
+    - name: Every change the example product makes is listed with its test, or as a known gap (tools/examples/scenarios.json)
+      run: |
+        [ -f tools/examples/scenarios/check.py ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
+        python3 tools/examples/scenarios/check.py
+  e2e:
+    name: End to end (web against the API)
+    paths: [api, web]
+    steps:
+    - name: Install the API
+      working-directory: api
+      run: composer install --no-interaction --prefer-dist --no-progress && cp .env.example .env && php artisan key:generate
+    - name: Install the web
+      working-directory: web
+      run: npm ci && npx playwright install chromium
+    - name: Generate a module on both sides (the generators must make working code)
+      run: |
+        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task --sync --keep-days=90)
+        (cd web && npm run make:module -- tasks --label Task)
+    - name: The generated module's API tests
+      working-directory: api
+      run: touch database/testing_main.sqlite database/testing_logs.sqlite && php artisan test --filter='TasksTest|TasksSyncTest|Conventions|DeleteRespectsDeleteCheckTest'
+    - name: The generated module type-checks, lints and keeps the conventions
+      working-directory: web
+      run: npm run typecheck && npx eslint src/modules/tasks && npx vitest run tests/unit/modules.spec.ts tests/unit/translationRules.spec.ts
+    - name: Run
+      working-directory: web
+      run: npm run test:e2e
+  phone-e2e:
+    name: Phone app end to end (against the API)
+    paths: [phone]
+    steps:
+    - name: Install (the phone interface has its own packages; its end-to-end tests start the API with the web's)
+      run: |
+        (cd web && npm ci && npx playwright install chromium)
+        (cd api && composer install --no-interaction --prefer-dist --no-progress && cp .env.example .env && php artisan key:generate)
+        (cd phone && npm run setup)
+    - name: End to end, connected (phone-sized, against the API)
+      working-directory: phone/ui
+      run: npm run test:e2e
+    - name: Generate a Tasks module on both sides (the generators stay honest in every data mode)
+      run: |
+        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task --sync --keep-days=90)
+        (cd phone && npm run make:module -- tasks --label Task && npm run typecheck)
+    - name: End to end, sync (the phone's own store and queue against the API)
+      working-directory: phone/ui
+      run: E2E_DATA_MODE=sync npm run test:e2e
+    - name: End to end, on the phone (no server; backup and restore)
+      working-directory: phone/ui
+      run: E2E_DATA_MODE=phone npm run test:e2e

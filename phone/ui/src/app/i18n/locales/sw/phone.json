@@ -1,0 +1,113 @@
+{
+  "age": {
+    "days": "siku {n}",
+    "thisWeek": "Wiki hii"
+  },
+  "common": {
+    "close": "Funga",
+    "keepIt": "Iache",
+    "refresh": "Onyesha upya",
+    "cancel": "Ghairi",
+    "save": "Hifadhi",
+    "done": "Imekwisha",
+    "retry": "Jaribu tena",
+    "loading": "Inapakia…",
+    "search": "Tafuta",
+    "none": "Hakuna",
+    "reference": "Rejea {id}",
+    "loadFailed": "Imeshindwa kupakia.",
+    "showMore": "Onyesha zaidi",
+    "notFound": "Haipatikani",
+    "notFoundText": "Huenda iliondolewa, au huruhusiwi kuiona.",
+    "today": "Leo",
+    "yesterday": "Jana"
+  },
+  "header": {
+    "menu": "Fungua menyu",
+    "back": "Rudi",
+    "search": "Tafuta",
+    "profile": "Wasifu wako",
+    "profileUpdate": "Wasifu wako · sasisho linapatikana"
+  },
+  "tabs": {
+    "main": "Kuu",
+    "home": "Mwanzo",
+    "alerts": "Tahadhari",
+    "add": "Ongeza",
+    "addHint": "Ongeza kitu"
+  },
+  "drawer": {
+    "label": "Menyu",
+    "groups": {
+      "you": "Wewe",
+      "work": "Kazi",
+      "manage": "Simamia"
+    },
+    "items": {
+      "waiting": "Yanayokusubiri",
+      "users": "Watumiaji",
+      "settings": "Mipangilio",
+      "notifications": "Arifa",
+      "notificationSettings": "Mipangilio ya arifa",
+      "profile": "Wasifu",
+      "sync": "Usawazishaji"
+    }
+  },
+  "net": {
+    "lost": "Hakuna mtandao. Inaonyesha kilichopakiwa.",
+    "retry": "Jaribu tena"
+  },
+  "search": {
+    "close": "Funga utafutaji",
+    "placeholder": "Tafuta",
+    "label": "Tafuta"
+  },
+  "notYet": {
+    "title": "Bado haipo kwenye programu",
+    "text": "Ukurasa huu bado haujachorwa kwa simu."
+  },
+  "auth": {
+    "protected": "Inalindwa na vikomo vya majaribio na uthibitisho wa hatua mbili."
+  },
+  "ended": {
+    "title": "Kikao kimeisha",
+    "text": "Umetolewa. Ulichohifadhi hakijapotea. Ingia ili kuendelea."
+  },
+  "add": {
+    "title": "Ongeza",
+    "sub": "Unataka kuongeza nini?"
+  },
+  "record": {
+    "edit": "Hariri",
+    "more": "Zaidi",
+    "facts": "Maelezo",
+    "notFound": "Haikupatikana",
+    "needsServer": "inahitaji seva: simu hii haina.",
+    "needsSignal": "inahitaji mtandao: inasubiri idhini.",
+    "request": "Omba kufuta",
+    "requestSave": "Omba kuhifadhi",
+    "requestCreate": "Omba kuunda",
+    "requestTo": "Omba: {lower}",
+    "confirmTitle": "{action} {name}?",
+    "confirmText": "Inafanyika mara utakapothibitisha.",
+    "cantUndo": "Hii haiwezi kutenduliwa.",
+    "waitsToSend": "Imefanyika hapa: inasubiri kutumwa.",
+    "sentForApproval": "Imetumwa kwa idhini",
+    "details": "Maelezo",
+    "add": "Ongeza",
+    "noChildren": "Bado hakuna kitu hapa",
+    "delete": "Futa",
+    "deleteTitle": "Futa {name}?",
+    "deleteText": "Itafutwa.",
+    "keep": "Ibaki",
+    "deleted": "Imefutwa"
+  },
+  "sections": {
+    "details": "Taarifa",
+    "amounts": "Kiasi",
+    "links": "Viungo",
+    "dates": "Tarehe",
+    "notes": "Maelezo",
+    "picture": "Picha"
+  }
+}

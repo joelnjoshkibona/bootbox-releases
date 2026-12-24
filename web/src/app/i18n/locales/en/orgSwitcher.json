@@ -1,0 +1,16 @@
+{
+  "trigger": "@:{'terms.organization'}: {name}. Switch @.lower:{'terms.organization'}",
+  "listLabel": "@:{'terms.organizations'}",
+  "find": "Find @.lower:{'terms.organization'}",
+  "heading": "Your @.lower:{'terms.organizations'}",
+  "address": "bootbox.uzasystems.com/{slug}",
+  "forms": "{n} form | {n} forms",
+  "create": "Create @.lower:{'terms.organization'}",
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer",
+    "developer": "Developer"
+  }
+}

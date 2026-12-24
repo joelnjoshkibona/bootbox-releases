@@ -1,0 +1,17 @@
+{
+  "key": "ScheduledTasks",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Records every run of the cron schedule with status, duration and errors, and shows what runs next",
+  "menu": [
+    {
+      "title": "Scheduled Tasks",
+      "url": "scheduled-tasks",
+      "icon": "CalendarClock",
+      "section": "system",
+      "position": 2,
+      "group_label": "Monitoring"
+    }
+  ]
+}

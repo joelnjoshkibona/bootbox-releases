@@ -1,0 +1,60 @@
+{
+    "data": [
+        {
+            "id": "1",
+            "name": "SYSTEM",
+            "username": "system",
+            "password": "system",
+            "status_id": 1,
+            "email": "system@system.com",
+            "phone": "0700061257",
+            "last_logged_in_at": null,
+            "created_by_id": 1,
+            "updated_by_id": 1
+        },
+        {
+            "id": "2",
+            "name": "DEVELOPER",
+            "username": "developer",
+            "password": "developer",
+            "status_id": 1,
+            "email": "developer@developer.com",
+            "phone": "0700062394",
+            "last_logged_in_at": null,
+            "created_by_id": 1,
+            "updated_by_id": 1
+        }
+    ],
+    "permissions": [
+        {
+            "name": "Users.managePermissions",
+            "module": "Users",
+            "title": "Manage User Permissions",
+            "description": "Permission to manage user permissions"
+        },
+        {
+            "name": "Users.manageRoles",
+            "module": "Users",
+            "title": "Manage User Roles",
+            "description": "Permission to manage user roles"
+        },
+        {
+            "name": "Users.resendInvitation",
+            "module": "Users",
+            "title": "Resend User Invitation",
+            "description": "Permission to resend invitation email and force password reset"
+        },
+        {
+            "name": "Users.forceResetPassword",
+            "module": "Users",
+            "title": "Force Reset User Password",
+            "description": "Permission to deactivate a user and send them an admin-initiated password reset link"
+        },
+        {
+            "name": "Users.impersonate",
+            "module": "Users",
+            "title": "View as another user",
+            "description": "Permission to preview the app as another user or role, read-only"
+        }
+    ]
+}

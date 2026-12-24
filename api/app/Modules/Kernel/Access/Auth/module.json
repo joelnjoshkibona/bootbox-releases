@@ -1,0 +1,7 @@
+{
+  "key": "Auth",
+  "tier": "Kernel",
+  "group": "Access",
+  "enabled": true,
+  "description": "Sign-in with a password, code or Google, two-step sign-in, the profile, and the one permission check"
+}

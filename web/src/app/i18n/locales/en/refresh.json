@@ -1,0 +1,10 @@
+{
+  "label": "Refresh",
+  "updated": "Updated {ago}",
+  "aria": "Refresh, updated {ago}",
+  "ago": {
+    "justNow": "just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago"
+  }
+}

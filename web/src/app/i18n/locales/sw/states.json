@@ -1,0 +1,20 @@
+{
+  "noAccess": {
+    "title": "Huna ruhusa ya kufikia {page}",
+    "titleGeneric": "Huna ruhusa ya kufikia ukurasa huu",
+    "body": "Inahitaji ruhusa {permission} ({label}). Jukumu lako katika {organization} halina ruhusa hii.",
+    "bodyGeneric": "Inahitaji ruhusa {permission} ({label}). Jukumu lako halina ruhusa hii.",
+    "request": "Omba ruhusa",
+    "requested": "Ombi limetumwa",
+    "footnote": "Hitilafu 403 · seva inakagua ruhusa ileile ya menyu.",
+    "sentTitle": "Ombi la ruhusa limetumwa",
+    "sentBody": "Wamiliki na wasimamizi wa {org} wanapata arifa.",
+    "sendFailed": "Imeshindikana kutuma ombi. Jaribu tena.",
+    "goDashboard": "Nenda kwenye dashibodi"
+  },
+  "comingSoon": {
+    "title": "{page} inakuja hivi karibuni",
+    "body": "Skrini hii itapatikana katika awamu ijayo. Menyu na ruhusa zako tayari zinafanya kazi kwa ajili yake.",
+    "breadcrumb": "Njia ya kurasa"
+  }
+}

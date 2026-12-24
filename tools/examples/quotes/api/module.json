@@ -1,0 +1,67 @@
+{
+  "key": "Quotes",
+  "tier": "Custom",
+  "group": "Work",
+  "enabled": true,
+  "description": "Example quotes: the example document with lines",
+  "scope": "organization",
+  "sync": {
+    "reference": [
+      {
+        "module": "Products",
+        "columns": [
+          "price"
+        ]
+      }
+    ]
+  },
+  "menu": [
+    {
+      "title": "Quotes",
+      "url": "quotes",
+      "icon": "FileText",
+      "section": null,
+      "position": 50
+    }
+  ],
+  "label": "customer",
+  "fields": {
+    "customer": "quotes.form.customer",
+    "quote_status_id": "quotes.form.status",
+    "valid_until": "quotes.form.validUntil",
+    "notes": "quotes.form.notes"
+  },
+  "workflows": {
+    "quote": {
+      "name": "Quotes",
+      "name_sw": "Nukuu",
+      "table": "quote_statuses",
+      "statuses": [
+        {
+          "code": "draft",
+          "label": "Draft",
+          "label_sw": "Rasimu",
+          "tone": "off",
+          "sort_order": 1,
+          "is_terminal": false
+        },
+        {
+          "code": "sent",
+          "label": "Sent",
+          "label_sw": "Imetumwa",
+          "tone": "info",
+          "sort_order": 2,
+          "is_terminal": false
+        },
+        {
+          "code": "accepted",
+          "label": "Accepted",
+          "label_sw": "Imekubaliwa",
+          "tone": "ok",
+          "sort_order": 3,
+          "is_terminal": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "menu": "Where this phone was",
+  "title": "Where this phone was",
+  "recording": "Recording places",
+  "on": "On",
+  "off": "Off",
+  "state": {
+    "browser": "Recording works in the phone app. The map below shows what this phone kept.",
+    "missing": "This app was built without location recording.",
+    "ask": "{product} needs your permission to use this phone's location first.",
+    "off": "Turn it on to keep a trail of where this phone goes, also with the app closed.",
+    "on": "This phone keeps a trail of where it goes, also with the app closed. Android shows a notification while it records."
+  },
+  "allow": "Allow location",
+  "start": "Start recording",
+  "stop": "Stop recording",
+  "notStarted": "Recording did not start",
+  "lastFix": "Last position at {time}",
+  "noFixYet": "Recording, no position yet",
+  "ask": {
+    "title": "Use this phone's location?",
+    "text": "{product} records where this phone goes, also when the app is closed or not in use, to show you a trail of the day on a map. Positions stay on this phone: they are never sent anywhere. You can stop it and delete the trail at any time.",
+    "action": "Continue",
+    "cancel": "Not now"
+  },
+  "allTime": {
+    "title": "Keep recording with the app closed?",
+    "textSettings": "Android asks for this in Settings. Open Permissions, Location, and choose \"Allow all the time\", then come back to {product}.",
+    "textDialog": "Android will ask again. Choose \"Allow all the time\" so {product} keeps recording when the app is closed.",
+    "action": "Allow all the time",
+    "needed": "With \"only while using the app\", {product} records only while it is open. Allow all the time to keep the trail with the app closed."
+  },
+  "stopAsk": {
+    "title": "Stop recording?",
+    "text": "The trail kept so far stays on this phone until you delete it.",
+    "action": "Stop",
+    "cancel": "Keep recording"
+  },
+  "day": {
+    "previous": "Previous day",
+    "next": "Next day",
+    "none": "No points",
+    "summary": "{distance} · no stops | {distance} · 1 stop | {distance} · {n} stops"
+  },
+  "mapLabel": "Map of where this phone was, {day}",
+  "empty": {
+    "title": "No trail yet",
+    "text": "Turn on recording and carry the phone. Points appear after the first few minutes outdoors: indoors a phone often finds no position."
+  },
+  "emptyDay": {
+    "title": "Nothing this day",
+    "text": "This phone kept no position on this day. Use the arrows to see another."
+  },
+  "noTiles": "Map pictures need a network. The path is still drawn.",
+  "center": "Center on the last point",
+  "failed": "The trail could not be read. Try again.",
+  "stops": "Stops",
+  "stopN": "Stop {n}",
+  "stopTimes": "{from} to {to} · 1 minute | {from} to {to} · 1 minute | {from} to {to} · {n} minutes",
+  "private": "Positions stay on this phone. Only the map pictures come from the internet (© OpenStreetMap contributors).",
+  "kept": "No points kept. | 1 point kept on this phone, since {since}. | {n} points kept on this phone, since {since}.",
+  "delete": {
+    "button": "Delete the trail",
+    "title": "Delete the trail?",
+    "text": "This removes every place point and stop kept on this phone. It cannot be undone.",
+    "action": "Delete",
+    "cancel": "Keep it",
+    "done": "Trail deleted"
+  },
+  "notification": {
+    "title": "Recording where this phone goes",
+    "text": "Positions stay on this phone."
+  },
+  "health": {
+    "runs": "Location recording",
+    "stopped": "Not recording now: open the map to start it again",
+    "lastRun": "Last read at {time}: kept {kept} of {read} positions",
+    "autostartWhy": "Some phones stop a closed app's recording unless it may start by itself.",
+    "location": {
+      "title": "Location",
+      "why": "{product} records the trail only with your permission to use location.",
+      "ok": "Allowed.",
+      "bad": "Not allowed: nothing is recorded."
+    },
+    "allTheTime": {
+      "title": "Location all the time",
+      "why": "Without \"Allow all the time\", {product} records only while it is open.",
+      "ok": "Allowed all the time.",
+      "bad": "Only while using the app."
+    },
+    "locationOn": {
+      "title": "Location switched on",
+      "why": "With location switched off in the phone's quick settings, nothing is recorded.",
+      "ok": "On.",
+      "bad": "Off: switch location on."
+    },
+    "notifications": {
+      "title": "Recording notification",
+      "why": "Android shows a notification while {product} records. Without notifications you cannot see that it is recording.",
+      "ok": "Allowed.",
+      "bad": "Not allowed."
+    },
+    "battery": {
+      "title": "Battery",
+      "why": "A phone that saves battery can stop {product} recording when the app is closed.",
+      "ok": "{product} may run in the background.",
+      "bad": "Battery saving can stop the recording."
+    }
+  }
+}

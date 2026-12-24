@@ -1,0 +1,85 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "notification_action_id": 1,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Mail\\OtpVerificationMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 2,
+            "notification_action_id": 2,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Mail\\UserAccountActivationMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 3,
+            "notification_action_id": 3,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Mail\\SystemErrorAlertMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 4,
+            "notification_action_id": 4,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Mail\\AdminForcePasswordResetMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 5,
+            "notification_action_id": 5,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Mail\\ReportCompletedMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 6,
+            "notification_action_id": 6,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Messages\\ReportFailedMessage",
+            "channel": "inapp",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 7,
+            "notification_action_id": 7,
+            "mailable_class": "App\\Modules\\Kernel\\Messages\\Notifications\\Messages\\ApprovalStepAssignedMessage",
+            "channel": "inapp",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 12,
+            "notification_action_id": 10,
+            "mailable_class": "App\\Modules\\Core\\Approvals\\ApprovalDelegations\\Messages\\DelegationRequestedMessage",
+            "channel": "inapp",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 13,
+            "notification_action_id": 11,
+            "mailable_class": "App\\Modules\\Core\\Approvals\\ApprovalDelegations\\Messages\\DelegationAnsweredMessage",
+            "channel": "inapp",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 14,
+            "notification_action_id": 12,
+            "mailable_class": "App\\Modules\\Kernel\\Access\\Auth\\Mail\\SignInAlertMail",
+            "channel": "email",
+            "is_active": true,
+            "created_by_id": 1
+        }
+    ],
+    "permissions": []
+}

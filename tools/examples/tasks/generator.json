@@ -1,0 +1,168 @@
+{
+  "module_name": "Tasks",
+  "module_group_name": "Work",
+  "table_name": "tasks",
+  "scope": "location",
+  "label": "Task",
+  "label_column": "name",
+  "description": "Example tasks: the generator's example module",
+  "icon": "ListChecks",
+  "search": {
+    "rank": 50
+  },
+  "workflow": {
+    "key": "task",
+    "name": "Tasks",
+    "name_sw": "Kazi",
+    "statuses": [
+      {
+        "code": "open",
+        "label": "Open",
+        "label_sw": "Wazi",
+        "tone": "info",
+        "sort_order": 1,
+        "is_terminal": false
+      },
+      {
+        "code": "doing",
+        "label": "In progress",
+        "label_sw": "Inaendelea",
+        "tone": "live",
+        "sort_order": 2,
+        "is_terminal": false
+      },
+      {
+        "code": "blocked",
+        "label": "Blocked",
+        "label_sw": "Imekwama",
+        "tone": "warn",
+        "sort_order": 3,
+        "is_terminal": false
+      },
+      {
+        "code": "done",
+        "label": "Done",
+        "label_sw": "Imekamilika",
+        "tone": "ok",
+        "sort_order": 4,
+        "is_terminal": true
+      },
+      {
+        "code": "canceled",
+        "label": "Canceled",
+        "label_sw": "Imeghairiwa",
+        "tone": "off",
+        "sort_order": 5,
+        "is_terminal": true
+      }
+    ]
+  },
+  "form_context": [
+    "location_id",
+    "assignee_id"
+  ],
+  "import": {
+    "fields": [
+      "name",
+      "description",
+      "task_status_id",
+      "due_date",
+      "assignee_id",
+      "location_id"
+    ],
+    "match": [
+      "name"
+    ]
+  },
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "length": 200,
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "task_status_id",
+      "type": "workflow",
+      "label": "Status",
+      "label_sw": "Hali"
+    },
+    {
+      "name": "due_date",
+      "type": "date",
+      "nullable": true,
+      "label": "Due",
+      "form_label": "Due date",
+      "label_sw": "Tarehe ya mwisho"
+    },
+    {
+      "name": "assignee_id",
+      "type": "foreignId",
+      "relatedModule": "Users",
+      "nullable": true,
+      "label_sw": "Mhusika"
+    },
+    {
+      "name": "photo",
+      "type": "media",
+      "nullable": true,
+      "label": "Photo",
+      "label_sw": "Picha"
+    }
+  ],
+  "labels_sw": "Kazi",
+  "actions": {
+    "close": {
+      "label": "Close",
+      "label_sw": "Funga",
+      "icon": "CircleCheck",
+      "button": "header",
+      "confirm": true,
+      "bulk": true,
+      "approval": true,
+      "effect": "The task is marked Done.",
+      "status": "done",
+      "from": [
+        "open",
+        "doing",
+        "blocked"
+      ],
+      "effect_sw": "Kazi inawekwa Imekamilika."
+    },
+    "reopen": {
+      "label": "Reopen",
+      "label_sw": "Fungua tena",
+      "icon": "RotateCcw",
+      "button": "more",
+      "confirm": true,
+      "reverses": "close",
+      "done": "Reopened",
+      "done_sw": "Imefunguliwa tena",
+      "effect": "It goes back to the status it had before it was closed, and what closing it did is undone.",
+      "effect_sw": "Inarudi kwenye hali iliyokuwa nayo kabla ya kufungwa, na kilichofanywa na kufungwa kinatenduliwa."
+    },
+    "reassign": {
+      "label": "Reassign",
+      "label_sw": "Kabidhi upya",
+      "icon": "UserRoundCog",
+      "button": "more",
+      "fields": [
+        "assignee_id"
+      ]
+    }
+  },
+  "phone": {
+    "tab": true,
+    "order": 1
+  },
+  "sync": true,
+  "calendar": {
+    "start": "due_date"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "breadcrumb": "Njia",
+  "loading": "Inapakia rekodi",
+  "fullPage": "Fungua ukurasa kamili",
+  "more": "Vitendo zaidi",
+  "system": "Mfumo",
+  "loadingHistory": "Inapakia historia…",
+  "noHistory": "Bado hakuna shughuli.",
+  "historyFailed": "Historia haikuweza kupakiwa.",
+  "retry": "Jaribu tena",
+  "loadOlder": "Pakia za zamani",
+  "everything": "Hizo ndizo zote.",
+  "back": "Rudi",
+  "backTo": "Rudi kwenye {label}",
+  "activity": {
+    "create": "ameunda rekodi hii",
+    "update": "amebadilisha rekodi hii",
+    "delete": "amefuta rekodi hii",
+    "restore": "amerejesha rekodi hii",
+    "changed": "amebadilisha {fields}"
+  }
+}

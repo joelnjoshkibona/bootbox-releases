@@ -1,0 +1,16 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "ORGANIZATION",
+            "code": "ORG",
+            "location_type_id": 1,
+            "parent_id": null,
+            "status_id": 1,
+            "created_by_id": 1,
+            "updated_by_id": null,
+            "uuid": "09d4b9f4-c1df-11f0-957b-8cf8c5bdf68c"
+        }
+    ],
+    "permissions": []
+}

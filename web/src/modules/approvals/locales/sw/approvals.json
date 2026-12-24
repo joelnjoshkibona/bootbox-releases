@@ -1,0 +1,105 @@
+{
+  "status": {
+    "draft": "Rasimu",
+    "submitted": "Limewasilishwa",
+    "in_review": "Linakaguliwa",
+    "approved": "Limeidhinishwa",
+    "rejected": "Limekataliwa",
+    "canceled": "Limeghairiwa"
+  },
+  "approve": "Idhinisha",
+  "reject": "Kataa",
+  "dialog": {
+    "approveTitle": "Idhinisha {no}?",
+    "rejectTitle": "Kataa {no}?",
+    "actingFor": "Unatenda kwa niaba ya {name} (amekukabidhi hadi {until}).",
+    "comment": "Maoni (si lazima)",
+    "reason": "Sababu",
+    "commentPlaceholder": "Chochote ambacho mwombaji anapaswa kujua",
+    "reasonPlaceholder": "Waeleze cha kubadilisha",
+    "reasonHint": "Mwombaji ataona sababu hii."
+  },
+  "steps": {
+    "position": "Hatua {n} kati ya {total}",
+    "title": "Hatua {n} · {name}",
+    "waiting": "Inasubiri · {got} kati ya {need}",
+    "done": "Imekamilika",
+    "canApprove": "Wanaoweza kuidhinisha:",
+    "willGoTo": "Itaenda kwa:",
+    "escalated": "Imepandishwa: hakuna mwenye jukumu hili hapa",
+    "short": "Ni {need} tu wanaoweza kuidhinisha, {required} wamewekwa · Mmiliki anaikamilisha"
+  },
+  "decision": {
+    "approved": "{name} ameidhinisha",
+    "rejected": "{name} amekataa",
+    "delegated": "(na {name}, kwa niaba)"
+  },
+  "ago": {
+    "justNow": "sasa hivi",
+    "minutes": "dakika {n} zilizopita",
+    "hours": "saa {n} zilizopita",
+    "days": "siku {n} zilizopita"
+  },
+  "rows": {
+    "title": "Rekodi {n} | Rekodi {n}",
+    "fileTitle": "Safu {n} | Safu {n}",
+    "together": "Zinaidhinishwa au kukataliwa kwa pamoja. Kila moja inakaguliwa tena inapotekelezwa; isiyofaa tena inarukwa, na sababu inaonyeshwa.",
+    "andMore": "Na nyingine {n}.",
+    "all": "Onyesha zote {n}",
+    "more": "Onyesha zaidi",
+    "failed": "Imeshindwa kupakia. Jaribu tena.",
+    "leftOut": "{n} imeachwa: | {n} zimeachwa:",
+    "askedNext": "Kubadilisha zilizopo kunaombewa idhini baadaye, hii ikishaidhinishwa."
+  },
+  "changes": {
+    "title": "Kinachobadilika",
+    "created": "Kinachoundwa",
+    "empty": "Tupu",
+    "becomes": "inakuwa"
+  },
+  "gate": {
+    "title": "Hii inahitaji idhini",
+    "description": "Mtiririko wa idhini umewashwa kwa kitendo hiki. Kitume kiidhinishwe; kitatekelezwa chenyewe kikiidhinishwa.",
+    "note": "Ujumbe kwa waidhinishaji",
+    "notePlaceholder": "Kwa nini, na kufikia lini",
+    "route": "Njia",
+    "location": "@:{'terms.location'}: {name}",
+    "escalated": "(imepandishwa)",
+    "short": "(pungufu: Mmiliki anajiunga)",
+    "whenApproved": "Kikiidhinishwa: {effect}",
+    "send": "Tuma kwa idhini",
+    "sentTitle": "Ombi limetumwa",
+    "sentBody": "{no} linaenda kwa {users}. Unaweza kuendelea na kazi; tutakujulisha likiamuliwa.",
+    "sendFailed": "Imeshindwa kutuma ombi. Jaribu tena.",
+    "notSent": "Haijahifadhiwa: hii inahitaji idhini, na hakuna ombi lililotumwa.",
+    "alreadyTitle": "Tayari linasubiri idhini",
+    "alreadyBody": "{no} · {status}. Fungua Idhini kulifuatilia.",
+    "checkFailedTitle": "Imeshindwa kukagua idhini",
+    "checkFailedBody": "Hakuna kilichofanyika. Jaribu tena baada ya muda mfupi."
+  },
+  "channels": {
+    "label": "Njia za arifa",
+    "in_app": "Ndani ya programu",
+    "email": "Barua pepe",
+    "sms": "SMS (NJIWA)",
+    "push": "Arifa za simu",
+    "inAppLocked": "Arifa za ndani ya programu hutumwa daima",
+    "required": "Lazima: tuma hata kwa waliozima njia hizi",
+    "requiredAria": "Njia za lazima"
+  },
+  "delivery": {
+    "sent": "imetumwa",
+    "skipped": "imerukwa",
+    "held": "imesimamishwa"
+  },
+  "settings": {
+    "title": "Mipangilio ya arifa",
+    "subtitle": "Jinsi maombi ya idhini yanavyokufikia. Arifa za ndani ya programu hubaki zimewashwa daima.",
+    "inAppSub": "Kengele na kiashiria cha Idhini",
+    "addPhone": "Weka namba ya simu kwanza",
+    "pushSub": "Programu ya Bootbox kwenye simu yako",
+    "pushInstall": "Sakinisha programu ili kupokea arifa za simu",
+    "alwaysOn": "Huwa imewashwa daima",
+    "footnote": "Hatua nyingine za mchakato huweka njia zake kuwa za lazima; hizo bado zitakufikia ili idhini za haraka zisikosekane."
+  }
+}

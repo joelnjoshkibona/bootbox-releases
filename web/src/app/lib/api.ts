@@ -1,0 +1,105 @@
+import { ApiError } from '@/app/lib/apiError'
+import { isHeld, type Held } from '@/app/lib/held'
+
+/**
+ * The web app's API client for the Bootbox API (FRONTEND_RULES → "Backend contract").
+ * Every call carries the bearer token, the organization (X-Organization) and, when set,
+ * the location context (X-Location-Id). Sign-in and the org switcher fill the context.
+ */
+export interface ApiContext {
+  token: string | null
+  organization: string | null
+  locationId: number | null
+  /** The language the app shows (its code), sent as Accept-Language: the API answers in it unless the user chose one. */
+  language?: string | null
+}
+
+export const apiContext: ApiContext = { token: null, organization: null, locationId: null, language: null }
+
+/**
+ * Hooks the app installs: a 401 on a signed-in request signs the user out (the auth store); a successful write
+ * (POST, PUT, PATCH, DELETE) may have raised an alert, so the bell reloads (OrgLayout).
+ */
+export const apiHooks: {
+  /** Told which request was refused, so the app can log it. */
+  onUnauthorized: ((path?: string) => void) | null
+  /** the organization asks every user to use an authenticator app and this one has none yet: the app shows its setup step. */
+  onTwoStepRequired: ((path?: string) => void) | null
+  onWrite: ((path: string, method: string) => void) | null
+  /** whether a request got an answer (any status) or none at all (no network, server out of reach). */
+  onNetwork: ((answered: boolean) => void) | null
+  /** a backend that names the organization and location its own way sends these headers in their place. */
+  contextHeaders: ((ctx: ApiContext) => Record<string, string>) | null
+  /** turns a 2xx answer into a failure, for a backend that reports errors inside a 200. */
+  check: ((status: number, json: unknown) => ApiError | null) | null
+  /** a save that waits for approval (app/lib/held.ts): asks the user, and sends it again with their note when they want it asked for. */
+  onHeld: ((held: Held, send: (note: string) => Promise<unknown>) => Promise<unknown>) | null
+} = { onUnauthorized: null, onTwoStepRequired: null, onWrite: null, onNetwork: null, contextHeaders: null, check: null, onHeld: null }
+
+export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api'
+
+export { ApiError }
+
+type Query = Record<string, unknown>
+
+/** Builds a Laravel-style query string: arrays as key[]=v, objects as key[sub]=v (filters, params). */
+export function toQuery(query: Query, prefix = ''): string {
+  const parts: string[] = []
+  for (const [k, v] of Object.entries(query)) {
+    if (v === undefined || v === null || v === '') continue
+    const key = prefix ? `${prefix}[${k}]` : k
+    if (Array.isArray(v)) v.forEach((x) => parts.push(`${encodeURIComponent(`${key}[]`)}=${encodeURIComponent(String(x))}`))
+    else if (typeof v === 'object') parts.push(toQuery(v as Query, key))
+    else parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(typeof v === 'boolean' ? (v ? '1' : '0') : String(v))}`)
+  }
+  return parts.filter(Boolean).join('&')
+}
+
+/** The auth / organization / location headers every call carries (also used by streaming clients that can't go through api()). */
+export function apiHeaders(accept = 'application/json'): Record<string, string> {
+  const headers: Record<string, string> = { Accept: accept }
+  if (apiContext.language) headers['Accept-Language'] = apiContext.language
+  if (apiContext.token) headers.Authorization = `Bearer ${apiContext.token}`
+  if (apiHooks.contextHeaders) return Object.assign(headers, apiHooks.contextHeaders(apiContext))
+  if (apiContext.organization) headers['X-Organization'] = apiContext.organization
+  if (apiContext.locationId) headers['X-Location-Id'] = String(apiContext.locationId)
+  return headers
+}
+
+export async function api<T = unknown>(path: string, options: { method?: string; query?: Query; body?: unknown; signal?: AbortSignal; raw?: boolean } = {}): Promise<T> {
+  const qs = options.query ? toQuery(options.query) : ''
+  const headers = apiHeaders()
+
+  let body: BodyInit | undefined
+  if (options.body instanceof FormData) body = options.body
+  else if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(options.body)
+  }
+
+  const query = qs
+
+  let res: Response
+  try {
+    // a path may carry its own query (`/approvals/gate?action=…`): the rest joins it
+    res = await fetch(`${API_URL}${path}${query ? `${path.includes('?') ? '&' : '?'}${query}` : ''}`, { method: options.method ?? 'GET', headers, body, signal: options.signal })
+  } catch (e) {
+    if (!options.signal?.aborted) apiHooks.onNetwork?.(false)
+    throw e
+  }
+  apiHooks.onNetwork?.(true)
+  if (options.raw) return res as unknown as T
+  const json = await res.json().catch(() => null)
+  if (res.status === 401 && apiContext.token) apiHooks.onUnauthorized?.(path)
+  if (res.status === 403 && json?.reason === 'two_step_required') apiHooks.onTwoStepRequired?.(path)
+  const asking = !!(options.body && typeof options.body === 'object' && '_approval' in options.body)
+  if (apiHooks.onHeld && !asking && isHeld(res.status, json?.data)) {
+    return apiHooks.onHeld(json.data, (note) => api(path, { ...options, body: { ...(options.body as object | undefined), _approval: { note } } })) as Promise<T>
+  }
+  if (!res.ok) throw new ApiError(res.status, json?.message ?? res.statusText, json?.errors ?? json?.data ?? {}, json?.data ?? null)
+  const failed = apiHooks.check?.(res.status, json)
+  if (failed) throw failed
+  const method = (options.method ?? 'GET').toUpperCase()
+  if (method !== 'GET') apiHooks.onWrite?.(path, method)
+  return json as T
+}

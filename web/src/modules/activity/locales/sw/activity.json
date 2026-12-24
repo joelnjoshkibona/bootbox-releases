@@ -1,0 +1,59 @@
+{
+  "title": "Shughuli",
+  "subtitle": "Nani alibadilisha nini katika @.lower:{'terms.organization'} hili.",
+  "noun": "rekodi",
+  "loadFailed": "Hatukuweza kupakia shughuli.",
+  "retry": "Jaribu tena",
+  "system": "Mfumo",
+  "search": {
+    "placeholder": "Tafuta shughuli",
+    "label": "Tafuta shughuli",
+    "noun": "rekodi",
+    "nounOne": "rekodi"
+  },
+  "sorts": {
+    "created_at": "Lini",
+    "module": "Aina ya rekodi",
+    "action": "Kitendo",
+    "user_id": "Nani"
+  },
+  "columns": {
+    "activity": "Shughuli",
+    "module": "Aina ya rekodi",
+    "when": "Lini"
+  },
+  "when": {
+    "justNow": "Sasa hivi",
+    "minutes": "Dakika {n} zilizopita",
+    "hours": "Saa {n} zilizopita",
+    "yesterday": "Jana",
+    "days": "Siku {n} zilizopita",
+    "lastWeek": "Wiki iliyopita",
+    "weeks": "Wiki {n} zilizopita"
+  },
+  "empty": {
+    "title": "Bado hakuna shughuli",
+    "hint": "Mabadiliko yanayofanywa katika @.lower:{'terms.organization'} hili yataonekana hapa.",
+    "filtered": "Hakuna shughuli zinazolingana na vichujio hivi"
+  },
+  "details": {
+    "breadcrumb": "Shughuli",
+    "loading": "Inapakia rekodi ya shughuli",
+    "notFound": "Rekodi hii haijapatikana",
+    "notFoundHelp": "Huenda ni ya @.lower:{'terms.organization'} lingine, au kiungo si sahihi.",
+    "failed": "Hatukuweza kupakia rekodi hii",
+    "all": "Shughuli zote",
+    "message": "Ujumbe",
+    "changes": "Mabadiliko",
+    "changesHint": "Sehemu {n} imebadilika | Sehemu {n} zimebadilika",
+    "field": "Sehemu",
+    "before": "Kabla",
+    "after": "Baada",
+    "empty": "tupu",
+    "showFull": "Onyesha thamani kamili",
+    "hideFull": "Ficha thamani kamili",
+    "newData": "Data mpya",
+    "oldData": "Data kabla ya kufutwa",
+    "noData": "Hakuna kingine kilichorekodiwa kwa rekodi hii."
+  }
+}

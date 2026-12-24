@@ -1,0 +1,25 @@
+{
+  "title": "Notifications",
+  "markAll": "Mark all read",
+  "marked": "{n} marked as read",
+  "nothingUnread": "Nothing unread",
+  "bell": {
+    "all": "See all notifications"
+  },
+  "failed": "Could not do that. Try again.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "channels": {
+    "in_app": "In-app",
+    "push": "Push",
+    "sms": "SMS",
+    "email": "Email"
+  },
+  "settings": "Alerts & reminders",
+  "subtitle": "What the platform told you.",
+  "unread": "Unread",
+  "empty": {
+    "title": "Nothing here",
+    "hint": "New notifications show up here and on the bell."
+  }
+}

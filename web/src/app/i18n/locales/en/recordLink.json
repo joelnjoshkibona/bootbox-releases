@@ -1,0 +1,9 @@
+{
+  "viewFullPage": "View full page",
+  "open": "Open {label}",
+  "preview": "Preview {label}",
+  "denied": "You don't have permission to open this.",
+  "deleted": "Deleted",
+  "missing": "No longer exists",
+  "restricted": "It is outside your @.lower:{'terms.locations'}."
+}

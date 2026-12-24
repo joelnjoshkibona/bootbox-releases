@@ -1,0 +1,15 @@
+{
+  "title": "Delete {name}?",
+  "cantUndo": "This can't be undone.",
+  "checking": "Checking what depends on it…",
+  "blocking": "Move or remove these first:",
+  "affected": "Also affected:",
+  "typeToConfirm": "Type {word} to confirm",
+  "delete": "Delete",
+  "checkFailed": "Couldn't check what depends on it.",
+  "deleteFailed": "Couldn't delete it. Try again.",
+  "retry": "Try again",
+  "requestTitle": "Request to delete {name}?",
+  "needsApproval": "Deleting it needs approval. Nothing changes until it is approved.",
+  "request": "Request to delete"
+}

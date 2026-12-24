@@ -1,0 +1,11 @@
+{
+  "key": "Sync",
+  "tier": "Core",
+  "switch": "offline",
+  "group": "Offline",
+  "enabled": true,
+  "description": "Phone sync: sends what changed since a cursor and applies the phone's queued changes once each",
+  "schedule": [
+    { "command": "sync:prune-keys", "frequency": "daily", "without_overlapping": true }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Kazi Zilizopangwa",
+  "subtitle": "Kazi ambazo seva huendesha kwa ratiba. Mikimbio huhamia Kumbukumbu › Hifadhi baada ya siku 90.",
+  "noun": "mikimbio",
+  "loadFailed": "Hatukuweza kupakia kazi zilizopangwa.",
+  "retry": "Jaribu tena",
+  "search": {
+    "placeholder": "Tafuta mikimbio ya kazi",
+    "label": "Tafuta mikimbio ya kazi",
+    "noun": "mikimbio",
+    "nounOne": "mkimbio"
+  },
+  "sorts": {
+    "started_at": "Ilianza",
+    "duration_ms": "Muda",
+    "status": "Hali",
+    "task_key": "Kazi",
+    "task_type": "Aina"
+  },
+  "tabs": {
+    "all": "Zote",
+    "running": "Inaendelea",
+    "completed": "Imekamilika",
+    "failed": "Imeshindwa"
+  },
+  "columns": {
+    "task": "Kazi",
+    "type": "Aina",
+    "status": "Hali",
+    "started": "Ilianza",
+    "duration": "Muda",
+    "error": "Hitilafu"
+  },
+  "type": {
+    "command": "Amri",
+    "announcement": "Tangazo"
+  },
+  "status": {
+    "running": "Inaendelea",
+    "completed": "Imekamilika",
+    "failed": "Imeshindwa"
+  },
+  "when": {
+    "justNow": "Sasa hivi",
+    "minutes": "Dakika {n} zilizopita",
+    "hours": "Saa {n} zilizopita",
+    "yesterday": "Jana",
+    "days": "Siku {n} zilizopita",
+    "lastWeek": "Wiki iliyopita",
+    "weeks": "Wiki {n} zilizopita",
+    "soon": "Baada ya muda mfupi",
+    "inMinutes": "baada ya dakika {n}",
+    "inHours": "baada ya saa {n}",
+    "inDays": "baada ya siku {n}"
+  },
+  "span": {
+    "minutes": "dakika {n} | dakika {n}",
+    "hours": "saa {n} | saa {n}",
+    "days": "siku {n} | siku {n}"
+  },
+  "health": {
+    "region": "Afya ya kipanga ratiba",
+    "staleTitle": "Kipanga ratiba hakifanyi kazi",
+    "staleBody": "Hakuna kazi iliyopangwa iliyoanza kwa {span}.",
+    "staleNever": "Hakuna kazi iliyopangwa iliyowahi kuendeshwa.",
+    "cronHelp": "Seva inahitaji mstari wa cron unaoendesha php artisan schedule:run kila dakika.",
+    "cronLabel": "Mstari wa crontab",
+    "ok": "Kipanga ratiba kiliendesha mara ya mwisho {when}"
+  },
+  "upcoming": {
+    "title": "Zijazo",
+    "hint": "Kile ambacho kipanga ratiba kitaendesha, cha karibu kwanza.",
+    "empty": "Hakuna kilichopangwa.",
+    "next": "Mkimbio ujao",
+    "last": "Mkimbio wa mwisho",
+    "neverRun": "Bado haijaendeshwa",
+    "recurring": "Inajirudia",
+    "once": "Mara moja",
+    "organization": "@:{'terms.organization'}: {name}",
+    "createdBy": "Imeundwa na {name}"
+  },
+  "runs": {
+    "title": "Mikimbio",
+    "hint": "Kila mkimbio wa kazi iliyopangwa, mipya kwanza."
+  },
+  "empty": {
+    "title": "Bado hakuna mikimbio ya kazi",
+    "hint": "Mikimbio itaonekana hapa kipanga ratiba kikianza kuiendesha.",
+    "filtered": "Hakuna mikimbio inayolingana na vichujio hivi"
+  },
+  "details": {
+    "breadcrumb": "Kazi Zilizopangwa",
+    "title": "Mkimbio wa kazi",
+    "loading": "Inapakia mkimbio wa kazi",
+    "notFound": "Mkimbio huu wa kazi haujapatikana",
+    "notFoundHelp": "Huenda umefutwa, au kiungo si sahihi.",
+    "failed": "Hatukuweza kupakia mkimbio huu wa kazi",
+    "all": "Mikimbio yote ya kazi",
+    "timing": "Muda",
+    "startedAt": "Ilianza",
+    "completedAt": "Ilikamilika",
+    "duration": "Muda uliotumika",
+    "stillRunning": "Bado inaendelea",
+    "output": "Matokeo",
+    "noOutput": "Hakuna matokeo",
+    "error": "Hitilafu",
+    "referenceId": "Kitambulisho cha rejea",
+    "recordedAt": "Ilirekodiwa"
+  }
+}

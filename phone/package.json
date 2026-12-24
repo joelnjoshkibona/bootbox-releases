@@ -1,0 +1,23 @@
+{
+  "name": "bootbox-phone",
+  "private": true,
+  "description": "The Bootbox phone app's tasks: every one runs from here (npm run <task>). The interface's packages are in ui/.",
+  "scripts": {
+    "setup": "composer install && php -r \"file_exists('.env') || copy('.env.example', '.env');\" && php artisan key:generate && npm --prefix ui ci",
+    "dev": "npm --prefix ui run dev --",
+    "check": "php artisan test && npm --prefix ui run typecheck && npm --prefix ui run test:unit && npm --prefix ui run build",
+    "test": "php artisan test",
+    "typecheck": "npm --prefix ui run typecheck --",
+    "test:unit": "npm --prefix ui run test:unit --",
+    "test:shell": "npm --prefix ui run test:shell --",
+    "test:e2e": "npm --prefix ui run test:e2e --",
+    "test:emulator": "npm --prefix ui run test:emulator --",
+    "make:module": "node scripts/make-module.mjs",
+    "build": "bash scripts/build-web.sh",
+    "release": "bash scripts/release.sh",
+    "trace": "node scripts/trace.mjs",
+    "emulator": "bash scripts/emulator-build.sh",
+    "brand": "node scripts/brand.mjs",
+    "ci": "python3 scripts/ci.py"
+  }
+}

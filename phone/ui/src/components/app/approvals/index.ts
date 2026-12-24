@@ -1,0 +1,7 @@
+export { default as ApprovalGate } from '@/components/app/approvals/ApprovalGate.vue'
+export { default as RequestChanges } from '@/components/app/approvals/RequestChanges.vue'
+export { default as RequestRows } from '@/components/app/approvals/RequestRows.vue'
+export { agoLong, CHANNELS, initials, REQUEST_STATUS, toggleChannel, withInApp } from '@/components/app/approvals/types'
+export type { ApprovalDecision, ApprovalUser, ApprovalRequest, ApprovalStep, ApprovalSubject, Channel, Delivery, GateCheck, GatePreview, GatePreviewStep, RequestStatus, StepState } from '@/components/app/approvals/types'
+export { useApprovalGate } from '@/components/app/approvals/useApprovalGate'
+export type { ApprovalGateDeps } from '@/components/app/approvals/useApprovalGate'

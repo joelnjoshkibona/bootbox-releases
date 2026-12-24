@@ -1,0 +1,37 @@
+{
+  "key": "Requests",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "refers_to": { "Locations": { "requests": "location_id" } },
+  "description": "Approval requests: the inbox, a request's page, and the engine that runs gated actions through their workflow",
+  "select": "RequestsSelect",
+  "search": {
+    "key": "approvals",
+    "label": "Approvals",
+    "icon": "Stamp",
+    "route": "approvals",
+    "title": "requests",
+    "sub": null,
+    "order": "number",
+    "rank": 40
+  },
+  "menu": [
+    {
+      "title": "Inbox",
+      "url": "approvals",
+      "icon": "Inbox",
+      "section": "approvals",
+      "position": 0
+    }
+  ],
+  "schedule": [
+    {
+      "command": "approvals:notify",
+      "frequency": "everyFiveMinutes",
+      "without_overlapping": true,
+      "note": "Approval reminders, and notices held for quiet hours."
+    }
+  ],
+  "switch": "approvals"
+}

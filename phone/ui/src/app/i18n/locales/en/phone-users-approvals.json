@@ -1,0 +1,128 @@
+{
+  "usersAndApprovals": {
+    "roleSays": {
+      "owner": "The Owner can do everything.",
+      "admin": "Manages users, @.lower:{'terms.locations'} and settings.",
+      "editor": "Does the day-to-day work.",
+      "viewer": "Looks, but does not change anything."
+    },
+    "user": {
+      "notFound": "User not found",
+      "call": "Call",
+      "email": "Email",
+      "active": "Active",
+      "notJoined": "Not joined yet",
+      "notJoinedText": "The invitation went to {contact}. They join once they set a password.",
+      "resend": "Resend invitation",
+      "resent": "Invitation sent again",
+      "resentBody": "A new link went to {contact}.",
+      "resendFailed": "Could not send the invitation. Try again.",
+      "emailK": "Email",
+      "phoneK": "Phone",
+      "usernameK": "Username",
+      "notSet": "Not set",
+      "notYet": "Not yet",
+      "noLocations": "No @.lower:{'terms.locations'} yet.",
+      "primary": "Primary",
+      "activity": "Recent activity",
+      "noActivity": "Nothing yet.",
+      "neverSignedIn": "Not signed in yet"
+    },
+    "activity": {
+      "create": "Created",
+      "update": "Changed",
+      "delete": "Deleted",
+      "restore": "Restored",
+      "changed": "Changed {fields}"
+    },
+    "remove": {
+      "button": "Remove from the @.lower:{'terms.organization'}",
+      "request": "Request to remove",
+      "waiting": "Waiting for approval",
+      "title": "Remove {name} from {org}?",
+      "text": "{name} can no longer sign in to {org}, and their @.lower:{'terms.locations'} and roles here go. What they did stays in the history, under their name.",
+      "action": "Remove",
+      "keep": "Keep",
+      "done": "{name} was removed",
+      "doneBody": "Their account stays. They can be invited again.",
+      "failed": "Could not remove them. Try again.",
+      "waits": "Removing {name} waits for approval ({no}).",
+      "owner": "The Owner can’t be removed.",
+      "self": "This is you."
+    },
+    "resetLink": {
+      "button": "Send a reset link",
+      "again": "Send the link again",
+      "request": "Request to send a reset link",
+      "waiting": "Waiting for approval",
+      "title": "Send {name} a link to set a new password?",
+      "text": "{name} is signed out on every phone and browser, and can’t sign in until a new password is set from the email to {email}. The link works once, for 7 days.",
+      "before": "The link sent earlier stops working.",
+      "action": "Send the link",
+      "done": "Link sent",
+      "doneBody": "{name} can set a new password from the email.",
+      "failed": "Could not send the link. Try again.",
+      "status": "Waiting for a new password",
+      "sent": "A link went to {email} on {when}; it works once, until {until}. Until then {name} can’t sign in.",
+      "waits": "Sending {name} a reset link waits for approval ({no})."
+    },
+    "delegations": {
+      "title": "Delegations",
+      "intro": "While you are away, a colleague approves for you. They answer first, and every decision shows both names.",
+      "loadFailed": "Could not load delegations.",
+      "ofYou": "Asked of you",
+      "yours": "Yours",
+      "none": "Nobody approves for you yet.",
+      "forYou": "Approves for you, {from} to {to}",
+      "youFor": "You approve for them, {from} to {to}",
+      "pill": "Delegation",
+      "asksYou": "{name} asks you to approve for them",
+      "fromTo": "{from} to {to}",
+      "ownName": "You approve with your own name, marked as acting for them.",
+      "accept": "Accept",
+      "accepted": "Accepted: you approve for {name} from {day}",
+      "declined": "Declined: {name} is told",
+      "end": "End",
+      "endTitle": "End this delegation?",
+      "endMine": "{name} stops approving for you now.",
+      "endTheirs": "You stop approving for {name} now.",
+      "endIt": "End it",
+      "ended": "Delegation ended",
+      "failed": "Could not do that. Try again.",
+      "state": {
+        "asked": "Asked",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "ended": "Ended"
+      }
+    },
+    "ask": {
+      "title": "Ask a colleague",
+      "sub": "They approve for you, with their own name",
+      "who": "Who",
+      "from": "From",
+      "until": "Until",
+      "note": "A note",
+      "notePh": "Annual leave",
+      "ask": "Ask",
+      "askName": "Ask {name}",
+      "errTo": "Choose who approves for you.",
+      "errEnds": "Choose an end date.",
+      "errOrder": "Ends before it starts.",
+      "sent": "Asked: {name} answers in Waiting for you"
+    },
+    "requests": {
+      "step": "step {n} of {of}",
+      "askedBy": "Asked by {name}",
+      "stepState": {
+        "current": "Waiting now",
+        "waiting": "Not yet",
+        "canceled": "Canceled"
+      }
+    },
+    "profile": {
+      "approvals": "Approvals",
+      "delegationsSub": "Someone approves for you while you are away"
+    }
+  }
+}

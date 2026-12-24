@@ -1,0 +1,171 @@
+/*
+ * Base styles and motion classes, ported verbatim from the prototype's <style> block
+ * (docs/design/prototype/index.html). Tokens live in tokens.css.
+ */
+@import './tokens.css';
+@import '../../../brand/brand.css'; /* the product's default accent (npm run brand) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* A control marked aria-invalid draws the destructive border and focus ring, whichever control it is */
+[aria-invalid="true"]{border-color:hsl(var(--destructive))!important}
+/* the ring's color only: Tailwind writes its focus-visible: utilities after this sheet, so it must be important */
+[aria-invalid="true"]:focus-visible{--tw-ring-color:hsl(var(--destructive))!important}
+
+/* (prototype) Layout: Google-Forms-style centered canvas (720px) on a tinted ground, floating tool rail on md+, bottom action bar on phones. shadcn zinc tokens, one brand accent (teal); each form carries its own accent (--form-accent). */
+
+html,body{background:hsl(var(--canvas));color:hsl(var(--foreground))}
+body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+*{border-color:hsl(var(--border))}
+[v-cloak]{display:none}
+.tnum{font-variant-numeric:tabular-nums}
+/* Page widths: every page's column, centered. A list, a report and a record's page share one width, so going
+   from a list to its record never moves the content sideways; it grows on a very wide screen (1920px and up) so XXL isn't a
+   narrow strip in an empty canvas. Reading (help, notifications) stays narrow. */
+.page-narrow,.page-detail,.page-wide{margin-inline:auto;width:100%}
+.page-narrow{max-width:860px}
+.page-detail,.page-wide{max-width:1200px}
+@media (min-width:1920px){.page-detail,.page-wide{max-width:1600px}}
+/* The sign-in brand panel: the accent in light; in dark the accent's deep curtain shade with its light text, never the bright
+   dark-mode accent (a glaring light-blue half screen). Its contents keep using primary / primary-foreground. */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}}
+:root[data-theme="dark"] .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}
+
+/* motion */
+/* Motion tokens: one set of durations and two curves for every motion in the app */
+:root{--dur-fast:120ms;--dur-base:180ms;--dur-slow:280ms;--ease-standard:cubic-bezier(.2,.8,.2,1);--ease-exit:cubic-bezier(.4,0,1,1)}
+/* list rows: first-load rise (6px, 30ms stagger, first 8), a new row highlights, a changed row flashes */
+@keyframes lrrise{from{opacity:.001;transform:translateY(6px)}}
+.lr-rise{animation:lrrise 320ms var(--ease-standard) both}
+@keyframes lrnew{from{background-color:hsl(var(--primary) / .12)}to{background-color:transparent}}
+@keyframes lrchanged{0%,30%{background-color:hsl(var(--primary) / .08)}to{background-color:transparent}}
+.lr-new{animation:lrnew 1200ms var(--ease-standard) both}.lr-changed{animation:lrchanged 1000ms ease-out both}
+.lr-item:last-child>:last-child{border-bottom-width:0}
+/* tabs: the active pill slides; a tab's content fades in */
+.tab-ind{position:absolute;z-index:0;border-radius:calc(var(--radius) - 2px);background:hsl(var(--background));box-shadow:0 1px 3px 0 rgb(0 0 0 / .1),0 1px 2px -1px rgb(0 0 0 / .1);pointer-events:none}
+.tab-ind.tab-ind-anim{transition:left var(--dur-base) var(--ease-standard),width var(--dur-base) var(--ease-standard)}
+.tabs-scroll{scrollbar-width:none;-ms-overflow-style:none}.tabs-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.tab-in{animation:fadein var(--dur-fast) linear both}.tab-in .kpi{animation:none}
+/* save bar: slides up while there are changes, shows Saved, then slides away */
+.savebar-enter-active{transition:transform var(--dur-slow) var(--ease-standard),opacity var(--dur-base) linear}
+.savebar-leave-active{transition:transform 200ms var(--ease-exit),opacity 200ms var(--ease-exit)}
+.savebar-enter-from,.savebar-leave-to{transform:translateY(calc(100% + 16px));opacity:0}
+/* an error line slides down under its field */
+@keyframes errin{from{opacity:0;max-height:0;transform:translateY(-3px)}to{opacity:1;max-height:4em;transform:none}}
+p.text-xs.text-destructive{animation:errin var(--dur-base) var(--ease-standard)}
+/* skeleton → content and other swaps */
+.xfade-enter-active{transition:opacity var(--dur-base) linear}.xfade-leave-active{transition:opacity 100ms var(--ease-exit)}
+.xfade-enter-from,.xfade-leave-to{opacity:0}
+/* press: buttons and clickable rows give a little while pressed (80ms) */
+.press{transition-property:color,background-color,border-color,box-shadow,opacity,transform;transition-duration:150ms,150ms,150ms,150ms,150ms,80ms;transition-timing-function:ease,ease,ease,ease,ease,var(--ease-standard)}
+.press:active:not(:disabled){transform:scale(.98)}
+.press-row{transition:background-color 150ms ease,transform 80ms var(--ease-standard)}
+.press-row:active{transform:scale(.995)}
+@media (prefers-reduced-motion:reduce){.press:active:not(:disabled),.press-row:active{transform:none}}
+.q-move{transition:transform 180ms cubic-bezier(.2,.8,.2,1)}
+.q-enter-active{transition:opacity 180ms ease, transform 180ms ease}
+.q-enter-from{opacity:0;transform:translateY(8px)}
+.q-leave-active{transition:opacity 120ms ease}
+.q-leave-to{opacity:0}
+.pop{animation:pop 120ms ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.fade-enter-active,.fade-leave-active{transition:opacity 150ms}
+.fade-enter-from,.fade-leave-to{opacity:0}
+.sheet-enter-active,.sheet-leave-active{transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
+.sheet-enter-from,.sheet-leave-to{transform:translateX(100%)}
+.expand{animation:expand 160ms ease-out}
+@keyframes expand{from{opacity:.6}to{opacity:1}}
+.toast-enter-active,.toast-leave-active{transition:all 200ms ease}
+.toast-enter-from,.toast-leave-to{opacity:0;transform:translateY(8px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* inline title inputs: underline on focus like Google Forms */
+.line-input{display:block;background:transparent;border:0;border-bottom:1px solid transparent;border-radius:0;outline:none;width:100%;padding:6px 0;transition:border-color 150ms}
+.line-input:hover{border-bottom-color:hsl(var(--border))}
+.line-input:focus{border-bottom:2px solid hsl(var(--primary));padding-bottom:5px}
+@media (max-width:639px){.line-input{padding-top:10px;padding-bottom:10px}.line-input:focus{padding-bottom:9px}}
+.line-input::placeholder{color:hsl(var(--muted-foreground))}
+
+/* respondent renderer: container queries so the preview frame behaves like a real viewport */
+.frame{container-type:inline-size}
+.grid-stack{display:none}
+@container (max-width: 560px){ .grid-table{display:none} .grid-stack{display:flex} .r-pad{padding:16px!important} .scale-row{flex-wrap:wrap} }
+.drag-ghost{opacity:.45}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:hsl(var(--border));border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+
+/* chart palette: accent family stepped for charts, validated (CVD + contrast) in both modes; max 5 series then "Other" */
+.kpi{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}
+.spark{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 900ms 200ms ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* a product's own curtain loader: the curtain's ink, cut-outs in the curtain color, its own CSS motion */
+.p-loader{display:grid;place-items:center;color:hsl(var(--curtain-fg));--cut:hsl(var(--curtain))}
+.p-loader svg{display:block;max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){.p-loader *{animation:none!important}}
+/* page transition curtain: colors from --curtain / --curtain-fg (the accent's pair) */
+.curtain .half{position:absolute;top:0;bottom:0;width:50.5%;background:hsl(var(--curtain));transition:transform 600ms cubic-bezier(.7,0,.3,1)}
+.curtain .half-l{left:0;transform:translateX(-101%);background:linear-gradient(90deg,hsl(var(--curtain)) 0%,hsl(var(--curtain)) 92%,color-mix(in oklab,hsl(var(--curtain)) 80%,black) 100%)}
+.curtain .half-r{right:0;transform:translateX(101%);background:linear-gradient(270deg,hsl(var(--curtain)) 0%,hsl(var(--curtain)) 92%,color-mix(in oklab,hsl(var(--curtain)) 80%,black) 100%)}
+.curtain[data-state=closing] .half,.curtain[data-state=closed] .half{transform:none;transition-duration:440ms}
+.curtain[data-state=closed] .half-l{background:hsl(var(--curtain))}.curtain[data-state=closed] .half-r{background:hsl(var(--curtain))}
+.curtain-loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.92);transition:opacity 180ms ease,transform 220ms ease}
+.curtain[data-state=closed] .curtain-loader{opacity:1;transform:none;transition-delay:300ms}
+.boot-spin{position:absolute;inset:0;border-radius:9999px;border:2px solid hsl(var(--curtain-fg) / .25);border-top-color:hsl(var(--curtain-fg));animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#boot-curtain{display:none}}
+.anim-paused .kpi,.anim-paused .spark,.anim-paused .pop,.anim-paused .expand{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.curtain{display:none}}
+/* sidebar navigation animations */
+.nav-push-enter-active,.nav-push-leave-active,.nav-pop-enter-active,.nav-pop-leave-active{transition:transform 280ms cubic-bezier(.2,.8,.2,1),opacity 280ms ease}
+.nav-push-enter-from{transform:translateX(100%)}.nav-push-leave-to{transform:translateX(-30%);opacity:0}
+.nav-pop-enter-from{transform:translateX(-30%);opacity:0}.nav-pop-leave-to{transform:translateX(100%)}
+.nav-fade-enter-active,.nav-fade-leave-active{transition:opacity 180ms ease,transform 180ms ease}.nav-fade-enter-from,.nav-fade-leave-to{opacity:0;transform:scale(.98)}
+.nav-fade-leave-active{position:absolute}
+.nav-none-enter-active,.nav-none-leave-active{transition:none}
+.nav-push-enter-active .nav-item{animation:navin 260ms cubic-bezier(.2,.8,.2,1) both}
+/* the sidebar list fades at its bottom edge while more items sit below (SideNav) */
+.nav-more-below{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+@keyframes navin{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.dd-stagger .nav-sub{animation:navin 220ms cubic-bezier(.2,.8,.2,1) both}
+.nav-dd-fade-enter-active,.nav-dd-fade-leave-active{transition:opacity 160ms ease,transform 160ms ease;transform-origin:top}
+.nav-dd-fade-enter-from,.nav-dd-fade-leave-to{opacity:0;transform:scaleY(.96)}
+.nav-fly-enter-active,.nav-fly-leave-active{transition:opacity 140ms ease,transform 140ms ease}.nav-fly-enter-from,.nav-fly-leave-to{opacity:0;transform:translateX(-4px) scale(.98)}
+.rt-body{line-height:1.6}.rt-body p{margin:.25rem 0}.rt-body h2{font-size:1.05rem;font-weight:600;margin:.6rem 0 .25rem}.rt-body h3{font-size:.95rem;font-weight:600;margin:.5rem 0 .2rem}
+.rt-body ul{list-style:disc;padding-left:1.25rem;margin:.3rem 0}.rt-body ol{list-style:decimal;padding-left:1.25rem;margin:.3rem 0}.rt-body blockquote{border-left:3px solid hsl(var(--border));padding-left:.75rem;color:hsl(var(--muted-foreground));margin:.4rem 0}
+.rt-body a{color:hsl(var(--primary));text-decoration:underline;text-underline-offset:3px}.rt-body p.is-editor-empty:first-child:before{content:attr(data-placeholder);color:hsl(var(--muted-foreground));pointer-events:none;float:left;height:0}
+.sheetl-enter-active,.sheetl-leave-active{transition:transform 220ms cubic-bezier(.2,.8,.2,1)}
+.sheetl-enter-from,.sheetl-leave-to{transform:translateX(-100%)}
+
+
+/* Portalled overlays (reka-ui mounts them): in on data-state=open, out on data-state=closed. reka keeps the element
+   mounted until its closing animation ends, so dialogs and sheets leave instead of vanishing. The individual
+   `translate`/`scale` properties compose with the Tailwind transform that centers a dialog. */
+@keyframes fadein{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+.fade-in[data-state=open]{animation:fadein var(--dur-base) linear both}
+.fade-in[data-state=closed]{animation:fadeout var(--dur-fast) var(--ease-exit) both}
+@keyframes sheetinr{from{translate:100% 0}} @keyframes sheetoutr{to{translate:100% 0}}
+@keyframes sheetinl{from{translate:-100% 0}} @keyframes sheetoutl{to{translate:-100% 0}}
+.sheet-in-r[data-state=open]{animation:sheetinr var(--dur-slow) var(--ease-standard) both}
+.sheet-in-r[data-state=closed]{animation:sheetoutr 200ms var(--ease-exit) both}
+.sheet-in-l[data-state=open]{animation:sheetinl var(--dur-slow) var(--ease-standard) both}
+.sheet-in-l[data-state=closed]{animation:sheetoutl 200ms var(--ease-exit) both}
+/* dialogs: scale + fade in 160ms, out 120ms; under 640px they slide up from the bottom (280ms) and back down (200ms) */
+@keyframes dlgin{from{opacity:0;scale:.96}} @keyframes dlgout{to{opacity:0;scale:.96}}
+@keyframes dlgup{from{translate:0 100%}} @keyframes dlgdown{to{translate:0 100%}}
+.dlg-panel[data-state=open]{animation:dlgin 160ms var(--ease-standard) both}
+.dlg-panel[data-state=closed]{animation:dlgout var(--dur-fast) var(--ease-exit) both;pointer-events:none}
+@media (max-width:639px){
+  .dlg-panel[data-state=open]{animation:dlgup var(--dur-slow) var(--ease-standard) both}
+  .dlg-panel[data-state=closed]{animation:dlgdown 200ms var(--ease-exit) both}
+  .fade-in.dlg-ov[data-state=closed]{animation-duration:200ms}
+}
+
+/* Geist Mono (Fontsource build) joins "--" and "->" into ligatures; codes and token names must read
+   character for character, as in the prototype (Google Fonts build). */
+code,kbd,samp,pre,.font-mono{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+/* ListCard quick tabs: Tabs fades its own edges and lists what does not fit under "More"; no mask here (it cut the
+   last tab in half and hid the More button, 2026-11-25 review), no scrollbar */
+.lc-tabs{scrollbar-width:none}
+.lc-tabs::-webkit-scrollbar{display:none}

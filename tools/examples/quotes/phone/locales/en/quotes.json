@@ -1,0 +1,24 @@
+{
+  "title": "Quotes",
+  "empty": "No quotes yet",
+  "loadFailed": "The quotes could not be loaded.",
+  "new": "New quote",
+  "edit": "Change quote",
+  "customer": "Customer",
+  "description": "Description",
+  "save": "Save",
+  "saved": "Saved",
+  "delete": "Delete",
+  "keep": "Keep it",
+  "deleteTitle": "Delete this quote?",
+  "deleteText": "{name} will be deleted.",
+  "deleted": "Deleted",
+  "status": "Status",
+  "statusFirst": "The first status",
+  "validUntil": "Valid until",
+  "notes": "Notes",
+  "tabs": {
+    "all": "All"
+  },
+  "lines": "Lines"
+}

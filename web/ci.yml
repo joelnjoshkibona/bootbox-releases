@@ -1,0 +1,16 @@
+# The web app's checks, run on this machine (never on a hosted CI service): npm run ci (-- --list names the jobs).
+# Each job runs in a fresh worktree of the last commit with fresh installs, its steps in order, in this folder.
+# Needs: Node 22.12+, Python 3 with PyYAML.
+jobs:
+  web:
+    name: Web checks
+    steps:
+    - name: Install
+      run: npm ci && npx playwright install chromium
+    - run: npm run typecheck
+    - run: npm run lint
+    - run: npm run i18n:check
+    - run: npm run test:unit
+    - run: npx vite build
+    - name: The app starts with no server
+      run: npm run test:shell

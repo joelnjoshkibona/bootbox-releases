@@ -1,0 +1,21 @@
+{
+  "title": "Toa ufikiaji wa {title}",
+  "bodyOne": "{name} hana ruhusa hii. Menyu mzazi huonekana mara tu mtoto yeyote anaporuhusiwa.",
+  "bodyMany": "{name} hana ruhusa hizi. Menyu mzazi huonekana mara tu mtoto yeyote anaporuhusiwa.",
+  "alreadyIn": "Tayari ipo katika: {roles}",
+  "noRole": "hakuna jukumu",
+  "where": "Mahali pa kuiongeza",
+  "whereOne": "Mahali pa kuiongeza",
+  "whereMany": "Mahali pa kuziongeza",
+  "addToRole": "Ongeza kwenye jukumu la {role}",
+  "recommended": "Inapendekezwa",
+  "everyone": "Kila mwenye jukumu hili ataipata",
+  "users": "mtu {n} | watu {n}",
+  "audit": "Ni rahisi kukagua.",
+  "locked": "Jukumu la {role} limefungwa na lina kila kinachohitajika, kwa hiyo mpe mtu huyo moja kwa moja.",
+  "onlyUser": "Mpe {name} peke yake",
+  "exception": "Ni ubaguzi. Inabaki naye hata jukumu lake likibadilika.",
+  "reason": "Sababu",
+  "reasonPlaceholder": "Sababu, mf. anakaimu nafasi ya Neema hadi 31 Okt",
+  "grant": "Toa ruhusa {n} | Toa ruhusa {n}"
+}

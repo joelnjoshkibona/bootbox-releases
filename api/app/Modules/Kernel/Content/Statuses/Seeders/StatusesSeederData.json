@@ -1,0 +1,29 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "Active",
+            "color": "#22c55e",
+            "description": "Record is active and in use",
+            "created_by_id": 1,
+            "updated_by_id": null
+        },
+        {
+            "id": 2,
+            "name": "Pending",
+            "color": "#f59e0b",
+            "description": "Record is pending review or action",
+            "created_by_id": 1,
+            "updated_by_id": null
+        },
+        {
+            "id": 3,
+            "name": "Inactive",
+            "color": "#6b7280",
+            "description": "Record is inactive or disabled",
+            "created_by_id": 1,
+            "updated_by_id": null
+        }
+    ],
+    "permissions": []
+}

@@ -1,0 +1,27 @@
+{
+  "lock": {
+    "title": "{product} imefungwa",
+    "sub": "{org} hufunga programu baada ya dakika {n} ukiwa mbali. | {org} hufunga programu baada ya dakika {n} ukiwa mbali.",
+    "newTitle": "Chagua PIN",
+    "newText": "{product} hujifunga baada ya dakika {n}. Chagua tarakimu nne za kuifungulia. | {product} hujifunga baada ya dakika {n}. Chagua tarakimu nne za kuifungulia.",
+    "confirmTitle": "Iandike tena",
+    "currentTitle": "PIN yako ya sasa",
+    "stepText": "Tarakimu nne.",
+    "mismatch": "PIN hizo mbili hazikufanana. Chagua tena.",
+    "wrong": "PIN si sahihi. Jaribio {n} limebaki. | PIN si sahihi. Majaribio {n} yamebaki.",
+    "fingerprint": "Tumia alama ya kidole",
+    "usePin": "Tumia PIN",
+    "bioTitle": "Fungua {product}",
+    "signOutTitle": "Utoke kwenye simu hii?",
+    "signOutText": "Simu inakusahau wewe na chochote ambacho hakijatumwa. Utahitaji kuingia tena.",
+    "signedOutWrong": "Umetolewa baada ya PIN tano zisizo sahihi",
+    "saved": "PIN imehifadhiwa",
+    "dots": "tarakimu {n} kati ya {of}",
+    "back": "Futa tarakimu",
+    "row": "Kufunga programu",
+    "rowOn": "Imewekwa na {org}: baada ya dakika {n}, alama ya kidole kisha PIN | Imewekwa na {org}: baada ya dakika {n}, alama ya kidole kisha PIN",
+    "rowOff": "Imezimwa. Mmiliki anaweza kuiwasha kwenye Mipangilio.",
+    "change": "Badilisha PIN",
+    "now": "Funga sasa"
+  }
+}

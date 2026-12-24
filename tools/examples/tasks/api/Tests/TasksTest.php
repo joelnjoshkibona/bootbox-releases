@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Modules\Custom\Work\Tasks\Tests;
+
+use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
+use App\Platform\Modules\ModuleRegistry;
+use Tests\Support\WorksInOrganizations;
+use Tests\TestCase;
+
+/** Tasks end to end through the API: registered, guarded by its permissions, scoped to the organization. */
+class TasksTest extends TestCase
+{
+    use WorksInOrganizations;
+
+    /** Headers for $user in $org; each user signs in afresh (the test client keeps the last one otherwise). */
+    private function as($user, $org): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->asMember($user, $org);
+    }
+
+    /** A record's fields beyond its name, in $org: what every create here sends (related records are made there). */
+    private function fields($org): array
+    {
+        return [
+            'description' => 'Hello',
+            'due_date' => '2030-01-15',
+        ];
+    }
+
+    public function test_the_module_registers_itself(): void
+    {
+        $this->assertTrue(ModuleRegistry::isEnabled('Tasks'));
+        $this->assertDatabaseHas('permissions', ['name' => 'Tasks.list']);
+        // every menu entry its manifest declares is a row (a module that lives only as a tab declares none)
+        foreach (MenusSeeder::entries(ModuleRegistry::get('Tasks')) as $entry) {
+            $this->assertDatabaseHas('menus', ['module_route' => "module:Tasks:{$entry['url']}"]);
+        }
+    }
+
+    public function test_an_owner_creates_lists_views_edits_and_deletes(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeMember($org, 'owner'), $org);
+
+        $uuid = $this->postJson('/api/tasks/create', ['name' => 'First Task', 'is_admin' => true, 'location_id' => $org->id] + $this->fields($org), $as)
+            ->assertCreated()->assertJsonPath('data.name', 'First Task')->json('data.uuid');
+        $this->postJson('/api/tasks/create', ['name' => '', 'location_id' => $org->id] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('name');
+
+        $this->getJson('/api/tasks/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
+        $csv = $this->get('/api/tasks/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();
+        $this->assertStringContainsString('First Task', $csv); // the list's view as a file
+        $started = $this->post('/api/tasks/list/export', ['filters' => ['search' => ['value' => 'First']]], $as);
+        if ($started->status() === 202) { // POST: a run, made in the background (the queue runs it at once in tests), the same file
+            $run = $this->getJson('/api/reports/runs/'.$started->json('data.uuid'), $as)->assertOk()->json('data');
+            $this->assertSame('completed', $run['status'], (string) $run['error_message']);
+            $this->assertSame($csv, $this->get("/api/reports/runs/{$run['uuid']}/download", $as)->assertOk()->streamedContent());
+        } else { // no module keeps runs: the file at once
+            $this->assertStringContainsString('First Task', $started->assertOk()->streamedContent());
+        }
+        $this->getJson("/api/tasks/{$uuid}/view", $as)->assertOk()->assertJsonPath('data.name', 'First Task');
+        $this->putJson("/api/tasks/{$uuid}/edit", ['name' => 'Renamed'], $as)->assertOk()->assertJsonPath('data.name', 'Renamed');
+        $this->getJson("/api/tasks/{$uuid}/activity", $as)->assertOk();
+        $this->postJson('/api/tasks/bulk-action', ['action' => 'unknown', 'ids' => [$uuid]], $as)->assertStatus(422);
+        $this->getJson("/api/tasks/{$uuid}/delete/check", $as)->assertOk()->assertJsonPath('data.can_delete', true);
+        $this->deleteJson("/api/tasks/{$uuid}/delete", [], $as)->assertOk();
+        $this->getJson("/api/tasks/{$uuid}/view", $as)->assertNotFound();
+    }
+
+    public function test_a_person_sees_only_the_locations_they_reach_and_another_organization_sees_nothing(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $arusha = $this->makeBranch($org, 'Arusha Branch');
+        $moshi = $this->makeBranch($org, 'Moshi Branch');
+        $owner = $this->as($this->makeMember($org, 'owner'), $org);
+        $atArusha = $this->postJson('/api/tasks/create', ['name' => 'At Arusha', 'location_id' => $arusha->id] + $this->fields($org), $owner)->assertCreated()->json('data.uuid');
+        $this->postJson('/api/tasks/create', ['name' => 'At Moshi', 'location_id' => $moshi->id] + $this->fields($org), $owner)->assertCreated();
+
+        // An admin placed at Moshi sees Moshi's rows only, cannot open Arusha's and cannot create there
+        $atMoshi = $this->as($this->makeMember($org, 'admin', [], $moshi), $org);
+        $this->getJson('/api/tasks/list', $atMoshi)->assertOk()->assertJsonCount(1, 'data.data')->assertJsonPath('data.data.0.name', 'At Moshi');
+        $this->getJson("/api/tasks/{$atArusha}/view", $atMoshi)->assertNotFound();
+        $this->postJson('/api/tasks/create', ['name' => 'Nope', 'location_id' => $arusha->id] + $this->fields($org), $atMoshi)->assertStatus(422)->assertJsonValidationErrors('location_id');
+
+        $other = $this->makeOrganization('Pwani Agro');
+        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $this->getJson('/api/tasks/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
+        $this->getJson("/api/tasks/{$atArusha}/view", $theirs)->assertNotFound();
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "key": "Media",
+  "tier": "Kernel",
+  "group": "Content",
+  "enabled": true,
+  "description": "The organization's files: upload, view, download and delete, refusing to delete a file a record still uses",
+  "menu": [
+    {
+      "title": "Media",
+      "url": "media",
+      "icon": "FolderOpen",
+      "section": "system",
+      "position": 6,
+      "group_label": "Content"
+    }
+  ],
+  "reports": [
+    "App\\Modules\\Kernel\\Content\\Media\\Reports\\FilesReport"
+  ],
+  "create": {
+    "approval": false,
+    "approval_why": "It is the file itself, which a request cannot keep."
+  }
+}

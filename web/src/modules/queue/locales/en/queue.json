@@ -1,0 +1,122 @@
+{
+  "title": "Queue",
+  "subtitle": "Background jobs across the whole platform. Finished jobs move to Logs, Archives after 90 days.",
+  "noun": "jobs",
+  "search": {
+    "placeholder": "Search jobs by name, error or request id",
+    "label": "Search jobs",
+    "noun": "jobs",
+    "nounOne": "job"
+  },
+  "sorts": {
+    "created_at": "Newest",
+    "queued_at": "Queued",
+    "started_at": "Started",
+    "completed_at": "Completed",
+    "duration_ms": "Duration",
+    "attempts": "Attempts",
+    "status": "Status"
+  },
+  "kpi": {
+    "pending": "Pending",
+    "pendingHint": "Waiting for a worker",
+    "running": "Running",
+    "runningHint": "Being worked on now",
+    "failed": "Failed (24 h)",
+    "failedHint": "{n} failed in all",
+    "completed": "Completed (24 h)",
+    "completedHint": "Average {duration}",
+    "completedHintNone": "No average yet"
+  },
+  "tabs": {
+    "all": "All",
+    "pending": "Pending",
+    "running": "Running",
+    "completed": "Completed",
+    "failed": "Failed"
+  },
+  "columns": {
+    "job": "Job",
+    "status": "Status",
+    "attempts": "Attempts",
+    "duration": "Duration",
+    "queued": "Queued",
+    "error": "Error"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "RUNNING": "Running",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed"
+  },
+  "unknownJob": "Unknown job",
+  "attempts": "{n} attempt | {n} attempts",
+  "when": {
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "yesterday": "Yesterday",
+    "days": "{n} days ago",
+    "lastWeek": "Last week",
+    "weeks": "{n} weeks ago"
+  },
+  "retry": "Retry",
+  "retryJob": "Retry {job}",
+  "empty": {
+    "title": "No jobs yet",
+    "hint": "Jobs show up here when the platform queues background work such as emails and exports.",
+    "filtered": "No jobs match."
+  },
+  "loadFailed": "Could not load the queue. Try Refresh.",
+  "reload": "Try again",
+  "retrying": "Retrying the job",
+  "retryDone": "Job queued again",
+  "retryDoneBody": "The new run is open.",
+  "retryFailed": "Could not retry this job",
+  "retryFailedBody": "Check your connection and try again.",
+  "retryRefused": "This job can't be retried",
+  "retryAlready": "Already retried",
+  "retryAlreadyBody": "A newer run exists for this job.",
+  "retryOpenNew": "Open the new run",
+  "confirm": {
+    "title": "Retry this job?",
+    "body": "It runs again with the same payload.",
+    "confirm": "Retry"
+  },
+  "details": {
+    "title": "Job",
+    "breadcrumb": "Queue",
+    "loading": "Loading the job",
+    "notFound": "This job was not found",
+    "notFoundHelp": "It may have been cleared from the queue.",
+    "failed": "Could not load this job",
+    "all": "All jobs",
+    "retriedBanner": "Retried — open the new run",
+    "retriedLink": "Open the new run",
+    "runId": "Run id",
+    "queue": "Queue",
+    "channel": "Channel",
+    "attempts": "Attempts",
+    "priority": "Priority",
+    "timing": "Timing",
+    "queuedAt": "Queued",
+    "startedAt": "Started",
+    "completedAt": "Completed",
+    "failedAt": "Failed",
+    "duration": "Duration",
+    "origin": "Origin",
+    "requestId": "Request id",
+    "viewRequest": "See this request in Logs",
+    "dispatchedBy": "Dispatched by",
+    "system": "The system",
+    "referenceType": "Reference type",
+    "referenceId": "Reference id",
+    "error": "Error",
+    "errorTrace": "Stack trace",
+    "payload": "Payload",
+    "payloadEmpty": "No payload.",
+    "result": "Result",
+    "none": "–",
+    "openPage": "This job made a file: open its page"
+  }
+}

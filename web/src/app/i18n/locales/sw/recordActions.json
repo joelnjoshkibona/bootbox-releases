@@ -1,0 +1,9 @@
+{
+  "confirmTitle": "{action}: {name}?",
+  "confirmText": "Itafanyika mara moja.",
+  "cantUndo": "Haiwezi kutenduliwa.",
+  "typeYes": "Andika {word} kuthibitisha",
+  "failed": "Haikuweza kufanyika. Jaribu tena.",
+  "done": "{action} imekamilika",
+  "request": "Omba: {lower}"
+}

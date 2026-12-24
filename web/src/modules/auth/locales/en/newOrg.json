@@ -1,0 +1,22 @@
+{
+  "title": "Create @:{'terms.anOrganization'}",
+  "description": "A separate @.lower:{'terms.organization'} with its own forms, users and settings. You become its owner.",
+  "name": "Name",
+  "namePlaceholder": "Kilima Logistics",
+  "address": "Address",
+  "prefix": "bootbox.uzasystems.com/",
+  "taken": "That address is already used. Try another.",
+  "color": "Brand color",
+  "accents": {
+    "teal": "Teal",
+    "blue": "Blue",
+    "violet": "Violet",
+    "rose": "Rose",
+    "amber": "Amber",
+    "slate": "Slate"
+  },
+  "submit": "Create @.lower:{'terms.organization'}",
+  "failed": "Could not create the @.lower:{'terms.organization'}. Try again.",
+  "created": "{name} created",
+  "createdBody": "You are the owner. Invite your team from Users."
+}

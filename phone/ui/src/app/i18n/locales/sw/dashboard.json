@@ -1,0 +1,28 @@
+{
+  "greeting": {
+    "morning": "Habari za asubuhi",
+    "afternoon": "Habari za mchana",
+    "evening": "Habari za jioni"
+  },
+  "hello": "{greeting}, {name}",
+  "asSees": "Kama {name} anavyoona",
+  "when": {
+    "justNow": "Sasa hivi",
+    "minutes": "Dakika {n} zilizopita",
+    "hours": "Saa {n} zilizopita",
+    "yesterday": "Jana",
+    "days": "Siku {n} zilizopita",
+    "lastWeek": "Wiki iliyopita",
+    "weeks": "Wiki {n} zilizopita"
+  },
+  "tiles": {
+    "users": "Watu",
+    "usersSub": "{n} wapya wiki hii",
+    "roles": "Majukumu",
+    "rolesSub": "Ruhusa {n}",
+    "queue": "Kazi za nyuma",
+    "queueSub": "{n} zimeshindwa leo",
+    "notifications": "Taarifa zinazosubiri",
+    "notificationsSub": "{n} zimeshindwa"
+  }
+}

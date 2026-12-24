@@ -1,0 +1,16 @@
+{
+  "key": "Menus",
+  "tier": "Kernel",
+  "group": "Content",
+  "enabled": true,
+  "description": "The sidebar as editable rows: sections and links from each module's menu, shown by permission",
+  "menu": [
+    {
+      "title": "Menu Management",
+      "url": "menus",
+      "icon": "ListTree",
+      "section": "configuration",
+      "position": 1
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use {{Namespace}}\{{Name}}Model;
+use App\Platform\Services\ListServiceTrait;
+use App\Platform\Support\Helpers;
+use Illuminate\Database\Eloquent\Builder;
+
+/** The list contract: allowlisted filters and sorts, search, pages, counts and exports, in the user's organization. */
+class {{Name}}ListService
+{
+    use ListServiceTrait;
+
+    // @generated:filterable begin
+    protected static array $filterableFields = ['{{labelColumn}}', 'created_at', 'uuid', 'id'];
+    // @generated:filterable end
+
+    // @generated:sortable begin
+    protected static array $sortableFields = ['created_at', '{{labelColumn}}', 'id'];
+    // @generated:sortable end
+
+    // @generated:searchable begin
+    protected static array $searchableFields = ['{{labelColumn}}', 'description'];
+    // @generated:searchable end
+
+    // @generated:eager begin
+    protected static array $eagerLoadRelationships = ['creator'];
+    // @generated:eager end
+
+    /** Batch mode: each key runs {{Name}}{Key}Service per row; empty until the module has one. */
+    // @generated:bulk-actions begin
+    protected static array $bulkActions = [];
+    // @generated:bulk-actions end
+
+    /** The filters the list page offers; the first is always the search. */
+    public function filterFields(): array
+    {
+        return [
+            ['key' => 'search', 'label' => 'Search', 'type' => 'text'],
+            // @generated:filter-fields begin
+            ['key' => '{{labelColumn}}', 'label' => '{{labelColumnTitle}}', 'type' => 'text'],
+            ['key' => 'created_at', 'label' => 'Created', 'type' => 'date'],
+            // @generated:filter-fields end
+        ];
+    }
+
+    /** Batch mode over the ticked rows or All that match. */
+    public function execute_bulkAction(array $data, ?Builder $query = null): array
+    {
+        return $this->processBulkAction($data, $query ?? {{Name}}Model::query());
+    }
+
+    public function execute(array $data, bool $export = false, string $format = 'csv', ?Builder $query = null): mixed
+    {
+        $valid = validator($data, [
+            'filters' => ['nullable', 'array'],
+            'params' => ['nullable', 'array'],
+            'params.page' => ['nullable', 'integer'],
+            'params.per_page' => ['nullable', 'integer'],
+            'params.sort' => ['nullable', 'string'],
+            'params.order' => ['nullable', 'string'],
+        ])->validate() + ['filters' => [], 'params' => []];
+
+        if ($export) {
+            return $this->exportData($valid, $query ?? {{Name}}Model::query(), false, $format);
+        }
+        $rows = $this->processListQuery($valid, $query ?? {{Name}}Model::query());
+        $rows['filterFields'] = $this->declaredFilterFields();
+
+        return Helpers::success($rows, 'Records fetched successfully');
+    }
+}

@@ -1,0 +1,36 @@
+{
+  "firstRun": {
+    "step": "Hatua {n} kati ya {of}",
+    "later": "Si sasa"
+  },
+  "messages": {
+    "sending": "Inatumwa",
+    "sent": "Imetumwa",
+    "delivered": "Imefika",
+    "notSent": "Haijatumwa",
+    "retry": "Jaribu tena",
+    "placeholder": "Ujumbe",
+    "chooseSim": "Chagua laini",
+    "count": "{chars} · SMS {parts}",
+    "send": "Tuma",
+    "details": {
+      "title": "Maelezo ya ujumbe",
+      "written": "Uliandikwa",
+      "sent": "Ulitumwa",
+      "delivered": "Ulifika",
+      "failed": "Haukutumwa",
+      "notYet": "Bado",
+      "sentByThem": "Ulitumwa nao",
+      "received": "Ulipokelewa",
+      "sim": "Laini",
+      "parts": "Sehemu za SMS",
+      "unknown": "Haikurekodiwa"
+    },
+    "sendAsNew": "Tuma upya",
+    "askSim": "Tuma kwa laini ipi?"
+  },
+  "common": {
+    "undo": "Tendua",
+    "cancel": "Ghairi"
+  }
+}

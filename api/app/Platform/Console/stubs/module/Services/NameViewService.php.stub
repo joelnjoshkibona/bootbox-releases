@@ -1,0 +1,27 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use {{Namespace}}\{{Name}}Model;
+use App\Platform\Services\BaseService;
+
+class {{Name}}ViewService extends BaseService
+{
+    protected function rules(array $data, array $params): array
+    {
+        return [];
+    }
+
+    protected function process(array $valid, array $params): array
+    {
+        $with = [
+            // @generated:with begin
+            'creator:id,uuid,name',
+            'updater:id,uuid,name',
+            // @generated:with end
+        ];
+        $record = ($params['query'] ?? {{Name}}Model::applyRecordScope({{Name}}Model::query()))->with($with)->where('uuid', $params['uuid'])->firstOrFail();
+
+        return $this->ok($record, 'Record fetched successfully');
+    }
+}

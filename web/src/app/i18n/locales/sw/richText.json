@@ -1,0 +1,19 @@
+{
+  "bold": "Herufi nzito",
+  "italic": "Herufi za mlalo",
+  "underline": "Pigia mstari",
+  "heading": "Kichwa",
+  "subheading": "Kichwa kidogo",
+  "quote": "Nukuu",
+  "bulleted": "Orodha ya vitone",
+  "numbered": "Orodha ya namba",
+  "link": "Kiungo (Ctrl+K)",
+  "clear": "Ondoa mpangilio",
+  "formatting": "Mpangilio wa {label}",
+  "text": "maandishi",
+  "linkAddress": "Anwani ya kiungo",
+  "addLink": "Ongeza kiungo",
+  "cancel": "Ghairi",
+  "placeholder": "Andika kitu…",
+  "tooLong": "Ni ndefu kwa herufi {n}."
+}

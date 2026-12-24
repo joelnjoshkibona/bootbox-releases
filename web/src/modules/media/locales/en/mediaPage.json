@@ -1,0 +1,17 @@
+{
+  "title": "Media",
+  "subtitle": "Every file uploaded in {org}. @:{'terms.locations'} and settings pick from here.",
+  "upload": "Upload",
+  "uploadTitle": "Upload files",
+  "uploadBody": "Files go into the library straight away.",
+  "done": "Done",
+  "close": "Close",
+  "download": "Download",
+  "noMatch": "No files match.",
+  "none": "No files yet.",
+  "loadFailed": "Couldn't load files.",
+  "retry": "Retry",
+  "searchPlaceholder": "Search files",
+  "searchLabel": "Media",
+  "sorts": { "uploaded": "Uploaded", "name": "Name", "size": "Size" }
+}

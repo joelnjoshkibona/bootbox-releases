@@ -1,0 +1,10 @@
+{
+  "drag": "Buruta kupanga upya",
+  "reorder": "Panga upya {name}",
+  "position": "nafasi {n} kati ya {total}",
+  "positionIn": "nafasi {n} kati ya {total} katika {parent}",
+  "grabbed": "{name} imeshikwa, {where}. Tumia mishale ya juu na chini kuisogeza, Enter kuiachia, Escape kughairi.",
+  "moved": "{name} imehamishiwa {where}.",
+  "dropped": "{name} imeachwa {where}.",
+  "canceled": "Uhamishaji umeghairiwa, {name} imerudi mahali pake."
+}

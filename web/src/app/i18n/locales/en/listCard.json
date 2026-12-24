@@ -1,0 +1,22 @@
+{
+  "search": "Search",
+  "loading": "Loading",
+  "empty": "Nothing matches.",
+  "more": "+{n} more",
+  "showLess": "Show less",
+  "sortBy": "Sort by {label}",
+  "export": "Export",
+  "exportAria": "Export CSV",
+  "copyLink": "Copy link",
+  "copyLinkAria": "Copy link to this view",
+  "linkCopied": "Link copied",
+  "copyBlocked": "Copy not allowed here",
+  "fileSaved": "File saved",
+  "downloadFailed": "Download not available here",
+  "rowActions": "Actions for {name}",
+  "exportStarted": "Export started",
+  "exportStartedBody": "We'll let you know when the file is ready. You can keep working.",
+  "exportOpen": "Open",
+  "import": "Import",
+  "importAria": "Import a file of these"
+}

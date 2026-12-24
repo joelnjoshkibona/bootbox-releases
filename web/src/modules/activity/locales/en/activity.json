@@ -1,0 +1,59 @@
+{
+  "title": "Activity",
+  "subtitle": "Who changed what in this @.lower:{'terms.organization'}.",
+  "noun": "entries",
+  "loadFailed": "We couldn't load the activity.",
+  "retry": "Try again",
+  "system": "System",
+  "search": {
+    "placeholder": "Search activity",
+    "label": "Search activity",
+    "noun": "entries",
+    "nounOne": "entry"
+  },
+  "sorts": {
+    "created_at": "When",
+    "module": "Record type",
+    "action": "Action",
+    "user_id": "Who"
+  },
+  "columns": {
+    "activity": "Activity",
+    "module": "Record type",
+    "when": "When"
+  },
+  "when": {
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "yesterday": "Yesterday",
+    "days": "{n} days ago",
+    "lastWeek": "Last week",
+    "weeks": "{n} weeks ago"
+  },
+  "empty": {
+    "title": "No activity yet",
+    "hint": "Changes made in this @.lower:{'terms.organization'} show up here.",
+    "filtered": "No activity matches these filters"
+  },
+  "details": {
+    "breadcrumb": "Activity",
+    "loading": "Loading the activity entry",
+    "notFound": "This entry was not found",
+    "notFoundHelp": "It may belong to another @.lower:{'terms.organization'}, or the link is wrong.",
+    "failed": "We couldn't load this entry",
+    "all": "All activity",
+    "message": "Message",
+    "changes": "Changes",
+    "changesHint": "{n} field changed | {n} fields changed",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "empty": "empty",
+    "showFull": "Show full value",
+    "hideFull": "Hide full value",
+    "newData": "New data",
+    "oldData": "Data before deletion",
+    "noData": "Nothing else was recorded for this entry."
+  }
+}

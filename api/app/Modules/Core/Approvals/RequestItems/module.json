@@ -1,0 +1,8 @@
+{
+  "key": "RequestItems",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "description": "The lines of an approval request: description, quantity and amount",
+  "switch": "approvals"
+}

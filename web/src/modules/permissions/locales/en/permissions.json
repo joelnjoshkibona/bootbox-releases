@@ -1,0 +1,22 @@
+{
+  "title": "Permissions",
+  "subtitle": "Every permission in words, the roles that grant it and the users who hold it. Grant them through roles.",
+  "noun": "permissions",
+  "search": { "placeholder": "Search permissions…", "label": "Search permissions", "noun": "permissions", "nounOne": "permission" },
+  "sorts": { "module": "By module", "title": "Permission", "name": "Name" },
+  "columns": { "permission": "Permission", "name": "Name", "module": "Module", "roles": "Roles", "users": "Users" },
+  "rolesCount": "no roles | 1 role | {n} roles",
+  "usersCount": "no users | 1 user | {n} users",
+  "loadFailed": "The permissions could not be loaded.",
+  "retry": "Try again",
+  "noMatch": "No permissions match.",
+  "empty": "No permissions yet.",
+  "sheet": {
+    "roles": "Roles that grant it ({n})",
+    "users": "Users who hold it ({n})",
+    "noRoles": "No role grants it yet.",
+    "noUsers": "No user holds it yet.",
+    "failed": "Who holds it could not be loaded.",
+    "how": "A user holds a permission through their main role, or a role or grant at a @.lower:{'terms.location'}. Change it on the role or the user."
+  }
+}

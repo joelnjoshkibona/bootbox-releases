@@ -1,0 +1,18 @@
+{
+  "key": "Queue",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Background jobs: registers job types, records every run with its status, duration and errors, and retries failures",
+  "menu": [
+    {
+      "title": "Queue",
+      "url": "queue",
+      "icon": "ListOrdered",
+      "section": "system",
+      "position": 1,
+      "group_label": "Monitoring",
+      "permission": "QueueManager.list"
+    }
+  ]
+}

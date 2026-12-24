@@ -1,0 +1,23 @@
+{
+  "placeholder": "Tafuta",
+  "records": "rekodi",
+  "filtering": "Inachuja \"{q}\" · zimeonyeshwa hapa chini",
+  "noneMatch": "Hakuna {noun} zinazolingana na \"{q}\" · zimeonyeshwa hapa chini",
+  "match": "{noun} {n} inalingana na \"{q}\" · imeonyeshwa hapa chini | {noun} {n} zinalingana na \"{q}\" · zimeonyeshwa hapa chini",
+  "close": "Funga utafutaji",
+  "clear": "Futa utafutaji",
+  "results": "Matokeo ya {q}",
+  "recent": "Utafutaji wa hivi karibuni",
+  "globalHint": "Tafuta fomu, majibu, watumiaji, @.lower:{'terms.locations'} na violezo.",
+  "seeAll": "Ona zote {n} katika {label}",
+  "searching": "Inatafuta…",
+  "nothing": "Hakuna kinacholingana na \"{q}\".",
+  "nothingIn": "Hakuna kinacholingana na \"{q}\" katika {label}.",
+  "everywhere": "Tafuta kila mahali \"{q}\"",
+  "scopes": {
+    "dashboard": {
+      "placeholder": "Tafuta kila kitu",
+      "label": "Kila kitu"
+    }
+  }
+}

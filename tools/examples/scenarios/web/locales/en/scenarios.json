@@ -1,0 +1,25 @@
+{
+  "badge": "Badge",
+  "badgeHelp": "B- and up to six digits, one per user. Left empty, the next number is given.",
+  "noBadge": "No badge yet",
+  "sortByBadge": "Badge",
+  "gateCode": "Gate code",
+  "gate": "Gate",
+  "gateHelp": "Optional: the code of the gate you are at.",
+  "gates": "Gates",
+  "myBadge": "My badge",
+  "settingsTab": "Badges",
+  "settingsHelp": "The line printed at the foot of every ID card is set here.",
+  "homeCard": "Give every user a badge so they can pass the gate.",
+  "requestAbout": "About {name}'s badge.",
+  "staffList": "Staff",
+  "brand": {
+    "title": "Every user, one badge",
+    "sub": "Sign in to check users in at the gate."
+  },
+  "idCard": {
+    "tab": "ID card",
+    "print": "Print ID card",
+    "printed": "{name}'s ID card ({badge}) is printing."
+  }
+}

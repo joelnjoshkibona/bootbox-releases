@@ -1,0 +1,8 @@
+{
+  "forms": {
+    "refused": "Mipangilio ya fomu hiyo imekataliwa",
+    "refusedHelp": "Fomu imefunguka bila mipangilio hiyo.",
+    "notOnPhone": "{field} haipo kwenye simu hii",
+    "fixed": "Imewekwa kwa fomu hii"
+  }
+}

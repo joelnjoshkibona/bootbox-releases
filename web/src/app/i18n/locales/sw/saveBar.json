@@ -1,0 +1,19 @@
+{
+  "unsaved": "Mabadiliko hayajahifadhiwa",
+  "added": "{n} yameongezwa",
+  "removed": "{n} yameondolewa",
+  "affects": "Yanawahusu {who}",
+  "discard": "Tupa",
+  "save": "Hifadhi mabadiliko",
+  "saving": "Inahifadhi…",
+  "saved": "Imehifadhiwa",
+  "leaveTitle": "Uondoke bila kuhifadhi?",
+  "leaveText": "Mabadiliko yako kwenye ukurasa huu hayajahifadhiwa.",
+  "stay": "Baki",
+  "discardLeave": "Tupa na uondoke",
+  "saveLeave": "Hifadhi na uondoke",
+  "closeTitle": "Ufunge bila kuhifadhi?",
+  "closeText": "Mabadiliko yako kwenye dirisha hili hayajahifadhiwa.",
+  "discardClose": "Tupa na ufunge",
+  "saveClose": "Hifadhi na ufunge"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Help and guides",
+  "intro": "How to do each thing, step by step. The numbers on each picture match the steps.",
+  "searchPlaceholder": "What do you want to do?",
+  "searchAria": "Search the guides",
+  "noMatch": "No guide matches \"{q}\". Try fewer words.",
+  "none": "No guides yet.",
+  "loading": "Loading the guides",
+  "loadFailed": "The guides could not be loaded.",
+  "retry": "Try again",
+  "notFound": "This guide does not exist.",
+  "back": "Back",
+  "breadcrumb": "Breadcrumb",
+  "who": "Who can do this: {who}",
+  "seeAlso": "See also",
+  "howDoI": "How do I…",
+  "howDoIAria": "How do I… (help for this screen)",
+  "forThisScreen": "Guides for this screen.",
+  "noneHere": "No guide for this screen yet.",
+  "all": "All help and guides"
+}

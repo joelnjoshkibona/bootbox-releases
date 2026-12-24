@@ -1,0 +1,87 @@
+/*
+ * The phone app's base: its own copy of the design tokens and Tailwind layers, then what only a phone needs: the real
+ * status bar and gesture bar insets, one scroll area per screen, the sheet and drawer motions (prototype-phone 00_head).
+ */
+@import './base.css';
+
+:root { --sa-top: env(safe-area-inset-top, 0px); --sa-bottom: env(safe-area-inset-bottom, 0px); --kbd: 0px; }
+html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { font-size: 15px; line-height: 1.4; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+input, textarea, select { font: inherit; color: inherit; }
+.scroll { scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.scroll::-webkit-scrollbar { display: none; }
+.press { transition: transform .12s ease, background-color .12s ease; }
+.press:active { transform: scale(.98); }
+.sheet-enter-active, .sheet-leave-active { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.sheet-enter-from, .sheet-leave-to { transform: translateY(100%); }
+.drawer-enter-active, .drawer-leave-active { transition: transform .26s cubic-bezier(.2,.8,.2,1); }
+.drawer-enter-from, .drawer-leave-to { transform: translateX(-100%); }
+.pop-enter-active, .pop-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(8px) scale(.98); }
+.rise { animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: .001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pulse2 { 50% { opacity: .5; } }
+.skel { animation: pulse2 1.6s ease-in-out infinite; background: hsl(var(--muted)); }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .skel { animation: none; }
+  .sheet-enter-active, .sheet-leave-active, .drawer-enter-active, .drawer-leave-active, .pop-enter-active, .pop-leave-active { transition: none; }
+}
+
+/* the colored top: a deep shade made from the accent (--top, --top-light: accentCore's topShade), its light in the corner; text on it is white */
+.top { color: #fff; background: radial-gradient(circle at 92% -12%, hsl(var(--top-light)), transparent 62%), hsl(var(--top)); }
+.top-chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: rgb(255 255 255 / .14); padding: 4px 10px; font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.glow { box-shadow: 0 8px 20px -6px hsl(var(--primary) / .5); }
+
+/* Toasts sit above the tab bar and sheet footers, as the prototype draws them (80px up), not 16px from the edge. */
+[data-sonner-toaster] {
+  --mobile-offset-bottom: calc(80px + var(--sa-bottom, 0px)) !important;
+  --offset-bottom: calc(80px + var(--sa-bottom, 0px)) !important;
+}
+
+/*
+ * phone motion. The shared motion tokens (one set for the web and the phone); the page moves (PageTransition), the splash that
+ * opens (SplashOpen) and the done moment (DoneMoment). base.css turns every animation and transition off under
+ * prefers-reduced-motion.
+ */
+:root { --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 280ms; --ease-standard: cubic-bezier(.2,.8,.2,1); --ease-exit: cubic-bezier(.4,0,1,1); }
+.page-push-enter-active, .page-pop-enter-active, .page-step-next-enter-active, .page-step-back-enter-active { transition: transform var(--dur-slow) var(--ease-standard), opacity var(--dur-slow) var(--ease-standard); }
+.page-push-leave-active, .page-pop-leave-active, .page-step-next-leave-active, .page-step-back-leave-active { transition: transform var(--dur-base) var(--ease-exit), opacity var(--dur-base) var(--ease-exit); pointer-events: none; } /* pinned at its own box by pinLeaving, never inset: 0 */
+.page-push-enter-from, .page-step-next-enter-from { transform: translateX(100%); }
+.page-push-leave-to, .page-step-next-leave-to { transform: translateX(-24%); opacity: 0; }
+.page-pop-enter-from, .page-step-back-enter-from { transform: translateX(-24%); opacity: 0; }
+.page-pop-leave-to, .page-step-back-leave-to { transform: translateX(100%); }
+.page-tab-enter-active { transition: opacity var(--dur-base) var(--ease-standard); }
+.page-tab-leave-active { transition: opacity var(--dur-fast) var(--ease-exit); pointer-events: none; } /* pinned at its own box by pinLeaving */
+.page-tab-enter-from, .page-tab-leave-to { opacity: 0; }
+/* The app grows out of a circle over the still curtain, from where the product chose (--splash-open-at in brand/brand.css,
+   from brand/start.json: the side, the center, the bottom or the top); from the side the mark stays until the circle's edge passes it.
+   --open-to is the distance to the farthest corner (SplashOpen sets it). */
+@property --open-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.splash-open { --open-r: 0px; position: absolute; inset: 0; z-index: 120; display: grid; place-items: center; background: hsl(var(--curtain)); color: hsl(var(--curtain-fg)); -webkit-mask: radial-gradient(circle at var(--splash-open-at), transparent var(--open-r), #000 calc(var(--open-r) + 1px)); mask: radial-gradient(circle at var(--splash-open-at), transparent var(--open-r), #000 calc(var(--open-r) + 1px)); }
+.splash-open.is-opening { --open-r: var(--open-to, 150vmax); transition: --open-r 520ms var(--ease-exit); }
+/* in screen widths (84px, radius 22 and a 44px mark on a 360px phone), so the native splash's last frame, drawn at the
+   screen's width, is this frame on every phone */
+.splash-tile { display: grid; place-items: center; width: 23.3333vw; height: 23.3333vw; border-radius: 6.1111vw; background: hsl(var(--curtain-fg) / .12); }
+.splash-tile > span { width: 12.2222vw !important; height: 12.2222vw !important; }
+/* the native loop, while it waits (the frame dim, a light running round it, the button faint); then pressed */
+.splash-mark { display: block; }
+.splash-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.splash-mark g { transition: opacity 120ms linear; }
+.is-waiting .sp-frame { opacity: .3; }
+.is-waiting .sp-button { opacity: .35; }
+.sp-light { opacity: 0; }
+.is-waiting .sp-light { opacity: 1; }
+.sp-light path { stroke-dasharray: 26 74; animation: splashlight 1s linear infinite; }
+.sp-button { transform-origin: 12px 12px; transform-box: view-box; }
+.is-pressed .sp-button { animation: splashpress 260ms var(--ease-standard); }
+@keyframes splashlight { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes splashpress { 0% { transform: scale(1); } 35% { transform: scale(.8); } 75% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.done-check .ring { stroke-dasharray: 277; stroke-dashoffset: 277; animation: donedraw 420ms var(--ease-standard) forwards; }
+.done-check .tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: donedraw 280ms 300ms var(--ease-standard) forwards; }
+.done-word { animation: rise .4s 380ms var(--ease-standard) both; }
+@keyframes donedraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .done-check .ring, .done-check .tick { stroke-dashoffset: 0; }
+  .splash-open.is-opening { --open-r: 0px; opacity: 0; transition: opacity 120ms linear !important; }
+}

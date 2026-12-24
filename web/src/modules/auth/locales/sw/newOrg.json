@@ -1,0 +1,22 @@
+{
+  "title": "Unda @.lower:{'terms.organization'}",
+  "description": "Eneo la kazi linalojitegemea lenye fomu, watumiaji na mipangilio yake. Wewe unakuwa mmiliki wake.",
+  "name": "Jina",
+  "namePlaceholder": "Kilima Logistics",
+  "address": "Anwani",
+  "prefix": "bootbox.uzasystems.com/",
+  "taken": "Anwani hiyo tayari inatumika. Jaribu nyingine.",
+  "color": "Rangi ya chapa",
+  "accents": {
+    "teal": "Kijani-samawati",
+    "blue": "Bluu",
+    "violet": "Zambarau",
+    "rose": "Waridi",
+    "amber": "Kaharabu",
+    "slate": "Kijivu-bluu"
+  },
+  "submit": "Unda @.lower:{'terms.organization'}",
+  "failed": "Imeshindikana kuunda @.lower:{'terms.organization'}. Jaribu tena.",
+  "created": "{name} limeundwa",
+  "createdBody": "Wewe ni mmiliki. Waalike timu yako kupitia Watumiaji."
+}

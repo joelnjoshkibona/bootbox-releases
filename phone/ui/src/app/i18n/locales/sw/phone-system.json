@@ -1,0 +1,41 @@
+{
+  "system": {
+    "noAccess": "Huwezi kufungua ukurasa huu",
+    "noAccessText": "Muulize mmiliki ukiuhitaji."
+  },
+  "profile": {
+    "signOutTitle": "Utoke?",
+    "signOutText": "Utahitaji kuingia tena kwenye simu hii.",
+    "stay": "Baki ndani",
+    "alerts": "Arifa",
+    "newN": "Mpya {n}",
+    "allRead": "Zote zimesomwa",
+    "whatReaches": "Nini kinakufikia, na kwa njia gani",
+    "look": "Mwonekano",
+    "language": "Lugha",
+    "security": "Usalama",
+    "thisPhone": "Simu hii",
+    "version": "Toleo la programu",
+    "updates": "Masasisho",
+    "updatesReady": "{product} {v} iko tayari",
+    "updateNeeded": "Sasisho linahitajika",
+    "updatesCurrent": "{product} ni ya karibuni",
+    "updatesSub": "Sakinisha {product} mpya juu ya hii. Data yako inabaki.",
+    "new": "Mpya",
+    "switchOrganization": "Badilisha @.lower:{'terms.organization'}"
+  },
+  "users": {
+    "signIn": "Kuingia",
+    "ownerLocked": "Cheo cha mmiliki hakibadilishwi hapa.",
+    "inviteTitle": "Mwalike mtu",
+    "inviteSub": "Atapata kiungo kwa barua pepe au SMS",
+    "contactPh": "Barua pepe au namba ya simu",
+    "locationsHelp": "Utakayemchagua kwanza ndiye mahali pake kuu.",
+    "inviteFab": "Mwalike mtu"
+  },
+  "settings": {
+    "color": "Rangi",
+    "colorNote": "Hubadilisha rangi kwa kila mtu katika @.lower:{'terms.organization'}.",
+    "organization": "@:{'terms.organization'}"
+  }
+}

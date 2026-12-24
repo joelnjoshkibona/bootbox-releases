@@ -1,0 +1,23 @@
+{
+  "placeholder": "Search",
+  "records": "records",
+  "filtering": "Filtering \"{q}\" · shown below",
+  "noneMatch": "No {noun} match \"{q}\" · shown below",
+  "match": "{n} {noun} matches \"{q}\" · shown below | {n} {noun} match \"{q}\" · shown below",
+  "close": "Close search",
+  "clear": "Clear search",
+  "results": "Results for {q}",
+  "recent": "Recent searches",
+  "globalHint": "Search forms, responses, users, @.lower:{'terms.locations'} and templates.",
+  "seeAll": "See all {n} in {label}",
+  "searching": "Searching…",
+  "nothing": "Nothing matches \"{q}\".",
+  "nothingIn": "Nothing matches \"{q}\" in {label}.",
+  "everywhere": "Search everywhere for \"{q}\"",
+  "scopes": {
+    "dashboard": {
+      "placeholder": "Search everything",
+      "label": "Everything"
+    }
+  }
+}

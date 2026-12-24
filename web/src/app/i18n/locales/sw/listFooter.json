@@ -1,0 +1,8 @@
+{
+  "label": "Kurasa",
+  "range": "{from}–{to} kati ya {total}",
+  "perPage": "Safu kwa ukurasa",
+  "previous": "Iliyotangulia",
+  "next": "Inayofuata",
+  "page": "Ukurasa {page} kati ya {pages}"
+}

@@ -1,0 +1,8 @@
+{
+    "description": "The product's own packages, merged into composer.json on composer install and update (wikimedia/composer-merge-plugin). The platform ships it empty and never changes it: a product requires its packages here, never in composer.json, and switches a NativePHP plugin on by naming its service provider under extra.native-plugins (the platform guide, chapter 10).",
+    "require": {},
+    "require-dev": {},
+    "extra": {
+        "native-plugins": []
+    }
+}

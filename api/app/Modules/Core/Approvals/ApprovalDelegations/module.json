@@ -1,0 +1,18 @@
+{
+  "key": "ApprovalDelegations",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "demo_after": ["RequestTypes"],
+  "description": "A user asks a colleague to approve in their place for a period; the colleague accepts or declines",
+  "menu": [
+    {
+      "title": "Delegations",
+      "url": "delegations",
+      "icon": "Forward",
+      "section": "approvals",
+      "position": 1
+    }
+  ],
+  "switch": "approvals"
+}

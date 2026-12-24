@@ -1,0 +1,8 @@
+{
+  "forms": {
+    "refused": "That form's settings were refused",
+    "refusedHelp": "The form opened without them.",
+    "notOnPhone": "{field} is not on this phone",
+    "fixed": "Fixed for this form"
+  }
+}

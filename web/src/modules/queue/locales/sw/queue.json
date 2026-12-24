@@ -1,0 +1,122 @@
+{
+  "title": "Foleni",
+  "subtitle": "Kazi za usuli kwenye jukwaa zima. Kazi zilizokamilika huhamia Kumbukumbu › Hifadhi baada ya siku 90.",
+  "noun": "kazi",
+  "search": {
+    "placeholder": "Tafuta kazi kwa jina, hitilafu au kitambulisho cha ombi",
+    "label": "Tafuta kazi",
+    "noun": "kazi",
+    "nounOne": "kazi"
+  },
+  "sorts": {
+    "created_at": "Mpya zaidi",
+    "queued_at": "Ziliwekwa foleni",
+    "started_at": "Zilianza",
+    "completed_at": "Zilikamilika",
+    "duration_ms": "Muda",
+    "attempts": "Majaribio",
+    "status": "Hali"
+  },
+  "kpi": {
+    "pending": "Zinasubiri",
+    "pendingHint": "Zinasubiri mfanyakazi",
+    "running": "Zinaendelea",
+    "runningHint": "Zinashughulikiwa sasa",
+    "failed": "Zilizoshindwa (saa 24)",
+    "failedHint": "{n} zimeshindwa kwa jumla",
+    "completed": "Zilizokamilika (saa 24)",
+    "completedHint": "Wastani {duration}",
+    "completedHintNone": "Bado hakuna wastani"
+  },
+  "tabs": {
+    "all": "Zote",
+    "pending": "Zinasubiri",
+    "running": "Zinaendelea",
+    "completed": "Zilizokamilika",
+    "failed": "Zilizoshindwa"
+  },
+  "columns": {
+    "job": "Kazi",
+    "status": "Hali",
+    "attempts": "Majaribio",
+    "duration": "Muda",
+    "queued": "Iliwekwa foleni",
+    "error": "Hitilafu"
+  },
+  "status": {
+    "PENDING": "Inasubiri",
+    "RUNNING": "Inaendelea",
+    "COMPLETED": "Imekamilika",
+    "FAILED": "Imeshindwa"
+  },
+  "unknownJob": "Kazi isiyojulikana",
+  "attempts": "Jaribio {n} | Majaribio {n}",
+  "when": {
+    "justNow": "Sasa hivi",
+    "minutes": "Dakika {n} zilizopita",
+    "hours": "Saa {n} zilizopita",
+    "yesterday": "Jana",
+    "days": "Siku {n} zilizopita",
+    "lastWeek": "Wiki iliyopita",
+    "weeks": "Wiki {n} zilizopita"
+  },
+  "retry": "Jaribu tena",
+  "retryJob": "Jaribu tena {job}",
+  "empty": {
+    "title": "Bado hakuna kazi",
+    "hint": "Kazi huonekana hapa jukwaa linapoweka foleni kazi za usuli kama barua pepe na uhamishaji.",
+    "filtered": "Hakuna kazi zinazolingana."
+  },
+  "loadFailed": "Imeshindwa kupakia foleni. Jaribu Onyesha upya.",
+  "reload": "Jaribu tena",
+  "retrying": "Inajaribu kazi tena",
+  "retryDone": "Kazi imewekwa foleni tena",
+  "retryDoneBody": "Mwendo mpya umefunguliwa.",
+  "retryFailed": "Imeshindwa kujaribu kazi hii tena",
+  "retryFailedBody": "Angalia muunganisho wako kisha jaribu tena.",
+  "retryRefused": "Kazi hii haiwezi kujaribiwa tena",
+  "retryAlready": "Imeshajaribiwa tena",
+  "retryAlreadyBody": "Kuna mwendo mpya wa kazi hii.",
+  "retryOpenNew": "Fungua mwendo mpya",
+  "confirm": {
+    "title": "Jaribu kazi hii tena?",
+    "body": "Itaendeshwa tena kwa data ile ile.",
+    "confirm": "Jaribu tena"
+  },
+  "details": {
+    "title": "Kazi",
+    "breadcrumb": "Foleni",
+    "loading": "Inapakia kazi",
+    "notFound": "Kazi hii haikupatikana",
+    "notFoundHelp": "Huenda imeondolewa kwenye foleni.",
+    "failed": "Imeshindwa kupakia kazi hii",
+    "all": "Kazi zote",
+    "retriedBanner": "Imejaribiwa tena — fungua mwendo mpya",
+    "retriedLink": "Fungua mwendo mpya",
+    "runId": "Kitambulisho cha mwendo",
+    "queue": "Foleni",
+    "channel": "Chaneli",
+    "attempts": "Majaribio",
+    "priority": "Kipaumbele",
+    "timing": "Muda",
+    "queuedAt": "Iliwekwa foleni",
+    "startedAt": "Ilianza",
+    "completedAt": "Ilikamilika",
+    "failedAt": "Ilishindwa",
+    "duration": "Muda wa kazi",
+    "origin": "Chanzo",
+    "requestId": "Kitambulisho cha ombi",
+    "viewRequest": "Tazama ombi hili kwenye Kumbukumbu",
+    "dispatchedBy": "Iliyotumwa na",
+    "system": "Mfumo",
+    "referenceType": "Aina ya rejea",
+    "referenceId": "Kitambulisho cha rejea",
+    "error": "Hitilafu",
+    "errorTrace": "Ufuatiliaji wa hitilafu",
+    "payload": "Data ya kazi",
+    "payloadEmpty": "Hakuna data.",
+    "result": "Matokeo",
+    "none": "–",
+    "openPage": "Kazi hii imetengeneza faili: fungua ukurasa wake"
+  }
+}

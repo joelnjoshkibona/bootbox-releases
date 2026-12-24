@@ -1,0 +1,20 @@
+{
+  "module_name": "SuitePhotos",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Photo",
+  "label_column": "caption",
+  "icon": "Image",
+  "description": "Capability fixture: a gallery (\"list\": \"grid\"), a warehouse's photos",
+  "list": "grid",
+  "columns": [
+    { "name": "caption", "type": "string", "length": 120 },
+    { "name": "image", "type": "media", "accept": "image", "nullable": true },
+    { "name": "warehouse_id", "type": "foreignId", "relatedModule": "SuiteWarehouses", "nullable": true, "label": "Warehouse" },
+    { "name": "sort_order", "type": "integer", "nullable": true }
+  ],
+  "tab_on": {
+    "SuiteWarehouses": { "key": "photos", "via": "warehouse_id", "tab": "Photos" }
+  },
+  "phone": true
+}

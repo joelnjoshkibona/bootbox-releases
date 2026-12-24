@@ -1,0 +1,20 @@
+{
+  "noAccess": {
+    "title": "You don't have access to {page}",
+    "titleGeneric": "You don't have access to this page",
+    "body": "It needs the permission {permission} ({label}). Your role in {organization} doesn't include it.",
+    "bodyGeneric": "It needs the permission {permission} ({label}). Your role doesn't include it.",
+    "request": "Request access",
+    "requested": "Request sent",
+    "footnote": "Error 403 · the server checks the same permission as the menu.",
+    "sentTitle": "Access requested",
+    "sentBody": "Owners and admins of {org} get a notification.",
+    "sendFailed": "Could not send the request. Try again.",
+    "goDashboard": "Go to the dashboard"
+  },
+  "comingSoon": {
+    "title": "{page} is coming soon",
+    "body": "This screen arrives in a later phase. Your menu and permissions already work for it.",
+    "breadcrumb": "Breadcrumb"
+  }
+}

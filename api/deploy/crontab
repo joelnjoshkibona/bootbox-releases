@@ -1,0 +1,4 @@
+# Laravel's scheduler (held alerts, reminders, queue history), as the web user:
+#   aaPanel: Cron › Add task (Shell script, every minute, user www) with the command below.
+#   Plain Ubuntu: crontab -u www -e  and add the line. Replace SITE_DIR with the site root from .env.deploy.
+* * * * * cd SITE_DIR/system && php artisan schedule:run >> /dev/null 2>&1

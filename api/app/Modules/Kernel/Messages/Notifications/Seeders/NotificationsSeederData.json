@@ -1,0 +1,17 @@
+{
+    "data": [],
+    "permissions": [
+        {
+            "name": "Notifications.deleteAny",
+            "module": "Notifications",
+            "title": "Delete Any Notification",
+            "description": "Allows deleting any user's notification, not just the caller's own. Assign to support or admin roles only."
+        },
+        {
+            "name": "Notifications.manage",
+            "module": "Notifications",
+            "title": "Switch notification rules",
+            "description": "Allows switching which notifications this organization sends, for this organization only. Sign-in and account messages are always on."
+        }
+    ]
+}

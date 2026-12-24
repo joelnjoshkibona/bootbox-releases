@@ -1,0 +1,29 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use {{Namespace}}\{{Name}}Model;
+{{ruleImport}}use App\Platform\Services\BaseService;
+
+/** Only the keys these rules name reach the model. */
+class {{Name}}CreateService extends BaseService
+{
+    protected function rules(array $data, array $params): array
+    {
+        return [
+            // @generated:rules begin
+            '{{labelColumn}}' => ['required', 'string', 'max:200', '{{uniqueRule}}:{{table}},{{labelColumn}}'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            // @generated:rules end
+{{createLocationRule}}        ];
+    }
+
+    protected function process(array $valid, array $params): array
+    {
+        [$valid, $lines] = $this->splitDocumentLines({{Name}}Model::class, $valid); // none unless the model has lines
+        $record = {{Name}}Model::query()->create($valid + ['created_by_id' => $this->user()]);
+        $this->saveDocumentLines($record, $lines);
+
+        return $this->ok($record->fresh(), 'Record created successfully', 201);
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Tasks",
+  "empty": "No tasks yet",
+  "loadFailed": "The tasks could not be loaded.",
+  "new": "New task",
+  "edit": "Change task",
+  "name": "Name",
+  "description": "Description",
+  "save": "Save",
+  "saved": "Saved",
+  "delete": "Delete",
+  "keep": "Keep it",
+  "deleteTitle": "Delete this task?",
+  "deleteText": "{name} will be deleted.",
+  "deleted": "Deleted",
+  "status": "Status",
+  "statusFirst": "The first status",
+  "due": "Due date",
+  "assignee": "Assignee",
+  "photo": "Photo",
+  "location": "Location",
+  "tabs": {
+    "all": "All"
+  }
+}

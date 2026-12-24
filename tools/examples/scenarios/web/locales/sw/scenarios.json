@@ -1,0 +1,25 @@
+{
+  "badge": "Beji",
+  "badgeHelp": "B- na hadi tarakimu sita, moja kwa kila mtumiaji. Ikiachwa wazi, namba inayofuata hutolewa.",
+  "noBadge": "Bado hana beji",
+  "sortByBadge": "Beji",
+  "gateCode": "Namba ya lango",
+  "gate": "Lango",
+  "gateHelp": "Si lazima: namba ya lango ulipo.",
+  "gates": "Malango",
+  "myBadge": "Beji yangu",
+  "settingsTab": "Beji",
+  "settingsHelp": "Mstari unaochapishwa chini ya kila kitambulisho unawekwa hapa.",
+  "homeCard": "Mpe kila mtumiaji beji ili apite langoni.",
+  "requestAbout": "Kuhusu beji ya {name}.",
+  "staffList": "Wafanyakazi",
+  "brand": {
+    "title": "Kila mtumiaji, beji moja",
+    "sub": "Ingia ili kuwapokea watumiaji langoni."
+  },
+  "idCard": {
+    "tab": "Kitambulisho",
+    "print": "Chapisha kitambulisho",
+    "printed": "Kitambulisho cha {name} ({badge}) kinachapishwa."
+  }
+}

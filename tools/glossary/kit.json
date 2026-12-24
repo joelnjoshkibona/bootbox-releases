@@ -1,0 +1,158 @@
+{
+  "source": "the kit's CONTEXT.md",
+  "kit_commit": "d210f03",
+  "spelling": "American",
+  "terms": [
+    {
+      "term": "Kit",
+      "avoid": []
+    },
+    {
+      "term": "Bootbox",
+      "avoid": [
+        "Starter kit"
+      ]
+    },
+    {
+      "term": "Product",
+      "avoid": []
+    },
+    {
+      "term": "Part",
+      "avoid": []
+    },
+    {
+      "term": "Phone app",
+      "avoid": [
+        "Mobile app",
+        "mobile"
+      ]
+    },
+    {
+      "term": "Shell",
+      "avoid": []
+    },
+    {
+      "term": "Prototype",
+      "avoid": []
+    },
+    {
+      "term": "P decision",
+      "avoid": []
+    },
+    {
+      "term": "D decision",
+      "avoid": []
+    },
+    {
+      "term": "Organization",
+      "avoid": [
+        "Organisation",
+        "tenant",
+        "workspace"
+      ]
+    },
+    {
+      "term": "User",
+      "avoid": [
+        "Person",
+        "people"
+      ]
+    },
+    {
+      "term": "Location",
+      "avoid": []
+    },
+    {
+      "term": "Term",
+      "avoid": [
+        "Label",
+        "alias"
+      ]
+    },
+    {
+      "term": "Module",
+      "avoid": []
+    },
+    {
+      "term": "Manifest",
+      "avoid": []
+    },
+    {
+      "term": "Service",
+      "avoid": []
+    },
+    {
+      "term": "Action",
+      "avoid": []
+    },
+    {
+      "term": "Permission",
+      "avoid": []
+    },
+    {
+      "term": "Kernel",
+      "avoid": []
+    },
+    {
+      "term": "Core",
+      "avoid": []
+    },
+    {
+      "term": "Custom",
+      "avoid": []
+    },
+    {
+      "term": "Feature",
+      "avoid": []
+    },
+    {
+      "term": "Switch",
+      "avoid": [
+        "Flag",
+        "toggle"
+      ]
+    },
+    {
+      "term": "Example module",
+      "avoid": [
+        "Golden",
+        "golden module"
+      ]
+    },
+    {
+      "term": "Status",
+      "avoid": [
+        "State"
+      ]
+    },
+    {
+      "term": "Workflow status",
+      "avoid": []
+    },
+    {
+      "term": "Draft",
+      "avoid": []
+    },
+    {
+      "term": "Child tab",
+      "avoid": []
+    },
+    {
+      "term": "View as",
+      "avoid": []
+    },
+    {
+      "term": "Acting as",
+      "avoid": []
+    },
+    {
+      "term": "Declaration",
+      "avoid": []
+    },
+    {
+      "term": "Slot",
+      "avoid": []
+    }
+  ]
+}

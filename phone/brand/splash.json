@@ -1,0 +1,5 @@
+{
+  "about": "Written by npm run brand (scripts/brand.mjs): the start's curtain colors (config/mobile-splashscreen.php reads them).",
+  "light": "#5090F7",
+  "dark": "#0E1D34"
+}

@@ -1,0 +1,105 @@
+{
+  "module_name": "SuiteContracts",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Contract",
+  "label_column": "code",
+  "icon": "FileSignature",
+  "description": "Capability fixture: contracts",
+  "columns": [
+    {
+      "name": "code",
+      "type": "string",
+      "length": 32,
+      "unique": true
+    },
+    {
+      "name": "contract_status_id",
+      "type": "workflow",
+      "label": "Status",
+      "label_sw": "Hali"
+    },
+    {
+      "name": "start_date",
+      "type": "date",
+      "label": "Starts",
+      "form_label": "Start date"
+    },
+    {
+      "name": "end_date",
+      "type": "date",
+      "label": "Ends",
+      "form_label": "End date"
+    },
+    {
+      "name": "billing_cycle_months",
+      "type": "integer",
+      "label": "Billing cycle (months)"
+    },
+    {
+      "name": "grace_days",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "monthly_rent",
+      "type": "decimal",
+      "precision": 15,
+      "scale": 2
+    }
+  ],
+  "workflow": {
+    "key": "contract",
+    "statuses": [
+      {
+        "code": "draft",
+        "label": "Draft",
+        "label_sw": "Rasimu",
+        "tone": "muted",
+        "sort_order": 1,
+        "is_terminal": false
+      },
+      {
+        "code": "active",
+        "label": "Active",
+        "label_sw": "Inatumika",
+        "tone": "ok",
+        "sort_order": 2,
+        "is_terminal": false
+      },
+      {
+        "code": "terminated",
+        "label": "Terminated",
+        "label_sw": "Imesitishwa",
+        "tone": "off",
+        "sort_order": 3,
+        "is_terminal": true
+      }
+    ]
+  },
+  "actions": {
+    "activate": {
+      "label": "Activate",
+      "icon": "Play",
+      "button": "header",
+      "status": "active",
+      "confirm": true,
+      "bulk": true
+    },
+    "terminate": {
+      "label": "Terminate",
+      "icon": "CircleStop",
+      "danger": true,
+      "status": "terminated",
+      "fields": [
+        "end_date"
+      ],
+      "approval": true,
+      "effect": "The contract ends on the date given."
+    }
+  },
+  "calendar": {
+    "start": "start_date",
+    "end": "end_date"
+  }
+}

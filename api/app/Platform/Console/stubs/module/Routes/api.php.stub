@@ -1,0 +1,21 @@
+<?php
+
+use {{Namespace}}\{{Name}}Controller;
+use {{Namespace}}\Services\{{Name}}Csv;
+use App\Platform\Support\Export\ListExportController;
+use Illuminate\Support\Facades\Route;
+
+// Loaded under /api by the module loader. Each route names its permission.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/{{route}}/list', [{{Name}}Controller::class, 'list'])->middleware('permission:{{Name}}.list');
+    Route::match(['get', 'post'], '/{{route}}/list/export', ListExportController::class)->defaults('csv', {{Name}}Csv::class)->middleware('permission:{{Name}}.list'); // the whole view as CSV: GET at once, POST as a run
+    Route::post('/{{route}}/bulk-action', [{{Name}}Controller::class, 'bulkAction'])->middleware('permission:{{Name}}.bulkAction');
+    Route::post('/{{route}}/create', [{{Name}}Controller::class, 'create'])->middleware('permission:{{Name}}.create');
+    Route::get('/{{route}}/{uuid}/view', [{{Name}}Controller::class, 'view'])->middleware('permission:{{Name}}.view');
+    Route::put('/{{route}}/{uuid}/edit', [{{Name}}Controller::class, 'edit'])->middleware('permission:{{Name}}.edit');
+    Route::get('/{{route}}/{uuid}/delete/check', [{{Name}}Controller::class, 'deleteCheck'])->middleware('permission:{{Name}}.delete');
+    Route::delete('/{{route}}/{uuid}/delete', [{{Name}}Controller::class, 'delete'])->middleware('permission:{{Name}}.delete');
+    Route::get('/{{route}}/{uuid}/activity', [{{Name}}Controller::class, 'activityHistory'])->middleware('permission:{{Name}}.view');
+    // @generated:actions begin
+    // @generated:actions end
+});

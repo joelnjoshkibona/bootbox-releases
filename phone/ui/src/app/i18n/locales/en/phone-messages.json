@@ -1,0 +1,36 @@
+{
+  "firstRun": {
+    "step": "Step {n} of {of}",
+    "later": "Not now"
+  },
+  "messages": {
+    "sending": "Sending",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "notSent": "Not sent",
+    "retry": "Retry",
+    "placeholder": "Text message",
+    "chooseSim": "Choose the SIM",
+    "count": "{chars} · {parts} SMS",
+    "send": "Send",
+    "details": {
+      "title": "Message details",
+      "written": "Written",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "failed": "Not sent",
+      "notYet": "Not yet",
+      "sentByThem": "Sent by them",
+      "received": "Received",
+      "sim": "SIM",
+      "parts": "SMS parts",
+      "unknown": "Not recorded"
+    },
+    "sendAsNew": "Send as new",
+    "askSim": "Send from which SIM?"
+  },
+  "common": {
+    "undo": "Undo",
+    "cancel": "Cancel"
+  }
+}

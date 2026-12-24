@@ -1,0 +1,57 @@
+{
+  "about": "What OneGlossaryTest looks for. The words come from the kit (kit.json, made by build.mjs); which of them are checked, and where, is Bootbox's own. A line with the marker is allowed as it is.",
+  "marker": "glossary: allow",
+  "spelling": {
+    "about": "American spelling, in every tracked text file: each pattern is a British spelling (PCRE, case ignored), with the American word to write instead.",
+    "patterns": [
+      { "british": "(?:recognis|realis|authoris|normalis|serialis|summaris|maximis|minimis|optimis|utilis|sanitis|customis|prioritis|finalis|synchronis|categoris|apologis|initialis|standardis|visualis|memoris|capitalis|localis|personalis|specialis|emphasis|organis)(?=(?:e|ed|es|ing|ation|ations|ational|er|ers)(?-i:(?![a-z0-9])))", "american": "-ize, -ized, -ization (organize, normalize)" },
+      { "british": "colour", "american": "color" },
+      { "british": "behaviour", "american": "behavior" },
+      { "british": "honour", "american": "honor" },
+      { "british": "neighbour", "american": "neighbor" },
+      { "british": "centre", "american": "center" },
+      { "british": "licence", "american": "license" },
+      { "british": "catalogue", "american": "catalog" },
+      { "british": "(?-i:(?<![a-z0-9]))grey", "american": "gray" },
+      { "british": "(?-i:(?<![a-z0-9]))analys(?=(?:e|ed|ing)(?-i:(?![a-z0-9])))", "american": "analyze" },
+      { "british": "(?:labell|modell|travell)(?=(?:ed|ing)(?-i:(?![a-z0-9])))", "american": "labeled, modeled, traveled" },
+      { "british": "(?-i:(?<![a-z0-9]))(?:fulfil|enrol)(?-i:(?![a-z0-9]))", "american": "fulfill, enroll" },
+      { "british": "judgement", "american": "judgment" },
+      { "british": "(?-i:(?<![a-z0-9]))(?:whilst|amongst)(?-i:(?![a-z0-9]))", "american": "while, among" },
+      { "british": "metre", "american": "meter" },
+      { "british": "cancell(?=ed|ing)", "american": "canceled, canceling" }
+    ]
+  },
+  "words": {
+    "about": "Words the kit says to avoid, looked for in English text: whole-line comments in code, the docs outside code blocks, and the values of the English wording files. Each must be one of kit.json's avoided words.",
+    "check": ["tenant", "workspace", "Person", "people", "Starter kit", "mobile", "Golden"],
+    "not_yet": {
+      "State, Label, alias, Flag, toggle": "ordinary words in code and text (a form's state, a field's label), so no test can tell the avoided sense"
+    }
+  },
+  "allow": {
+    "about": "Paths not checked (a prefix), files not checked (other projects' lock files, by their ending), file names not checked (a migration keeps its name: a renamed one would run again), and text removed from a line before it is checked (none now).",
+    "paths": [
+      "tools/glossary/",
+      "phone/packages/splashscreen/",
+      "api/app/Modules/Core/Places/Wards/Seeders/WardsSeederData.json"
+    ],
+    "endings": ["composer.lock", "package-lock.json"],
+    "file_names": "/Migrations/",
+    "patterns": []
+  },
+  "code_names": {
+    "about": "Names in code that were renamed to the kit's words, looked for in every tracked text file so they do not come back: each pattern (PCRE) with the name to use. Laravel's own job_batches column keeps cancelled_at (marked on its line).",
+    "patterns": [
+      { "old": "Core[\\\\/]+People(?![a-z])", "new": "Core/Users" },
+      { "old": "Kernel[\\\\/]+Tenancy(?![a-z])", "new": "Kernel/Organizations" },
+      { "old": "TenantRules", "new": "OrganizationRules" },
+      { "old": "people_(?:count|here|total|assigned)", "new": "users_count, users_here, users_total, users_assigned" },
+      { "old": "(?:Person|People)(?:Row|Response|Service|Csv)|ViewAsPerson|ApprovalPerson", "new": "the User name (UserRow, LocationUsersService…)" },
+      { "old": "tools/golden", "new": "tools/examples" },
+      { "old": "(?:'|\")people(?:'|\")\\s*(?:=>|:)|\\.people\\b|\\[(?:'|\")people(?:'|\")\\]", "new": "users (an approval step's approvers)" },
+      { "old": "MODE_PERSON|(?:'|\")person(?:'|\")", "new": "MODE_USER, 'user' (View as a user)" },
+      { "old": "mobile_downloads_enabled|mobile:publish", "new": "phone_downloads_enabled, phone:publish" }
+    ]
+  }
+}

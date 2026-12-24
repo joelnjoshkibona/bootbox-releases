@@ -1,0 +1,88 @@
+{
+  "module_name": "Quotes",
+  "module_group_name": "Work",
+  "table_name": "quotes",
+  "scope": "organization",
+  "label": "Quote",
+  "label_column": "customer",
+  "labels_sw": "Nukuu",
+  "description": "Example quotes: the example document with lines",
+  "icon": "FileText",
+  "workflow": {
+    "key": "quote",
+    "name": "Quotes",
+    "name_sw": "Nukuu",
+    "statuses": [
+      {
+        "code": "draft",
+        "label": "Draft",
+        "label_sw": "Rasimu",
+        "tone": "off",
+        "sort_order": 1,
+        "is_terminal": false
+      },
+      {
+        "code": "sent",
+        "label": "Sent",
+        "label_sw": "Imetumwa",
+        "tone": "info",
+        "sort_order": 2,
+        "is_terminal": false
+      },
+      {
+        "code": "accepted",
+        "label": "Accepted",
+        "label_sw": "Imekubaliwa",
+        "tone": "ok",
+        "sort_order": 3,
+        "is_terminal": true
+      }
+    ]
+  },
+  "columns": [
+    {
+      "name": "customer",
+      "type": "string",
+      "length": 160,
+      "label_sw": "Mteja"
+    },
+    {
+      "name": "quote_status_id",
+      "type": "workflow",
+      "label": "Status",
+      "label_sw": "Hali"
+    },
+    {
+      "name": "valid_until",
+      "type": "date",
+      "nullable": true,
+      "label": "Valid until",
+      "label_sw": "Halali hadi"
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "nullable": true,
+      "label_sw": "Maelezo"
+    }
+  ],
+  "number": {
+    "column": "number",
+    "prefix": "QT",
+    "label": "Number",
+    "label_sw": "Namba"
+  },
+  "lines": {
+    "kind": "sale",
+    "item_module": "Products",
+    "item_price": "price",
+    "prices_include_vat": false,
+    "editable_status": "draft",
+    "label_sw": "Mistari"
+  },
+  "phone": {
+    "tab": true,
+    "order": 2
+  },
+  "sync": true
+}

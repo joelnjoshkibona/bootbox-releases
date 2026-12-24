@@ -1,0 +1,25 @@
+{
+    "name": "blutrixx/push",
+    "description": "Bootbox push notifications on Android: the phone's Firebase token, Android's notification permission, the notification itself and the page it opens",
+    "type": "nativephp-plugin",
+    "license": "Apache-2.0",
+    "autoload": {
+        "psr-4": {
+            "Blutrixx\\Push\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Blutrixx\\Push\\PushServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.0"
+    }
+}

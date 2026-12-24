@@ -1,0 +1,153 @@
+import { intl } from '@/app/i18n'
+/*
+ * the maths of a document's lines, as pure functions so they are tested without a browser. The server recomputes on
+ * save and its numbers win (a difference is a 409); these show the user what they are about to save.
+ */
+
+/** sale: prices out, discount, VAT · purchase: cost prices, VAT, no discount · stock: quantities only, no money. */
+export type DocKind = 'sale' | 'purchase' | 'stock'
+
+/** A picked quantity from one lot. */
+export interface LotPick {
+  lot: string
+  qty: number
+}
+
+/** One line of a document (the client keeps an `id` for a new line until the server gives it a uuid). */
+export interface DocLine {
+  id: string
+  item: string | number
+  qty: number | string
+  price?: number | string
+  /** Where the price came from (a price list's name). */
+  list?: string
+  disc?: number | string
+  vat?: number | string | null
+  lots?: LotPick[]
+}
+
+/** A lot the line may take from: oldest first by `at` (received). */
+export interface Lot {
+  id: string
+  code: string
+  qty: number
+  at: string
+}
+
+export interface LineItem {
+  name: string
+  sku?: string
+  unit?: string
+}
+
+export interface LinePrice {
+  price: number
+  list?: string
+}
+
+/** A hint under the item (ordered 4 · 1 collected); a quantity over `max` is an error on the line. */
+export interface LineLimit {
+  max?: number | null
+  label: string
+}
+
+export const DEFAULT_VAT = 18
+
+const n = (v: unknown) => {
+  const x = typeof v === 'number' ? v : Number.parseFloat(String(v ?? ''))
+  return Number.isFinite(x) ? x : 0
+}
+
+export interface LineCalc {
+  qty: number
+  price: number
+  /** The unit price before VAT: the price itself, or (prices including VAT) price × 100 / (100 + rate), for display only. */
+  unitNet: number
+  /** The discount as money (incl. VAT when prices include VAT). */
+  disc: number
+  /** The line before VAT. */
+  net: number
+  tax: number
+  total: number
+}
+
+/** To the currency's minor unit (2 decimals), half away from zero. */
+export const r2 = (v: number) => (Math.sign(v) * Math.round(Math.abs(v) * 100 + 1e-9)) / 100
+
+/**
+ * One line. Prices before VAT (the default): quantity × price, less its discount %, plus VAT % on the net. Prices including
+ * VAT (`inc`): the line total is quantity × price less the discount, rounded; VAT is taken out of it
+ * (total × rate / (100 + rate)), rounded; the net is total − VAT, so net + VAT is always the total. A line without a VAT
+ * rate takes DEFAULT_VAT.
+ */
+export function lineCalc(l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false): LineCalc {
+  const qty = n(l.qty)
+  const price = n(l.price)
+  const disc = n(l.disc)
+  const vat = l.vat === null || l.vat === undefined || l.vat === '' ? DEFAULT_VAT : n(l.vat)
+  const gross = qty * price
+  if (inc) {
+    const total = r2(gross * (1 - disc / 100))
+    const tax = r2((total * vat) / (100 + vat))
+    return { qty, price, unitNet: r2((price * 100) / (100 + vat)), disc: r2(gross - total), net: r2(total - tax), tax, total }
+  }
+  const net = gross * (1 - disc / 100)
+  const tax = (net * vat) / 100
+  return { qty, price, unitNet: price, disc: gross - net, net, tax, total: net + tax }
+}
+
+export interface LineTotals {
+  lines: number
+  qty: number
+  disc: number
+  net: number
+  tax: number
+  total: number
+}
+
+/** The document's totals: each the sum of its lines' figures (`inc` as lineCalc). */
+export function linesTotals(lines: DocLine[], inc = false): LineTotals {
+  const t = lines.reduce<LineTotals>(
+    (t, l) => {
+      const c = lineCalc(l, inc)
+      t.lines += 1
+      t.qty += c.qty
+      t.disc += c.disc
+      t.net += c.net
+      t.tax += c.tax
+      t.total += c.total
+      return t
+    },
+    { lines: 0, qty: 0, disc: 0, net: 0, tax: 0, total: 0 },
+  )
+  if (inc) for (const k of ['disc', 'net', 'tax', 'total'] as const) t[k] = r2(t[k])
+  return t
+}
+
+export const lotsPicked = (l: Pick<DocLine, 'lots'>) => (l.lots ?? []).reduce((a, x) => a + n(x.qty), 0)
+
+/** ok: picked exactly the quantity · short: less · over: more. Stock actions refuse a line that is not ok. */
+export function lotState(l: Pick<DocLine, 'qty' | 'lots'>): 'ok' | 'short' | 'over' {
+  const got = lotsPicked(l)
+  const need = n(l.qty)
+  if (got === need && need > 0) return 'ok'
+  return got > need ? 'over' : 'short'
+}
+
+/** Oldest first (FIFO): fills `need` from the lots received earliest. */
+export function fifoLots(lots: Lot[], need: number | string): LotPick[] {
+  let left = n(need)
+  const out: LotPick[] = []
+  for (const x of [...lots].sort((a, b) => (a.at > b.at ? 1 : a.at < b.at ? -1 : 0))) {
+    if (left <= 0) break
+    const q = Math.min(left, x.qty)
+    if (q > 0) {
+      out.push({ lot: x.id, qty: q })
+      left -= q
+    }
+  }
+  return out
+}
+
+/** Whole numbers with thousands separators (the document's currency goes beside them, never inside). */
+export const money = (v: number) => Math.round(v || 0).toLocaleString(intl())

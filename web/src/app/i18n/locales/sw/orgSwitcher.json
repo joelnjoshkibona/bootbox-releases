@@ -1,0 +1,16 @@
+{
+  "trigger": "@:{'terms.organization'}: {name}. Badilisha @.lower:{'terms.organization'}",
+  "listLabel": "@:{'terms.organizations'}",
+  "find": "Tafuta @.lower:{'terms.organization'}",
+  "heading": "@:{'terms.organizations'} yako",
+  "address": "bootbox.uzasystems.com/{slug}",
+  "forms": "fomu {n} | fomu {n}",
+  "create": "Unda @.lower:{'terms.organization'}",
+  "roles": {
+    "owner": "Mmiliki",
+    "admin": "Msimamizi",
+    "editor": "Mhariri",
+    "viewer": "Mtazamaji",
+    "developer": "Msanidi"
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "data": [],
+    "permissions": [
+        {
+            "name": "Announcements.send",
+            "module": "Announcements",
+            "title": "Send/Schedule Announcement",
+            "description": "Allows sending a announcement immediately or scheduling it for later dispatch."
+        }
+    ]
+}

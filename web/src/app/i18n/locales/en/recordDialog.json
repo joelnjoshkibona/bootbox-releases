@@ -1,0 +1,10 @@
+{
+  "close": "Close",
+  "openFullPage": "Open full page",
+  "fullScreen": "Full screen",
+  "leaveFullScreen": "Back to its size",
+  "trail": "Open dialogs",
+  "cantSee": "You can't see {tab} on this record",
+  "showingInstead": "Showing {tab} instead.",
+  "gone": "That record no longer exists"
+}

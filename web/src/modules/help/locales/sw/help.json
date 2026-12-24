@@ -1,0 +1,21 @@
+{
+  "title": "Msaada na miongozo",
+  "intro": "Jinsi ya kufanya kila jambo, hatua kwa hatua. Namba kwenye kila picha zinalingana na hatua.",
+  "searchPlaceholder": "Unataka kufanya nini?",
+  "searchAria": "Tafuta katika miongozo",
+  "noMatch": "Hakuna mwongozo unaolingana na \"{q}\". Jaribu maneno machache.",
+  "none": "Bado hakuna miongozo.",
+  "loading": "Inapakia miongozo",
+  "loadFailed": "Miongozo haikuweza kupakiwa.",
+  "retry": "Jaribu tena",
+  "notFound": "Mwongozo huu haupo.",
+  "back": "Rudi",
+  "breadcrumb": "Njia",
+  "who": "Nani anaweza kufanya hili: {who}",
+  "seeAlso": "Tazama pia",
+  "howDoI": "Nifanyeje…",
+  "howDoIAria": "Nifanyeje… (msaada wa skrini hii)",
+  "forThisScreen": "Miongozo ya skrini hii.",
+  "noneHere": "Bado hakuna mwongozo wa skrini hii.",
+  "all": "Msaada na miongozo yote"
+}

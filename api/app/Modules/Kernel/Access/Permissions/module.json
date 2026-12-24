@@ -1,0 +1,20 @@
+{
+  "key": "Permissions",
+  "tier": "Kernel",
+  "group": "Access",
+  "enabled": true,
+  "description": "The list of every named right (Module.action), who holds it, and the seeders that create them",
+  "menu": [
+    {
+      "title": "Permissions",
+      "url": "permissions",
+      "icon": "KeyRound",
+      "section": "access",
+      "position": 2
+    }
+  ],
+  "edit": {
+    "approval": false,
+    "approval_why": "A permission's words belong to the product, not to a record of the organization."
+  }
+}

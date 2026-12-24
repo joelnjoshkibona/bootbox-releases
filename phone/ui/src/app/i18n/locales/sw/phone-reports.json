@@ -1,0 +1,13 @@
+{
+  "reports": {
+    "title": "Tuma ripoti za hitilafu?",
+    "text": "{app} imepata tatizo. Ripoti huwaeleza watengenezaji wake kilichotokea: hitilafu, toleo la programu, aina ya simu hii na mistari ya mwisho ya kumbukumbu za programu. Haina majina, kiasi cha fedha wala maelezo yako. Unaweza kubadilisha hili kwenye Wasifu.",
+    "send": "Tuma",
+    "dontSend": "Usitume",
+    "row": "Tuma ripoti za hitilafu",
+    "on": "Zinatumwa kwa watengenezaji wa {app}",
+    "off": "Imezimwa",
+    "automaticRow": "Ripoti za hitilafu",
+    "automatic": "Zinatumwa kwa watengenezaji wa {app} tatizo linapotokea. Hazina majina, kiasi cha fedha wala maelezo yako."
+  }
+}

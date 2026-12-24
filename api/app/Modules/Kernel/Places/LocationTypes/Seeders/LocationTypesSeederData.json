@@ -1,0 +1,82 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "ORGANIZATION",
+            "code": "ORG",
+            "color": "black",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "08440c72-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 2,
+            "name": "COMPANY",
+            "code": "COMP",
+            "color": "blue",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "0845bfd0-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 3,
+            "name": "ZONE",
+            "code": "ZONE",
+            "color": "green",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "08479257-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 4,
+            "name": "WAREHOUSE",
+            "code": "WH",
+            "color": "orange",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "08495278-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 5,
+            "name": "CLUSTER",
+            "code": "CLUST",
+            "color": "purple",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "084ac001-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 6,
+            "name": "SHOP",
+            "code": "SHOP",
+            "color": "teal",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "084c5290-c1df-11f0-957b-8cf8c5bdf68c"
+        },
+        {
+            "id": 7,
+            "name": "BRANCH",
+            "code": "BR",
+            "color": "indigo",
+            "created_by_id": 1,
+            "updated_by_id": 1,
+            "created_at": null,
+            "updated_at": null,
+            "uuid": "084dfa6e-c1df-11f0-957b-8cf8c5bdf68c"
+        }
+    ],
+    "permissions": []
+}

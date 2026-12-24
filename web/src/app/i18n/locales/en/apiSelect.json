@@ -1,0 +1,50 @@
+{
+  "placeholder": "Select",
+  "defaultNoun": "options",
+  "search": "Search {noun}",
+  "choose": "Choose {noun}",
+  "oneMore": "Type one more letter to search.",
+  "loadFailed": "Couldn't load {noun}.",
+  "retry": "Retry",
+  "selected": "Selected",
+  "noMatch": "No {noun} match \"{query}\".",
+  "nothingYet": "No {noun} yet.",
+  "loadingMore": "Loading more…",
+  "moreFailed": "Couldn't load more.",
+  "thatsAll": "That's all {n}",
+  "archived": "(archived)",
+  "restricted": "Restricted record",
+  "deleted": "Deleted record",
+  "staleArchived": "{label} is archived",
+  "staleRestricted": "One value is outside what you can see",
+  "staleDeleted": "One value was deleted",
+  "staleSuffix": ". It stays saved until you change it.",
+  "remove": "Remove {label}",
+  "save": "Save",
+  "clear": "Clear",
+  "selectedCount": "{n} selected",
+  "showSelected": "Show selected",
+  "showAll": "Show all",
+  "done": "Done",
+  "loading": "Loading",
+  "createNew": "Create new",
+  "modules": {
+    "locations": {
+      "noun": "@.lower:{'terms.locations'}",
+      "create": "New @.lower:{'terms.location'}"
+    },
+    "members": {
+      "noun": "users",
+      "create": "Invite someone"
+    },
+    "forms": {
+      "noun": "forms"
+    },
+    "wards": {
+      "noun": "wards"
+    },
+    "users": {
+      "noun": "users"
+    }
+  }
+}

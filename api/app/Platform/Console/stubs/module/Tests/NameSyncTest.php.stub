@@ -1,0 +1,38 @@
+<?php
+
+namespace {{Namespace}}\Tests;
+
+use {{Namespace}}\{{Name}}Model;
+use Illuminate\Support\Str;
+use Tests\Support\WorksInOrganizations;
+use Tests\TestCase;
+
+/** {{Name}} on a phone in sync mode: a change made offline arrives once, and the feed sends it back. */
+class {{Name}}SyncTest extends TestCase
+{
+    use WorksInOrganizations;
+
+    /** The offline record's fields beyond its name, in $org (related records are made there). */
+    private function fields($org): array
+    {
+        return [
+            // @generated:fields begin
+            // @generated:fields end
+        ];
+    }
+
+    public function test_a_phone_pushes_a_new_record_once_and_reads_it_in_the_feed(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->asMember($this->makeMember($org, 'owner'), $org);
+        $id = (string) Str::ulid();
+        $change = ['key' => 'phone-1', 'module' => '{{Name}}', 'op' => 'create', 'id' => $id, 'record' => ['{{labelColumn}}' => 'Made offline'{{createExtra}}] + $this->fields($org)];
+
+        $this->postJson('/api/sync/push', ['changes' => [$change]], $as)->assertOk()->assertJsonPath('data.results.0.status', 'done');
+        $this->postJson('/api/sync/push', ['changes' => [$change]], $as)->assertOk()->assertJsonPath('data.results.0.status', 'done');
+        $this->assertSame(1, {{Name}}Model::query()->count());
+
+        $feed = $this->getJson('/api/sync/changes?modules={{Name}}', $as)->assertOk()->json('data.changes');
+        $this->assertSame([[$id, 'upsert', 1]], array_map(fn ($c) => [$c['id'], $c['op'], $c['version']], $feed));
+    }
+}

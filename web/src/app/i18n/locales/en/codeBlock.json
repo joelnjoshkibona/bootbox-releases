@@ -1,0 +1,9 @@
+{
+  "label": "Code",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyFailed": "Couldn't copy to the clipboard",
+  "wrap": "Wrap",
+  "noWrap": "No wrap",
+  "empty": "Nothing to show."
+}

@@ -1,0 +1,78 @@
+{
+  "key": "Users",
+  "tier": "Kernel",
+  "group": "Users",
+  "enabled": true,
+  "description": "User accounts: list, invite, import, main role, direct permissions, deactivate, reset password",
+  "search": {
+    "key": "members",
+    "label": "Users",
+    "icon": "Users",
+    "route": "users",
+    "title": "name",
+    "sub": "users",
+    "scope": "users",
+    "rank": 10
+  },
+  "operations": {
+    "changeMainRole": {
+      "label": "Change a user's main role",
+      "icon": "ShieldCheck",
+      "effect": "The user gets the new main role in the whole organization.",
+      "class": "App\\Modules\\Kernel\\Users\\Users\\Operations\\ChangeMainRole"
+    },
+    "removeFromLocation": {
+      "label": "Remove a user from a location",
+      "icon": "UserMinus",
+      "effect": "The user no longer works at that location. They keep their other locations.",
+      "class": "App\\Modules\\Kernel\\Users\\UserLocations\\Operations\\RemoveFromLocation"
+    },
+    "removeFromOrganization": {
+      "label": "Remove a user from the organization",
+      "icon": "UserMinus",
+      "effect": "The user loses their access to the organization. Their account stays.",
+      "class": "App\\Modules\\Kernel\\Users\\UserLocations\\Operations\\RemoveFromOrganization"
+    },
+    "forceResetPassword": {
+      "label": "Send a user a link to set a new password",
+      "icon": "KeyRound",
+      "effect": "The user is signed out everywhere and gets an email with a link to set a new password, valid once for 7 days.",
+      "class": "App\\Modules\\Kernel\\Users\\Users\\Operations\\ForceResetPassword"
+    }
+  },
+  "references": {
+    "location_id": { "module": "Locations", "label": "name" }
+  },
+  "form_context": {
+    "location_id": "Locations"
+  },
+  "import": {
+    "create": "UsersImportService",
+    "edit": "UsersImportService",
+    "fields": [
+      { "key": "name", "label": "users.import.name", "required": true },
+      { "key": "email", "label": "users.import.email" },
+      { "key": "phone", "label": "users.import.phone" },
+      { "key": "main_role", "label": "users.import.mainRole", "required": true, "choices": ["admin", "editor", "viewer"] },
+      { "key": "location_id", "label": "terms.location", "required": true, "by": ["name", "code"] }
+    ],
+    "match": ["email", "phone"]
+  },
+  "menu": [
+    {
+      "title": "Users",
+      "url": "users",
+      "icon": "Users",
+      "section": "access",
+      "position": 0
+    }
+  ],
+  "create": {
+    "approval": false,
+    "approval_why": "The form takes a password, and a new user is an invitation sent at once; a request never keeps a password."
+  },
+  "edit": {
+    "approval": false,
+    "approval_why": "The form takes a password, which a request never keeps."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "key": "Help",
+  "tier": "Kernel",
+  "group": "Content",
+  "enabled": true,
+  "description": "The user guide: articles built from Markdown, read on the Help page and the"
+}

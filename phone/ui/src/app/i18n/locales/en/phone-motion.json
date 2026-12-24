@@ -1,0 +1,9 @@
+{
+  "motion": {
+    "opening": "Opening {app}",
+    "done": {
+      "close": "Close",
+      "label": "Done"
+    }
+  }
+}

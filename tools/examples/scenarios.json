@@ -1,0 +1,725 @@
+{
+  "about": "Every change the audit of what products ask for found (72: 28 in the API, 25 on the web, 19 on the phone): each is made by the example product (tools/examples/scenarios) without editing a Kernel or Core file, and proven by the named test, or it is a known gap with why. tools/examples/scenarios/check.py checks this list; tools/examples/check.sh runs the tests.",
+  "changes": [
+    {
+      "id": "api 01",
+      "change": "Sign in with Google, or a sign-in method of the product's own",
+      "status": "clean",
+      "how": "A SignInMethod tagged sign-in-methods in its provider; the platform keeps the state, the one-time code and the session",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_01_"
+      }
+    },
+    {
+      "id": "api 02",
+      "change": "Its own password rules",
+      "status": "clean",
+      "how": "Its PasswordPolicy bound in place of the platform's, adding a rule to the platform's",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_02_"
+      }
+    },
+    {
+      "id": "api 03",
+      "change": "The sign-in code over WhatsApp",
+      "status": "clean",
+      "how": "A ChannelSender of its own and a notification mapping of auth.otp_sent on it",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_03_"
+      }
+    },
+    {
+      "id": "api 04",
+      "change": "An extra sign-in field (an organization code)",
+      "status": "clean",
+      "how": "Its LoginService bound, checking `extra` in checkExtra()",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_04_"
+      }
+    },
+    {
+      "id": "api 05",
+      "change": "A user field (an employee number)",
+      "status": "clean",
+      "how": "A migration of its own and \"record_fields\": {\"Users\": …} in module.json",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_05_"
+      }
+    },
+    {
+      "id": "api 06",
+      "change": "Extra validation when a user is added",
+      "status": "clean",
+      "how": "The rules of its record_fields class",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_06_"
+      }
+    },
+    {
+      "id": "api 07",
+      "change": "Code run after a user is added",
+      "status": "clean",
+      "how": "UsersModel::created() in its provider",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_07_"
+      }
+    },
+    {
+      "id": "api 08",
+      "change": "A user action of its own (print an ID card)",
+      "status": "clean",
+      "how": "A route, service and permission in its own module",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_08_"
+      }
+    },
+    {
+      "id": "api 09",
+      "change": "The users list's filters and sort",
+      "status": "clean",
+      "how": "Its UsersListService bound, with its field sortable, filterable and offered as a filter",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_09_"
+      }
+    },
+    {
+      "id": "api 10",
+      "change": "Default roles of its own",
+      "status": "clean",
+      "how": "\"main_roles\" and \"role_defaults\" in module.json",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_10_"
+      }
+    },
+    {
+      "id": "api 11",
+      "change": "Its permissions held by Owner and Admin",
+      "status": "clean",
+      "how": "Its seeder saves the permission; Owner and Admin hold every permission",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_11_"
+      }
+    },
+    {
+      "id": "api 12",
+      "change": "A location field",
+      "status": "clean",
+      "how": "\"record_fields\": {\"Locations\": …} in module.json",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_12_"
+      }
+    },
+    {
+      "id": "api 13",
+      "change": "A new location type",
+      "status": "clean",
+      "how": "Its seeder adds a shared row",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_13_"
+      }
+    },
+    {
+      "id": "api 14",
+      "change": "Code run when an organization is created",
+      "status": "clean",
+      "how": "Event::listen(OrganizationCreated) in its provider",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_14_"
+      }
+    },
+    {
+      "id": "api 15",
+      "change": "A settings group of its own",
+      "status": "clean",
+      "how": "Its seeder adds settings rows with its own group",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_15_"
+      }
+    },
+    {
+      "id": "api 16",
+      "change": "A new delivery channel for every notification",
+      "status": "clean",
+      "how": "A ChannelSender tagged notification-channels",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_16_"
+      }
+    },
+    {
+      "id": "api 17",
+      "change": "A notification of its own that users follow and unfollow",
+      "status": "clean",
+      "how": "A subscribable notification action its seeder adds, sent with dispatchToSubscribers()",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_17_"
+      }
+    },
+    {
+      "id": "api 18",
+      "change": "Its own record behind an approval",
+      "status": "clean",
+      "how": "\"approval\": true on a module.json action",
+      "check": {
+        "file": "tools/examples/tasks/api/Tests/TasksActionsTest.php",
+        "test": "test_under_its_workflow_close_goes_through_approval_and_runs_once_approved"
+      }
+    },
+    {
+      "id": "api 19",
+      "change": "A report of its own",
+      "status": "clean",
+      "how": "A Report class listed in \"reports\"",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_19_"
+      }
+    },
+    {
+      "id": "api 20",
+      "change": "A figure on Home",
+      "status": "clean",
+      "how": "A DashboardFigure listed in \"dashboard_figures\"",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_20_"
+      }
+    },
+    {
+      "id": "api 21",
+      "change": "Its records in the global search",
+      "status": "clean",
+      "how": "A \"search\" entry in module.json",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_21_"
+      }
+    },
+    {
+      "id": "api 22",
+      "change": "A platform menu entry renamed, moved or hidden",
+      "status": "clean",
+      "how": "Its seeder changes the row as a user would in Menu Management",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_22_"
+      }
+    },
+    {
+      "id": "api 23",
+      "change": "Files on S3, with its own types and sizes",
+      "status": "clean",
+      "how": "S3's package in api/composer.product.json and MEDIA_DISK=s3 (new_product.py --add-plugin s3), or MEDIA_DISK naming a disk its provider adds; the upload settings",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_23_"
+      }
+    },
+    {
+      "id": "api 24",
+      "change": "One English message in its own words",
+      "status": "clean",
+      "how": "lang/product/en.json \"messages\"",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_24_"
+      }
+    },
+    {
+      "id": "api 25",
+      "change": "A field left out of a platform response",
+      "status": "clean",
+      "how": "Its UsersViewService bound, removing the field in afterFetch()",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_25_"
+      }
+    },
+    {
+      "id": "api 26",
+      "change": "A middleware or limit on a platform route",
+      "status": "clean",
+      "how": "Its provider adds the middleware to the route once routes are loaded",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_26_"
+      }
+    },
+    {
+      "id": "api 27",
+      "change": "A column on a platform table, kept in its history",
+      "status": "clean",
+      "how": "A migration of its own; History records every column",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_27_"
+      }
+    },
+    {
+      "id": "api 28",
+      "change": "A platform feature switched off",
+      "status": "clean",
+      "how": "MODULE_<feature>=false in the API's .env",
+      "check": {
+        "file": "api/tests/Conventions/ModulesSwitchTest.php",
+        "test": "test_each_newer_feature_switches_off_and_the_profile_says_so"
+      }
+    },
+    {
+      "id": "web 01",
+      "change": "A Google button, or its own sign-in method, under the sign-in form",
+      "status": "clean",
+      "how": "Nothing on the web: the form shows the methods the API offers",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 01:"
+      }
+    },
+    {
+      "id": "web 02",
+      "change": "An extra sign-in field",
+      "status": "clean",
+      "how": "extendModule('Auth', { signIn: { fields } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 02:"
+      }
+    },
+    {
+      "id": "web 03",
+      "change": "The sign-in screen's picture and headline",
+      "status": "clean",
+      "how": "The signIn.brand slot",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 03:"
+      }
+    },
+    {
+      "id": "web 04",
+      "change": "A field on the user forms",
+      "status": "clean",
+      "how": "extendModule('Users', { form: { fields } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 04:"
+      }
+    },
+    {
+      "id": "web 05",
+      "change": "A column on the Users list",
+      "status": "clean",
+      "how": "extendModule('Users', { list: { columns: { add } } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 05:"
+      }
+    },
+    {
+      "id": "web 06",
+      "change": "An action on a user's row",
+      "status": "clean",
+      "how": "extendModule('Users', { list: { actions } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 06:"
+      }
+    },
+    {
+      "id": "web 07",
+      "change": "A tab on a user's page",
+      "status": "clean",
+      "how": "extendModule('Users', { record: { tabs } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 07:"
+      }
+    },
+    {
+      "id": "web 08",
+      "change": "The Users list's filters and sort",
+      "status": "clean",
+      "how": "extendModule('Users', { list: { sorts, sort } }); a filter comes from the API's filter fields (api 09)",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 08:"
+      }
+    },
+    {
+      "id": "web 09",
+      "change": "Its permissions on the role page, grouped under it",
+      "status": "clean",
+      "how": "Nothing on the web: the role page lists the API's catalog by module",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_web_09_"
+      }
+    },
+    {
+      "id": "web 10",
+      "change": "A field on the location form",
+      "status": "clean",
+      "how": "extendModule('Locations', { form: { fields } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 10:"
+      }
+    },
+    {
+      "id": "web 11",
+      "change": "A Settings tab of its own",
+      "status": "clean",
+      "how": "settingsTabs in module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 11:"
+      }
+    },
+    {
+      "id": "web 12",
+      "change": "A notification with its own icon and link",
+      "status": "clean",
+      "how": "`icon` and `action_url` in the notification's data",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_web_12_"
+      }
+    },
+    {
+      "id": "web 13",
+      "change": "Its record shown inside an approval request",
+      "status": "clean",
+      "how": "The approvals.subject slot",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 13:"
+      }
+    },
+    {
+      "id": "web 14",
+      "change": "A card on Home",
+      "status": "clean",
+      "how": "dashboardWidgets in module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 14:"
+      }
+    },
+    {
+      "id": "web 15",
+      "change": "A report of its own",
+      "status": "clean",
+      "how": "Nothing on the web: the reports page lists the API's catalog (api 19)",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_19_"
+      }
+    },
+    {
+      "id": "web 16",
+      "change": "Its records in the global search, opening their page",
+      "status": "clean",
+      "how": "Nothing on the web: a result opens its module's record page",
+      "check": {
+        "file": "web/tests/unit/searchLinks.spec.ts",
+        "test": "opens its record when the module has a record page"
+      }
+    },
+    {
+      "id": "web 17",
+      "change": "A sidebar page added, renamed or hidden",
+      "status": "clean",
+      "how": "Nothing on the web: the sidebar is the API's menu (api 22)",
+      "check": {
+        "file": "tools/examples/scenarios/api/Tests/ScenariosApiTest.php",
+        "test": "test_api_22_"
+      }
+    },
+    {
+      "id": "web 18",
+      "change": "An account menu item or a top-bar button",
+      "status": "clean",
+      "how": "extendModule('Shell', { userMenu, header })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 18:"
+      }
+    },
+    {
+      "id": "web 19",
+      "change": "Its logo, accent, name and favicon",
+      "status": "clean",
+      "how": "The web app's own brand/ folder (brand.json's accent, mark.svg, loader-*.svg) and the API's brand/brand.json; npm run brand writes only into brand/ and the favicons, and the build puts the boot curtain into index.html. The name is shell.brand, set when the product is made",
+      "check": {
+        "file": "web/tests/unit/brandMark.spec.ts",
+        "test": "the product's brand is in its brand/ folder only: no platform file carries it"
+      }
+    },
+    {
+      "id": "web 20",
+      "change": "One English message in its own words; a language the platform does not have",
+      "status": "clean",
+      "how": "src/product/words/<language>.json (`messages`, `language`)",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 20:"
+      }
+    },
+    {
+      "id": "web 21",
+      "change": "A field or column of the platform's hidden",
+      "status": "clean",
+      "how": "`hide` in extendModule('Users', { list: { columns } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 21:"
+      }
+    },
+    {
+      "id": "web 22",
+      "change": "A user's page sections in its own order",
+      "status": "clean",
+      "how": "extendModule('Users', { record: { sections: { add, order } } })",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 22:"
+      }
+    },
+    {
+      "id": "web 23",
+      "change": "Only the Users list page replaced",
+      "status": "clean",
+      "how": "`screens: { users }` in module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 23:"
+      }
+    },
+    {
+      "id": "web 24",
+      "change": "A route guard, and where a user goes after signing in",
+      "status": "clean",
+      "how": "`guards` and `afterSignIn` in module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 24:"
+      }
+    },
+    {
+      "id": "web 25",
+      "change": "Media and Logs left out",
+      "status": "clean",
+      "how": "`replaces: ['Media', 'Logs']` in module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/web/tests/scenarios.spec.ts",
+        "test": "web 25:"
+      }
+    },
+    {
+      "id": "phone 01",
+      "change": "Sign in with Google, or its own sign-in method",
+      "status": "clean",
+      "how": "Nothing on the phone: the sign-in form shows the methods the API offers once it knows the app's deep link",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 01:"
+      }
+    },
+    {
+      "id": "phone 02",
+      "change": "An extra sign-in field",
+      "status": "clean",
+      "how": "extendModule('Auth', { signIn: { fields } })",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 02:"
+      }
+    },
+    {
+      "id": "phone 03",
+      "change": "A server that is not Bootbox's",
+      "status": "clean",
+      "how": "defineBackend({ data, media }) in its own src/backend/index.ts: the records' list, view, save, remove and actions, and the files of media columns, on its server; what it leaves out stays the kit's",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 03:"
+      }
+    },
+    {
+      "id": "phone 04",
+      "change": "A module of its own in the bottom bar or on Home",
+      "status": "clean",
+      "how": "`tabs`, `menu` and `quickAdd` in its module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 04:"
+      }
+    },
+    {
+      "id": "phone 05",
+      "change": "A card on Home",
+      "status": "clean",
+      "how": "`homeCards` in its module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 05:"
+      }
+    },
+    {
+      "id": "phone 06",
+      "change": "Approvals or Users left out",
+      "status": "clean",
+      "how": "`replaces` in its module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 06:"
+      }
+    },
+    {
+      "id": "phone 07",
+      "change": "A module of its own that works on the phone and in sync",
+      "status": "clean",
+      "how": "Its screens use @/app/data; its API module is made with --sync",
+      "check": {
+        "file": "tools/examples/tasks/phone-sync-example-tasks.spec.ts",
+        "test": "a generated sync module works offline"
+      }
+    },
+    {
+      "id": "phone 08",
+      "change": "Its own tables on the phone",
+      "status": "clean",
+      "how": "app/Local/Modules/{Key}.php implements LocalModuleStore with its own migration: in sync mode the pull, Use theirs, a discarded change and an action reach its table through put(), signing out through forget(); backups and the Sync page's counts read it",
+      "check": {
+        "file": "phone/tests/Feature/Local/SyncQueueTest.php",
+        "test": "test_a_module_with_its_own_table_takes_the_servers_copy_in_it_and_goes_back_to_it"
+      }
+    },
+    {
+      "id": "phone 09",
+      "change": "Which data mode the app runs in",
+      "status": "clean",
+      "how": "APP_DATA_MODE in the phone app's .env",
+      "check": {
+        "file": "phone/ui/tests/unit/dataModes.spec.ts",
+        "test": "connected goes to the API; phone and sync go to the phone store"
+      }
+    },
+    {
+      "id": "phone 10",
+      "change": "A native plugin (a printer, NFC)",
+      "status": "clean",
+      "how": "Its package and service provider in phone/composer.product.json (new_product.py --add-plugin), merged by composer; config/product.php and nativeCall() for the rest",
+      "check": {
+        "file": "phone/tests/Feature/ProductHooksTest.php",
+        "test": "test_a_products_native_plugins_join_the_shells"
+      }
+    },
+    {
+      "id": "phone 11",
+      "change": "The hardware Back on a screen of its own",
+      "status": "clean",
+      "how": "`data-phone-back` on the screen (the example's My badge)",
+      "check": {
+        "file": "phone/ui/tests/unit/phoneBack.spec.ts",
+        "test": "a menu page with nothing behind goes to the first page"
+      }
+    },
+    {
+      "id": "phone 12",
+      "change": "A push notification that opens its record",
+      "status": "clean",
+      "how": "`action_url` in the notification's data",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 12:"
+      }
+    },
+    {
+      "id": "phone 13",
+      "change": "Its name, icon, splash and accent",
+      "status": "clean",
+      "how": "The phone app's own brand/ folder (brand.json's accent, mark.svg, start.json); npm run brand writes only into brand/ (brand.css, mark.ts, splash.json) and the pictures, which config/mobile-splashscreen.php and base.css read",
+      "check": {
+        "file": "phone/ui/tests/unit/brandMark.spec.ts",
+        "test": "the product's brand is in its brand/ folder only: no platform file carries it"
+      }
+    },
+    {
+      "id": "phone 14",
+      "change": "One English message in its own words; a third language",
+      "status": "clean",
+      "how": "src/product/words/<language>.json (`messages`, `language`)",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 14:"
+      }
+    },
+    {
+      "id": "phone 15",
+      "change": "A row on Profile",
+      "status": "clean",
+      "how": "extendModule('Profile', { rows })",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 15:"
+      }
+    },
+    {
+      "id": "phone 16",
+      "change": "The Users row changed",
+      "status": "clean",
+      "how": "extendModule('Users', { list: { columns } })",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 16:"
+      }
+    },
+    {
+      "id": "phone 17",
+      "change": "One screen replaced, the rest kept",
+      "status": "clean",
+      "how": "`screens` in its module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 17:"
+      }
+    },
+    {
+      "id": "phone 18",
+      "change": "Updates off",
+      "status": "clean",
+      "how": "`replaces: ['PhoneReleases']` in its module.ts",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 18:"
+      }
+    },
+    {
+      "id": "phone 19",
+      "change": "A release to its own server, signed with its own key",
+      "status": "clean",
+      "how": "The phone app's .env.release[.<target>], BOOTBOX_API_URL and BOOTBOX_SIGNING",
+      "check": {
+        "file": "tools/examples/scenarios/phone-scenarios.spec.ts",
+        "test": "phone 19:"
+      }
+    }
+  ]
+}

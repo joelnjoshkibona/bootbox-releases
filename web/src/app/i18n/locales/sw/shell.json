@@ -1,0 +1,54 @@
+{
+  "brand": "Bootbox",
+  "mainNav": "Urambazaji mkuu",
+  "menu": "Menyu",
+  "search": "Tafuta",
+  "viewAs": "Angalia kama mtu mwingine",
+  "viewAsTip": "Angalia kama mtu au jukumu",
+  "exitView": "Toka kwenye mwonekano",
+  "exitViewAria": "Acha kuangalia kama {name}",
+  "notifications": "Arifa",
+  "notificationsAria": "Arifa, {n} mpya",
+  "account": "Akaunti",
+  "theme": {
+    "label": "Mandhari",
+    "light": "Mwanga",
+    "dark": "Giza",
+    "system": "Mfumo",
+    "item": "Mandhari: {name}"
+  },
+  "dashboard": "Dashibodi",
+  "designSystem": "Mfumo wa muundo",
+  "help": "Msaada na miongozo",
+  "signedOut": "Umetoka",
+  "comingLater": "Skrini hii itapatikana katika awamu ijayo.",
+  "userMenu": {
+    "profile": "Wasifu",
+    "notifications": "Mipangilio ya arifa",
+    "drafts": "Rasimu zangu",
+    "draftsN": "Rasimu zangu ({n})",
+    "jobs": "Uhamishaji na ripoti zangu",
+    "twoFactorOn": "Uthibitishaji wa hatua mbili: umewashwa",
+    "twoFactorOff": "Uthibitishaji wa hatua mbili: umezimwa",
+    "twoFactor": "Uthibitishaji wa hatua mbili",
+    "devices": "Vifaa vinavyoaminika",
+    "signOut": "Toka",
+    "language": "Lugha: {name}",
+    "apiKeys": "Funguo za API"
+  },
+  "switched": "Umehamia {org}",
+  "switchedBody": {
+    "owner": "Wewe ni mmiliki hapa.",
+    "admin": "Wewe ni msimamizi hapa.",
+    "editor": "Wewe ni mhariri hapa.",
+    "viewer": "Wewe ni mtazamaji hapa. Unaweza kuona matokeo lakini si kuhariri."
+  },
+  "switchFailed": "Imeshindikana kubadilisha @.lower:{'terms.organization'}. Jaribu tena.",
+  "bell": {
+    "none": "Bado hakuna arifa",
+    "markAll": "Weka zote kuwa zimesomwa"
+  },
+  "loadFailed": "Imeshindikana kupakia eneo lako la kazi.",
+  "retry": "Jaribu tena",
+  "notificationsMenu": "Arifa · {n} mpya"
+}

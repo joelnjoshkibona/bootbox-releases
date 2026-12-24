@@ -1,0 +1,7 @@
+{
+  "language": { "name": "Português", "intl": "pt" },
+  "messages": {
+    "users.title": "Utilizadores",
+    "users.invite": "Convidar"
+  }
+}

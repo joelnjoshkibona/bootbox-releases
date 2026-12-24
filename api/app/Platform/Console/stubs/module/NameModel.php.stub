@@ -1,0 +1,47 @@
+<?php
+
+namespace {{Namespace}};
+
+use App\Modules\Kernel\Users\Users\UsersModel;
+{{orgTraitImport}}use App\Platform\Models\BaseModel;
+use App\Platform\Models\Concerns\HasVersion;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/** One {{label}}. {{scopeDoc}}; takes validated data only; versioned for sync. */
+class {{Name}}Model extends BaseModel
+{
+    use {{traits}};
+    // @generated:traits begin
+    // @generated:traits end
+{{locationBearing}}
+    public const MODULE = '{{Name}}';
+
+    public const TABLE = '{{table}}';
+    // @generated:constants begin
+    // @generated:constants end
+
+    protected $table = self::TABLE;
+
+    // @generated:casts begin
+    protected $casts = ['created_at' => 'datetime', 'updated_at' => 'datetime'];
+    // @generated:casts end
+
+    protected static function newFactory(): {{Name}}Factory
+    {
+        return {{Name}}Factory::new();
+    }
+
+    // @generated:relations begin
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(UsersModel::class, 'created_by_id');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(UsersModel::class, 'updated_by_id');
+    }
+    // @generated:relations end
+}

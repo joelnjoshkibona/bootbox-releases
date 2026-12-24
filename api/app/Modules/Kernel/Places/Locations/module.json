@@ -1,0 +1,54 @@
+{
+  "key": "Locations",
+  "tier": "Kernel",
+  "group": "Places",
+  "enabled": true,
+  "description": "The location tree: places with type, address and coordinates; decides which records each user reaches",
+  "search": {
+    "key": "locations",
+    "label": "Locations",
+    "icon": "MapPin",
+    "route": "locations",
+    "title": "name",
+    "sub": "locations",
+    "rank": 20
+  },
+  "menu": [
+    {
+      "title": "Locations",
+      "url": "locations",
+      "icon": "MapPin",
+      "section": "places",
+      "position": 0
+    }
+  ],
+  "form_context": {
+    "parent_id": "Locations",
+    "location_type_id": "LocationTypes",
+    "code": null
+  },
+  "media_references": {
+    "locations": [
+      "photo_media_id"
+    ]
+  },
+  "fields": {
+    "name": "locations.fields.name",
+    "code": "locations.fields.code",
+    "location_type_id": "locations.fields.type",
+    "parent_id": "locations.fields.parent",
+    "status_id": "locations.fields.status",
+    "phone": "locations.fields.phone",
+    "email": "locations.fields.email",
+    "opening_hours": "locations.fields.opening_hours",
+    "address": "locations.fields.address",
+    "district": "locations.fields.district",
+    "latitude": "locations.fields.latitude",
+    "longitude": "locations.fields.longitude",
+    "region": "locations.fields.region",
+    "photo": "locations.fields.photo",
+    "directions": "locations.fields.directions",
+    "country_id": {"label": "locations.fields.country", "module": "Countries"},
+    "ward_id": {"label": "wards.field", "module": "Wards"}
+  }
+}

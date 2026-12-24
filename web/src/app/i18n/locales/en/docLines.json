@@ -1,0 +1,119 @@
+{
+  "count": "{n} line | {n} lines",
+  "units": "{n} units",
+  "add": "Add a line",
+  "empty": "No lines yet. Add the first one: search by name or code.",
+  "emptyReadonly": "No lines.",
+  "cols": {
+    "item": "Item",
+    "qty": "Qty",
+    "price": "Unit price",
+    "disc": "Disc %",
+    "vat": "VAT %",
+    "total": "Total",
+    "lots": "Lots",
+    "actions": "Actions",
+    "priceExcl": "Excl. VAT",
+    "priceIncl": "Incl. VAT",
+    "qtyPrice": "Quantity × price",
+    "amount": "Amount"
+  },
+  "aria": {
+    "view": "View line {n}, {name}",
+    "viewShort": "View line {n}",
+    "edit": "Edit line {n}",
+    "delete": "Delete line {n}",
+    "takeFrom": "Take from {code}",
+    "menu": "Line {n} actions"
+  },
+  "priceChanged": "price changed",
+  "over": "More than {label}",
+  "picked": "{got} of {need} picked",
+  "totals": {
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "vat": "VAT",
+    "total": "Total",
+    "discountIncl": "Discount incl. VAT",
+    "subtotalExcl": "Subtotal excl. VAT",
+    "totalIncl": "Total incl. VAT"
+  },
+  "modal": {
+    "newLine": "New line",
+    "line": "Line {n}",
+    "quantity": "Quantity",
+    "limit": "Limit",
+    "unitPrice": "Unit price",
+    "discount": "Discount",
+    "none": "None",
+    "net": "Net",
+    "vat": "VAT {rate}%",
+    "lineTotal": "Line total",
+    "lots": "Lots",
+    "noLots": "No lots picked yet.",
+    "openItem": "Open item",
+    "delete": "Delete",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "item": "Item",
+    "itemPlaceholder": "Search by name or code",
+    "priceLabel": "Unit price (excl. VAT)",
+    "priceLabelCur": "Unit price ({currency}, excl. VAT)",
+    "discLabel": "Discount %",
+    "vatLabel": "VAT %",
+    "lineTotalLive": "Line total incl. VAT",
+    "priceLocked": "Changing a price needs permission to override prices.",
+    "from": "From {list}",
+    "sameLine": "Already on line {n}: saving adds this quantity to it.",
+    "oldestFirst": "Oldest first",
+    "received": "Received {date} · {qty} available",
+    "noStock": "No stock of this item at the sending holder.",
+    "addLine": "Add line",
+    "saveLine": "Save line",
+    "unitPriceIncl": "Unit price incl. VAT",
+    "unitPriceExcl": "Unit price excl. VAT",
+    "netExcl": "Excl. VAT",
+    "vatInside": "VAT {rate}% (inside the total)",
+    "priceLabelIncl": "Unit price (incl. VAT)",
+    "priceLabelCurIncl": "Unit price ({currency}, incl. VAT)",
+    "exclLive": "Excl. VAT: {amount}",
+    "lineVatInside": "VAT {amount} inside"
+  },
+  "errors": {
+    "item": "Choose the item.",
+    "qty": "Enter a quantity above 0.",
+    "price": "Enter a price of 0 or more.",
+    "disc": "Discount is between 0 and 100."
+  },
+  "toast": {
+    "updated": "Line updated",
+    "added": "Line added",
+    "addedTo": "Added to line {n}",
+    "addedToBody": "{name} · quantity {qty}",
+    "removed": "Line removed"
+  },
+  "deleteDialog": {
+    "title": "Delete line {n}?",
+    "body": "{what}. It leaves the document when you save it.",
+    "keep": "Keep it",
+    "confirm": "Delete line"
+  },
+  "flow": {
+    "label": "Where this document is"
+  },
+  "trail": {
+    "label": "Document trail",
+    "empty": "Nothing linked yet."
+  },
+  "inclVat": "incl. VAT",
+  "vatInside": "VAT {rate}% inside",
+  "menu": {
+    "view": "View",
+    "edit": "Edit",
+    "remove": "Remove"
+  },
+  "noVat": "no VAT",
+  "vatIn": "incl. VAT {rate}% · {tax}",
+  "vatOn": "+ VAT {rate}% · {tax}",
+  "exclVat": "excl. VAT"
+}

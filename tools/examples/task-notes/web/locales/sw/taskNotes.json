@@ -1,0 +1,71 @@
+{
+  "title": "Maelezo",
+  "subtitle": "Maelezo za shirika hili.",
+  "new": "Task note mpya",
+  "edit": "Hariri",
+  "delete": "Futa",
+  "deleted": "Imefutwa",
+  "empty": "Bado hakuna task notes",
+  "record": "Onyesha task note",
+  "tabs": {
+    "overview": "Muhtasari",
+    "history": "Historia"
+  },
+  "overview": {
+    "creator": "Aliyeunda",
+    "updater": "Aliyebadilisha"
+  },
+  "sections": {
+    "details": "Taarifa",
+    "amounts": "Kiasi",
+    "links": "Viungo",
+    "dates": "Tarehe",
+    "notes": "Maelezo",
+    "timeline": "Historia ya rekodi",
+    "picture": "Picha"
+  },
+  "page": {
+    "notFound": "Haikupatikana",
+    "notFoundHelp": "Huenda imefutwa, au huna ruhusa ya kuiona.",
+    "failed": "Imeshindikana kupakia. Jaribu tena.",
+    "all": "Task notes zote",
+    "loading": "Inapakia"
+  },
+  "columns": {
+    "title": "Kichwa",
+    "description": "Maelezo",
+    "created": "Iliundwa",
+    "body": "Maelezo",
+    "task": "Kazi",
+    "updated": "Ilibadilishwa"
+  },
+  "sorts": {
+    "newest": "Mpya kwanza",
+    "title": "Title"
+  },
+  "search": {
+    "placeholder": "Tafuta maelezo",
+    "label": "Maelezo",
+    "noun": "maelezo",
+    "nounOne": "task note"
+  },
+  "form": {
+    "newTitle": "Task note mpya",
+    "editTitle": "Hariri task note",
+    "title": "Kichwa",
+    "description": "Maelezo",
+    "location": "Mahali",
+    "save": "Hifadhi",
+    "created": "Imeundwa",
+    "updated": "Imehifadhiwa",
+    "failed": "Imeshindikana. Jaribu tena.",
+    "body": "Maelezo",
+    "task": "Kazi"
+  },
+  "tabOn": {
+    "notes": "Maelezo"
+  },
+  "copyLink": "Nakili kiungo",
+  "linkCopied": "Kiungo kimenakiliwa",
+  "locked": "{status}: haihaririwi wala kufutwa tena."
+}

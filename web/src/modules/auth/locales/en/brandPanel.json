@@ -1,0 +1,9 @@
+{
+  "placeholder": "amina.juma{'@'}kilimaretail.example",
+  "headline": "Everything your @.lower:{'terms.organization'} runs on, in one place.",
+  "points": {
+    "users": "Users, roles and what each may do",
+    "places": "Every @.lower:{'terms.location'}, and who works there",
+    "reports": "Reports and a log of what happened"
+  }
+}

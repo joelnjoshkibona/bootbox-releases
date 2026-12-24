@@ -1,0 +1,10 @@
+Bootbox
+Copyright 2026 The Bootbox authors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software under other licenses, kept with it:
+
+- phone/packages/splashscreen: MIT License, Copyright (c) Filament
+  (see phone/packages/splashscreen/LICENSE.md).
+- Packages installed by Composer and npm keep their own licenses; they are not part of this repository.

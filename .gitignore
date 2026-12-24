@@ -1,0 +1,15 @@
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+.env.deploy
+.env.deploy.*
+!.env.deploy.example
+build.zip
+__pycache__/
+*.pyc
+/test-results/
+/playwright-report/
+
+# start.sh: this machine's own ports (devhost stack init)
+.devhost.env

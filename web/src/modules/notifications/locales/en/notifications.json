@@ -1,0 +1,81 @@
+{
+  "title": "Notifications",
+  "markAll": "Mark all read",
+  "marked": "{n} marked as read",
+  "nothingUnread": "Nothing unread",
+  "bell": {
+    "all": "See all notifications"
+  },
+  "failed": "Could not do that. Try again.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "channels": {
+    "in_app": "In-app",
+    "push": "Push",
+    "sms": "SMS",
+    "email": "Email"
+  },
+  "settings": "Alerts & reminders",
+  "subtitle": "What the platform told you.",
+  "unread": "Unread",
+  "empty": {
+    "title": "Nothing here",
+    "hint": "New notifications show up here and on the bell."
+  },
+  "tabs": {
+    "inbox": "Inbox",
+    "settings": "My settings",
+    "rules": "Rules",
+    "announcements": "Announcements"
+  },
+  "retry": "Try again",
+  "quietHours": "SMS and push wait during the @.lower:{'terms.organization'}'s quiet hours; in-app and email go at once.",
+  "quietHoursLink": "Set quiet hours",
+  "rules": {
+    "intro": "Every notification the platform sends, how it goes out and who also follows it. Switching one off stops it for this @.lower:{'terms.organization'} only.",
+    "failed": "The rules could not be loaded.",
+    "empty": "No notifications yet.",
+    "alsoTells": "Also tells {list}",
+    "alwaysOn": "Always on",
+    "switch": "Send: {name}",
+    "on": "Rule on",
+    "off": "Rule off"
+  },
+  "announce": {
+    "title": "Send an announcement",
+    "body": "Everyone chosen gets it in the app, and by the channels you pick (quiet hours apply).",
+    "intro": "One message to everyone or to chosen roles.",
+    "titleLabel": "Title",
+    "titleHint": "System update on Saturday",
+    "message": "Message",
+    "messageHint": "What everyone needs to know",
+    "who": "Who",
+    "everyone": "Everyone",
+    "byRole": "By role",
+    "also": "Also by",
+    "inApp": "It always shows in the app.",
+    "when": "When",
+    "now": "Now",
+    "later": "Later",
+    "at": "Send at",
+    "send": "Send",
+    "waits": "This needs approval. Once approved it is a draft in the list, and you send it from there.",
+    "schedule": "Schedule",
+    "sent": "Announcement sent",
+    "scheduled": "Announcement scheduled",
+    "failed": "The announcements could not be loaded.",
+    "empty": "No announcements yet",
+    "emptyHint": "Send one to tell everyone, or some roles, at once.",
+    "line": "To {to} · {channels} · by {by}",
+    "someone": "someone",
+    "aRole": "a role",
+    "users": "1 user | {n} users",
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "running": "Sending",
+      "sent": "Sent"
+    },
+    "day": "Day"
+  }
+}

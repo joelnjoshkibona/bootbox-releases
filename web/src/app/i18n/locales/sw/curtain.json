@@ -1,0 +1,16 @@
+{
+  "loading": "Inapakia Bootbox…",
+  "opening": "Inafungua {page}…",
+  "pages": {
+    "default": "ukurasa",
+    "login": "Ingia",
+    "orgs": "@:{'terms.organizations'}",
+    "dashboard": "Dashibodi",
+    "design": "Mfumo wa muundo",
+    "invitation": "Mwaliko",
+    "getApp": "Pakua programu",
+    "twoStep": "Uthibitishaji wa hatua mbili",
+    "signInAlert": "Kuingia kwenye akaunti yako",
+    "newPassword": "Weka nenosiri jipya"
+  }
+}

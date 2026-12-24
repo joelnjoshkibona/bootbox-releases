@@ -1,0 +1,8 @@
+{
+  "key": "RequestTypeSteps",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "description": "The steps of an approval workflow: who approves each step, how many approvals it needs, whom to notify",
+  "switch": "approvals"
+}

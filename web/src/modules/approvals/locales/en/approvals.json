@@ -1,0 +1,105 @@
+{
+  "status": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "in_review": "In review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "canceled": "Canceled"
+  },
+  "approve": "Approve",
+  "reject": "Reject",
+  "dialog": {
+    "approveTitle": "Approve {no}?",
+    "rejectTitle": "Reject {no}?",
+    "actingFor": "You are acting for {name} (delegated until {until}).",
+    "comment": "Comment (optional)",
+    "reason": "Reason",
+    "commentPlaceholder": "Anything the requester should know",
+    "reasonPlaceholder": "Tell them what to change",
+    "reasonHint": "The requester sees this reason."
+  },
+  "steps": {
+    "position": "Step {n} of {total}",
+    "title": "Step {n} · {name}",
+    "waiting": "Waiting · {got} of {need}",
+    "done": "Done",
+    "canApprove": "Can approve:",
+    "willGoTo": "Will go to:",
+    "escalated": "Escalated: nobody holds this role here",
+    "short": "Only {need} can approve, {required} set · Owner completes it"
+  },
+  "decision": {
+    "approved": "{name} approved",
+    "rejected": "{name} rejected",
+    "delegated": "(by {name}, delegated)"
+  },
+  "ago": {
+    "justNow": "just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} hours ago",
+    "days": "{n} days ago"
+  },
+  "rows": {
+    "title": "{n} record | {n} records",
+    "fileTitle": "{n} row | {n} rows",
+    "together": "Approved or rejected together. Each is checked again when it runs; one that no longer applies is skipped, with the reason.",
+    "andMore": "And {n} more.",
+    "all": "Show all {n}",
+    "more": "Show more",
+    "failed": "Couldn't load them. Try again.",
+    "leftOut": "{n} is left out: | {n} are left out:",
+    "askedNext": "Changing the ones that exist is asked for next, once this is approved."
+  },
+  "changes": {
+    "title": "What changes",
+    "created": "What is created",
+    "empty": "Empty",
+    "becomes": "becomes"
+  },
+  "gate": {
+    "title": "This needs approval",
+    "description": "A workflow is on for this action. Send it for sign-off; it runs by itself once approved.",
+    "note": "Note for approvers",
+    "notePlaceholder": "Why, and by when",
+    "route": "Route",
+    "location": "@:{'terms.location'}: {name}",
+    "escalated": "(escalated)",
+    "short": "(short: Owner joins)",
+    "whenApproved": "When approved: {effect}",
+    "send": "Send for approval",
+    "sentTitle": "Request sent",
+    "sentBody": "{no} goes to {users}. You can keep working; we notify you when it is decided.",
+    "sendFailed": "Couldn't send the request. Try again.",
+    "notSent": "Not saved: this needs approval, and no request was sent.",
+    "alreadyTitle": "Already waiting for approval",
+    "alreadyBody": "{no} · {status}. Open Approvals to follow it.",
+    "checkFailedTitle": "Couldn't check for approvals",
+    "checkFailedBody": "Nothing was done. Try again in a moment."
+  },
+  "channels": {
+    "label": "Channels",
+    "in_app": "In-app",
+    "email": "Email",
+    "sms": "SMS (NJIWA)",
+    "push": "Push",
+    "inAppLocked": "In-app always goes",
+    "required": "Required: send even to users who turned these channels off",
+    "requiredAria": "Required channels"
+  },
+  "delivery": {
+    "sent": "sent",
+    "skipped": "skipped",
+    "held": "held"
+  },
+  "settings": {
+    "title": "Notification settings",
+    "subtitle": "How approval requests reach you. In-app always stays on.",
+    "inAppSub": "Bell and Approvals badge",
+    "addPhone": "Add a phone number first",
+    "pushSub": "Bootbox app on your phone",
+    "pushInstall": "Install the app to get push",
+    "alwaysOn": "Always on",
+    "footnote": "Some workflow steps mark their channels as required; those still reach you so urgent sign-offs are not missed."
+  }
+}

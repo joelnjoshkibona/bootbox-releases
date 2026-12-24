@@ -1,0 +1,15 @@
+{
+  "title": "Kalenda",
+  "views": {
+    "month": "Mwezi",
+    "week": "Wiki",
+    "agenda": "Ratiba"
+  },
+  "previous": "Iliyopita",
+  "next": "Inayofuata",
+  "today": "Leo",
+  "legend": "Kalenda inaonyesha nini",
+  "failed": "Imeshindikana kupakia kalenda. Jaribu tena.",
+  "noSources": "Hakuna cha kuonyesha kwenye kalenda",
+  "noSourcesHelp": "Hakuna moduli unayoweza kuiona inayoweka rekodi zake kwenye kalenda."
+}

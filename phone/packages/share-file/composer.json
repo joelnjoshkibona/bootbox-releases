@@ -1,0 +1,25 @@
+{
+    "name": "blutrixx/share-file",
+    "description": "Android's share list for a file or a link: the Share.File and Share.Url the NativePHP Share facade calls (v4's core no longer has them)",
+    "type": "nativephp-plugin",
+    "license": "Apache-2.0",
+    "autoload": {
+        "psr-4": {
+            "Blutrixx\\ShareFile\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Blutrixx\\ShareFile\\ShareFileServiceProvider"
+            ]
+        },
+        "nativephp": {
+            "manifest": "nativephp.json"
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "nativephp/mobile": "^4.0"
+    }
+}

@@ -1,0 +1,95 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "action_key": "auth.otp_sent",
+            "label": "OTP Sent",
+            "module": "Auth",
+            "description": "Triggered when an OTP code is generated for login or password reset",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 2,
+            "action_key": "user.registered",
+            "label": "User Registered",
+            "module": "Users",
+            "description": "Triggered when a new user account is created — sends login credentials to the user",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 3,
+            "action_key": "system.error_occurred",
+            "label": "System Error Alert",
+            "module": "System",
+            "description": "Triggered when a critical system error occurs that requires admin attention",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 4,
+            "action_key": "user.force_password_reset",
+            "label": "Admin Force Password Reset",
+            "module": "Users",
+            "description": "Triggered when an admin forces a user to reset their password — sends a signed reset link to the user's email",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 5,
+            "action_key": "report.completed",
+            "label": "Report Ready",
+            "module": "Reports",
+            "description": "Triggered when a requested report finishes generating and is ready to download",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 6,
+            "action_key": "report.failed",
+            "label": "Report Generation Failed",
+            "module": "Reports",
+            "description": "Triggered when a requested report fails to generate",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 7,
+            "action_key": "approval.step_assigned",
+            "label": "Approval Step Assigned",
+            "module": "Approvals",
+            "description": "Triggered when a request reaches a step naming this user as an approver, or as an active delegate of one",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 10,
+            "action_key": "delegation.requested",
+            "label": "Delegation Requested",
+            "module": "ApprovalDelegations",
+            "description": "Triggered when someone is asked to stand in for another user's approvals",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 11,
+            "action_key": "delegation.answered",
+            "label": "Delegation Answered",
+            "module": "ApprovalDelegations",
+            "description": "Triggered when a delegate accepts, declines or ends a delegation",
+            "is_active": true,
+            "created_by_id": 1
+        },
+        {
+            "id": 12,
+            "action_key": "auth.signed_in",
+            "label": "New Sign-in",
+            "module": "Auth",
+            "description": "Sent to the user on every sign-in: when, the IP address, where, the device and whether it was trusted, with links to sign that device out or to say it was not them",
+            "is_active": true,
+            "created_by_id": 1
+        }
+    ],
+    "permissions": []
+}

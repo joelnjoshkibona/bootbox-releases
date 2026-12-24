@@ -1,0 +1,5 @@
+{
+    "description": "The product's own packages, merged into composer.json on composer install and update (wikimedia/composer-merge-plugin). The platform ships it empty and never changes it: a product requires its packages here, never in composer.json (the platform guide, chapter 9).",
+    "require": {},
+    "require-dev": {}
+}

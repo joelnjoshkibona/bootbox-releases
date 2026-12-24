@@ -1,0 +1,8 @@
+{
+  "key": "UserInvitations",
+  "tier": "Core",
+  "switch": "invitations",
+  "group": "Users",
+  "enabled": true,
+  "description": "Invites a new user by email or text; they confirm a code and set a password to join"
+}

@@ -1,0 +1,40 @@
+# The API's checks, run on this machine (never on a hosted CI service): composer run ci (-- --list names the jobs).
+# Each job runs in a fresh worktree of the last commit with fresh installs, its steps in order, in this folder.
+# Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip, bcmath), Composer, Python 3 with PyYAML.
+jobs:
+  api:
+    name: API tests
+    # the api, and the brand files and kit version its accent test compares with; the convention tests are their own job
+    paths: [., /web/brand, /phone/brand, /kit.json]
+    steps:
+    - name: Install
+      run: composer install --no-interaction --prefer-dist --no-progress
+    - name: Prepare
+      run: cp .env.example .env && php artisan key:generate && touch database/testing_main.sqlite database/testing_logs.sqlite
+    - name: Code style
+      run: vendor/bin/pint --test
+    - name: Test
+      run: php artisan test --parallel --processes=4 --testsuite=Feature
+  conventions:
+    name: The layout rules and the words (no product names, reasons in words, one glossary)
+    paths: [/] # they read every file of the repository
+    comments: true # and the comments too: a comment-only change counts
+    steps:
+    - name: Install
+      run: composer install --no-interaction --prefer-dist --no-progress
+    - name: Prepare
+      run: cp .env.example .env && php artisan key:generate && touch database/testing_main.sqlite database/testing_logs.sqlite
+    - name: Test
+      run: php artisan test --testsuite=Conventions
+  api-features-off:
+    name: API tests with every Core feature switched off (a product may leave any of them out)
+    steps:
+    - name: Install
+      run: composer install --no-interaction --prefer-dist --no-progress
+    - name: Prepare
+      run: cp .env.example .env && php artisan key:generate && touch database/testing_main.sqlite database/testing_logs.sqlite
+    - name: Test
+      run: |
+        # every switch in config/modules.php, off; a switched-off module's own tests skip, the rest must pass
+        for s in $(grep -oE "env\('MODULE_[A-Z_]+'" config/modules.php | grep -oE 'MODULE_[A-Z_]+'); do export "$s=false"; done
+        php artisan test --parallel --processes=4

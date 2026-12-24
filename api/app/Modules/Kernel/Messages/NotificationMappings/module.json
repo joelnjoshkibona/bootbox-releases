@@ -1,0 +1,8 @@
+{
+  "key": "NotificationMappings",
+  "tier": "Kernel",
+  "group": "Messages",
+  "enabled": true,
+  "description": "Which class writes an action's message on each channel (email, sms, push, in-app); one per channel",
+  "platform_only": true
+}

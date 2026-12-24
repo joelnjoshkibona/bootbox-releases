@@ -1,0 +1,78 @@
+{
+  "title": "Nukuu",
+  "subtitle": "Nukuu za shirika hili.",
+  "new": "Quote mpya",
+  "edit": "Hariri",
+  "delete": "Futa",
+  "deleted": "Imefutwa",
+  "empty": "Bado hakuna quotes",
+  "record": "Onyesha quote",
+  "tabs": {
+    "overview": "Muhtasari",
+    "history": "Historia",
+    "all": "Zote",
+    "lines": "Mistari"
+  },
+  "overview": {
+    "creator": "Aliyeunda",
+    "updater": "Aliyebadilisha"
+  },
+  "sections": {
+    "details": "Taarifa",
+    "amounts": "Kiasi",
+    "links": "Viungo",
+    "dates": "Tarehe",
+    "notes": "Maelezo",
+    "timeline": "Historia ya rekodi",
+    "picture": "Picha"
+  },
+  "page": {
+    "notFound": "Haikupatikana",
+    "notFoundHelp": "Huenda imefutwa, au huna ruhusa ya kuiona.",
+    "failed": "Imeshindikana kupakia. Jaribu tena.",
+    "all": "Quotes zote",
+    "loading": "Inapakia"
+  },
+  "columns": {
+    "customer": "Mteja",
+    "description": "Maelezo",
+    "created": "Iliundwa",
+    "status": "Hali",
+    "validUntil": "Halali hadi",
+    "notes": "Maelezo",
+    "total": "Jumla",
+    "number": "Namba",
+    "updated": "Ilibadilishwa"
+  },
+  "sorts": {
+    "newest": "Mpya kwanza",
+    "customer": "Customer",
+    "validUntil": "Halali hadi"
+  },
+  "search": {
+    "placeholder": "Tafuta nukuu",
+    "label": "Nukuu",
+    "noun": "nukuu",
+    "nounOne": "quote"
+  },
+  "form": {
+    "newTitle": "Quote mpya",
+    "editTitle": "Hariri quote",
+    "customer": "Mteja",
+    "description": "Maelezo",
+    "location": "Mahali",
+    "save": "Hifadhi",
+    "created": "Imeundwa",
+    "updated": "Imehifadhiwa",
+    "failed": "Imeshindikana. Jaribu tena.",
+    "status": "Hali",
+    "statusFirst": "Hali ya kwanza",
+    "validUntil": "Halali hadi",
+    "notes": "Maelezo",
+    "lines": "Mistari",
+    "linesLocked": "Baada ya Rasimu: mistari yake inaonyeshwa, haibadilishwi."
+  },
+  "copyLink": "Nakili kiungo",
+  "linkCopied": "Kiungo kimenakiliwa",
+  "locked": "{status}: haihaririwi wala kufutwa tena."
+}

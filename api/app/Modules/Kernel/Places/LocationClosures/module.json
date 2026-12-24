@@ -1,0 +1,7 @@
+{
+  "key": "LocationClosures",
+  "tier": "Kernel",
+  "group": "Places",
+  "enabled": true,
+  "description": "The ancestor-descendant table that makes"
+}

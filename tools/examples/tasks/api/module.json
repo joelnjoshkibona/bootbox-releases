@@ -1,0 +1,156 @@
+{
+  "key": "Tasks",
+  "tier": "Custom",
+  "group": "Work",
+  "enabled": true,
+  "description": "Example tasks: the generator's example module",
+  "scope": "location",
+  "sync": {
+    "reference": [
+      "Users",
+      "Locations"
+    ]
+  },
+  "menu": [
+    {
+      "title": "Tasks",
+      "url": "tasks",
+      "icon": "ListChecks",
+      "section": null,
+      "position": 50
+    }
+  ],
+  "label": "name",
+  "fields": {
+    "name": "tasks.form.name",
+    "description": "tasks.form.description",
+    "task_status_id": "tasks.form.status",
+    "due_date": "tasks.form.due",
+    "assignee_id": "tasks.form.assignee",
+    "location_id": "tasks.form.location",
+    "photo": "tasks.form.photo"
+  },
+  "references": {
+    "assignee_id": {
+      "module": "Users",
+      "label": "name"
+    },
+    "location_id": {
+      "module": "Locations",
+      "label": "name"
+    }
+  },
+  "media_references": {
+    "tasks": [
+      "photo_media_id"
+    ]
+  },
+  "search": {
+    "key": "tasks",
+    "label": "Tasks",
+    "icon": "ListChecks",
+    "route": "tasks",
+    "title": "name",
+    "rank": 50
+  },
+  "actions": {
+    "close": {
+      "label": "Close",
+      "icon": "CircleCheck",
+      "button": "header",
+      "confirm": true,
+      "bulk": true,
+      "approval": true,
+      "effect": "The task is marked Done.",
+      "from": [
+        "open",
+        "doing",
+        "blocked"
+      ]
+    },
+    "reopen": {
+      "label": "Reopen",
+      "icon": "RotateCcw",
+      "button": "more",
+      "confirm": true,
+      "effect": "It goes back to the status it had before it was closed, and what closing it did is undone.",
+      "from": [
+        "done"
+      ],
+      "reverses": "close"
+    },
+    "reassign": {
+      "label": "Reassign",
+      "icon": "UserRoundCog",
+      "button": "more",
+      "fields": true
+    }
+  },
+  "form_context": {
+    "location_id": "Locations",
+    "assignee_id": "Users"
+  },
+  "import": {
+    "fields": [
+      { "key": "name", "label": "tasks.columns.name", "required": true },
+      { "key": "description", "label": "tasks.columns.description" },
+      { "key": "task_status_id", "label": "tasks.columns.status", "choices": "workflow" },
+      { "key": "due_date", "label": "tasks.columns.due" },
+      { "key": "assignee_id", "label": "tasks.columns.assignee", "by": ["email", "name"] },
+      { "key": "location_id", "label": "tasks.columns.location", "required": true, "by": ["name", "code"] }
+    ],
+    "match": ["name"]
+  },
+  "calendar": {
+    "start": "due_date"
+  },
+  "workflows": {
+    "task": {
+      "name": "Tasks",
+      "name_sw": "Kazi",
+      "table": "task_statuses",
+      "statuses": [
+        {
+          "code": "open",
+          "label": "Open",
+          "label_sw": "Wazi",
+          "tone": "info",
+          "sort_order": 1,
+          "is_terminal": false
+        },
+        {
+          "code": "doing",
+          "label": "In progress",
+          "label_sw": "Inaendelea",
+          "tone": "live",
+          "sort_order": 2,
+          "is_terminal": false
+        },
+        {
+          "code": "blocked",
+          "label": "Blocked",
+          "label_sw": "Imekwama",
+          "tone": "warn",
+          "sort_order": 3,
+          "is_terminal": false
+        },
+        {
+          "code": "done",
+          "label": "Done",
+          "label_sw": "Imekamilika",
+          "tone": "ok",
+          "sort_order": 4,
+          "is_terminal": true
+        },
+        {
+          "code": "canceled",
+          "label": "Canceled",
+          "label_sw": "Imeghairiwa",
+          "tone": "off",
+          "sort_order": 5,
+          "is_terminal": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# every file in api/, web/ or phone/ that names a path outside its own part, and why. tools/examples/parts.sh
+# fails when a file not listed here reaches out (a new reach needs a guard first: it is skipped, or has a fallback,
+# when the other part is not there). One path per line; the reason after "#".
+api/app/Modules/Kernel/Organizations/Organizations/Tests/OrganizationAccentTest.php  # the apps' default accent: only the apps the product has
+api/app/Platform/Console/MakeModuleCommand.php  # prints the web's next step only when ../web is the product's
+api/tests/Conventions/OneGlossaryTest.php  # the repository root: the api's parent, or the api itself
+api/tests/Conventions/ReasonsInWordsTest.php  # the repository root: the api's parent, or the api itself
+api/tests/Conventions/SpeaksInBootboxTermsTest.php  # the repository root: the api's parent, or the api itself
+api/scripts/deploy.sh  # the web app beside it (../web), built into public/: headless when it is not there
+web/tests/unit/brandMark.spec.ts  # the phone app's mark beside it (../phone/brand), the same file: skipped when it is not there
+web/scripts/brand.mjs  # the API beside it (../api): its favicon and its default accent, only when it is there
+phone/ui/tests/e2e/lock.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/playwright.config.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/playwright.emulator.config.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/sync.spec.ts  # Bootbox's API suite: left out of a product without the api
+web/src/modules/design/pages/DesignPage.vue  # the repository's kit.json, for the kit links' version (glob: none is fine)
+web/tests/e2e/env.ts  # Bootbox's API suite: left out of a product without the api
+web/vite.config.ts  # the repository's kit.json, when it is there
+api/tests/Support/BootboxFiles.php  # the repository root: the api's parent, or the api itself (kit.json there)
+phone/tests/Feature/ProductHooksTest.php  # a product's product.json: in the phone app or its parent, when either is there
+web/tests/unit/terms.spec.ts  # the API's Custom modules beside it (../api), and the product's file list above it: each only when it is there
+web/src/app/styles/base.css  # not a reach: ../../../brand from web/src/app/styles is the web's own brand/
+web/tests/unit/accent.spec.ts  # not a reach: ../../brand from web/tests/unit is the web's own brand/
+phone/ui/src/app/styles/base.css  # not a reach: ../../../../brand from phone/ui/src/app/styles is the phone's own brand/
+phone/ui/tests/unit/brandMark.spec.ts  # not a reach: it reads base.css's import of the phone's own brand/ as text
+phone/ui/tsconfig.json  # not a reach: ../brand and ../vendor from phone/ui are the phone's own
+phone/ui/vite.config.ts  # not a reach: ../brand and ../vendor from phone/ui are the phone's own

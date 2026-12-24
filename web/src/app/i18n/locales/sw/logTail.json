@@ -1,0 +1,17 @@
+{
+  "label": "Matokeo ya kumbukumbu",
+  "connecting": "Inaunganisha…",
+  "live": "Moja kwa moja",
+  "paused": "Imesitishwa",
+  "ended": "Imeisha",
+  "error": "Muunganisho umekatika",
+  "pause": "Sitisha",
+  "resume": "Endelea",
+  "clear": "Futa",
+  "follow": "Fuata",
+  "jump": "Ruka hadi mwisho",
+  "reconnect": "Unganisha tena",
+  "waiting": "Inasubiri mistari ya kumbukumbu…",
+  "none": "Hakuna mistari ya kumbukumbu iliyopokelewa.",
+  "lineCount": "Mistari {n}"
+}

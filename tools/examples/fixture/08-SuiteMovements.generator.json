@@ -1,0 +1,40 @@
+{
+  "module_name": "SuiteMovements",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Movement",
+  "label_column": "reference",
+  "icon": "ArrowLeftRight",
+  "description": "Capability fixture: movements",
+  "columns": [
+    {
+      "name": "warehouse_id",
+      "type": "foreignId",
+      "relatedModule": "SuiteWarehouses"
+    },
+    {
+      "name": "reference",
+      "type": "string",
+      "length": 64
+    },
+    {
+      "name": "quantity",
+      "type": "integer"
+    },
+    {
+      "name": "moved_on",
+      "type": "date",
+      "label": "Moved",
+      "form_label": "Moved on"
+    }
+  ],
+  "tab_on": {
+    "SuiteWarehouses": {
+      "key": "movements",
+      "via": "warehouse_id",
+      "tab": "Movements",
+      "tab_sw": "Mienendo"
+    }
+  },
+  "phone": true
+}

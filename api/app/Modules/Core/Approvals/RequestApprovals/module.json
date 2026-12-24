@@ -1,0 +1,8 @@
+{
+  "key": "RequestApprovals",
+  "tier": "Core",
+  "group": "Approvals",
+  "enabled": true,
+  "description": "Who decided what on each step of a request, with the comment and time; written only by the approval engine",
+  "switch": "approvals"
+}

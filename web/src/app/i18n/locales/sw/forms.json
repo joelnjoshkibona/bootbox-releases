@@ -1,0 +1,7 @@
+{
+  "requestSave": "Omba kuhifadhi",
+  "requestCreate": "Omba kuunda",
+  "changes": { "line": "Mstari {n}", "order": "Mpangilio wa mistari", "total": "Jumla", "yes": "Ndiyo", "no": "Hapana" },
+  "refused": "Mipangilio ya fomu hiyo imekataliwa",
+  "refusedHelp": "Fomu imefunguka bila mipangilio hiyo."
+}

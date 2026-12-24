@@ -1,0 +1,93 @@
+{
+  "noun": "users",
+  "title": "Users",
+  "subtitle": "Users who sign in to {org}, and the main role each one holds.",
+  "invite": "Invite",
+  "empty": "No users match.",
+  "loadFailed": "Could not load users. Try again.",
+  "search": {
+    "placeholder": "Search users",
+    "label": "Users",
+    "noun": "users",
+    "nounOne": "user"
+  },
+  "sorts": {
+    "name": "Name",
+    "mainRole": "Main role",
+    "lastActive": "Last active"
+  },
+  "columns": {
+    "user": "User",
+    "signIn": "Sign-in IDs",
+    "twoStep": "Two-step",
+    "primaryLocation": "Primary @.lower:{'terms.location'}",
+    "lastActive": "Last active",
+    "mainRole": "Main role"
+  },
+  "roleOf": "Main role of {name}",
+  "emailOnly": "Email only",
+  "twoStep": {
+    "on": "On",
+    "pending": "Pending",
+    "off": "Off",
+    "onLabel": "Two-step on",
+    "offLabel": "Two-step off",
+    "pendingLabel": "Two-step pending"
+  },
+  "invited": "Invited",
+  "activeAgo": "Active {when}",
+  "twoStepBadge": {
+    "on": "2FA on",
+    "pending": "Invited",
+    "off": "2FA off"
+  },
+  "never": "Never",
+  "now": "Now",
+  "direct": "+{n} direct",
+  "directTitle": "{n} permissions granted directly",
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "roleSelect": "Main role of {name}",
+  "roleSaved": "Role updated",
+  "roleSavedBody": "{name} is now {role}.",
+  "roleFailed": "Could not change the role",
+  "viewAs": "View as",
+  "viewAsLabel": "View as {name}",
+  "viewAsFailed": "Could not start View as. Try again.",
+  "panel": {
+    "locations": "@:{'terms.locations'}",
+    "twoStep": "Two-step verification",
+    "lastActive": "Last active",
+    "mainRole": "Main role",
+    "none": "–",
+    "viewFullPage": "Open in Users",
+    "loadFailed": "Could not load this user."
+  },
+  "inviteDialog": {
+    "title": "Invite a user",
+    "linkLabel": "Invitation link",
+    "description": "Send an invite by email or SMS.",
+    "contact": "Email or phone",
+    "contactPlaceholder": "name{'@'}kilimaretail.example or +255 7…",
+    "mainRole": "Main role",
+    "locations": "@:{'terms.locations'}",
+    "locationsPlaceholder": "Pick where they work",
+    "locationsHelp": "The first @.lower:{'terms.location'} is their primary one. Their custom roles at each @.lower:{'terms.location'} are set from the @.lower:{'terms.location'}'s Users tab.",
+    "roleHelp": "Editors do the day-to-day work. Viewers look but do not change. Admins also manage users and settings.",
+    "cancel": "Cancel",
+    "send": "Send invite",
+    "sending": "Sending…",
+    "sent": "Invitation sent",
+    "sentBody": "They set a password and turn on 2FA on first sign-in.",
+    "failed": "Could not send the invitation. Try again.",
+    "linkTitle": "Share this invitation link",
+    "linkBody": "No SMS sender is set up, so send this link to {contact} yourself. It works for 7 days.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "done": "Done"
+  }
+}

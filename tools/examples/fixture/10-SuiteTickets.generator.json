@@ -1,0 +1,75 @@
+{
+  "module_name": "SuiteTickets",
+  "module_group_name": "Suite",
+  "scope": "location",
+  "label": "Ticket",
+  "label_column": "title",
+  "icon": "Ticket",
+  "description": "Capability fixture: tickets",
+  "columns": [
+    {
+      "name": "title",
+      "type": "string",
+      "length": 160
+    },
+    {
+      "name": "ticket_status_id",
+      "type": "workflow",
+      "label": "Status",
+      "label_sw": "Hali"
+    },
+    {
+      "name": "priority",
+      "type": "enum",
+      "values": [
+        "low",
+        "normal",
+        "high"
+      ]
+    },
+    {
+      "name": "assignee_id",
+      "type": "foreignId",
+      "relatedModule": "Users",
+      "nullable": true
+    },
+    {
+      "name": "reason",
+      "type": "text",
+      "nullable": true
+    }
+  ],
+  "workflow": {
+    "key": "ticket",
+    "statuses": [
+      {
+        "code": "open",
+        "label": "Open",
+        "label_sw": "Wazi",
+        "tone": "info",
+        "sort_order": 1,
+        "is_terminal": false
+      },
+      {
+        "code": "done",
+        "label": "Done",
+        "label_sw": "Imekamilika",
+        "tone": "ok",
+        "sort_order": 2,
+        "is_terminal": true
+      }
+    ]
+  },
+  "actions": {
+    "escalate": {
+      "label": "Escalate",
+      "icon": "ArrowUp",
+      "button": "more",
+      "fields": [
+        "priority",
+        "assignee_id"
+      ]
+    }
+  },
+  "phone": true
+}

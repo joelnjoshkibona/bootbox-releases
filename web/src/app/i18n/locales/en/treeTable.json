@@ -1,0 +1,7 @@
+{
+  "loading": "Loading",
+  "actions": "Actions",
+  "open": "Open {name}",
+  "expand": "Expand {name}",
+  "collapse": "Collapse {name}"
+}

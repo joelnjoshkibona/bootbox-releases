@@ -1,0 +1,14 @@
+    public function test_a_viewer_is_refused_and_every_organization_sees_the_same_rows(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $viewer = $this->makeMember($org, 'viewer');
+        $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Shared'] + $this->fields($org), $this->as($this->makeMember($org, 'owner'), $org))->assertCreated()->json('data.uuid');
+
+        $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'Nope'], $this->as($viewer, $org))->assertForbidden();
+
+        // Global reference data: every organization reads the same rows
+        $other = $this->makeOrganization('Pwani Agro');
+        $theirs = $this->as($this->makeMember($other, 'owner'), $other);
+        $this->getJson('/api/{{route}}/list', $theirs)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
+        $this->getJson("/api/{{route}}/{$uuid}/view", $theirs)->assertOk()->assertJsonPath('data.{{labelColumn}}', 'Shared');
+    }

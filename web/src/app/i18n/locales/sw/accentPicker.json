@@ -1,0 +1,21 @@
+{
+  "label": "Rangi ya chapa",
+  "custom": "Rangi yako mwenyewe",
+  "customName": "Rangi yako {hex}",
+  "more": "Rangi zaidi",
+  "hexInvalid": "Andika tarakimu sita za hex, kama #166445.",
+  "hexHelp": "Hii ni rangi ya mandhari angavu. Kivuli cha mandhari meusi, maandishi ya vitufe na pazia vinatokana nayo.",
+  "adjusted": "Imerekebishwa ili isomeke.",
+  "adjustedBody": "katika mandhari angavu, ili maandishi meupe ya vitufe na viungo kwenye ukurasa mweupe yasomeke.",
+  "light": "Angavu",
+  "dark": "Meusi",
+  "save": "Hifadhi",
+  "link": "Tazama maelezo",
+  "loading": "Inapakia {name}…",
+  "min": "chini {min}",
+  "checks": {
+    "text": "Maandishi ya kitufe",
+    "ui": "Dhidi ya ukurasa",
+    "curtain": "Maandishi ya pazia"
+  }
+}

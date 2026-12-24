@@ -1,0 +1,5 @@
+export { default as LogTail } from '@/components/app/log-tail/LogTail.vue'
+export { createSseParser, lineTone, splitChunk } from '@/components/app/log-tail/logLines'
+export type { LineTone, LogStatus } from '@/components/app/log-tail/logLines'
+export { useLogStream } from '@/components/app/log-tail/useLogStream'
+export type { LogStreamOptions } from '@/components/app/log-tail/useLogStream'

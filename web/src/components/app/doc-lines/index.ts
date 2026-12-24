@@ -1,0 +1,7 @@
+export { default as DocLines } from '@/components/app/doc-lines/DocLines.vue'
+export { default as DocFlow } from '@/components/app/doc-lines/DocFlow.vue'
+export { default as DocTrail } from '@/components/app/doc-lines/DocTrail.vue'
+export type { TrailItem } from '@/components/app/doc-lines/DocTrail.vue'
+export { DEFAULT_VAT, fifoLots, lineCalc, linesTotals, lotState, lotsPicked, money, r2 } from '@/components/app/doc-lines/lines'
+export type { DocKind, DocLine, LineCalc, LineItem, LineLimit, LinePrice, LineTotals, Lot, LotPick } from '@/components/app/doc-lines/lines'
+export { docLineErrors, fromDocLines, itemsOf, savedLineIds, toDocLines, useLineItems, type ApiLine } from '@/components/app/doc-lines/apiLines'

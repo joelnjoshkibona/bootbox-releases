@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Modules\Kernel\System\Trash\Services;
+
+use App\Platform\Support\AppLog;
+use App\Platform\Support\BatchOutcome;
+use App\Platform\Support\Helpers;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Restore: the record goes back where it was, with the records deleted in the same request that are still in the
+ * trash ("Restore puts everything back"). One transaction: everything comes back or nothing does.
+ */
+class TrashRestoreService
+{
+    public function __construct(private TrashRecordsService $records) {}
+
+    public function execute(string $module, string $uuid): array
+    {
+        $resolved = $this->records->resolve($module);
+        if (! $resolved) {
+            return Helpers::error("Module '{$module}' not found", 404);
+        }
+        [$key, $class] = $resolved;
+
+        $record = $this->records->find($class, $uuid);
+        if (! $record) {
+            return Helpers::error('Record not found in trash', 404);
+        }
+        $companions = $this->records->companions($key, $record);
+
+        DB::beginTransaction();
+        try {
+            $record->restore();
+            foreach ($companions as [, $other]) {
+                $other->restore();
+            }
+            DB::commit();
+            AppLog::info('Trash', 'restore', 'A record was restored from the trash', ['record_module' => $key, 'uuid' => $uuid, 'with' => count($companions), 'user_id' => Auth::id()]);
+
+            $with = collect($companions)->countBy(fn ($c) => $c[0])->map(fn ($n, $k) => ['module' => $k, 'module_label' => Str::headline($k), 'count' => $n])->values()->all();
+
+            return Helpers::success(['uuid' => $record->uuid, 'label' => $this->records->label($record), 'with' => $with], __('messages.restored', ['resource' => 'Record']));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            AppLog::error('Trash', 'restore.failed', 'A record could not be restored', ['record_module' => $key, 'uuid' => $uuid] + AppLog::reason($e));
+
+            return Helpers::error(__('messages.restore_failed'), 500);
+        }
+    }
+
+    /**
+     * Restore many records of one module, each in its own transaction (BatchOutcome), with their companions.
+     */
+    public function executeBulk(string $module, array $uuids): array
+    {
+        if (! $this->records->resolve($module)) {
+            return Helpers::error("Module '{$module}' not found", 404);
+        }
+
+        $outcome = new BatchOutcome;
+        $outcome->mode = 'ids';
+        foreach ($uuids as $uuid) {
+            $result = $this->execute($module, (string) $uuid);
+            $result['status'] ? $outcome->recordSuccess($uuid) : $outcome->recordFailure($uuid, $result['message']);
+        }
+
+        AppLog::info('Trash', 'restore.bulk', 'Records restored from the trash', ['record_module' => $module, 'succeeded' => $outcome->succeeded_count, 'failed' => $outcome->failed_count, 'user_id' => Auth::id()]);
+
+        return Helpers::success(
+            $outcome->toArray(),
+            "{$outcome->succeeded_count} record(s) restored".($outcome->failed_count > 0 ? ", {$outcome->failed_count} failed" : '').'.',
+            $outcome->failed_count === 0 ? 200 : 207
+        );
+    }
+}

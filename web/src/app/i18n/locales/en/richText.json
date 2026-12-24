@@ -1,0 +1,19 @@
+{
+  "bold": "Bold",
+  "italic": "Italic",
+  "underline": "Underline",
+  "heading": "Heading",
+  "subheading": "Subheading",
+  "quote": "Quote",
+  "bulleted": "Bulleted list",
+  "numbered": "Numbered list",
+  "link": "Link (Ctrl+K)",
+  "clear": "Clear formatting",
+  "formatting": "{label} formatting",
+  "text": "Text",
+  "linkAddress": "Link address",
+  "addLink": "Add link",
+  "cancel": "Cancel",
+  "placeholder": "Write something…",
+  "tooLong": "Too long by {n} characters."
+}

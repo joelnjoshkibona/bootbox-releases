@@ -1,0 +1,68 @@
+{
+  "about": "Plugins a product can add without editing the platform: each goes into its app's composer.product.json (a phone plugin's service provider under extra.native-plugins), its settings into .env.example, and its key into product.json. new_product.py --plugins (making a product), --add-plugin (later), --find-plugin (this list, then Packagist). A package that is not here is added by name (vendor/package).",
+  "plugins": [
+    {
+      "key": "s3",
+      "words": "storage files uploads bucket minio",
+      "part": "api",
+      "package": "league/flysystem-aws-s3-v3",
+      "version": "^3.0",
+      "about": "Uploaded files kept on Amazon S3 or any S3-compatible storage",
+      "env": { "MEDIA_DISK": "s3" }
+    },
+    {
+      "key": "geo-location",
+      "words": "gps position map trail background",
+      "part": "phone",
+      "package": "blutrixx/nativephp-geo-location",
+      "version": "^1.2",
+      "about": "Location in the foreground and the background: the phone's trail (the LocationTrail module)",
+      "providers": ["Blutrixx\\GeoLocation\\GeoLocationServiceProvider"],
+      "env": { "APP_LOCATION_TRAIL": "true" }
+    },
+    {
+      "key": "camera",
+      "words": "photo video picture scan gallery",
+      "part": "phone",
+      "package": "nativephp/mobile-camera",
+      "version": "^1.1",
+      "about": "Photos, videos and the gallery picker",
+      "providers": ["Native\\Mobile\\Providers\\CameraServiceProvider"]
+    },
+    {
+      "key": "microphone",
+      "words": "audio voice record sound",
+      "part": "phone",
+      "package": "nativephp/mobile-microphone",
+      "version": "^1.2",
+      "about": "Audio recording",
+      "providers": ["Native\\Mobile\\Providers\\MicrophoneServiceProvider"]
+    },
+    {
+      "key": "network",
+      "words": "connection wifi mobile data offline",
+      "part": "phone",
+      "package": "nativephp/mobile-network",
+      "version": "^1.1",
+      "about": "The connection's kind and whether it is metered",
+      "providers": ["Native\\Mobile\\Providers\\NetworkServiceProvider"]
+    },
+    {
+      "key": "screen",
+      "words": "wake lock brightness awake display",
+      "part": "phone",
+      "package": "srwiez/nativephp-mobile-screen",
+      "version": "^2.1",
+      "about": "Keeping the screen on, and its brightness",
+      "providers": ["SRWieZ\\NativePHP\\Mobile\\Screen\\ScreenServiceProvider"]
+    }
+  ],
+  "retired": [
+    {
+      "key": "browser",
+      "package": "nativephp/mobile-browser",
+      "providers": ["Native\\Mobile\\Providers\\BrowserServiceProvider"],
+      "why": "Every phone app carries it (sign-in with Google opens in the system's browser): --migrate takes it out of a product's composer.product.json"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<?php
+
+namespace {{Namespace}}\Tests;
+
+use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
+use App\Platform\Modules\ModuleRegistry;
+use Tests\Support\WorksInOrganizations;
+use Tests\TestCase;
+
+/** {{Name}} end to end through the API: registered, guarded by its permissions, scoped to the organization. */
+class {{Name}}Test extends TestCase
+{
+    use WorksInOrganizations;
+
+    /** Headers for $user in $org; each user signs in afresh (the test client keeps the last one otherwise). */
+    private function as($user, $org): array
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->asMember($user, $org);
+    }
+
+    /** A record's fields beyond its name, in $org: what every create here sends (related records are made there). */
+    private function fields($org): array
+    {
+        return [
+            // @generated:fields begin
+            'description' => 'Hello',
+            // @generated:fields end
+        ];
+    }
+
+    public function test_the_module_registers_itself(): void
+    {
+        $this->assertTrue(ModuleRegistry::isEnabled('{{Name}}'));
+        $this->assertDatabaseHas('permissions', ['name' => '{{Name}}.list']);
+        // every menu entry its manifest declares is a row (a module that lives only as a tab declares none)
+        foreach (MenusSeeder::entries(ModuleRegistry::get('{{Name}}')) as $entry) {
+            $this->assertDatabaseHas('menus', ['module_route' => "module:{{Name}}:{$entry['url']}"]);
+        }
+    }
+
+    public function test_an_owner_creates_lists_views_edits_and_deletes(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeMember($org, 'owner'), $org);
+
+        $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'First {{label}}', 'is_admin' => true{{createExtra}}] + $this->fields($org), $as)
+            ->assertCreated()->assertJsonPath('data.{{labelColumn}}', 'First {{label}}')->json('data.uuid');
+        $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => ''{{createExtra}}] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('{{labelColumn}}');
+
+        $this->getJson('/api/{{route}}/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
+        $csv = $this->get('/api/{{route}}/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();
+        $this->assertStringContainsString('First {{label}}', $csv); // the list's view as a file
+        $started = $this->post('/api/{{route}}/list/export', ['filters' => ['search' => ['value' => 'First']]], $as);
+        if ($started->status() === 202) { // POST: a run, made in the background (the queue runs it at once in tests), the same file
+            $run = $this->getJson('/api/reports/runs/'.$started->json('data.uuid'), $as)->assertOk()->json('data');
+            $this->assertSame('completed', $run['status'], (string) $run['error_message']);
+            $this->assertSame($csv, $this->get("/api/reports/runs/{$run['uuid']}/download", $as)->assertOk()->streamedContent());
+        } else { // no module keeps runs: the file at once
+            $this->assertStringContainsString('First {{label}}', $started->assertOk()->streamedContent());
+        }
+        $this->getJson("/api/{{route}}/{$uuid}/view", $as)->assertOk()->assertJsonPath('data.{{labelColumn}}', 'First {{label}}');
+        $this->putJson("/api/{{route}}/{$uuid}/edit", ['{{labelColumn}}' => 'Renamed'], $as)->assertOk()->assertJsonPath('data.{{labelColumn}}', 'Renamed');
+        $this->getJson("/api/{{route}}/{$uuid}/activity", $as)->assertOk();
+        $this->postJson('/api/{{route}}/bulk-action', ['action' => 'unknown', 'ids' => [$uuid]], $as)->assertStatus(422);
+        $this->getJson("/api/{{route}}/{$uuid}/delete/check", $as)->assertOk()->assertJsonPath('data.can_delete', true);
+        $this->deleteJson("/api/{{route}}/{$uuid}/delete", [], $as)->assertOk();
+        $this->getJson("/api/{{route}}/{$uuid}/view", $as)->assertNotFound();
+    }
+
+{{isolationTest}}
+}

@@ -1,0 +1,7 @@
+{
+  "key": "LocationTypes",
+  "tier": "Kernel",
+  "group": "Places",
+  "enabled": true,
+  "description": "The kinds of place a location can be (organization, shop, warehouse, ...), shared or per organization"
+}

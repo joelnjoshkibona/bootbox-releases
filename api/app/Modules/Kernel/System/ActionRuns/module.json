@@ -1,0 +1,7 @@
+{
+  "key": "ActionRuns",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Journal of each declared action's run: what it changed, so a reverse action can undo it"
+}

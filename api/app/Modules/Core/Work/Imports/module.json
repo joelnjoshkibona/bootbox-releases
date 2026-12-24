@@ -1,0 +1,8 @@
+{
+  "key": "Imports",
+  "tier": "Core",
+  "group": "Work",
+  "enabled": true,
+  "description": "Adds many records from a CSV or Excel file: map columns, check every row, import in the background",
+  "switch": "reports"
+}

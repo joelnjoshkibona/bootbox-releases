@@ -1,0 +1,8 @@
+{
+  "key": "PhoneReleaseChangelogEntries",
+  "tier": "Core",
+  "group": "Phone",
+  "enabled": true,
+  "description": "The changes of each phone release, one line each: new, improved, fixed, security, known issue",
+  "switch": "phone_releases"
+}

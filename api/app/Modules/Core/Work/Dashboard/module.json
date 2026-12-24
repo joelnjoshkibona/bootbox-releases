@@ -1,0 +1,18 @@
+{
+  "key": "Dashboard",
+  "tier": "Core",
+  "switch": "dashboard",
+  "group": "Work",
+  "enabled": true,
+  "description": "Home page: the platform's figures plus the figures and cards each module adds",
+  "menu": [
+    {
+      "title": "Dashboard",
+      "url": "",
+      "icon": "LayoutDashboard",
+      "section": null,
+      "position": 0,
+      "permission": null
+    }
+  ]
+}

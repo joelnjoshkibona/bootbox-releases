@@ -1,0 +1,11 @@
+{
+  "key": "Statuses",
+  "tier": "Kernel",
+  "group": "Content",
+  "enabled": true,
+  "description": "The three record states (Active, Pending, Inactive) other modules compare by constant; list, view, edit only",
+  "edit": {
+    "approval": false,
+    "approval_why": "The record states are the platform's own, the same for every module."
+  }
+}

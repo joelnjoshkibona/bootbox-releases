@@ -1,0 +1,13 @@
+{
+  "reports": {
+    "title": "Send error reports?",
+    "text": "{app} had a problem. A report tells its makers what went wrong: the error, the app's version, this phone's model and the latest lines of the app log. It never holds names, amounts or notes. You can change this in Profile.",
+    "send": "Send",
+    "dontSend": "Don't send",
+    "row": "Send error reports",
+    "on": "Sent to the makers of {app}",
+    "off": "Off",
+    "automaticRow": "Error reports",
+    "automatic": "Sent to the makers of {app} when something goes wrong. Never names, amounts or notes."
+  }
+}

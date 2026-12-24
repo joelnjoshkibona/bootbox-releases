@@ -1,0 +1,236 @@
+{
+  "breadcrumb": "Majukumu",
+  "title": "Majukumu",
+  "subtitle": "Vifurushi vya ruhusa. Kila mtu ana jukumu kuu moja; majukumu maalum hutolewa mahali fulani na huongezea jukumu kuu.",
+  "noun": "majukumu",
+  "record": "Jukumu",
+  "kpi": {
+    "roles": "Majukumu",
+    "rolesHint": "{main} kuu · {custom} maalum",
+    "users": "Watu",
+    "usersHint": "Kila mmoja ana jukumu kuu moja",
+    "withCustom": "Wenye jukumu maalum",
+    "withCustomHint": "Waliopewa sehemu moja au zaidi",
+    "direct": "Ruhusa za moja kwa moja",
+    "directHint": "Watu wenye ruhusa nje ya jukumu"
+  },
+  "tabs": {
+    "all": "Yote",
+    "main": "Kuu",
+    "custom": "Maalum"
+  },
+  "sorts": {
+    "default": "Mpangilio wa kawaida",
+    "name": "Jina",
+    "permissions": "Ruhusa",
+    "users": "Watu"
+  },
+  "new": "Jukumu",
+  "newRole": " jipya",
+  "newRoleFull": "Jukumu jipya",
+  "columns": {
+    "role": "Jukumu",
+    "type": "Aina",
+    "permissions": "Ruhusa",
+    "menus": "Menyu",
+    "users": "Watu"
+  },
+  "type": {
+    "main": "Kuu",
+    "custom": "Maalum",
+    "mainRole": "Jukumu kuu",
+    "customRole": "Jukumu maalum"
+  },
+  "meta": { "permissions": "{n}/{total} ruhusa", "menus": "{n}/{total} menyu" },
+  "locked": "Limefungwa",
+  "actionsFor": "Vitendo vya {name}",
+  "rowMenu": {
+    "open": "Fungua",
+    "perms": "Ruhusa",
+    "users": "Watu",
+    "preview": "Hakiki jukumu hili",
+    "duplicate": "Nakili"
+  },
+  "cardLine": "Ruhusa {n} · {users}",
+  "user": "mtu {n} | watu {n}",
+  "empty": {
+    "title": "Hakuna jukumu linalolingana",
+    "body": "Jaribu vichujio vingine, au futa utafutaji.",
+    "clear": "Futa utafutaji na vichujio"
+  },
+  "loadFailed": "Majukumu hayakuweza kupakiwa.",
+  "retry": "Jaribu tena",
+  "new_dialog": {
+    "title": "Jukumu maalum jipya",
+    "description": "Majukumu maalum hupewa watu mahali fulani, juu ya jukumu lao kuu.",
+    "name": "Jina la jukumu",
+    "namePlaceholder": "Meneja wa tawi",
+    "nameTaken": "Jukumu lenye jina hili tayari lipo.",
+    "nameShort": "Weka angalau herufi 2.",
+    "description_label": "Maelezo",
+    "descriptionPlaceholder": "Nani analipata na linatumika kwa nini",
+    "startFrom": "Anza kutoka",
+    "startEmpty": "Anza tupu (dashibodi pekee)",
+    "startHelp": "Hunakili ruhusa mara moja. Mabadiliko ya baadaye ya jukumu hilo hayaji hapa.",
+    "optionLabel": "{name} · ruhusa {n}",
+    "create": "Unda jukumu",
+    "failed": "Jukumu halikuweza kuundwa. Jaribu tena.",
+    "toast": "Jukumu limeundwa",
+    "toastCopied": "Ruhusa {n} zimenakiliwa kutoka {name}.",
+    "toastEmpty": "Linaanza na dashibodi pekee. Ongeza kinachohitajika."
+  },
+  "duplicated": "Jukumu limenakiliwa",
+  "duplicatedBody": "{name} ni jukumu maalum. Lipe jina jipya na lirekebishe.",
+  "duplicateFailed": "Jukumu halikuweza kunakiliwa.",
+  "notFound": {
+    "title": "Jukumu halijapatikana",
+    "body": "Huenda lilifutwa.",
+    "back": "Majukumu yote"
+  },
+  "header": {
+    "permissionsOf": "Ruhusa {n} kati ya {total}",
+    "preview": "Hakiki jukumu hili",
+    "previewShort": "Hakiki",
+    "edit": "Hariri",
+    "editAria": "Hariri jukumu"
+  },
+  "more": {
+    "copyLink": "Nakili kiungo",
+    "copyFrom": "Nakili ruhusa kutoka…",
+    "duplicate": "Nakili jukumu",
+    "history": "Historia",
+    "delete": "Futa jukumu"
+  },
+  "linkCopied": "Kiungo kimenakiliwa",
+  "tabsDetail": {
+    "overview": "Muhtasari",
+    "perms": "Ruhusa",
+    "menus": "Menyu",
+    "users": "Watu",
+    "history": "Historia"
+  },
+  "overview": {
+    "permissions": "Ruhusa",
+    "menusVisible": "Menyu zinazoonekana",
+    "menusHint": "Menyu za juu kwenye upau wa pembeni",
+    "users": "Watu",
+    "asMain": "Kama jukumu lao kuu",
+    "atLocations": "Sehemu {n} | Sehemu {n}",
+    "direct": "Wenye ruhusa za moja kwa moja",
+    "directHint": "Wenye jukumu hili wenye ruhusa za ziada",
+    "byModule": "Ruhusa kwa moduli",
+    "edit": "Hariri",
+    "about": "Kuhusu jukumu hili",
+    "lockedNote": "Daima lina kila ruhusa. Haliwezi kuhaririwa, kuhakikiwa wala kufutwa.",
+    "mainNote": "Jukumu kuu. Kila mtu ana moja tu, linawekwa kwenye Watumiaji. Linatumika kwa @.lower:{'terms.organization'} zima.",
+    "customNote": "Jukumu maalum. Hupewa mahali fulani na kila kilicho chini yake, juu ya jukumu kuu la mtu.",
+    "created": "Liliundwa",
+    "createdBy": "Aliyeliunda",
+    "updated": "Lilisasishwa",
+    "updatedBy": "Aliyelisasisha",
+    "system": "Mfumo",
+    "usersTitle": "Watu",
+    "all": "Wote",
+    "nobody": "Hakuna mwenye jukumu hili bado."
+  },
+  "perms": {
+    "locked": "Jukumu la Mmiliki daima lina kila ruhusa.",
+    "readonly": "Kusoma tu. Unahitaji \"Unda na hariri majukumu\" ili kubadilisha hili.",
+    "intro": "Alama zimehifadhiwa kwa muda. Hifadhi huzitumia kwa kila mwenye jukumu hili kwenye ombi lake lijalo."
+  },
+  "menus": {
+    "intro": "Weka alama kwenye menyu ndogo ili kutoa ruhusa yake. Menyu mama huonekana mara moja ndogo inapowekewa alama. Kuweka alama kwenye mama huweka kwenye zote ndogo.",
+    "locked": "Jukumu la Mmiliki daima huona kila menyu.",
+    "readonly": "Kusoma tu. Unahitaji \"Unda na hariri majukumu\" ili kubadilisha hili."
+  },
+  "users": {
+    "mainHelp": "Watu ambao jukumu lao kuu ni {name}.",
+    "customHelp": "Watu waliopewa {name} mahali fulani. Linahusu mahali hapo na kila kilicho chini yake.",
+    "manageUsers": "Simamia kwenye Watumiaji",
+    "assign": "Toa mahali fulani",
+    "emptyTitle": "Hakuna mwenye jukumu hili bado",
+    "emptyMain": "Badilisha jukumu kuu la mtu kwenye Watumiaji.",
+    "emptyCustom": "Fungua sehemu, kisha Watu, ili kumpa mtu aliye hapo.",
+    "directNote": "Lebo za kahawia ni ruhusa za moja kwa moja: ruhusa za ziada alizopewa mtu mmoja nje ya jukumu lake.",
+    "openUser": "Fungua kwenye Watumiaji",
+    "changeMain": "Badilisha jukumu kuu kwenye Watumiaji",
+    "openLocation": "Fungua {name}",
+    "viewAs": "Tazama kama",
+    "actions": "Vitendo vya {name}",
+    "loadFailed": "Watu hawakuweza kupakiwa.",
+    "noun": "watu",
+    "search": "Tafuta watu au sehemu",
+    "sortName": "Jina",
+    "colUser": "Mtu",
+    "colLocations": "Sehemu",
+    "colDirect": "Ruhusa za moja kwa moja",
+    "none": "Hakuna",
+    "directN": "+{n} za moja kwa moja",
+    "noMatch": "Hakuna anayelingana",
+    "noMatchHint": "Jaribu jina au sehemu nyingine.",
+    "clear": "Futa utafutaji na vichujio",
+    "email": "Barua pepe",
+    "phone": "Simu"
+  },
+  "history": {
+    "created": "aliunda {name}",
+    "deleted": "alifuta jukumu",
+    "applied": "alitumia {list}",
+    "removed": "aliondoa {list}",
+    "both": "alitumia {added} na kuondoa {removed}",
+    "renamed": "alibadilisha jina",
+    "describe": "alibadilisha maelezo",
+    "status": "alibadilisha hali",
+    "updated": "alisasisha jukumu",
+    "permissionsDetail": "Ruhusa {n} zimebadilika"
+  },
+  "edit": {
+    "title": "Hariri jukumu",
+    "descMain": "Majina ya majukumu makuu hayabadiliki. Unaweza kubadilisha maelezo.",
+    "descCustom": "Kubadilisha jina huweka kila ugawaji.",
+    "name": "Jina la jukumu",
+    "description": "Maelezo",
+    "save": "Hifadhi",
+    "toast": "Jukumu limehifadhiwa",
+    "toastBody": "Badiliko limeandikwa kwenye kumbukumbu ya shughuli.",
+    "failed": "Jukumu halikuweza kuhifadhiwa. Jaribu tena."
+  },
+  "copy": {
+    "title": "Nakili ruhusa",
+    "description": "Hubadilisha kila alama kwenye {name} na seti ya jukumu lingine. Hakuna kinachohifadhiwa hadi ubonyeze Hifadhi.",
+    "from": "Nakili kutoka",
+    "added": "{n} zimeongezwa",
+    "removed": "{n} zimeondolewa",
+    "stage": "Weka mabadiliko",
+    "toast": "Imenakiliwa, bado haijahifadhiwa",
+    "toastBody": "Kagua mabadiliko kutoka {name}, kisha Hifadhi."
+  },
+  "save": {
+    "toast": "Jukumu limehifadhiwa",
+    "toastUsers": "Linamhusu mtu {n} kwenye ombi lake lijalo. | Linawahusu watu {n} kwenye ombi lao lijalo.",
+    "toastNobody": "Hakuna mwenye jukumu hili bado.",
+    "failed": "Ruhusa hazikuweza kuhifadhiwa. Jaribu tena.",
+    "affects": "mtu {n} | watu {n}",
+    "leave": "{name} ina ruhusa {added} zilizoongezwa na {removed} zilizoondolewa ambazo hazijahifadhiwa."
+  },
+  "deleted": {
+    "toast": "Jukumu limefutwa",
+    "body": "{name} halipo tena. Limebaki kwenye kumbukumbu ya ukaguzi."
+  },
+  "preview": {
+    "title": "Hakiki {name}",
+    "description": "Tazama programu kama mtu mwenye jukumu hili. Kusoma tu na kunakaguliwa.",
+    "mainRole": "Jukumu kuu",
+    "location": "Mahali",
+    "locationHelp": "Jukumu maalum hutumika mahali fulani na kila kilicho chini yake.",
+    "start": "Hakiki jukumu hili",
+    "failed": "Uhakiki haukuweza kuanza. Jaribu tena."
+  },
+  "readOnlyToast": "Kusoma tu wakati unatazama kama mtu mwingine.",
+  "search": {
+    "placeholder": "Tafuta majukumu",
+    "label": "Majukumu",
+    "noun": "majukumu",
+    "nounOne": "jukumu"
+  }
+}

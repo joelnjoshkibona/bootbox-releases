@@ -1,0 +1,26 @@
+{
+  "key": "PhoneReleases",
+  "tier": "Core",
+  "group": "Phone",
+  "enabled": true,
+  "description": "The phone app's versions: APK and over-the-air bundles, update checks and downloads",
+  "switch": "phone_releases",
+  "media_references": {
+    "phone_releases": [
+      "apk_media_id",
+      "ota_media_id"
+    ]
+  },
+  "delete": {
+    "approval": false,
+    "approval_why": "A bad version of the phone app must be withdrawn at once."
+  },
+  "create": {
+    "approval": false,
+    "approval_why": "A release is sent with its app file, which a request cannot keep."
+  },
+  "edit": {
+    "approval": false,
+    "approval_why": "A bad version of the phone app must be withdrawn at once."
+  }
+}

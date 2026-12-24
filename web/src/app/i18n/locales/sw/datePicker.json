@@ -1,0 +1,26 @@
+{
+  "placeholder": "Chagua tarehe",
+  "clearDate": "Futa tarehe",
+  "choose": "Chagua tarehe",
+  "selectDate": "Chagua tarehe",
+  "close": "Funga",
+  "prevMonth": "Mwezi uliopita",
+  "prevYear": "Mwaka uliopita",
+  "prevYears": "Miaka iliyopita",
+  "nextMonth": "Mwezi ujao",
+  "nextYear": "Mwaka ujao",
+  "nextYears": "Miaka ijayo",
+  "month": "Mwezi",
+  "year": "Mwaka",
+  "today": "Leo",
+  "clear": "Futa",
+  "weekdays": {
+    "mo": "Jtt",
+    "tu": "Jnn",
+    "we": "Jtn",
+    "th": "Alh",
+    "fr": "Iju",
+    "sa": "Jms",
+    "su": "Jpl"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "help": {
+    "title": "Help and guides",
+    "rowSub": "How to do each thing, on this phone",
+    "search": "Search the guides",
+    "none": "No guide matches. Try fewer words.",
+    "inTheApp": "These guides are in the app: they open with no signal.",
+    "who": "Who can do this: {who}",
+    "seeAlso": "See also",
+    "gone": "This guide is not in this version of the app."
+  }
+}

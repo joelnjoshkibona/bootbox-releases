@@ -1,0 +1,47 @@
+{
+  "module_name": "SuiteOrders",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Order",
+  "label_column": "order_no",
+  "icon": "ShoppingCart",
+  "description": "Capability fixture: orders",
+  "columns": [
+    {
+      "name": "order_no",
+      "type": "string",
+      "length": 32,
+      "unique": true,
+      "label": "Order no"
+    },
+    {
+      "name": "order_type_id",
+      "type": "foreignId",
+      "relatedModule": "SuiteOrderTypes"
+    },
+    {
+      "name": "approved_by_id",
+      "type": "foreignId",
+      "relatedModule": "Users",
+      "nullable": true,
+      "label": "Approved by"
+    },
+    {
+      "name": "total",
+      "type": "decimal",
+      "precision": 15,
+      "scale": 2
+    },
+    {
+      "name": "ordered_on",
+      "type": "date",
+      "label": "Ordered",
+      "form_label": "Ordered on"
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "nullable": true
+    }
+  ]
+}

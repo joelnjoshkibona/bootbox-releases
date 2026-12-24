@@ -1,0 +1,78 @@
+{
+  "title": "Quotes",
+  "subtitle": "This organization's quotes.",
+  "new": "New quote",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "empty": "No quotes yet",
+  "record": "Show quote",
+  "tabs": {
+    "overview": "Overview",
+    "history": "History",
+    "all": "All",
+    "lines": "Lines"
+  },
+  "overview": {
+    "creator": "Created by",
+    "updater": "Updated by"
+  },
+  "sections": {
+    "details": "Details",
+    "amounts": "Amounts",
+    "links": "Links",
+    "dates": "Dates",
+    "notes": "Notes",
+    "timeline": "Timeline",
+    "picture": "Picture"
+  },
+  "page": {
+    "notFound": "Not found",
+    "notFoundHelp": "It may have been deleted, or you cannot see it.",
+    "failed": "Could not load it. Try again.",
+    "all": "All quotes",
+    "loading": "Loading"
+  },
+  "columns": {
+    "customer": "Customer",
+    "description": "Description",
+    "created": "Created",
+    "status": "Status",
+    "validUntil": "Valid until",
+    "notes": "Notes",
+    "total": "Total",
+    "number": "Number",
+    "updated": "Updated"
+  },
+  "sorts": {
+    "newest": "Newest first",
+    "customer": "Customer",
+    "validUntil": "Valid until"
+  },
+  "search": {
+    "placeholder": "Search quotes",
+    "label": "Quotes",
+    "noun": "quotes",
+    "nounOne": "quote"
+  },
+  "form": {
+    "newTitle": "New quote",
+    "editTitle": "Edit quote",
+    "customer": "Customer",
+    "description": "Description",
+    "location": "Location",
+    "save": "Save",
+    "created": "Quote created",
+    "updated": "Quote saved",
+    "failed": "Could not save. Try again.",
+    "status": "Status",
+    "statusFirst": "The first status",
+    "validUntil": "Valid until",
+    "notes": "Notes",
+    "lines": "Lines",
+    "linesLocked": "Past Draft: its lines are shown, not changed."
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "locked": "This quote is {status}: it can no longer be edited or deleted."
+}

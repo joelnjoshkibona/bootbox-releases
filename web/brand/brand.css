@@ -1,0 +1,5 @@
+/* Written by npm run brand (scripts/brand.mjs) from brand/brand.json's accent: do not edit. The product's default
+   accent, painted before an organization's accent applies (applyAccent overrides it). */
+:root{ --primary:221 83% 45%; --primary-foreground:0 0% 98%; --ring:221 83% 45%; --curtain:217 91% 64%; --curtain-fg:221 80% 8% }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --primary:217 91% 64%; --primary-foreground:222 47% 8%; --ring:217 91% 64%; --curtain:217 58% 13%; --curtain-fg:217 40% 92% } }
+:root[data-theme="dark"]{ --primary:217 91% 64%; --primary-foreground:222 47% 8%; --ring:217 91% 64%; --curtain:217 58% 13%; --curtain-fg:217 40% 92% }

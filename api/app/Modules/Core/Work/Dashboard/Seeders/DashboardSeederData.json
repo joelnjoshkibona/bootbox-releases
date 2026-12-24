@@ -1,0 +1,13 @@
+{
+    "data": [
+
+    ],
+    "permissions": [
+        {
+            "name": "Dashboard.configuration",
+            "module": "Dashboard",
+            "title": "View Dashboard Configuration menu",
+            "description": "Permission to allow user to view configuration menu."
+        }
+    ]
+}

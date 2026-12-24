@@ -1,0 +1,7 @@
+{
+  "main": "Kuu",
+  "mainMenu": "Menyu kuu",
+  "searchPanel": "Tafuta {name}",
+  "noMatch": "Hakuna kinacholingana na \"{q}\".",
+  "recent": "Za hivi karibuni"
+}

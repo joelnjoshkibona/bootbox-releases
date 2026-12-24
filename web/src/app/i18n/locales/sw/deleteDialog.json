@@ -1,0 +1,15 @@
+{
+  "title": "Futa {name}?",
+  "cantUndo": "Hatua hii haiwezi kutenduliwa.",
+  "checking": "Inakagua kinachotegemea rekodi hii…",
+  "blocking": "Hamisha au ondoa hivi kwanza:",
+  "affected": "Vitaathirika pia:",
+  "typeToConfirm": "Andika {word} kuthibitisha",
+  "delete": "Futa",
+  "checkFailed": "Imeshindwa kukagua kinachotegemea rekodi hii.",
+  "deleteFailed": "Imeshindwa kufuta. Jaribu tena.",
+  "retry": "Jaribu tena",
+  "requestTitle": "Omba kufuta {name}?",
+  "needsApproval": "Kuifuta kunahitaji idhini. Hakuna kinachobadilika hadi iidhinishwe.",
+  "request": "Omba kufuta"
+}

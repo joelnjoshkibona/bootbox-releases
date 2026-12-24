@@ -1,0 +1,113 @@
+{
+  "age": {
+    "days": "{n} days",
+    "thisWeek": "This week"
+  },
+  "common": {
+    "close": "Close",
+    "keepIt": "Keep it",
+    "refresh": "Refresh",
+    "cancel": "Cancel",
+    "save": "Save",
+    "done": "Done",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "search": "Search",
+    "none": "None",
+    "reference": "Reference {id}",
+    "loadFailed": "Could not load.",
+    "showMore": "Show more",
+    "notFound": "Not found",
+    "notFoundText": "It may have been removed, or you may not be allowed to see it.",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "header": {
+    "menu": "Open menu",
+    "back": "Back",
+    "search": "Search",
+    "profile": "Your profile",
+    "profileUpdate": "Your profile · update available"
+  },
+  "tabs": {
+    "main": "Main",
+    "home": "Home",
+    "alerts": "Alerts",
+    "add": "Add",
+    "addHint": "Add something"
+  },
+  "drawer": {
+    "label": "Menu",
+    "groups": {
+      "you": "You",
+      "work": "Work",
+      "manage": "Manage"
+    },
+    "items": {
+      "waiting": "Waiting for you",
+      "users": "Users",
+      "settings": "Settings",
+      "notifications": "Notifications",
+      "notificationSettings": "Notification settings",
+      "profile": "Profile",
+      "sync": "Sync"
+    }
+  },
+  "net": {
+    "lost": "No signal. Showing what was loaded.",
+    "retry": "Try again"
+  },
+  "search": {
+    "close": "Close search",
+    "placeholder": "Search",
+    "label": "Search"
+  },
+  "notYet": {
+    "title": "Not in the app yet",
+    "text": "This page is not drawn for the phone yet."
+  },
+  "auth": {
+    "protected": "Protected by rate limits and two-step verification."
+  },
+  "ended": {
+    "title": "Session ended",
+    "text": "You were signed out. Nothing you saved is lost. Sign in to carry on."
+  },
+  "add": {
+    "title": "Add",
+    "sub": "What do you want to add?"
+  },
+  "record": {
+    "edit": "Edit",
+    "more": "More",
+    "facts": "Details",
+    "notFound": "Not found",
+    "needsServer": "needs the server: this phone has none.",
+    "needsSignal": "needs signal: it waits for approval.",
+    "request": "Request to delete",
+    "requestSave": "Request to save",
+    "requestCreate": "Request to create",
+    "requestTo": "Request to {lower}",
+    "confirmTitle": "{action} {name}?",
+    "confirmText": "It is done as soon as you confirm.",
+    "cantUndo": "This cannot be undone.",
+    "waitsToSend": "Done here: it waits to send.",
+    "sentForApproval": "Sent for approval",
+    "details": "Details",
+    "add": "Add",
+    "noChildren": "Nothing here yet",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteText": "It will be deleted.",
+    "keep": "Keep it",
+    "deleted": "Deleted"
+  },
+  "sections": {
+    "details": "Details",
+    "amounts": "Amounts",
+    "links": "Links",
+    "dates": "Dates",
+    "notes": "Notes",
+    "picture": "Picture"
+  }
+}

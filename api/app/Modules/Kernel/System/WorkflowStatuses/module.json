@@ -1,0 +1,7 @@
+{
+  "key": "WorkflowStatuses",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Status lists as lookup tables: modules declare their workflows, organizations rename, recolor and reorder them"
+}

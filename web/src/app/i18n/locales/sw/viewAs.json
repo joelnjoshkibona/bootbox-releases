@@ -1,0 +1,46 @@
+{
+  "previewing": "Unakagua jukumu: {name}",
+  "roleMeta": "jukumu kuu {role} · si mtu halisi · kusoma tu",
+  "viewing": "Unaangalia kama {name}",
+  "at": "katika {location}",
+  "readOnly": "kusoma tu",
+  "exit": "Toka",
+  "roles": {
+    "owner": "Mmiliki",
+    "admin": "Msimamizi",
+    "editor": "Mhariri",
+    "viewer": "Mtazamaji"
+  },
+  "dialog": {
+    "title": "Tazama kama",
+    "description": "Ona menyu, @.lower:{'terms.locations'} na fomu kama mtu mwingine angeona. Kusoma tu: hakuna kinachohifadhiwa wala barua pepe au misimbo kutumwa.",
+    "user": "Mtu",
+    "role": "Jukumu",
+    "find": "Tafuta mtu",
+    "userLabel": "Mtu",
+    "nobody": "Hakuna anayelingana.",
+    "startAt": "Anza katika @.lower:{'terms.location'}",
+    "primary": "kuu",
+    "roleHelp": "Unda jukumu kama utakavyolikabidhi: jukumu kuu la @.lower:{'terms.organization'}, pamoja na jukumu maalum katika @.lower:{'terms.location'}. Hakuna mtu halisi anayetumika.",
+    "mainRole": "Jukumu kuu",
+    "customRole": "Jukumu maalum",
+    "noCustom": "Hakuna (jukumu kuu tu)",
+    "atLocation": "Katika @.lower:{'terms.location'}",
+    "atLocationHelp": "Ufikiaji wao unahusu @.lower:{'terms.location'} hili na yote yaliyo chini yake.",
+    "permissions": "Ruhusa {n} | Ruhusa {n}",
+    "menu": "Menyu: {menus}",
+    "summaryFailed": "Imeshindikana kupakia kile ambacho jukumu hili lingeona.",
+    "audit": "Kila kipindi huandikwa kwenye kumbukumbu za ukaguzi: nani, nini kilitazamwa, @.lower:{'terms.location'} na muda.",
+    "start": "Anza kutazama",
+    "preview": "Hakiki jukumu",
+    "failed": "Imeshindikana kuanza kutazama. Jaribu tena."
+  },
+  "toast": {
+    "viewingBody": "Kusoma tu. Hakuna kinachohifadhiwa wala kutumwa. Kipindi hiki kiko kwenye kumbukumbu za ukaguzi.",
+    "previewing": "Unakagua {name}",
+    "previewBody": "Kile ambacho yeyote mwenye jukumu hili angeona. Kusoma tu, hakuna kinachohifadhiwa.",
+    "exited": "Umerudi kwenye mwonekano wako",
+    "exitFailed": "Imeshindikana kumaliza mwonekano. Jaribu tena."
+  },
+  "actingAs": { "until": "Unafanya kazi kama {name} hadi {until}", "now": "Unafanya kazi kama {name}", "meta": "una ruhusa zake pamoja na zako" }
+}

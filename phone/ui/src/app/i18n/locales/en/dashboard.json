@@ -1,0 +1,28 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "hello": "{greeting}, {name}",
+  "asSees": "As {name} sees it",
+  "when": {
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n}h ago",
+    "yesterday": "Yesterday",
+    "days": "{n} days ago",
+    "lastWeek": "Last week",
+    "weeks": "{n} weeks ago"
+  },
+  "tiles": {
+    "users": "Users",
+    "usersSub": "{n} new this week",
+    "roles": "Roles",
+    "rolesSub": "{n} permissions",
+    "queue": "Background jobs",
+    "queueSub": "{n} failed today",
+    "notifications": "Notifications waiting",
+    "notificationsSub": "{n} failed"
+  }
+}

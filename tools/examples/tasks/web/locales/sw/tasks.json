@@ -1,0 +1,92 @@
+{
+  "title": "Kazi",
+  "subtitle": "Kazi za shirika hili.",
+  "new": "Task mpya",
+  "edit": "Hariri",
+  "delete": "Futa",
+  "deleted": "Imefutwa",
+  "empty": "Bado hakuna tasks",
+  "record": "Onyesha task",
+  "tabs": {
+    "overview": "Muhtasari",
+    "history": "Historia",
+    "all": "Zote"
+  },
+  "overview": {
+    "creator": "Aliyeunda",
+    "updater": "Aliyebadilisha"
+  },
+  "sections": {
+    "details": "Taarifa",
+    "amounts": "Kiasi",
+    "links": "Viungo",
+    "dates": "Tarehe",
+    "notes": "Maelezo",
+    "timeline": "Historia ya rekodi",
+    "picture": "Picha"
+  },
+  "page": {
+    "notFound": "Haikupatikana",
+    "notFoundHelp": "Huenda imefutwa, au huna ruhusa ya kuiona.",
+    "failed": "Imeshindikana kupakia. Jaribu tena.",
+    "all": "Tasks zote",
+    "loading": "Inapakia"
+  },
+  "columns": {
+    "name": "Jina",
+    "description": "Maelezo",
+    "created": "Iliundwa",
+    "status": "Hali",
+    "due": "Tarehe ya mwisho",
+    "assignee": "Mhusika",
+    "photo": "Picha",
+    "location": "Mahali",
+    "updated": "Ilibadilishwa"
+  },
+  "sorts": {
+    "newest": "Mpya kwanza",
+    "name": "Jina",
+    "due": "Tarehe ya mwisho"
+  },
+  "search": {
+    "placeholder": "Tafuta kazi",
+    "label": "Kazi",
+    "noun": "kazi",
+    "nounOne": "task"
+  },
+  "form": {
+    "newTitle": "Task mpya",
+    "editTitle": "Hariri task",
+    "name": "Jina",
+    "description": "Maelezo",
+    "location": "Mahali",
+    "save": "Hifadhi",
+    "created": "Imeundwa",
+    "updated": "Imehifadhiwa",
+    "failed": "Imeshindikana. Jaribu tena.",
+    "status": "Hali",
+    "statusFirst": "Hali ya kwanza",
+    "due": "Tarehe ya mwisho",
+    "assignee": "Mhusika",
+    "photo": "Picha"
+  },
+  "actions": {
+    "failed": "Haikuweza kufanyika. Jaribu tena.",
+    "close": {
+      "label": "Funga",
+      "done": "Imekamilika",
+      "effect": "Kazi inawekwa Imekamilika."
+    },
+    "reopen": {
+      "label": "Fungua tena",
+      "done": "Imefunguliwa tena",
+      "effect": "Inarudi kwenye hali iliyokuwa nayo kabla ya kufungwa, na kilichofanywa na kufungwa kinatenduliwa."
+    },
+    "reassign": {
+      "label": "Kabidhi upya"
+    }
+  },
+  "copyLink": "Nakili kiungo",
+  "linkCopied": "Kiungo kimenakiliwa",
+  "locked": "{status}: haihaririwi wala kufutwa tena."
+}

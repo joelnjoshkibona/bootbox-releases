@@ -1,0 +1,8 @@
+{
+  "key": "ActingAs",
+  "tier": "Core",
+  "switch": "approvals",
+  "group": "Approvals",
+  "enabled": true,
+  "description": "Where turned on, an accepted delegation lets the delegate use the delegator's permissions and locations"
+}

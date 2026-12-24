@@ -1,0 +1,47 @@
+{
+  "module_name": "SuiteReceipts",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Receipt",
+  "label_column": "receipt_no",
+  "icon": "Receipt",
+  "description": "Capability fixture: receipts",
+  "columns": [
+    {
+      "name": "receipt_no",
+      "type": "string",
+      "length": 32,
+      "unique": true,
+      "label": "Receipt no"
+    },
+    {
+      "name": "payer",
+      "type": "string",
+      "length": 160
+    },
+    {
+      "name": "amount",
+      "type": "decimal",
+      "precision": 15,
+      "scale": 2
+    },
+    {
+      "name": "received_at",
+      "type": "datetime",
+      "nullable": true,
+      "label": "Received"
+    }
+  ],
+  "lines": {
+    "kind": "sale",
+    "item_module": "SuiteOrderTypes",
+    "prices_include_vat": true
+  },
+  "number": {
+    "column": "number",
+    "prefix": "RC",
+    "label": "Number",
+    "label_sw": "Namba"
+  },
+  "phone": true
+}

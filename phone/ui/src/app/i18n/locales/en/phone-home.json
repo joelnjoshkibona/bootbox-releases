@@ -1,0 +1,38 @@
+{
+  "home": {
+    "waitingN": "{n} thing waits for you | {n} things wait for you",
+    "askedN": "{n} request waits for the owner | {n} requests wait for the owner",
+    "profile": "Profile",
+    "seeAll": "See all"
+  },
+  "waiting": {
+    "tabWaiting": "For you",
+    "emptyTitle": "Nothing is waiting",
+    "emptyText": "Requests waiting for your decision show up here the moment they are sent.",
+    "emptyMine": "You have not asked for anything",
+    "emptyMineText": "When you ask for something that needs an approval, it shows here.",
+    "decline": "Decline",
+    "reasonErr": "Say why, so the user who asked knows what to change.",
+    "cancelTitle": "Cancel {no}?",
+    "cancelText": "The owner will not be asked about it any more. You can send a new request later.",
+    "remind": "Remind",
+    "cancel": "Cancel request"
+  },
+  "alerts": {
+    "all": "All",
+    "readAll": "Read all",
+    "caughtUp": "You are all caught up",
+    "none": "No alerts yet",
+    "emptyText": "Requests, reminders and the alerts you follow show up here.",
+    "open": "Open",
+    "openNo": "Open {no}"
+  },
+  "alertSettings": {
+    "leaveTitle": "Leave without saving?",
+    "leave": "Leave",
+    "stay": "Stay",
+    "inAppAlways": "In app is always on. Pick what else reaches users.",
+    "quietFromTo": "SMS and push wait from {from} to {to}",
+    "off": "Off"
+  }
+}

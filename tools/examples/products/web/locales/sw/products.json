@@ -1,0 +1,68 @@
+{
+  "title": "Bidhaa",
+  "subtitle": "Bidhaa za shirika hili.",
+  "new": "Product mpya",
+  "edit": "Hariri",
+  "delete": "Futa",
+  "deleted": "Imefutwa",
+  "empty": "Bado hakuna products",
+  "record": "Onyesha product",
+  "tabs": {
+    "overview": "Muhtasari",
+    "history": "Historia"
+  },
+  "overview": {
+    "creator": "Aliyeunda",
+    "updater": "Aliyebadilisha"
+  },
+  "sections": {
+    "details": "Taarifa",
+    "amounts": "Kiasi",
+    "links": "Viungo",
+    "dates": "Tarehe",
+    "notes": "Maelezo",
+    "timeline": "Historia ya rekodi",
+    "picture": "Picha"
+  },
+  "page": {
+    "notFound": "Haikupatikana",
+    "notFoundHelp": "Huenda imefutwa, au huna ruhusa ya kuiona.",
+    "failed": "Imeshindikana kupakia. Jaribu tena.",
+    "all": "Products zote",
+    "loading": "Inapakia"
+  },
+  "columns": {
+    "name": "Jina",
+    "description": "Maelezo",
+    "created": "Iliundwa",
+    "sku": "SKU",
+    "price": "Bei",
+    "updated": "Ilibadilishwa"
+  },
+  "sorts": {
+    "newest": "Mpya kwanza",
+    "name": "Jina"
+  },
+  "search": {
+    "placeholder": "Tafuta bidhaa",
+    "label": "Bidhaa",
+    "noun": "bidhaa",
+    "nounOne": "product"
+  },
+  "form": {
+    "newTitle": "Product mpya",
+    "editTitle": "Hariri product",
+    "name": "Jina",
+    "description": "Maelezo",
+    "location": "Mahali",
+    "save": "Hifadhi",
+    "created": "Imeundwa",
+    "updated": "Imehifadhiwa",
+    "failed": "Imeshindikana. Jaribu tena.",
+    "sku": "SKU",
+    "price": "Bei"
+  },
+  "copyLink": "Nakili kiungo",
+  "linkCopied": "Kiungo kimenakiliwa",
+  "locked": "{status}: haihaririwi wala kufutwa tena."
+}

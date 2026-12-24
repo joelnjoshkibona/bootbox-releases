@@ -1,0 +1,29 @@
+{
+  "module_name": "SuiteNotices",
+  "module_group_name": "Suite",
+  "scope": "location",
+  "label": "Notice",
+  "label_column": "title",
+  "icon": "Megaphone",
+  "description": "Capability fixture: notices",
+  "columns": [
+    {
+      "name": "title",
+      "type": "string",
+      "length": 160
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "parent_id",
+      "type": "foreignId",
+      "relatedModule": "SuiteNotices",
+      "nullable": true,
+      "label": "Follows",
+      "label_sw": "Inafuata"
+    }
+  ]
+}

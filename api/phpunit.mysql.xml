@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+            <directory>tests/Conventions</directory>
+            <!-- Tests live next to what they test: every module's Tests/ and Platform's. -->
+            <directory suffix="Test.php">app/Modules</directory>
+            <directory suffix="Test.php">app/Platform</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+        <exclude>
+            <directory suffix="Test.php">app/Modules</directory>
+        </exclude>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <!-- Every optional module is on in the tests; ModulesSwitchTest turns them off. -->
+        <env name="MODULE_APPROVALS" value="true"/>
+        <!-- The same suite on MySQL 8, as production, run before a deploy with the configuration option set to
+             this file, in parallel, and DB_PASSWORD and LOGS_DB_PASSWORD set in the shell (README: Tests on MySQL).
+             The password comes from the shell, never from this file. Each process gets bootbox_test_main_<n> and
+             bootbox_test_logs_<n> (tests/CreatesApplication.php). -->
+        <env name="DB_DRIVER" value="mysql" force="true"/>
+        <env name="DB_CONNECTION" value="mysql" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_DATABASE" value="bootbox_test_main" force="true"/>
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value=""/>
+        <env name="LOGS_DB_CONNECTION" value="mysql" force="true"/>
+        <env name="LOGS_DB_HOST" value="127.0.0.1"/>
+        <env name="LOGS_DB_PORT" value="3306"/>
+        <env name="LOGS_DB_DATABASE" value="bootbox_test_logs" force="true"/>
+        <env name="LOGS_DB_USERNAME" value="root"/>
+        <env name="LOGS_DB_PASSWORD" value=""/>
+        <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="SMS_DRIVER" value="fake" force="true"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+    </php>
+</phpunit>

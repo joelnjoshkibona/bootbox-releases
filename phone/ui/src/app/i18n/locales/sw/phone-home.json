@@ -1,0 +1,38 @@
+{
+  "home": {
+    "waitingN": "Kitu {n} kinakusubiri | Vitu {n} vinakusubiri",
+    "askedN": "Ombi {n} linamsubiri mmiliki | Maombi {n} yanamsubiri mmiliki",
+    "profile": "Wasifu",
+    "seeAll": "Ona zote"
+  },
+  "waiting": {
+    "tabWaiting": "Kwako",
+    "emptyTitle": "Hakuna kinachosubiri",
+    "emptyText": "Maombi yanayosubiri uamuzi wako yanaonekana hapa mara yanapotumwa.",
+    "emptyMine": "Hujaomba chochote",
+    "emptyMineText": "Ukiomba kitu kinachohitaji idhini, kinaonekana hapa.",
+    "decline": "Kataa",
+    "reasonErr": "Sema sababu, ili aliyeomba ajue cha kubadilisha.",
+    "cancelTitle": "Ghairi {no}?",
+    "cancelText": "Mmiliki hataulizwa tena kuhusu ombi hili. Unaweza kutuma ombi jipya baadaye.",
+    "remind": "Kumbusha",
+    "cancel": "Ghairi ombi"
+  },
+  "alerts": {
+    "all": "Yote",
+    "readAll": "Soma yote",
+    "caughtUp": "Umeyasoma yote",
+    "none": "Bado hakuna arifa",
+    "emptyText": "Maombi, vikumbusho na tahadhari unazofuatilia zinaonekana hapa.",
+    "open": "Fungua",
+    "openNo": "Fungua {no}"
+  },
+  "alertSettings": {
+    "leaveTitle": "Kuondoka bila kuhifadhi?",
+    "leave": "Ondoka",
+    "stay": "Baki",
+    "inAppAlways": "Ndani ya programu huwa wazi kila wakati. Chagua kinachowafikia watu zaidi ya hapo.",
+    "quietFromTo": "SMS na arifa za simu zinasubiri kuanzia {from} hadi {to}",
+    "off": "Imezimwa"
+  }
+}

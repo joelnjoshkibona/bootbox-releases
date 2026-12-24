@@ -1,0 +1,17 @@
+{
+  "title": "Title",
+  "empty": "No task notes yet",
+  "loadFailed": "The task notes could not be loaded.",
+  "new": "New task note",
+  "edit": "Change task note",
+  "description": "Description",
+  "save": "Save",
+  "saved": "Saved",
+  "delete": "Delete",
+  "keep": "Keep it",
+  "deleteTitle": "Delete this task note?",
+  "deleteText": "{name} will be deleted.",
+  "deleted": "Deleted",
+  "body": "Body",
+  "task": "Task"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "{product} for Android",
+  "subtitle": "Get {product} on your phone and carry on where you left off. Android 8 or newer.",
+  "icon": "{product} app icon",
+  "download": "Download the app",
+  "version": "Version {version} · {size}",
+  "notYet": "The app isn't available to download yet. Ask your @.lower:{'terms.organization'}'s owner, or try again later.",
+  "loading": "Loading the latest version",
+  "step1": "Open the file when it finishes downloading.",
+  "step2": "If the phone asks, allow installing apps from this browser.",
+  "step3": "Open {product} and sign in as you do here.",
+  "back": "Back to sign in"
+}

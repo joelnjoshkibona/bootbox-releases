@@ -1,0 +1,5 @@
+{
+  "about": "Written by npm run brand (scripts/brand.mjs): the boot curtain's colors and loader, put into index.html by the build (vite.config.ts).",
+  "style": "#boot-curtain { --curtain: 217 91% 64%; --curtain-fg: 221 80% 8% }\n@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) #boot-curtain { --curtain: 217 58% 13%; --curtain-fg: 217 40% 92% } }\n:root[data-theme='dark'] #boot-curtain { --curtain: 217 58% 13%; --curtain-fg: 217 40% 92% }",
+  "loader": "<div class=\"ring\">\n          <span class=\"spin\"></span>\n          <span class=\"logo\"><!--brand:mark--><svg width=\"20\" height=\"20\" style=\"color:currentColor\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"M12 8.9v3.3\" stroke-width=\"2.4\"/><path d=\"M8.6 12.4a4 4 0 1 0 6.8 0\" transform=\"translate(0 -2.2)\"/></svg><!--/brand:mark--></span>\n        </div>"
+}

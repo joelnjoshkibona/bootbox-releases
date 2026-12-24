@@ -1,0 +1,7 @@
+{
+  "key": "Countries",
+  "tier": "Kernel",
+  "group": "Places",
+  "enabled": true,
+  "description": "The shared list of countries with ISO and phone codes, picked on a location's address"
+}

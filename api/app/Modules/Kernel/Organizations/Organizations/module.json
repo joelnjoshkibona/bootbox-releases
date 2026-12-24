@@ -1,0 +1,7 @@
+{
+  "key": "Organizations",
+  "tier": "Kernel",
+  "group": "Organizations",
+  "enabled": true,
+  "description": "Organizations: the current organization, the organization scope and the X-Organization middleware"
+}

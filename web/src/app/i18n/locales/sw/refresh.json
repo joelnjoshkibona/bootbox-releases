@@ -1,0 +1,10 @@
+{
+  "label": "Onyesha upya",
+  "updated": "Imesasishwa {ago}",
+  "aria": "Onyesha upya, imesasishwa {ago}",
+  "ago": {
+    "justNow": "sasa hivi",
+    "minutes": "dakika {n} zilizopita",
+    "hours": "saa {n} zilizopita"
+  }
+}

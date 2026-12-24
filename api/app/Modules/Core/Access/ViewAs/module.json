@@ -1,0 +1,9 @@
+{
+  "key": "ViewAs",
+  "tier": "Core",
+  "switch": "view_as",
+  "group": "Access",
+  "enabled": true,
+  "description": "An admin sees the app as another user or a role, read-only and audited",
+  "location_bearing": false
+}

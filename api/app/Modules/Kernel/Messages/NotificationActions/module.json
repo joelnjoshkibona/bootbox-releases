@@ -1,0 +1,8 @@
+{
+  "key": "NotificationActions",
+  "tier": "Kernel",
+  "group": "Messages",
+  "enabled": true,
+  "description": "The events a user can be notified of, each with a key; may be switched off or made followable",
+  "platform_only": true
+}

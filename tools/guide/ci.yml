@@ -1,0 +1,9 @@
+# The guide check for a product without all three parts, where tools/new-product makes this file its docs/ci.yml (the
+# runner reads it as it reads a part's ci.yml, and runs its steps in docs/). Bootbox, and a product with all three parts, run it from the root's ci.yml.
+jobs:
+  guide:
+    name: Guide and help move with the code
+    paths: [/]
+    steps:
+    - name: A code change carries its guide, a screen change its help articles
+      run: bash ../tools/guide/check.sh "$CI_BASE"

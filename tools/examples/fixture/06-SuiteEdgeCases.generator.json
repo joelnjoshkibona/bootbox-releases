@@ -1,0 +1,51 @@
+{
+  "module_name": "SuiteEdgeCases",
+  "module_group_name": "Suite",
+  "scope": "organization",
+  "label": "Edge case",
+  "label_column": "long_label",
+  "icon": "Shuffle",
+  "description": "Capability fixture: edge cases",
+  "columns": [
+    {
+      "name": "long_label",
+      "type": "string",
+      "length": 64,
+      "label": "Label"
+    },
+    {
+      "name": "tier",
+      "type": "enum",
+      "values": [
+        "BRONZE",
+        "SILVER",
+        "GOLD"
+      ]
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "length": 3
+    },
+    {
+      "name": "price",
+      "type": "decimal",
+      "precision": 10,
+      "scale": 4
+    },
+    {
+      "name": "internal_ref",
+      "type": "string",
+      "length": 40,
+      "nullable": true,
+      "label": "Internal ref"
+    },
+    {
+      "name": "meta",
+      "type": "json",
+      "nullable": true,
+      "label": "Meta",
+      "label_sw": "Ziada"
+    }
+  ]
+}

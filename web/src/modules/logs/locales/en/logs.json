@@ -1,0 +1,211 @@
+{
+  "title": "Logs",
+  "subtitle": "Errors, requests and activity across the whole platform. Requests, sign-ins and errors move to Archives after 90 days, as do the histories of Queue and Scheduled tasks.",
+  "loadFailed": "Could not load the logs. Check your connection and try again.",
+  "retry": "Retry",
+  "noUser": "No user",
+  "noOrganization": "No @.lower:{'terms.organization'}",
+  "tabs": {
+    "errors": "Errors",
+    "requests": "Requests",
+    "activity": "Activity",
+    "live": "Live",
+    "archives": "Archives"
+  },
+  "search": {
+    "placeholder": "Search logs",
+    "label": "Search logs",
+    "noun": "log entries",
+    "nounOne": "log entry"
+  },
+  "when": {
+    "justNow": "Just now",
+    "minutes": "{n} min ago",
+    "hours": "{n} h ago",
+    "yesterday": "Yesterday",
+    "days": "{n} days ago",
+    "lastWeek": "Last week",
+    "weeks": "{n} weeks ago"
+  },
+  "sorts": {
+    "created_at": "Time",
+    "module": "Module",
+    "action": "Action",
+    "message": "Message",
+    "request_id": "Request id",
+    "method": "Method",
+    "response_status": "Status",
+    "url": "URL",
+    "duration": "Duration",
+    "ip_address": "IP address",
+    "user_id": "User",
+    "organization_id": "@:{'terms.organization'}",
+    "month": "Month",
+    "log": "Log",
+    "rows": "Entries",
+    "bytes": "Size"
+  },
+  "columns": {
+    "time": "Time",
+    "moduleAction": "Module · action",
+    "message": "Message",
+    "requestId": "Request",
+    "method": "Method",
+    "status": "Status",
+    "url": "URL",
+    "duration": "Duration",
+    "user": "User",
+    "organization": "@:{'terms.organization'}",
+    "summary": "What happened",
+    "module": "Module",
+    "month": "Month",
+    "log": "Log",
+    "entries": "Entries",
+    "size": "Size"
+  },
+  "errors": {
+    "noun": "errors",
+    "empty": {
+      "title": "No errors logged",
+      "hint": "Errors the platform logs will appear here.",
+      "filtered": "No errors match these filters."
+    }
+  },
+  "requests": {
+    "noun": "requests",
+    "empty": {
+      "title": "No requests logged",
+      "hint": "API requests will appear here as they are made.",
+      "filtered": "No requests match these filters."
+    }
+  },
+  "activity": {
+    "noun": "activity entries",
+    "empty": {
+      "title": "No activity logged",
+      "hint": "What users do in any @.lower:{'terms.organization'} will appear here.",
+      "filtered": "No activity matches these filters."
+    }
+  },
+  "archives": {
+    "noun": "archives",
+    "entries": "entry | entries",
+    "log": {
+      "requests": "Requests",
+      "sign_ins": "Sign-ins",
+      "errors": "Errors",
+      "app": "Technical lines",
+      "jobs": "Background jobs",
+      "scheduled": "Scheduled tasks"
+    },
+    "restored": "Loaded back for now",
+    "download": "Download {name}",
+    "downloaded": "File saved",
+    "downloadFailed": "Could not download the file",
+    "empty": {
+      "title": "No archives yet",
+      "hint": "Requests, sign-ins and errors move here, one file for each month, once the whole month is over 90 days old.",
+      "filtered": "No archives match these filters."
+    }
+  },
+  "job": {
+    "PENDING": "Pending",
+    "RUNNING": "Running",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed"
+  },
+  "details": {
+    "label": {
+      "error": "Error log",
+      "request": "Request log",
+      "activity": "Activity log"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "timeline": "Timeline"
+    },
+    "loading": "Loading the log entry",
+    "all": "Back to Logs",
+    "notFound": "This log entry was not found",
+    "notFoundHelp": "It may have been deleted, or the link is wrong.",
+    "forbidden": "You can't open this log entry",
+    "forbiddenHelp": "Only the platform developer account can read logs.",
+    "failed": "Could not load this log entry",
+    "openRequest": "Open request",
+    "findRequest": "Find request",
+    "moduleAction": "Module · action",
+    "time": "Time",
+    "environment": "Environment",
+    "requestId": "Request id",
+    "message": "Message",
+    "exception": "Exception",
+    "exceptionClass": "Class",
+    "location": "File and line",
+    "request": "Request",
+    "url": "URL",
+    "ip": "IP address",
+    "user": "User",
+    "userId": "User #{id}",
+    "userAgent": "User agent",
+    "stackTrace": "Stack trace",
+    "noTrace": "No stack trace was recorded.",
+    "phoneApp": "Phone app",
+    "appVersion": "App version",
+    "versionBuild": "{version} (build {build})",
+    "phone": "Phone",
+    "page": "Page",
+    "happened": "Happened",
+    "times": "once | {n} times",
+    "phoneLog": "App log, the last lines",
+    "previous": "Previous exceptions",
+    "headers": "Headers",
+    "query": "Query",
+    "body": "Body",
+    "payload": "Payload",
+    "responseBody": "Response body",
+    "noneCaptured": "Nothing was captured.",
+    "status": "Status",
+    "duration": "Duration",
+    "route": "Route",
+    "queuedJobs": "Queued jobs",
+    "noJobs": "This request did not start any queue jobs.",
+    "unknownJob": "Unknown job",
+    "openJob": "Open run of {name}",
+    "organization": "@:{'terms.organization'}",
+    "changes": "What changed",
+    "field": "Field",
+    "old": "Before",
+    "new": "After",
+    "oldData": "Data before",
+    "newData": "Data after",
+    "noData": "No data was stored."
+  },
+  "timeline": {
+    "loading": "Loading the timeline",
+    "loadFailed": "Could not load the timeline.",
+    "noRequestId": "This request has no request id, so there is no timeline for it.",
+    "empty": "Nothing was logged under this request id.",
+    "summary": "Timeline summary",
+    "counts": {
+      "total_events": "event | events",
+      "activity_count": "activity entry | activity entries",
+      "error_count": "error | errors",
+      "queue_count": "queue job | queue jobs"
+    },
+    "type": {
+      "request_in": "Request in",
+      "activity": "Activity",
+      "error": "Error",
+      "queue": "Queue job",
+      "response_out": "Response out"
+    },
+    "responseOut": "Response sent",
+    "error": "Error",
+    "activity": "Activity",
+    "attempts": "{n} attempt | {n} attempts",
+    "openEntry": "Open",
+    "open": "Open {what}",
+    "data": "Data",
+    "dataOf": "{what} data"
+  }
+}

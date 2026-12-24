@@ -1,0 +1,119 @@
+{
+  "count": "Mstari {n} | Mistari {n}",
+  "units": "Vipimo {n}",
+  "add": "Ongeza mstari",
+  "empty": "Bado hakuna mistari. Ongeza wa kwanza: tafuta kwa jina au msimbo.",
+  "emptyReadonly": "Hakuna mistari.",
+  "cols": {
+    "item": "Bidhaa",
+    "qty": "Idadi",
+    "price": "Bei ya kipimo",
+    "disc": "Punguzo %",
+    "vat": "VAT %",
+    "total": "Jumla",
+    "lots": "Mafungu",
+    "actions": "Vitendo",
+    "priceExcl": "Bila VAT",
+    "priceIncl": "Pamoja na VAT",
+    "qtyPrice": "Kiasi × bei",
+    "amount": "Jumla"
+  },
+  "aria": {
+    "view": "Tazama mstari {n}, {name}",
+    "viewShort": "Tazama mstari {n}",
+    "edit": "Hariri mstari {n}",
+    "delete": "Futa mstari {n}",
+    "takeFrom": "Chukua kutoka {code}",
+    "menu": "Vitendo vya mstari {n}"
+  },
+  "priceChanged": "bei imebadilishwa",
+  "over": "Zaidi ya {label}",
+  "picked": "{got} kati ya {need} vimechukuliwa",
+  "totals": {
+    "subtotal": "Jumla ndogo",
+    "discount": "Punguzo",
+    "vat": "VAT",
+    "total": "Jumla",
+    "discountIncl": "Punguzo pamoja na VAT",
+    "subtotalExcl": "Jumla ndogo bila VAT",
+    "totalIncl": "Jumla pamoja na VAT"
+  },
+  "modal": {
+    "newLine": "Mstari mpya",
+    "line": "Mstari {n}",
+    "quantity": "Idadi",
+    "limit": "Kikomo",
+    "unitPrice": "Bei ya kipimo",
+    "discount": "Punguzo",
+    "none": "Hakuna",
+    "net": "Halisi",
+    "vat": "VAT {rate}%",
+    "lineTotal": "Jumla ya mstari",
+    "lots": "Mafungu",
+    "noLots": "Bado hakuna mafungu yaliyochaguliwa.",
+    "openItem": "Fungua bidhaa",
+    "delete": "Futa",
+    "edit": "Hariri",
+    "cancel": "Ghairi",
+    "item": "Bidhaa",
+    "itemPlaceholder": "Tafuta kwa jina au msimbo",
+    "priceLabel": "Bei ya kipimo (bila VAT)",
+    "priceLabelCur": "Bei ya kipimo ({currency}, bila VAT)",
+    "discLabel": "Punguzo %",
+    "vatLabel": "VAT %",
+    "lineTotalLive": "Jumla ya mstari pamoja na VAT",
+    "priceLocked": "Kubadilisha bei kunahitaji ruhusa ya kubadilisha bei.",
+    "from": "Kutoka {list}",
+    "sameLine": "Tayari iko kwenye mstari {n}: kuhifadhi kunaongeza idadi hii humo.",
+    "oldestFirst": "Za zamani kwanza",
+    "received": "Imepokelewa {date} · {qty} zipo",
+    "noStock": "Hakuna akiba ya bidhaa hii kwa mtunzaji anayetuma.",
+    "addLine": "Ongeza mstari",
+    "saveLine": "Hifadhi mstari",
+    "unitPriceIncl": "Bei ya kipimo pamoja na VAT",
+    "unitPriceExcl": "Bei ya kipimo bila VAT",
+    "netExcl": "Bila VAT",
+    "vatInside": "VAT {rate}% (ndani ya jumla)",
+    "priceLabelIncl": "Bei ya kipimo (pamoja na VAT)",
+    "priceLabelCurIncl": "Bei ya kipimo ({currency}, pamoja na VAT)",
+    "exclLive": "Bila VAT: {amount}",
+    "lineVatInside": "VAT {amount} ndani"
+  },
+  "errors": {
+    "item": "Chagua bidhaa.",
+    "qty": "Weka idadi zaidi ya 0.",
+    "price": "Weka bei ya 0 au zaidi.",
+    "disc": "Punguzo ni kati ya 0 na 100."
+  },
+  "toast": {
+    "updated": "Mstari umesasishwa",
+    "added": "Mstari umeongezwa",
+    "addedTo": "Imeongezwa kwenye mstari {n}",
+    "addedToBody": "{name} · idadi {qty}",
+    "removed": "Mstari umeondolewa"
+  },
+  "deleteDialog": {
+    "title": "Futa mstari {n}?",
+    "body": "{what}. Utaondoka kwenye hati utakapoihifadhi.",
+    "keep": "Uache",
+    "confirm": "Futa mstari"
+  },
+  "flow": {
+    "label": "Hati hii iko wapi"
+  },
+  "trail": {
+    "label": "Mfuatano wa hati",
+    "empty": "Bado hakuna kilichounganishwa."
+  },
+  "inclVat": "pamoja na VAT",
+  "vatInside": "VAT {rate}% ndani",
+  "menu": {
+    "view": "Tazama",
+    "edit": "Hariri",
+    "remove": "Ondoa"
+  },
+  "noVat": "bila VAT",
+  "vatIn": "pamoja na VAT {rate}% · {tax}",
+  "vatOn": "+ VAT {rate}% · {tax}",
+  "exclVat": "bila VAT"
+}

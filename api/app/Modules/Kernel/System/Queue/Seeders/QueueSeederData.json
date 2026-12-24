@@ -1,0 +1,80 @@
+{
+  "job_types": [
+    {
+      "id": 1,
+      "key": "notification.send",
+      "label": "Send Notification",
+      "job_class": "App\\Modules\\Kernel\\System\\Queue\\Jobs\\SendNotificationJob",
+      "module": "Notifications",
+      "description": "Renders a notification template and dispatches via the appropriate channel (email, SMS, in-app).",
+      "is_dispatchable": false,
+      "default_queue": "notifications",
+      "channel_priority": 2,
+      "default_priority": 3,
+      "max_retries": 3,
+      "retry_backoff_seconds": 60,
+      "is_active": true
+    },
+    {
+      "id": 2,
+      "key": "log.activity",
+      "label": "Save Activity Log",
+      "job_class": "App\\Modules\\Kernel\\System\\Logs\\Jobs\\SaveActivityLog",
+      "module": "Logs",
+      "description": "Persists a model change (create/update/delete) to the activity_logs table.",
+      "is_dispatchable": false,
+      "default_queue": "logs",
+      "channel_priority": 5,
+      "default_priority": 5,
+      "max_retries": 3,
+      "retry_backoff_seconds": 30,
+      "is_active": true
+    },
+    {
+      "id": 3,
+      "key": "log.error",
+      "label": "Save Error Log",
+      "job_class": "App\\Modules\\Kernel\\System\\Logs\\Jobs\\SaveErrorLog",
+      "module": "Logs",
+      "description": "Persists an exception to the error_logs table and optionally alerts admins.",
+      "is_dispatchable": false,
+      "default_queue": "logs",
+      "channel_priority": 5,
+      "default_priority": 2,
+      "max_retries": 3,
+      "retry_backoff_seconds": 30,
+      "is_active": true
+    },
+    {
+      "id": 4,
+      "key": "log.request",
+      "label": "Save Request Log",
+      "job_class": "App\\Modules\\Kernel\\System\\Logs\\Jobs\\SaveRequestLog",
+      "module": "Logs",
+      "description": "Persists HTTP request/response metadata to the request_logs table.",
+      "is_dispatchable": false,
+      "default_queue": "logs",
+      "channel_priority": 5,
+      "default_priority": 7,
+      "max_retries": 3,
+      "retry_backoff_seconds": 30,
+      "is_active": true
+    },
+    {
+      "id": 5,
+      "key": "report.generate",
+      "label": "Generate Report",
+      "job_class": "App\\Modules\\Core\\Work\\Reports\\Jobs\\GenerateReportJob",
+      "module": "Reports",
+      "description": "Writes a report, an export or an import's checked rows to a file the user downloads, and tells them when it is ready.",
+      "is_dispatchable": false,
+      "default_queue": "default",
+      "channel_priority": 3,
+      "default_priority": 3,
+      "max_retries": 1,
+      "retry_backoff_seconds": 60,
+      "is_active": true
+    }
+  ],
+  "permissions": []
+}

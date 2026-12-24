@@ -1,0 +1,24 @@
+{
+  "key": "Settings",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "App settings an admin edits on a screen: grouped, typed, per organization, with an environment fallback",
+  "menu": [
+    {
+      "title": "Settings",
+      "url": "settings",
+      "icon": "Settings",
+      "section": "configuration",
+      "position": 0
+    }
+  ],
+  "create": {
+    "approval": false,
+    "approval_why": "A setting may hold a key or a password, which a request never keeps."
+  },
+  "edit": {
+    "approval": false,
+    "approval_why": "A setting may hold a key or a password, which a request never keeps."
+  }
+}

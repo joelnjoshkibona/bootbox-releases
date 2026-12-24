@@ -1,0 +1,33 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use {{Namespace}}\{{Name}}Model;
+{{ruleImport}}use App\Platform\Services\BaseService;
+
+class {{Name}}EditService extends BaseService
+{
+    protected function rules(array $data, array $params): array
+    {
+        $id = {{Name}}Model::applyRecordScope({{Name}}Model::query())->where('uuid', $params['uuid'] ?? '')->value('id');
+
+        return [
+            // @generated:rules begin
+            '{{labelColumn}}' => ['sometimes', 'required', 'string', 'max:200', "{{uniqueRule}}:{{table}},{{labelColumn}},{$id}"],
+            'description' => ['nullable', 'string', 'max:5000'],
+            // @generated:rules end
+{{editLocationRule}}        ];
+    }
+
+    protected function process(array $valid, array $params): array
+    {
+        $record = ($params['query'] ?? {{Name}}Model::applyRecordScope({{Name}}Model::query()))->where('uuid', $params['uuid'])->firstOrFail();
+        unset($valid['uuid'], $valid['query']); // route params, not columns
+        $this->refuseLockedEdit($record); // not in a locked status (approved, paid)
+        [$valid, $lines] = $this->splitDocumentLines({{Name}}Model::class, $valid); // none unless the model has lines
+        $this->saveDocumentLines($record, $lines); // before the header: its lock is the status it had
+        $record->update($valid + ['updated_by_id' => $this->user()]);
+
+        return $this->ok($record->fresh(), 'Record updated successfully');
+    }
+}

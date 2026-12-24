@@ -1,0 +1,45 @@
+{
+  "sections": [
+    {
+      "key": "access",
+      "title": "Users and access",
+      "icon": "ShieldCheck",
+      "display_mode": "dropdown",
+      "animation": "default",
+      "position": 9
+    },
+    {
+      "key": "places",
+      "title": "Locations",
+      "icon": "MapPin",
+      "display_mode": "dropdown",
+      "animation": "default",
+      "position": 10
+    },
+    {
+      "key": "approvals",
+      "title": "Approvals",
+      "icon": "Stamp",
+      "display_mode": "dropdown",
+      "animation": "default",
+      "position": 11
+    },
+    {
+      "key": "system",
+      "title": "System",
+      "icon": "Server",
+      "display_mode": "panel",
+      "animation": "default",
+      "position": 14
+    },
+    {
+      "key": "configuration",
+      "title": "Configuration",
+      "icon": "SlidersHorizontal",
+      "display_mode": "panel",
+      "animation": "default",
+      "position": 15
+    }
+  ],
+  "permissions": []
+}

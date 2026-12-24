@@ -1,0 +1,32 @@
+{
+  "log": {
+    "row": "Kumbukumbu za programu",
+    "rowSub": "Zinahifadhiwa kwenye simu hii. Hakuna kinachotumwa usipozishiriki.",
+    "rowSubReports": "Zinahifadhiwa kwenye simu hii. Unaweza kuzishiriki.",
+    "title": "Kumbukumbu za programu",
+    "sub": "Zinahifadhiwa kwenye simu hii. Hakuna kinachotumwa usipozishiriki.",
+    "counts": "Kipengee {n}, hitilafu {e} | Vipengee {n}, hitilafu {e}",
+    "level": "Kiwango",
+    "day": "Siku",
+    "area": "Eneo",
+    "levels": {
+      "E": "Hitilafu",
+      "W": "Maonyo",
+      "I": "Taarifa",
+      "D": "Utatuzi"
+    },
+    "loading": "Inasoma kumbukumbu",
+    "empty": "Kumbukumbu ni tupu.",
+    "noMatch": "Hakuna kinacholingana na vichujio hivi.",
+    "clear": "Futa",
+    "clearTitle": "Kufuta kumbukumbu?",
+    "clearBody": "Kumbukumbu za simu hii zinafutwa. Hili haliwezi kutenduliwa.",
+    "cleared": "Kumbukumbu zimefutwa",
+    "export": "Hamisha na shiriki",
+    "exported": "Kumbukumbu zimehifadhiwa",
+    "exportedSub": "Chagua mahali pa kuzituma.",
+    "exportFailed": "Kumbukumbu hazikuweza kuhamishwa",
+    "exportFailedSub": "Kuhamisha kunafanya kazi kwenye programu ya simu, si kwenye kivinjari.",
+    "crashed": "{app} ilifungwa ghafla"
+  }
+}

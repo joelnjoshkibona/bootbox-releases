@@ -1,0 +1,26 @@
+{
+    "namespace": "DevServer",
+
+    "bridge_functions": [
+        {
+            "name": "DevServer.Start",
+            "android": "com.bootbox.plugins.devserver.DevServerFunctions.Start",
+            "android_params": ["activity"],
+            "description": "Debug builds only: starts the read-only database viewer: { db, code, port } → { port, addresses }"
+        },
+        {
+            "name": "DevServer.Stop",
+            "android": "com.bootbox.plugins.devserver.DevServerFunctions.Stop",
+            "android_params": ["activity"],
+            "description": "Stops the database viewer"
+        }
+    ],
+
+    "android": {
+        "min_version": 26
+    },
+
+    "ios": {
+        "min_version": "18.0"
+    }
+}

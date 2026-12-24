@@ -1,0 +1,18 @@
+{
+  "key": "Calendar",
+  "tier": "Core",
+  "switch": "calendar",
+  "group": "Work",
+  "enabled": true,
+  "description": "The calendar: every module's dated records on one page, for whoever may list them",
+  "location_bearing": false,
+  "menu": [
+    {
+      "title": "Calendar",
+      "url": "calendar",
+      "icon": "CalendarDays",
+      "section": null,
+      "position": 12
+    }
+  ]
+}

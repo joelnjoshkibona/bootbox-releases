@@ -1,0 +1,110 @@
+{
+  "menu": "Simu hii ilipokuwa",
+  "title": "Simu hii ilipokuwa",
+  "recording": "Kurekodi maeneo",
+  "on": "Imewashwa",
+  "off": "Imezimwa",
+  "state": {
+    "browser": "Kurekodi kunafanya kazi kwenye programu ya simu. Ramani hapa chini inaonyesha kilichohifadhiwa kwenye simu hii.",
+    "missing": "Programu hii imejengwa bila kurekodi mahali.",
+    "ask": "{product} inahitaji ruhusa yako kutumia mahali pa simu hii kwanza.",
+    "off": "Iwashe ili kuhifadhi njia ya mahali simu hii inapokwenda, hata programu ikiwa imefungwa.",
+    "on": "Simu hii inahifadhi njia ya mahali inapokwenda, hata programu ikiwa imefungwa. Android inaonyesha arifa wakati inarekodi."
+  },
+  "allow": "Ruhusu mahali",
+  "start": "Anza kurekodi",
+  "stop": "Acha kurekodi",
+  "notStarted": "Kurekodi hakukuanza",
+  "lastFix": "Mahali pa mwisho saa {time}",
+  "noFixYet": "Inarekodi, bado hakuna mahali",
+  "ask": {
+    "title": "Tumia mahali pa simu hii?",
+    "text": "{product} inarekodi mahali simu hii inapokwenda, hata programu ikiwa imefungwa au haitumiki, ili kukuonyesha njia ya siku kwenye ramani. Mahali hubaki kwenye simu hii: hayatumwi popote. Unaweza kuacha na kufuta njia wakati wowote.",
+    "action": "Endelea",
+    "cancel": "Si sasa"
+  },
+  "allTime": {
+    "title": "Endelea kurekodi programu ikiwa imefungwa?",
+    "textSettings": "Android inauliza hili kwenye Mipangilio. Fungua Ruhusa, Mahali, chagua \"Ruhusu wakati wote\", kisha urudi kwenye {product}.",
+    "textDialog": "Android itauliza tena. Chagua \"Ruhusu wakati wote\" ili {product} iendelee kurekodi programu ikiwa imefungwa.",
+    "action": "Ruhusu wakati wote",
+    "needed": "Kwa \"wakati programu inatumika tu\", {product} inarekodi ikiwa wazi tu. Ruhusu wakati wote ili kuhifadhi njia programu ikiwa imefungwa."
+  },
+  "stopAsk": {
+    "title": "Acha kurekodi?",
+    "text": "Njia iliyohifadhiwa hadi sasa inabaki kwenye simu hii hadi uifute.",
+    "action": "Acha",
+    "cancel": "Endelea kurekodi"
+  },
+  "day": {
+    "previous": "Siku iliyotangulia",
+    "next": "Siku inayofuata",
+    "none": "Hakuna mahali",
+    "summary": "{distance} · hakuna kituo | {distance} · kituo 1 | {distance} · vituo {n}"
+  },
+  "mapLabel": "Ramani ya mahali simu hii ilipokuwa, {day}",
+  "empty": {
+    "title": "Bado hakuna njia",
+    "text": "Washa kurekodi na ubebe simu. Mahali huonekana baada ya dakika chache za kwanza nje: ndani ya jengo simu mara nyingi haipati mahali."
+  },
+  "emptyDay": {
+    "title": "Hakuna kitu siku hii",
+    "text": "Simu hii haikuhifadhi mahali siku hii. Tumia mishale kuona siku nyingine."
+  },
+  "noTiles": "Picha za ramani zinahitaji mtandao. Njia bado inachorwa.",
+  "center": "Weka mahali pa mwisho katikati",
+  "failed": "Njia haikuweza kusomwa. Jaribu tena.",
+  "stops": "Vituo",
+  "stopN": "Kituo {n}",
+  "stopTimes": "{from} hadi {to} · dakika 1 | {from} hadi {to} · dakika 1 | {from} hadi {to} · dakika {n}",
+  "private": "Mahali hubaki kwenye simu hii. Picha za ramani pekee ndizo hutoka kwenye mtandao (© wachangiaji wa OpenStreetMap).",
+  "kept": "Hakuna mahali palipohifadhiwa. | Mahali 1 pamehifadhiwa kwenye simu hii, tangu {since}. | Mahali {n} pamehifadhiwa kwenye simu hii, tangu {since}.",
+  "delete": {
+    "button": "Futa njia",
+    "title": "Futa njia?",
+    "text": "Hii inaondoa kila mahali na kila kituo kilichohifadhiwa kwenye simu hii. Haiwezi kurudishwa.",
+    "action": "Futa",
+    "cancel": "Iache",
+    "done": "Njia imefutwa"
+  },
+  "notification": {
+    "title": "Inarekodi mahali simu hii inapokwenda",
+    "text": "Mahali hubaki kwenye simu hii."
+  },
+  "health": {
+    "runs": "Kurekodi mahali",
+    "stopped": "Hairekodi sasa: fungua ramani kuianzisha tena",
+    "lastRun": "Ilisomwa mwisho saa {time}: imehifadhi mahali {kept} kati ya {read}",
+    "autostartWhy": "Simu nyingine huzuia programu iliyofungwa kurekodi isipokuwa imeruhusiwa kujianzisha yenyewe.",
+    "location": {
+      "title": "Mahali",
+      "why": "{product} inarekodi njia tu kwa ruhusa yako ya kutumia mahali.",
+      "ok": "Imeruhusiwa.",
+      "bad": "Haijaruhusiwa: hakuna kinachorekodiwa."
+    },
+    "allTheTime": {
+      "title": "Mahali wakati wote",
+      "why": "Bila \"Ruhusu wakati wote\", {product} inarekodi ikiwa wazi tu.",
+      "ok": "Imeruhusiwa wakati wote.",
+      "bad": "Wakati programu inatumika tu."
+    },
+    "locationOn": {
+      "title": "Mahali pamewashwa",
+      "why": "Mahali pakizimwa kwenye mipangilio ya haraka ya simu, hakuna kinachorekodiwa.",
+      "ok": "Pamewashwa.",
+      "bad": "Pamezimwa: washa mahali."
+    },
+    "notifications": {
+      "title": "Arifa ya kurekodi",
+      "why": "Android inaonyesha arifa wakati {product} inarekodi. Bila arifa huwezi kuona kwamba inarekodi.",
+      "ok": "Imeruhusiwa.",
+      "bad": "Haijaruhusiwa."
+    },
+    "battery": {
+      "title": "Betri",
+      "why": "Simu inayookoa betri inaweza kuzuia {product} kurekodi programu ikiwa imefungwa.",
+      "ok": "{product} inaweza kufanya kazi chinichini.",
+      "bad": "Kuokoa betri kunaweza kuzuia kurekodi."
+    }
+  }
+}

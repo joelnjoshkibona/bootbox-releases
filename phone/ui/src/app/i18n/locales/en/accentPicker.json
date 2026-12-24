@@ -1,0 +1,21 @@
+{
+  "label": "Brand color",
+  "custom": "Custom color",
+  "customName": "Custom {hex}",
+  "more": "More colors",
+  "hexInvalid": "Use six hex digits, like #166445.",
+  "hexHelp": "This is the light-theme color. The dark-theme shade, button text and the curtain are worked out from it.",
+  "adjusted": "Adjusted for readability.",
+  "adjustedBody": "in light mode, so white button text and links on a white page stay readable.",
+  "light": "Light",
+  "dark": "Dark",
+  "save": "Save",
+  "link": "View details",
+  "loading": "Loading {name}…",
+  "min": "min {min}",
+  "checks": {
+    "text": "Button text",
+    "ui": "Against the page",
+    "curtain": "Curtain text"
+  }
+}

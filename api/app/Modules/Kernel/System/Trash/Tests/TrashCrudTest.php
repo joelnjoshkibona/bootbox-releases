@@ -1,0 +1,242 @@
+<?php
+
+namespace App\Modules\Kernel\System\Trash\Tests;
+
+use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
+use App\Modules\Kernel\Places\Locations\LocationsModel;
+use App\Modules\Kernel\Places\LocationTypes\LocationTypesModel;
+use App\Modules\Kernel\Users\Users\UsersModel;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
+use Tests\Support\WorksInOrganizations;
+use Tests\TestCase;
+
+/**
+ * Trash: a facade over every module whose model soft-deletes (LocationTypes is the host module here).
+ *
+ *   GET    /api/trash/modules · /api/trash/list · /api/trash/{module}/list      Trash.list
+ *   POST   /api/trash/{module}/{uuid}/restore · /api/trash/{module}/restore-bulk  Trash.restore
+ *   DELETE /api/trash/{module}/{uuid}/force-delete · /api/trash/empty            Trash.purge
+ *
+ * A module's records also need that module's list permission and belong to the current organization; the developer
+ * account sees every module and the shared rows.
+ */
+class TrashCrudTest extends TestCase
+{
+    use WorksInOrganizations;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Sanctum::actingAs(UsersModel::find(UsersModel::DEVELOPER));
+    }
+
+    /** A location type of $org, deleted (optionally under one request id, as the deletes of one request are). */
+    private function trashedTypeOf(LocationsModel $org, string $name, ?string $requestId = null): LocationTypesModel
+    {
+        return CurrentOrganization::instance()->run($org->id, function () use ($name, $requestId) {
+            $type = LocationTypesModel::factory()->create(['name' => $name]);
+            if ($requestId) {
+                request()->headers->set('X-Request-ID', $requestId);
+            }
+            $type->delete();
+            request()->headers->remove('X-Request-ID');
+
+            return $type;
+        });
+    }
+
+    public function test_can_list_trashable_modules_with_counts(): void
+    {
+        LocationTypesModel::factory()->count(2)->create()->each->delete();
+
+        $response = $this->getJson('/api/trash/modules')->assertOk()->assertJson(['status' => true]);
+
+        $entry = collect($response->json('data'))->firstWhere('key', 'LocationTypes');
+        $this->assertNotNull($entry, 'LocationTypes should be reported as a trashable module');
+        $this->assertSame(2, $entry['count']);
+    }
+
+    public function test_the_list_shows_every_module_with_who_deleted_and_the_days_left(): void
+    {
+        $old = LocationTypesModel::factory()->create(['name' => 'Old kiosk']);
+        $old->delete();
+        $old->forceFill(['deleted_at' => now()->subDays(26)])->saveQuietly();
+        $new = LocationTypesModel::factory()->create(['name' => 'New depot']);
+        $new->delete();
+        LocationTypesModel::factory()->create(['name' => 'Still here']);
+
+        $rows = collect($this->getJson('/api/trash/list')->assertOk()->json('data.data'));
+
+        $this->assertSame(['New depot', 'Old kiosk'], $rows->where('module', 'LocationTypes')->pluck('label')->values()->all());
+        $kiosk = $rows->firstWhere('uuid', $old->uuid);
+        $this->assertSame(4, $kiosk['days_left']);
+        $this->assertTrue($kiosk['warn']);
+        $this->assertSame('Location Types', $kiosk['module_label']);
+        $this->assertSame((int) UsersModel::DEVELOPER, $kiosk['deleted_by']['id']);
+        $this->assertFalse($rows->firstWhere('uuid', $new->uuid)['warn']);
+
+        $search = $this->getJson('/api/trash/list?'.http_build_query(['filters' => ['search' => ['operator' => 'contains', 'value' => 'kiosk']]]))->json('data.data');
+        $this->assertSame(['Old kiosk'], array_column($search, 'label'));
+
+        $byMe = $this->getJson('/api/trash/list?'.http_build_query(['filters' => ['deleted_by' => ['operator' => 'in', 'value' => [UsersModel::DEVELOPER]], 'deleted_at' => ['operator' => 'gte', 'value' => now()->subDay()->toDateString()]]]))->json('data.data');
+        $this->assertSame(['New depot'], array_column(array_filter($byMe, fn ($r) => $r['module'] === 'LocationTypes'), 'label'));
+
+        $soonest = $this->getJson('/api/trash/list?'.http_build_query(['params' => ['sort' => 'days_left', 'order' => 'asc']]))->json('data.data.0.uuid');
+        $this->assertSame($old->uuid, $soonest);
+    }
+
+    public function test_can_list_trashed_records_for_a_module(): void
+    {
+        $trashed = LocationTypesModel::factory()->create();
+        $trashed->delete();
+        LocationTypesModel::factory()->create();
+
+        $uuids = collect($this->getJson('/api/trash/location-types/list')->assertOk()->json('data.data'))->pluck('uuid');
+
+        $this->assertSame([$trashed->uuid], $uuids->all());
+    }
+
+    public function test_an_unknown_module_is_not_found(): void
+    {
+        $this->getJson('/api/trash/not-a-real-module/list')->assertStatus(404)->assertJson(['status' => false]);
+    }
+
+    public function test_the_trash_needs_its_permissions(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $editor = $this->makeMember($org, 'editor');
+        $type = $this->trashedTypeOf($org, 'Kiosk');
+        $headers = $this->asMember($editor, $org);
+
+        $this->getJson('/api/trash/list', $headers)->assertForbidden();
+        $this->postJson("/api/trash/location-types/{$type->uuid}/restore", [], $headers)->assertForbidden();
+        $this->deleteJson("/api/trash/location-types/{$type->uuid}/force-delete", [], $headers)->assertForbidden();
+        $this->deleteJson('/api/trash/empty', [], $headers)->assertForbidden();
+        $this->assertSoftDeleted('location_types', ['id' => $type->id]);
+    }
+
+    public function test_an_admin_sees_only_their_organizations_records(): void
+    {
+        $mine = $this->makeOrganization('Kilima Retail');
+        $other = $this->makeOrganization('Other Org');
+        $admin = $this->makeMember($mine, 'admin');
+        $own = $this->trashedTypeOf($mine, 'Kiosk');
+        $theirs = $this->trashedTypeOf($other, 'Depot');
+        $shared = LocationTypesModel::factory()->create(['name' => 'Shared', 'organization_id' => null]);
+        $shared->delete();
+        $headers = $this->asMember($admin, $mine);
+
+        $uuids = collect($this->getJson('/api/trash/list', $headers)->assertOk()->json('data.data'))->pluck('uuid');
+        $this->assertTrue($uuids->contains($own->uuid));
+        $this->assertFalse($uuids->contains($theirs->uuid));
+        $this->assertFalse($uuids->contains($shared->uuid));
+
+        $this->postJson("/api/trash/location-types/{$theirs->uuid}/restore", [], $headers)->assertNotFound();
+        $this->deleteJson("/api/trash/location-types/{$shared->uuid}/force-delete", [], $headers)->assertNotFound();
+        $this->postJson("/api/trash/location-types/{$own->uuid}/restore", [], $headers)->assertOk();
+        $this->assertNotSoftDeleted('location_types', ['id' => $own->id]);
+    }
+
+    public function test_restore_puts_back_what_was_deleted_with_it(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $first = $this->trashedTypeOf($org, 'Kiosk', 'req-1');
+        $second = $this->trashedTypeOf($org, 'Stall', 'req-1');
+        $alone = $this->trashedTypeOf($org, 'Depot', 'req-2');
+        $headers = $this->asMember($this->makeMember($org, 'admin'), $org);
+
+        $row = collect($this->getJson('/api/trash/list', $headers)->json('data.data'))->firstWhere('uuid', $first->uuid);
+        $this->assertSame([['module' => 'LocationTypes', 'module_label' => 'Location Types', 'count' => 1]], $row['with']);
+
+        $this->postJson("/api/trash/location-types/{$first->uuid}/restore", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('data.uuid', $first->uuid)
+            ->assertJsonPath('data.with.0.count', 1);
+
+        $this->assertNotSoftDeleted('location_types', ['id' => $first->id]);
+        $this->assertNotSoftDeleted('location_types', ['id' => $second->id]);
+        $this->assertSoftDeleted('location_types', ['id' => $alone->id]);
+    }
+
+    public function test_restoring_a_nonexistent_trashed_record_returns_404(): void
+    {
+        $this->postJson('/api/trash/location-types/'.Str::uuid().'/restore')->assertNotFound()->assertJson(['status' => false]);
+    }
+
+    public function test_can_bulk_restore_trashed_records(): void
+    {
+        $one = LocationTypesModel::factory()->create();
+        $two = LocationTypesModel::factory()->create();
+        $one->delete();
+        $two->delete();
+
+        $this->postJson('/api/trash/location-types/restore-bulk', ['uuids' => [$one->uuid, $two->uuid]])
+            ->assertOk()
+            ->assertJsonPath('data.succeeded_count', 2)
+            ->assertJsonPath('data.failed_count', 0);
+
+        $this->assertNotSoftDeleted('location_types', ['id' => $one->id]);
+        $this->assertNotSoftDeleted('location_types', ['id' => $two->id]);
+    }
+
+    public function test_bulk_restore_reports_partial_failure_for_unknown_uuid(): void
+    {
+        $trashed = LocationTypesModel::factory()->create();
+        $trashed->delete();
+
+        $this->postJson('/api/trash/location-types/restore-bulk', ['uuids' => [$trashed->uuid, (string) Str::uuid()]])
+            ->assertStatus(207)
+            ->assertJsonPath('data.succeeded_count', 1)
+            ->assertJsonPath('data.failed_count', 1);
+    }
+
+    public function test_bulk_restore_without_uuids_returns_400(): void
+    {
+        $this->postJson('/api/trash/location-types/restore-bulk', ['uuids' => []])->assertStatus(400)->assertJson(['status' => false]);
+    }
+
+    public function test_an_admin_can_delete_for_good(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $admin = $this->makeMember($org, 'admin');
+        $type = $this->trashedTypeOf($org, 'Kiosk');
+
+        $this->deleteJson("/api/trash/location-types/{$type->uuid}/force-delete", [], $this->asMember($admin, $org))->assertOk();
+
+        $this->assertDatabaseMissing('location_types', ['id' => $type->id]);
+    }
+
+    public function test_force_deleting_a_nonexistent_trashed_record_returns_404(): void
+    {
+        $this->deleteJson('/api/trash/location-types/'.Str::uuid().'/force-delete')->assertNotFound()->assertJson(['status' => false]);
+    }
+
+    public function test_empty_trash_deletes_only_what_the_caller_sees(): void
+    {
+        $mine = $this->makeOrganization('Kilima Retail');
+        $other = $this->makeOrganization('Other Org');
+        $admin = $this->makeMember($mine, 'admin');
+        $own = $this->trashedTypeOf($mine, 'Kiosk');
+        $theirs = $this->trashedTypeOf($other, 'Depot');
+
+        $this->deleteJson('/api/trash/empty', [], $this->asMember($admin, $mine))->assertOk()->assertJsonPath('data.kept', 0);
+
+        $this->assertDatabaseMissing('location_types', ['id' => $own->id]);
+        $this->assertSoftDeleted('location_types', ['id' => $theirs->id]);
+    }
+
+    public function test_records_go_for_good_after_thirty_days(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $old = $this->trashedTypeOf($org, 'Kiosk');
+        $old->forceFill(['deleted_at' => now()->subDays(31)])->saveQuietly();
+        $recent = $this->trashedTypeOf($org, 'Stall');
+
+        $this->artisan('trash:purge')->assertSuccessful();
+
+        $this->assertDatabaseMissing('location_types', ['id' => $old->id]);
+        $this->assertSoftDeleted('location_types', ['id' => $recent->id]);
+    }
+}

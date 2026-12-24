@@ -1,0 +1,22 @@
+{
+  "title": "Ruhusa",
+  "subtitle": "Kila ruhusa kwa maneno, majukumu yanayoitoa na watumiaji walio nayo. Zitoe kupitia majukumu.",
+  "noun": "ruhusa",
+  "search": { "placeholder": "Tafuta ruhusa…", "label": "Tafuta ruhusa", "noun": "ruhusa", "nounOne": "ruhusa" },
+  "sorts": { "module": "Kwa moduli", "title": "Ruhusa", "name": "Jina" },
+  "columns": { "permission": "Ruhusa", "name": "Jina", "module": "Moduli", "roles": "Majukumu", "users": "Watumiaji" },
+  "rolesCount": "hakuna jukumu | jukumu 1 | majukumu {n}",
+  "usersCount": "hakuna mtumiaji | mtumiaji 1 | watumiaji {n}",
+  "loadFailed": "Ruhusa hazikuweza kupakiwa.",
+  "retry": "Jaribu tena",
+  "noMatch": "Hakuna ruhusa inayolingana.",
+  "empty": "Hakuna ruhusa bado.",
+  "sheet": {
+    "roles": "Majukumu yanayoitoa ({n})",
+    "users": "Watumiaji walio nayo ({n})",
+    "noRoles": "Hakuna jukumu linaloitoa bado.",
+    "noUsers": "Hakuna mtumiaji aliye nayo bado.",
+    "failed": "Walio nayo hawakuweza kupakiwa.",
+    "how": "Mtumiaji anapata ruhusa kupitia jukumu lake kuu, jukumu katika moja ya maeneo yake, au ruhusa aliyopewa katika eneo. Ibadilishe kwenye jukumu au kwa mtumiaji."
+  }
+}

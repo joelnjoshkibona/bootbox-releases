@@ -1,0 +1,23 @@
+{
+  "key": "Products",
+  "tier": "Custom",
+  "group": "Work",
+  "enabled": true,
+  "description": "Example products: the items the example quotes are made of",
+  "scope": "organization",
+  "menu": [
+    {
+      "title": "Products",
+      "url": "products",
+      "icon": "Package",
+      "section": null,
+      "position": 50
+    }
+  ],
+  "label": "name",
+  "fields": {
+    "name": "products.form.name",
+    "sku": "products.form.sku",
+    "price": "products.form.price"
+  }
+}

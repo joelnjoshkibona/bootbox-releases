@@ -1,0 +1,9 @@
+{
+  "confirmTitle": "{action}: {name}?",
+  "confirmText": "It runs at once.",
+  "cantUndo": "It cannot be undone.",
+  "typeYes": "Type {word} to confirm",
+  "failed": "It could not be done. Try again.",
+  "done": "{action} done",
+  "request": "Request to {lower}"
+}

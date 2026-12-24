@@ -1,0 +1,68 @@
+{
+  "title": "Products",
+  "subtitle": "This organization's products.",
+  "new": "New product",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "empty": "No products yet",
+  "record": "Show product",
+  "tabs": {
+    "overview": "Overview",
+    "history": "History"
+  },
+  "overview": {
+    "creator": "Created by",
+    "updater": "Updated by"
+  },
+  "sections": {
+    "details": "Details",
+    "amounts": "Amounts",
+    "links": "Links",
+    "dates": "Dates",
+    "notes": "Notes",
+    "timeline": "Timeline",
+    "picture": "Picture"
+  },
+  "page": {
+    "notFound": "Not found",
+    "notFoundHelp": "It may have been deleted, or you cannot see it.",
+    "failed": "Could not load it. Try again.",
+    "all": "All products",
+    "loading": "Loading"
+  },
+  "columns": {
+    "name": "Name",
+    "description": "Description",
+    "created": "Created",
+    "sku": "SKU",
+    "price": "Price",
+    "updated": "Updated"
+  },
+  "sorts": {
+    "newest": "Newest first",
+    "name": "Name"
+  },
+  "search": {
+    "placeholder": "Search products",
+    "label": "Products",
+    "noun": "products",
+    "nounOne": "product"
+  },
+  "form": {
+    "newTitle": "New product",
+    "editTitle": "Edit product",
+    "name": "Name",
+    "description": "Description",
+    "location": "Location",
+    "save": "Save",
+    "created": "Product created",
+    "updated": "Product saved",
+    "failed": "Could not save. Try again.",
+    "sku": "SKU",
+    "price": "Price"
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "locked": "This product is {status}: it can no longer be edited or deleted."
+}

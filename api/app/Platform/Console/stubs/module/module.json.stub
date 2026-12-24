@@ -1,0 +1,12 @@
+{
+  "key": "{{Name}}",
+  "tier": "{{Tier}}",
+  "group": "{{Group}}",
+  "enabled": true,
+  "description": "{{labels}}",
+  "scope": "{{scope}}",{{sync}}{{import}}
+  "fields": {{fields}},
+  "menu": [
+    { "title": "{{labels}}", "url": "{{route}}", "icon": "Circle", "section": {{section}}, "position": 50 }
+  ]
+}

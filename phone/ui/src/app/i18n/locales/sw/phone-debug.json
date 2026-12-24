@@ -1,0 +1,15 @@
+{
+  "debug": {
+    "title": "Kitazamaji cha hifadhidata",
+    "rowSub": "Toleo la majaribio: tazama data ya simu hii kwenye kivinjari cha kompyuta",
+    "sub": "Matoleo ya majaribio tu. Kusoma tu.",
+    "code": "Andika msimbo huu kwenye kivinjari",
+    "notRunning": "Hakiendeshwi hapa: kifungue kwenye programu ndani ya simu.",
+    "usb": "Kupitia USB",
+    "wifi": "Kwenye Wi-Fi ileile",
+    "readOnly": "Kinasoma tu. Kinasimama ukikifunga au ukifunga programu.",
+    "stop": "Simamisha kitazamaji",
+    "design": "Muundo",
+    "designSub": "Toleo la majaribio: vipande vya programu, vikifanya kazi"
+  }
+}

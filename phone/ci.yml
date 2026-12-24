@@ -1,0 +1,21 @@
+# The phone app's checks, run on this machine (never on a hosted CI service): npm run ci (-- --list names the jobs).
+# Each job runs in a fresh worktree of the last commit with fresh installs, its steps in order, in this folder.
+# Needs: PHP 8.4, Composer, Node 22.12+, Python 3 with PyYAML.
+jobs:
+  phone:
+    name: Phone app
+    steps:
+    - name: Install
+      run: |
+        npm run setup
+        (cd ui && npx playwright install chromium)
+    - name: The phone's Laravel, the interface's types and unit tests, its build
+      run: npm run check
+    - name: What the release build leaves out
+      run: |
+        # a build that is not a debug build carries nothing of the database viewer
+        if grep -rqE 'database-viewer|Database viewer' public/spa/assets; then echo "The release interface carries the database viewer." >&2; exit 1; fi
+        # a build without the location trail carries none of its map
+        if grep -rqE 'leaflet|TrailMap' public/spa/assets; then echo "A build without APP_LOCATION_TRAIL carries the trail's map." >&2; exit 1; fi
+    - name: The app starts with no server
+      run: npm run test:shell

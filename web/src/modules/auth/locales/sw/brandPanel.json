@@ -1,0 +1,9 @@
+{
+  "placeholder": "amina.juma{'@'}kilimaretail.example",
+  "headline": "Kila kitu kinachoendesha @.lower:{'terms.organization'} lako, mahali pamoja.",
+  "points": {
+    "users": "Watu, majukumu na kile ambacho kila mmoja anaruhusiwa",
+    "places": "Kila @.lower:{'terms.location'}, na wanaofanya kazi hapo",
+    "reports": "Ripoti na kumbukumbu ya yaliyotokea"
+  }
+}

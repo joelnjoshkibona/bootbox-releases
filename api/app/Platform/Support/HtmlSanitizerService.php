@@ -1,0 +1,220 @@
+<?php
+
+namespace App\Platform\Support;
+
+/**
+ * HtmlSanitizerService
+ *
+ * PHP-native HTML sanitizer using DOMDocument.
+ * Strips dangerous elements (script, iframe, etc.) and event-handler attributes
+ * while preserving the safe formatting tags produced by the TipTap WYSIWYG editor.
+ *
+ * Install `mews/purifier` for a more battle-hardened alternative in production.
+ */
+class HtmlSanitizerService
+{
+    /**
+     * Safe HTML tags allowed in WYSIWYG content.
+     */
+    private const ALLOWED_TAGS = [
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'del',
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'ul', 'ol', 'li', 'blockquote', 'pre', 'code',
+        'a', 'img', 'span', 'div',
+        'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',
+        'hr', 'figure', 'figcaption', 'mark', 'sup', 'sub',
+    ];
+
+    /**
+     * Allowed attributes: global ones plus tag-specific ones.
+     */
+    private const ALLOWED_ATTRIBUTES = [
+        '*' => ['class', 'id', 'style', 'dir', 'lang'],
+        'a' => ['href', 'title', 'target', 'rel'],
+        'img' => ['src', 'alt', 'width', 'height', 'title'],
+        'td' => ['colspan', 'rowspan', 'align', 'valign'],
+        'th' => ['colspan', 'rowspan', 'scope', 'align', 'valign'],
+        'ol' => ['start', 'type'],
+        'li' => ['value'],
+    ];
+
+    /**
+     * URL schemes considered safe for href/src attributes.
+     */
+    private const SAFE_URL_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+
+    /**
+     * Sanitize an HTML string.
+     *
+     * @param  string|null  $html  Raw HTML from the WYSIWYG editor
+     * @return string Cleaned HTML safe for storage and rendering
+     */
+    public function sanitize(?string $html): string
+    {
+        if ($html === null || trim($html) === '') {
+            return '';
+        }
+
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+
+        libxml_use_internal_errors(true);
+        $dom->loadHTML(
+            '<?xml encoding="utf-8" ?><div id="__sanitizer_root__">'.$html.'</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+
+        // Start from our wrapper div so we skip the html/body wrap
+        $root = $dom->getElementById('__sanitizer_root__');
+        if ($root) {
+            $this->processNode($root, $dom);
+        }
+
+        // Serialize back only the inner content of our wrapper
+        $output = '';
+        if ($root) {
+            foreach ($root->childNodes as $child) {
+                $output .= $dom->saveHTML($child);
+            }
+        }
+
+        return $output;
+    }
+
+    /**
+     * Recursively walk the DOM, removing/cleaning unsafe nodes.
+     */
+    private function processNode(\DOMNode $node, \DOMDocument $dom): void
+    {
+        $toRemove = [];
+        $toUnwrap = [];
+
+        foreach ($node->childNodes as $child) {
+            if ($child->nodeType !== XML_ELEMENT_NODE) {
+                // Text nodes, comments, etc. — keep text, remove comments
+                if ($child->nodeType === XML_COMMENT_NODE) {
+                    $toRemove[] = $child;
+                }
+
+                continue;
+            }
+
+            $tag = strtolower($child->nodeName);
+
+            if (! in_array($tag, self::ALLOWED_TAGS, true)) {
+                // For disallowed tags, preserve their text children (unwrap) rather than
+                // silently dropping content — but for script/style drop entirely.
+                if (in_array($tag, ['script', 'style', 'link', 'meta', 'noscript', 'head'], true)) {
+                    $toRemove[] = $child;
+                } else {
+                    $toUnwrap[] = $child;
+                }
+
+                continue;
+            }
+
+            // Clean the element's attributes
+            $this->cleanAttributes($child, $tag);
+
+            // Recurse
+            $this->processNode($child, $dom);
+        }
+
+        // Remove dangerous nodes
+        foreach ($toRemove as $el) {
+            if ($el->parentNode === $node) {
+                $node->removeChild($el);
+            }
+        }
+
+        // Unwrap nodes: replace with their children
+        foreach ($toUnwrap as $el) {
+            if ($el->parentNode !== $node) {
+                continue;
+            }
+            while ($el->firstChild) {
+                $node->insertBefore($el->firstChild, $el);
+            }
+            $node->removeChild($el);
+        }
+    }
+
+    /**
+     * Remove unsafe attributes from an element.
+     */
+    private function cleanAttributes(\DOMElement $element, string $tag): void
+    {
+        $allowedGlobal = self::ALLOWED_ATTRIBUTES['*'];
+        $allowedForTag = self::ALLOWED_ATTRIBUTES[$tag] ?? [];
+        $allowed = array_merge($allowedGlobal, $allowedForTag);
+
+        $toRemove = [];
+
+        foreach ($element->attributes as $attr) {
+            $name = strtolower($attr->name);
+            $value = $attr->value;
+
+            // Block all event handlers (onclick, onerror, onload, …)
+            if (str_starts_with($name, 'on')) {
+                $toRemove[] = $attr->name;
+
+                continue;
+            }
+
+            // Remove attributes not in the allowlist
+            if (! in_array($name, $allowed, true)) {
+                $toRemove[] = $attr->name;
+
+                continue;
+            }
+
+            // Validate URL attributes
+            if (in_array($name, ['href', 'src', 'action', 'formaction', 'data'], true)) {
+                if (! $this->isSafeUrl($value)) {
+                    $toRemove[] = $attr->name;
+
+                    continue;
+                }
+            }
+
+            // Block javascript in inline styles (e.g. expression(), url('javascript:...'))
+            if ($name === 'style' && $this->styleHasScript($value)) {
+                $toRemove[] = $attr->name;
+            }
+        }
+
+        foreach ($toRemove as $name) {
+            $element->removeAttribute($name);
+        }
+    }
+
+    /**
+     * Return true if the URL uses a safe scheme.
+     */
+    private function isSafeUrl(string $url): bool
+    {
+        $url = trim($url);
+
+        // Allow relative URLs (no colon before the first slash)
+        if (! preg_match('/^[a-z][a-z0-9+\-.]*:/i', $url)) {
+            return true;
+        }
+
+        $scheme = strtolower(parse_url($url, PHP_URL_SCHEME) ?? '');
+
+        return in_array($scheme, self::SAFE_URL_SCHEMES, true);
+    }
+
+    /**
+     * Return true if an inline style value contains potentially dangerous code.
+     */
+    private function styleHasScript(string $style): bool
+    {
+        $normalized = preg_replace('/\s+/', '', strtolower($style));
+
+        return str_contains($normalized, 'javascript:')
+            || str_contains($normalized, 'expression(')
+            || str_contains($normalized, 'vbscript:')
+            || str_contains($normalized, '-moz-binding');
+    }
+}

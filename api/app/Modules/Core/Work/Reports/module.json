@@ -1,0 +1,37 @@
+{
+  "key": "Reports",
+  "tier": "Core",
+  "group": "Work",
+  "enabled": true,
+  "description": "Report viewer and run history: module reports, exports and imports as background runs with files",
+  "menu": [
+    {
+      "title": "Reports",
+      "url": "reports",
+      "icon": "ChartColumn",
+      "section": null,
+      "position": 13
+    }
+  ],
+  "switch": "reports",
+  "media_references": {
+    "reports": [
+      "media_id"
+    ]
+  },
+  "schedule": [
+    {
+      "command": "reports:expire",
+      "frequency": "daily",
+      "note": "Deletes run files past their keep date (report_files_keep_days, 7 by default); the runs stay, marked expired."
+    }
+  ],
+  "delete": {
+    "approval": false,
+    "approval_why": "A run of a report is the user's own file, deleted by itself after some days."
+  },
+  "create": {
+    "approval": false,
+    "approval_why": "Running a report changes no record."
+  }
+}

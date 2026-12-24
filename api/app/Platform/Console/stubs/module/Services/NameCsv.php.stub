@@ -1,0 +1,28 @@
+<?php
+
+namespace {{Namespace}}\Services;
+
+use App\Platform\Support\Export\ExportText;
+use App\Platform\Support\Export\ExportView;
+use App\Platform\Support\Export\ListCsv;
+
+/** GET /{{route}}/list/export (at once) or POST (a run, made in the background): the list's whole view as a file, its rows the list service's own. */
+class {{Name}}Csv extends ListCsv
+{
+    protected string $service = {{Name}}ListService::class;
+
+    public function columns(ExportView $view, ExportText $t): array
+    {
+        // @generated:csv-columns begin
+        return [
+            [$t->t('{{ns}}.columns.{{labelColumn}}'), fn (array $r) => $r['{{labelColumn}}']],
+            [$t->t('{{ns}}.columns.created'), fn (array $r) => $t->day($r['created_at'])],
+        ];
+        // @generated:csv-columns end
+    }
+
+    public function fileName(ExportView $view, ExportText $t): string
+    {
+        return $t->fileName($t->t('{{ns}}.title'));
+    }
+}

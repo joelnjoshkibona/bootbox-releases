@@ -1,0 +1,19 @@
+{
+  "unsaved": "Unsaved changes",
+  "added": "{n} added",
+  "removed": "{n} removed",
+  "affects": "Affects {who}",
+  "discard": "Discard",
+  "save": "Save changes",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "leaveTitle": "Leave without saving?",
+  "leaveText": "Your changes on this page are not saved.",
+  "stay": "Stay",
+  "discardLeave": "Discard and leave",
+  "saveLeave": "Save and leave",
+  "closeTitle": "Close without saving?",
+  "closeText": "Your changes in this window are not saved.",
+  "discardClose": "Discard and close",
+  "saveClose": "Save and close"
+}

@@ -1,0 +1,41 @@
+{
+  "system": {
+    "noAccess": "You cannot open this page",
+    "noAccessText": "Ask the owner if you need it."
+  },
+  "profile": {
+    "signOutTitle": "Sign out?",
+    "signOutText": "You will have to sign in again on this phone.",
+    "stay": "Stay signed in",
+    "alerts": "Alerts",
+    "newN": "{n} new",
+    "allRead": "All read",
+    "whatReaches": "What reaches you, and how",
+    "look": "Look",
+    "language": "Language",
+    "security": "Security",
+    "thisPhone": "This phone",
+    "version": "App version",
+    "updates": "Updates",
+    "updatesReady": "{product} {v} is ready",
+    "updateNeeded": "Update needed",
+    "updatesCurrent": "{product} is up to date",
+    "updatesSub": "Install a newer {product} over this one. Your data stays.",
+    "new": "New",
+    "switchOrganization": "Switch @.lower:{'terms.organization'}"
+  },
+  "users": {
+    "signIn": "Sign-in",
+    "ownerLocked": "An owner's role is not changed here.",
+    "inviteTitle": "Invite someone",
+    "inviteSub": "They get a link by email or SMS",
+    "contactPh": "Email address or phone number",
+    "locationsHelp": "The first one you pick is their main place.",
+    "inviteFab": "Invite someone"
+  },
+  "settings": {
+    "color": "Color",
+    "colorNote": "Changes the color for everyone in the @.lower:{'terms.organization'}.",
+    "organization": "@:{'terms.organization'}"
+  }
+}

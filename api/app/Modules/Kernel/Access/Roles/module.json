@@ -1,0 +1,32 @@
+{
+  "key": "Roles",
+  "tier": "Kernel",
+  "group": "Access",
+  "enabled": true,
+  "description": "Roles: sets of permissions; the four main roles, custom roles, and the main roles a product adds",
+  "search": {
+    "key": "roles",
+    "label": "Roles",
+    "icon": "Shield",
+    "route": "roles",
+    "title": "name",
+    "sub": "roles",
+    "scope": "roles",
+    "rank": 30
+  },
+  "menu": [
+    {
+      "title": "Roles",
+      "url": "roles",
+      "icon": "Shield",
+      "section": "access",
+      "position": 1
+    }
+  ],
+  "fields": {
+    "name": "roles.new_dialog.name",
+    "description": "roles.new_dialog.description_label",
+    "start_from": {"label": "roles.new_dialog.startFrom", "module": "Roles"},
+    "permissions": "roles.tabsDetail.perms"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "key": "NotificationSubscriptions",
+  "tier": "Kernel",
+  "group": "Messages",
+  "enabled": true,
+  "description": "Users and roles that follow a notification action, by location and channel; used by dispatchToSubscribers()",
+  "delete": {
+    "approval": false,
+    "approval_why": "Who follows a notification is a setting, not a record."
+  },
+  "create": {
+    "approval": false,
+    "approval_why": "Who follows a notification is a setting, not a record."
+  },
+  "edit": {
+    "approval": false,
+    "approval_why": "Who follows a notification is a setting, not a record."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "main": "Main",
+  "mainMenu": "Main menu",
+  "searchPanel": "Search {name}",
+  "noMatch": "Nothing matches \"{q}\".",
+  "recent": "Recent"
+}

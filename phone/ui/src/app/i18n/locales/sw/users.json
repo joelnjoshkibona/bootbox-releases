@@ -1,0 +1,93 @@
+{
+  "noun": "watumiaji",
+  "title": "Watumiaji",
+  "subtitle": "Watu wanaoingia katika {org}, na jukumu kuu analoshikilia kila mmoja.",
+  "invite": "Alika",
+  "empty": "Hakuna watumiaji wanaolingana.",
+  "loadFailed": "Imeshindwa kupakia watumiaji. Jaribu tena.",
+  "search": {
+    "placeholder": "Tafuta watumiaji",
+    "label": "Watumiaji",
+    "noun": "watumiaji",
+    "nounOne": "mtumiaji"
+  },
+  "sorts": {
+    "name": "Jina",
+    "mainRole": "Jukumu kuu",
+    "lastActive": "Alipokuwa hai mara ya mwisho"
+  },
+  "columns": {
+    "user": "Mtumiaji",
+    "signIn": "Vitambulisho vya kuingia",
+    "twoStep": "Hatua mbili",
+    "primaryLocation": "@:{'terms.location'} kuu",
+    "lastActive": "Alipokuwa hai mara ya mwisho",
+    "mainRole": "Jukumu kuu"
+  },
+  "roleOf": "Jukumu kuu la {name}",
+  "emailOnly": "Barua pepe tu",
+  "twoStep": {
+    "on": "Imewashwa",
+    "pending": "Inasubiri",
+    "off": "Imezimwa",
+    "onLabel": "Hatua mbili zimewashwa",
+    "offLabel": "Hatua mbili zimezimwa",
+    "pendingLabel": "Hatua mbili zinasubiri"
+  },
+  "invited": "Amealikwa",
+  "activeAgo": "Alikuwa hai {when}",
+  "twoStepBadge": {
+    "on": "2FA imewashwa",
+    "pending": "Amealikwa",
+    "off": "2FA imezimwa"
+  },
+  "never": "Bado",
+  "now": "Sasa",
+  "direct": "+{n} moja kwa moja",
+  "directTitle": "Ruhusa {n} alizopewa moja kwa moja",
+  "roles": {
+    "owner": "Mmiliki",
+    "admin": "Msimamizi",
+    "editor": "Mhariri",
+    "viewer": "Mtazamaji"
+  },
+  "roleSelect": "Jukumu kuu la {name}",
+  "roleSaved": "Jukumu limesasishwa",
+  "roleSavedBody": "{name} sasa ni {role}.",
+  "roleFailed": "Imeshindwa kubadilisha jukumu",
+  "viewAs": "Tazama kama",
+  "viewAsLabel": "Tazama kama {name}",
+  "viewAsFailed": "Imeshindwa kuanza Tazama kama. Jaribu tena.",
+  "panel": {
+    "locations": "@:{'terms.locations'}",
+    "twoStep": "Uthibitisho wa hatua mbili",
+    "lastActive": "Alipokuwa hai mara ya mwisho",
+    "mainRole": "Jukumu kuu",
+    "none": "–",
+    "viewFullPage": "Fungua kwenye Watumiaji",
+    "loadFailed": "Imeshindwa kupakia mtu huyu."
+  },
+  "inviteDialog": {
+    "title": "Alika mtumiaji",
+    "linkLabel": "Kiungo cha mwaliko",
+    "description": "Tuma mwaliko kwa barua pepe au SMS.",
+    "contact": "Barua pepe au simu",
+    "contactPlaceholder": "jina{'@'}kilimaretail.example au +255 7…",
+    "mainRole": "Jukumu kuu",
+    "locations": "@:{'terms.locations'}",
+    "locationsPlaceholder": "Chagua anapofanyia kazi",
+    "locationsHelp": "@:{'terms.location'} la kwanza ni @.lower:{'terms.location'} lake kuu. Majukumu yake maalum katika kila @.lower:{'terms.location'} huwekwa kutoka kichupo cha Watumiaji cha @.lower:{'terms.location'}.",
+    "roleHelp": "Wahariri hufanya kazi za kila siku. Watazamaji huangalia bila kubadilisha. Wasimamizi pia husimamia watumiaji na mipangilio.",
+    "cancel": "Ghairi",
+    "send": "Tuma mwaliko",
+    "sending": "Inatuma…",
+    "sent": "Mwaliko umetumwa",
+    "sentBody": "Wataweka nenosiri na kuwasha 2FA wanapoingia mara ya kwanza.",
+    "failed": "Imeshindwa kutuma mwaliko. Jaribu tena.",
+    "linkTitle": "Shiriki kiungo hiki cha mwaliko",
+    "linkBody": "Hakuna huduma ya SMS iliyowekwa, kwa hiyo mtumie {contact} kiungo hiki mwenyewe. Kinatumika kwa siku 7.",
+    "copy": "Nakili kiungo",
+    "copied": "Kiungo kimenakiliwa",
+    "done": "Nimemaliza"
+  }
+}

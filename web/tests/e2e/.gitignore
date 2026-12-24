@@ -1,0 +1,2 @@
+# The databases and logs of an e2e run (recreated by every run).
+.run/

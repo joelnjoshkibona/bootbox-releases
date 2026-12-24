@@ -1,0 +1,12 @@
+{
+  "help": {
+    "title": "Msaada na maelekezo",
+    "rowSub": "Jinsi ya kufanya kila jambo, kwenye simu hii",
+    "search": "Tafuta maelekezo",
+    "none": "Hakuna maelekezo yanayolingana. Jaribu maneno machache.",
+    "inTheApp": "Maelekezo haya yamo ndani ya programu: yanafunguka bila mtandao.",
+    "who": "Anayeweza kufanya hili: {who}",
+    "seeAlso": "Tazama pia",
+    "gone": "Maelekezo haya hayamo kwenye toleo hili la programu."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "loading": "Loading Bootbox…",
+  "opening": "Opening {page}…",
+  "pages": {
+    "default": "page",
+    "login": "Sign in",
+    "orgs": "@:{'terms.organizations'}",
+    "dashboard": "Dashboard",
+    "design": "Design system",
+    "invitation": "Invitation",
+    "getApp": "Get the app",
+    "twoStep": "Two-step verification",
+    "signInAlert": "Sign-in to your account",
+    "newPassword": "Set a new password"
+  }
+}

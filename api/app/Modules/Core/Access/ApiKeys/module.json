@@ -1,0 +1,20 @@
+{
+  "key": "ApiKeys",
+  "tier": "Core",
+  "switch": "api_keys",
+  "group": "Access",
+  "enabled": true,
+  "description": "A user's keys for other programs, limited to permissions the user holds on routes opened to keys",
+  "location_bearing": false,
+  "schedule": [
+    {
+      "command": "api-keys:prune",
+      "frequency": "daily",
+      "note": "The record of keys' calls older than 30 days is deleted."
+    }
+  ],
+  "delete": {
+    "approval": false,
+    "approval_why": "A key that leaked must stop at once."
+  }
+}

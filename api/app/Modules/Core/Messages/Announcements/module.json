@@ -1,0 +1,27 @@
+{
+  "key": "Announcements",
+  "tier": "Core",
+  "group": "Messages",
+  "enabled": true,
+  "scheduled_runs": "App\\Modules\\Core\\Messages\\Announcements\\AnnouncementsScheduledRuns",
+  "description": "Write a message once and send it now or on a schedule to users, roles or a CSV list",
+  "schedule": [
+    {
+      "command": "announcements:dispatch-due",
+      "frequency": "everyMinute",
+      "without_overlapping": true,
+      "note": "Sends due announcements and moves recurring ones on."
+    }
+  ],
+  "switch": "announcements",
+  "media_references": {
+    "announcements": [
+      "csv_media_id",
+      "csv_skipped_media_id"
+    ]
+  },
+  "fields": {
+    "title": "notifications.announce.titleLabel",
+    "message": "notifications.announce.message"
+  }
+}

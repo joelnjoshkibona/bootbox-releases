@@ -1,0 +1,12 @@
+{
+  "show": "Show",
+  "all": "All",
+  "applied": "Applied",
+  "notApplied": "Not applied",
+  "search": "Search permissions",
+  "clearSearch": "Clear search",
+  "counts": "applied · {n} not",
+  "toggleModule": "Toggle all {module} permissions",
+  "shows": "Shows {menu}",
+  "none": "No permissions match."
+}

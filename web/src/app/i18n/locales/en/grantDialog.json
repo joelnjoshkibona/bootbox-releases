@@ -1,0 +1,21 @@
+{
+  "title": "Give access to {title}",
+  "bodyOne": "{name} is missing this permission. A parent menu appears as soon as any child is allowed.",
+  "bodyMany": "{name} is missing these permissions. A parent menu appears as soon as any child is allowed.",
+  "alreadyIn": "Already in: {roles}",
+  "noRole": "no role",
+  "where": "Where to add it",
+  "whereOne": "Where to add it",
+  "whereMany": "Where to add them",
+  "addToRole": "Add to the {role} role",
+  "recommended": "Recommended",
+  "everyone": "Everyone with this role gets it",
+  "users": "{n} user | {n} users",
+  "audit": "Easier to audit.",
+  "locked": "The {role} role is locked and always has what it needs, so give it to the user instead.",
+  "onlyUser": "Give only {name}",
+  "exception": "An exception. It stays with them even if their role changes.",
+  "reason": "Reason",
+  "reasonPlaceholder": "Reason, e.g. covering for Neema until 31 Oct",
+  "grant": "Grant {n} permission | Grant {n} permissions"
+}

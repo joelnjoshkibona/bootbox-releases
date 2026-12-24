@@ -1,0 +1,71 @@
+{
+  "title": "Task notes",
+  "subtitle": "This organization's task notes.",
+  "new": "New task note",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "empty": "No task notes yet",
+  "record": "Show task note",
+  "tabs": {
+    "overview": "Overview",
+    "history": "History"
+  },
+  "overview": {
+    "creator": "Created by",
+    "updater": "Updated by"
+  },
+  "sections": {
+    "details": "Details",
+    "amounts": "Amounts",
+    "links": "Links",
+    "dates": "Dates",
+    "notes": "Notes",
+    "timeline": "Timeline",
+    "picture": "Picture"
+  },
+  "page": {
+    "notFound": "Not found",
+    "notFoundHelp": "It may have been deleted, or you cannot see it.",
+    "failed": "Could not load it. Try again.",
+    "all": "All task notes",
+    "loading": "Loading"
+  },
+  "columns": {
+    "title": "Title",
+    "description": "Description",
+    "created": "Created",
+    "body": "Body",
+    "task": "Task",
+    "updated": "Updated"
+  },
+  "sorts": {
+    "newest": "Newest first",
+    "title": "Title"
+  },
+  "search": {
+    "placeholder": "Search task notes",
+    "label": "Task notes",
+    "noun": "task notes",
+    "nounOne": "task note"
+  },
+  "form": {
+    "newTitle": "New task note",
+    "editTitle": "Edit task note",
+    "title": "Title",
+    "description": "Description",
+    "location": "Location",
+    "save": "Save",
+    "created": "Task note created",
+    "updated": "Task note saved",
+    "failed": "Could not save. Try again.",
+    "body": "Body",
+    "task": "Task"
+  },
+  "tabOn": {
+    "notes": "Notes"
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "locked": "This task note is {status}: it can no longer be edited or deleted."
+}

@@ -1,0 +1,51 @@
+{
+  "brand": "Bootbox",
+  "mainNav": "Main navigation",
+  "menu": "Menu",
+  "search": "Search",
+  "viewAs": "View as someone",
+  "viewAsTip": "View as a user or role",
+  "exitView": "Exit view",
+  "exitViewAria": "Exit viewing as {name}",
+  "notifications": "Notifications",
+  "notificationsAria": "Notifications, {n} new",
+  "account": "Account",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "item": "Theme: {name}"
+  },
+  "dashboard": "Dashboard",
+  "designSystem": "Design system",
+  "help": "Help and guides",
+  "signedOut": "Signed out",
+  "comingLater": "This screen comes in a later phase.",
+  "userMenu": {
+    "profile": "Profile",
+    "notifications": "Notification settings",
+    "drafts": "My drafts",
+    "draftsN": "My drafts ({n})",
+    "twoFactorOn": "Two-step verification: on",
+    "twoFactorOff": "Two-step verification: off",
+    "twoFactor": "Two-step verification",
+    "devices": "Trusted devices",
+    "signOut": "Sign out"
+  },
+  "switched": "Switched to {org}",
+  "switchedBody": {
+    "owner": "You are an owner here.",
+    "admin": "You are an admin here.",
+    "editor": "You are an editor here.",
+    "viewer": "You are a viewer here. You can see results but not edit."
+  },
+  "switchFailed": "Could not switch @.lower:{'terms.organization'}. Try again.",
+  "bell": {
+    "none": "No notifications yet",
+    "markAll": "Mark all as read"
+  },
+  "loadFailed": "Could not load your @.lower:{'terms.organization'}.",
+  "retry": "Try again",
+  "notificationsMenu": "Notifications · {n} new"
+}

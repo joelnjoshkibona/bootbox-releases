@@ -1,0 +1,19 @@
+{
+  "key": "UserLocations",
+  "tier": "Kernel",
+  "group": "Users",
+  "enabled": true,
+  "description": "Assigns a user to a location with a role and extra or denied permissions; puts the user in the organization",
+  "delete": {
+    "approval": false,
+    "approval_why": "It is listed under Users, as removing a user from a location or from the organization."
+  },
+  "create": {
+    "approval": false,
+    "approval_why": "Giving a user a place to work is done at once, with the invitation or on the location."
+  },
+  "edit": {
+    "approval": false,
+    "approval_why": "Access given by mistake must be corrected at once."
+  }
+}

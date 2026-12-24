@@ -1,0 +1,27 @@
+{
+  "key": "Trash",
+  "tier": "Kernel",
+  "group": "System",
+  "enabled": true,
+  "description": "Deleted records of every module that soft-deletes: restore them, or delete them for good after 30 days",
+  "menu": [
+    {
+      "title": "Trash",
+      "url": "trash",
+      "icon": "Trash2",
+      "section": "system",
+      "position": 7,
+      "group_label": "Content",
+      "permission": "Trash.list"
+    }
+  ],
+  "schedule": [
+    {
+      "command": "trash:purge",
+      "frequency": "dailyAt",
+      "at": "02:00",
+      "without_overlapping": true,
+      "note": "Records go for good after 30 days in the trash."
+    }
+  ]
+}

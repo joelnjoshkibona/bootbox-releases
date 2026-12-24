@@ -1,0 +1,10 @@
+{
+  "close": "Close",
+  "cancel": "Cancel",
+  "openFullPage": "Open full page",
+  "draftFailed": "Couldn't save the draft",
+  "tryAgain": "Try again",
+  "closeWithoutSaving": "Close without saving",
+  "keptAsDraft": "Kept as a draft",
+  "keptAsDraftHelp": "Find it again in this form or in My drafts."
+}

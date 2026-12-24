@@ -1,0 +1,46 @@
+{
+  "previewing": "Previewing role: {name}",
+  "roleMeta": "main role {role} · not a real user · read-only",
+  "viewing": "Viewing as {name}",
+  "at": "at {location}",
+  "readOnly": "read-only",
+  "exit": "Exit",
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "dialog": {
+    "title": "View as",
+    "description": "See menus, @.lower:{'terms.locations'} and forms as someone else would. Read-only: nothing is saved and no emails or codes are sent.",
+    "user": "A user",
+    "role": "A role",
+    "find": "Find a user",
+    "userLabel": "User",
+    "nobody": "No one matches.",
+    "startAt": "Start at @.lower:{'terms.location'}",
+    "primary": "primary",
+    "roleHelp": "Build a role the way you would assign it: a main role for the @.lower:{'terms.organization'}, plus a custom role at @:{'terms.aLocation'}. No real user is used.",
+    "mainRole": "Main role",
+    "customRole": "Custom role",
+    "noCustom": "None (main role only)",
+    "atLocation": "At @.lower:{'terms.location'}",
+    "atLocationHelp": "Their access covers this @.lower:{'terms.location'} and everything under it.",
+    "permissions": "{n} permission | {n} permissions",
+    "menu": "Menu: {menus}",
+    "summaryFailed": "Could not load what this role would see.",
+    "audit": "Each session is written to the audit log with who, what was viewed, @.lower:{'terms.location'} and duration.",
+    "start": "Start viewing",
+    "preview": "Preview role",
+    "failed": "Could not start viewing. Try again."
+  },
+  "toast": {
+    "viewingBody": "Read-only. Nothing is saved or sent. This session is in the audit log.",
+    "previewing": "Previewing {name}",
+    "previewBody": "What anyone with this role would see. Read-only, nothing is saved.",
+    "exited": "Back to your own view",
+    "exitFailed": "Could not end the view. Try again."
+  },
+  "actingAs": { "until": "You are acting as {name} until {until}", "now": "You are acting as {name}", "meta": "you have their permissions as well as your own" }
+}

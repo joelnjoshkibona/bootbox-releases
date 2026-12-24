@@ -1,0 +1,32 @@
+{
+  "log": {
+    "row": "App log",
+    "rowSub": "Kept on this phone. Nothing is sent unless you share it.",
+    "rowSubReports": "Kept on this phone. You can share it.",
+    "title": "App log",
+    "sub": "Kept on this phone. Nothing is sent unless you share it.",
+    "counts": "{n} entry, {e} errors | {n} entries, {e} errors",
+    "level": "Level",
+    "day": "Day",
+    "area": "Area",
+    "levels": {
+      "E": "Errors",
+      "W": "Warnings",
+      "I": "Info",
+      "D": "Debug"
+    },
+    "loading": "Reading the log",
+    "empty": "The log is empty.",
+    "noMatch": "Nothing matches these filters.",
+    "clear": "Clear",
+    "clearTitle": "Clear the log?",
+    "clearBody": "The log on this phone is deleted. This cannot be undone.",
+    "cleared": "Log cleared",
+    "export": "Export and share",
+    "exported": "Log saved",
+    "exportedSub": "Choose where to send it.",
+    "exportFailed": "The log could not be exported",
+    "exportFailedSub": "Exporting works in the phone app, not in a browser.",
+    "crashed": "{app} closed unexpectedly"
+  }
+}

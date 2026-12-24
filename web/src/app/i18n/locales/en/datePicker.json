@@ -1,0 +1,26 @@
+{
+  "placeholder": "Pick a date",
+  "clearDate": "Clear date",
+  "choose": "Choose a date",
+  "selectDate": "Select date",
+  "close": "Close",
+  "prevMonth": "Previous month",
+  "prevYear": "Previous year",
+  "prevYears": "Previous years",
+  "nextMonth": "Next month",
+  "nextYear": "Next year",
+  "nextYears": "Next years",
+  "month": "Month",
+  "year": "Year",
+  "today": "Today",
+  "clear": "Clear",
+  "weekdays": {
+    "mo": "Mo",
+    "tu": "Tu",
+    "we": "We",
+    "th": "Th",
+    "fr": "Fr",
+    "sa": "Sa",
+    "su": "Su"
+  }
+}

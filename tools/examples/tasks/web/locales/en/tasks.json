@@ -1,0 +1,92 @@
+{
+  "title": "Tasks",
+  "subtitle": "This organization's tasks.",
+  "new": "New task",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "empty": "No tasks yet",
+  "record": "Show task",
+  "tabs": {
+    "overview": "Overview",
+    "history": "History",
+    "all": "All"
+  },
+  "overview": {
+    "creator": "Created by",
+    "updater": "Updated by"
+  },
+  "sections": {
+    "details": "Details",
+    "amounts": "Amounts",
+    "links": "Links",
+    "dates": "Dates",
+    "notes": "Notes",
+    "timeline": "Timeline",
+    "picture": "Picture"
+  },
+  "page": {
+    "notFound": "Not found",
+    "notFoundHelp": "It may have been deleted, or you cannot see it.",
+    "failed": "Could not load it. Try again.",
+    "all": "All tasks",
+    "loading": "Loading"
+  },
+  "columns": {
+    "name": "Name",
+    "description": "Description",
+    "created": "Created",
+    "status": "Status",
+    "due": "Due",
+    "assignee": "Assignee",
+    "photo": "Photo",
+    "location": "Location",
+    "updated": "Updated"
+  },
+  "sorts": {
+    "newest": "Newest first",
+    "name": "Name",
+    "due": "Due date"
+  },
+  "search": {
+    "placeholder": "Search tasks",
+    "label": "Tasks",
+    "noun": "tasks",
+    "nounOne": "task"
+  },
+  "form": {
+    "newTitle": "New task",
+    "editTitle": "Edit task",
+    "name": "Name",
+    "description": "Description",
+    "location": "Location",
+    "save": "Save",
+    "created": "Task created",
+    "updated": "Task saved",
+    "failed": "Could not save. Try again.",
+    "status": "Status",
+    "statusFirst": "The first status",
+    "due": "Due date",
+    "assignee": "Assignee",
+    "photo": "Photo"
+  },
+  "actions": {
+    "failed": "Could not do it. Try again.",
+    "close": {
+      "label": "Close",
+      "done": "Done",
+      "effect": "The task is marked Done."
+    },
+    "reopen": {
+      "label": "Reopen",
+      "done": "Reopened",
+      "effect": "It goes back to the status it had before it was closed, and what closing it did is undone."
+    },
+    "reassign": {
+      "label": "Reassign"
+    }
+  },
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "locked": "This task is {status}: it can no longer be edited or deleted."
+}

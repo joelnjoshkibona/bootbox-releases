@@ -1,0 +1,7 @@
+{
+  "requestSave": "Request to save",
+  "requestCreate": "Request to create",
+  "changes": { "line": "Line {n}", "order": "Order of the lines", "total": "Total", "yes": "Yes", "no": "No" },
+  "refused": "That form's settings were refused",
+  "refusedHelp": "The form opened without them."
+}

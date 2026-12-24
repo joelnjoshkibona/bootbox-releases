@@ -1,0 +1,236 @@
+{
+  "breadcrumb": "Roles",
+  "title": "Roles",
+  "subtitle": "Bundles of permissions. Everyone has one main role; custom roles are given at @:{'terms.aLocation'} and add to it.",
+  "noun": "roles",
+  "record": "Role",
+  "kpi": {
+    "roles": "Roles",
+    "rolesHint": "{main} main · {custom} custom",
+    "users": "Users",
+    "usersHint": "Each holds one main role",
+    "withCustom": "With a custom role",
+    "withCustomHint": "Given at one or more @.lower:{'terms.locations'}",
+    "direct": "Direct grants",
+    "directHint": "Users with exceptions outside a role"
+  },
+  "tabs": {
+    "all": "All",
+    "main": "Main",
+    "custom": "Custom"
+  },
+  "sorts": {
+    "default": "Default order",
+    "name": "Name",
+    "permissions": "Permissions",
+    "users": "Users"
+  },
+  "new": "New",
+  "newRole": " role",
+  "newRoleFull": "New role",
+  "columns": {
+    "role": "Role",
+    "type": "Type",
+    "permissions": "Permissions",
+    "menus": "Menus",
+    "users": "Users"
+  },
+  "type": {
+    "main": "Main",
+    "custom": "Custom",
+    "mainRole": "Main role",
+    "customRole": "Custom role"
+  },
+  "meta": { "permissions": "{n}/{total} permissions", "menus": "{n}/{total} menus" },
+  "locked": "Locked",
+  "actionsFor": "Actions for {name}",
+  "rowMenu": {
+    "open": "Open",
+    "perms": "Permissions",
+    "users": "Users",
+    "preview": "Preview this role",
+    "duplicate": "Duplicate"
+  },
+  "cardLine": "{n} permissions · {users}",
+  "user": "{n} user | {n} users",
+  "empty": {
+    "title": "No roles match",
+    "body": "Try other filters, or clear the search.",
+    "clear": "Clear search and filters"
+  },
+  "loadFailed": "The roles could not be loaded.",
+  "retry": "Try again",
+  "new_dialog": {
+    "title": "New custom role",
+    "description": "Custom roles are given to users at @:{'terms.aLocation'}, on top of their main role.",
+    "name": "Role name",
+    "namePlaceholder": "Branch manager",
+    "nameTaken": "A role with this name already exists.",
+    "nameShort": "Enter at least 2 characters.",
+    "description_label": "Description",
+    "descriptionPlaceholder": "Who gets it and what it is for",
+    "startFrom": "Start from",
+    "startEmpty": "Start empty (the dashboard only)",
+    "startHelp": "Copies the permissions once. Later changes to that role don't flow here.",
+    "optionLabel": "{name} · {n} permissions",
+    "create": "Create role",
+    "failed": "The role could not be created. Try again.",
+    "toast": "Role created",
+    "toastCopied": "Copied {n} permissions from {name}.",
+    "toastEmpty": "Starts with the dashboard only. Add what it needs."
+  },
+  "duplicated": "Role duplicated",
+  "duplicatedBody": "{name} is a custom role. Rename it and adjust.",
+  "duplicateFailed": "The role could not be duplicated.",
+  "notFound": {
+    "title": "Role not found",
+    "body": "It may have been deleted.",
+    "back": "All roles"
+  },
+  "header": {
+    "permissionsOf": "{n} of {total} permissions",
+    "preview": "Preview this role",
+    "previewShort": "Preview",
+    "edit": "Edit",
+    "editAria": "Edit role"
+  },
+  "more": {
+    "copyLink": "Copy link",
+    "copyFrom": "Copy permissions from…",
+    "duplicate": "Duplicate",
+    "history": "History",
+    "delete": "Delete role"
+  },
+  "linkCopied": "Link copied",
+  "tabsDetail": {
+    "overview": "Overview",
+    "perms": "Permissions",
+    "menus": "Menus",
+    "users": "Users",
+    "history": "History"
+  },
+  "overview": {
+    "permissions": "Permissions",
+    "menusVisible": "Menus visible",
+    "menusHint": "Top-level menus in the sidebar",
+    "users": "Users",
+    "asMain": "As their main role",
+    "atLocations": "At {n} @.lower:{'terms.location'} | At {n} @.lower:{'terms.locations'}",
+    "direct": "With direct grants",
+    "directHint": "Holders with exceptions",
+    "byModule": "Permissions by module",
+    "edit": "Edit",
+    "about": "About this role",
+    "lockedNote": "Always has every permission. It can't be edited, previewed or deleted.",
+    "mainNote": "A main role. Every user has exactly one, set in Users. Applies across the whole @.lower:{'terms.organization'}.",
+    "customNote": "A custom role. Given at @:{'terms.aLocation'} and everything under it, on top of the user's main role.",
+    "created": "Created",
+    "createdBy": "Created by",
+    "updated": "Updated",
+    "updatedBy": "Updated by",
+    "system": "System",
+    "usersTitle": "Users",
+    "all": "All",
+    "nobody": "Nobody holds this role yet."
+  },
+  "perms": {
+    "locked": "The Owner role always has every permission.",
+    "readonly": "Read-only. You need \"Create and edit roles\" to change this.",
+    "intro": "Ticks are staged. Save applies them to everyone holding this role on their next request."
+  },
+  "menus": {
+    "intro": "Tick a child to grant its permission. Its parent shows as soon as one child is ticked. Ticking a parent ticks every child.",
+    "locked": "The Owner role always sees every menu.",
+    "readonly": "Read-only. You need \"Create and edit roles\" to change this."
+  },
+  "users": {
+    "mainHelp": "Users whose main role is {name}.",
+    "customHelp": "Users given {name} at @:{'terms.aLocation'}. It covers that @.lower:{'terms.location'} and everything under it.",
+    "manageUsers": "Manage in Users",
+    "assign": "Assign at @:{'terms.aLocation'}",
+    "emptyTitle": "Nobody holds this role yet",
+    "emptyMain": "Change someone's main role in Users.",
+    "emptyCustom": "Open @:{'terms.aLocation'}, then Users, to give it to someone there.",
+    "directNote": "Amber tags are direct grants: exceptions given to one user outside their role.",
+    "openUser": "Open in Users",
+    "changeMain": "Change main role in Users",
+    "openLocation": "Open {name}",
+    "viewAs": "View as",
+    "actions": "Actions for {name}",
+    "loadFailed": "The users could not be loaded.",
+    "noun": "users",
+    "search": "Search users or @.lower:{'terms.locations'}",
+    "sortName": "Name",
+    "colUser": "User",
+    "colLocations": "@:{'terms.locations'}",
+    "colDirect": "Direct grants",
+    "none": "None",
+    "directN": "+{n} direct",
+    "noMatch": "Nobody matches",
+    "noMatchHint": "Try another name or @.lower:{'terms.location'}.",
+    "clear": "Clear search and filters",
+    "email": "Email",
+    "phone": "Phone"
+  },
+  "history": {
+    "created": "created {name}",
+    "deleted": "deleted the role",
+    "applied": "applied {list}",
+    "removed": "removed {list}",
+    "both": "applied {added} and removed {removed}",
+    "renamed": "changed the name",
+    "describe": "changed the description",
+    "status": "changed the status",
+    "updated": "updated the role",
+    "permissionsDetail": "{n} permissions changed"
+  },
+  "edit": {
+    "title": "Edit role",
+    "descMain": "Main role names are fixed. You can change the description.",
+    "descCustom": "Renaming keeps every assignment.",
+    "name": "Role name",
+    "description": "Description",
+    "save": "Save",
+    "toast": "Role saved",
+    "toastBody": "Change written to the activity log.",
+    "failed": "The role could not be saved. Try again."
+  },
+  "copy": {
+    "title": "Copy permissions",
+    "description": "Replaces every tick on {name} with the other role's set. Nothing is saved until you press Save.",
+    "from": "Copy from",
+    "added": "{n} added",
+    "removed": "{n} removed",
+    "stage": "Stage changes",
+    "toast": "Copied, not saved yet",
+    "toastBody": "Review the changes from {name}, then Save."
+  },
+  "save": {
+    "toast": "Role saved",
+    "toastUsers": "Applies to {n} user on their next request. | Applies to {n} users on their next request.",
+    "toastNobody": "Nobody holds it yet.",
+    "failed": "The permissions could not be saved. Try again.",
+    "affects": "{n} user | {n} users",
+    "leave": "{name} has {added} added and {removed} removed permissions that are not saved."
+  },
+  "deleted": {
+    "toast": "Role deleted",
+    "body": "{name} is gone. Kept in the audit log."
+  },
+  "preview": {
+    "title": "Preview {name}",
+    "description": "See the app as someone with this role. Read-only and audited.",
+    "mainRole": "Main role",
+    "location": "At @.lower:{'terms.location'}",
+    "locationHelp": "A custom role applies at @:{'terms.aLocation'} and everything under it.",
+    "start": "Preview this role",
+    "failed": "The preview could not start. Try again."
+  },
+  "readOnlyToast": "Read-only while viewing as someone else.",
+  "search": {
+    "placeholder": "Search roles",
+    "label": "Roles",
+    "noun": "roles",
+    "nounOne": "role"
+  }
+}

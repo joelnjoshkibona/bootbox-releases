@@ -1,0 +1,11 @@
+{
+    "data": [],
+    "permissions": [
+        {
+            "name": "Requests.act",
+            "module": "Requests",
+            "title": "Execute Act on approval on Requests",
+            "description": "Permission to execute the Act on approval action on Requests"
+        }
+    ]
+}

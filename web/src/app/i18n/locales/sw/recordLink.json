@@ -1,0 +1,9 @@
+{
+  "viewFullPage": "Fungua ukurasa kamili",
+  "open": "Fungua {label}",
+  "preview": "Hakiki {label}",
+  "denied": "Huna ruhusa ya kufungua hiki.",
+  "deleted": "Imefutwa",
+  "missing": "Haipo tena",
+  "restricted": "Kiko nje ya @.lower:{'terms.locations'} yako."
+}

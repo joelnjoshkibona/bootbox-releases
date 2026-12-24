@@ -1,0 +1,38 @@
+{
+  "module_name": "Products",
+  "module_group_name": "Work",
+  "table_name": "products",
+  "scope": "organization",
+  "label": "Product",
+  "label_column": "name",
+  "labels_sw": "Bidhaa",
+  "description": "Example products: the items the example quotes are made of",
+  "icon": "Package",
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "length": 160,
+      "unique": true,
+      "label_sw": "Jina"
+    },
+    {
+      "name": "sku",
+      "type": "string",
+      "length": 40,
+      "nullable": true,
+      "label": "SKU",
+      "label_sw": "SKU"
+    },
+    {
+      "name": "price",
+      "type": "decimal",
+      "label": "Price",
+      "label_sw": "Bei"
+    }
+  ],
+  "phone": {
+    "tab": true,
+    "order": 3
+  }
+}

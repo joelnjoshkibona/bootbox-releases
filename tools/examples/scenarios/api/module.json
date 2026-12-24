@@ -1,0 +1,19 @@
+{
+  "key": "Scenarios",
+  "tier": "Custom",
+  "group": "Work",
+  "enabled": true,
+  "description": "Example changes: what a product changes in the platform without editing it",
+  "record_fields": {
+    "Users": "App\\Modules\\Custom\\Work\\Scenarios\\Fields\\BadgeFields",
+    "Locations": "App\\Modules\\Custom\\Work\\Scenarios\\Fields\\GateCodeFields"
+  },
+  "dashboard_figures": ["App\\Modules\\Custom\\Work\\Scenarios\\Figures\\BadgedUsersFigure"],
+  "reports": ["App\\Modules\\Custom\\Work\\Scenarios\\Reports\\BadgesReport"],
+  "main_roles": {
+    "gatekeeper": { "name": "Gatekeeper", "description": "Checks users in at the gate and prints their ID cards.", "base": "viewer" }
+  },
+  "role_defaults": {
+    "gatekeeper": ["Scenarios.printIdCard"]
+  }
+}

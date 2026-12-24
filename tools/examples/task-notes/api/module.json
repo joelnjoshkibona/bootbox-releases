@@ -1,0 +1,33 @@
+{
+  "key": "TaskNotes",
+  "tier": "Custom",
+  "group": "Work",
+  "enabled": true,
+  "description": "Example task notes: the example child module",
+  "scope": "organization",
+  "sync": {
+    "reference": [
+      "Tasks"
+    ]
+  },
+  "menu": [],
+  "label": "title",
+  "fields": {
+    "title": "taskNotes.form.title",
+    "body": "taskNotes.form.body",
+    "task_id": "taskNotes.form.task"
+  },
+  "references": {
+    "task_id": {
+      "module": "Tasks",
+      "label": "name"
+    }
+  },
+  "tab_on": {
+    "Tasks": {
+      "key": "notes",
+      "via": "task_id",
+      "tab": "Notes"
+    }
+  }
+}

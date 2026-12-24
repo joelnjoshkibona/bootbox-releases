@@ -1,0 +1,22 @@
+{
+  "search": "Tafuta",
+  "loading": "Inapakia",
+  "empty": "Hakuna kinacholingana.",
+  "more": "+{n} zaidi",
+  "showLess": "Onyesha kidogo",
+  "sortBy": "Panga kwa {label}",
+  "export": "Hamisha",
+  "exportAria": "Hamisha CSV",
+  "copyLink": "Nakili kiungo",
+  "copyLinkAria": "Nakili kiungo cha mwonekano huu",
+  "linkCopied": "Kiungo kimenakiliwa",
+  "copyBlocked": "Kunakili hakuruhusiwi hapa",
+  "fileSaved": "Faili limehifadhiwa",
+  "downloadFailed": "Kupakua hakupatikani hapa",
+  "rowActions": "Vitendo vya {name}",
+  "exportStarted": "Usafirishaji umeanza",
+  "exportStartedBody": "Tutakujulisha faili likiwa tayari. Unaweza kuendelea na kazi.",
+  "exportOpen": "Fungua",
+  "import": "Ingiza",
+  "importAria": "Ingiza faili la hizi"
+}

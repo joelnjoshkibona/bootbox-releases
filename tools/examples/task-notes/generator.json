@@ -1,0 +1,48 @@
+{
+  "module_name": "TaskNotes",
+  "module_group_name": "Work",
+  "table_name": "task_notes",
+  "scope": "organization",
+  "label": "Task note",
+  "label_column": "title",
+  "labels_sw": "Maelezo",
+  "description": "Example task notes: the example child module",
+  "icon": "StickyNote",
+  "columns": [
+    {
+      "name": "title",
+      "type": "string",
+      "length": 160,
+      "label_sw": "Kichwa"
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "nullable": true,
+      "label_sw": "Maelezo"
+    },
+    {
+      "name": "task_id",
+      "type": "foreignId",
+      "relatedModule": "Tasks",
+      "label": "Task",
+      "label_sw": "Kazi"
+    }
+  ],
+  "tab_on": {
+    "Tasks": {
+      "key": "notes",
+      "via": "task_id",
+      "tab": "Notes",
+      "tab_sw": "Maelezo"
+    }
+  },
+  "phone": true,
+  "sync": true,
+  "unique": [
+    [
+      "task_id",
+      "title"
+    ]
+  ]
+}

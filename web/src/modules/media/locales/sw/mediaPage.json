@@ -1,0 +1,17 @@
+{
+  "title": "Faili",
+  "subtitle": "Kila faili lililopakiwa katika {org}. @:{'terms.locations'} na mipangilio huchagua kutoka hapa.",
+  "upload": "Pakia",
+  "uploadTitle": "Pakia faili",
+  "uploadBody": "Faili huingia kwenye maktaba mara moja.",
+  "done": "Imekamilika",
+  "close": "Funga",
+  "download": "Pakua",
+  "noMatch": "Hakuna faili zinazolingana.",
+  "none": "Bado hakuna faili.",
+  "loadFailed": "Imeshindwa kupakia faili.",
+  "retry": "Jaribu tena",
+  "searchPlaceholder": "Tafuta faili",
+  "searchLabel": "Faili",
+  "sorts": { "uploaded": "Ilipakiwa", "name": "Jina", "size": "Ukubwa" }
+}

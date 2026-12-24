@@ -1,0 +1,18 @@
+{
+  "title": "Products",
+  "empty": "No products yet",
+  "loadFailed": "The products could not be loaded.",
+  "new": "New product",
+  "edit": "Change product",
+  "name": "Name",
+  "description": "Description",
+  "save": "Save",
+  "saved": "Saved",
+  "delete": "Delete",
+  "keep": "Keep it",
+  "deleteTitle": "Delete this product?",
+  "deleteText": "{name} will be deleted.",
+  "deleted": "Deleted",
+  "sku": "SKU",
+  "price": "Price"
+}

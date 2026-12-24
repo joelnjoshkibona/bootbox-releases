@@ -1,0 +1,22 @@
+{
+  "breadcrumb": "Breadcrumb",
+  "loading": "Loading record",
+  "fullPage": "View full page",
+  "more": "More actions",
+  "system": "System",
+  "loadingHistory": "Loading history…",
+  "noHistory": "No activity yet.",
+  "historyFailed": "History could not load.",
+  "retry": "Retry",
+  "loadOlder": "Load older",
+  "everything": "That's everything.",
+  "back": "Back",
+  "backTo": "Back to {label}",
+  "activity": {
+    "create": "created this record",
+    "update": "changed this record",
+    "delete": "deleted this record",
+    "restore": "restored this record",
+    "changed": "changed {fields}"
+  }
+}

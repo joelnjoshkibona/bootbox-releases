@@ -1,0 +1,15 @@
+{
+  "title": "Calendar",
+  "views": {
+    "month": "Month",
+    "week": "Week",
+    "agenda": "Agenda"
+  },
+  "previous": "Previous",
+  "next": "Next",
+  "today": "Today",
+  "legend": "What the calendar shows",
+  "failed": "Could not load the calendar. Try again.",
+  "noSources": "Nothing to show on the calendar",
+  "noSourcesHelp": "No module you can see puts its records on the calendar."
+}

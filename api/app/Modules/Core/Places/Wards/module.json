@@ -1,0 +1,10 @@
+{
+  "key": "Wards",
+  "tier": "Core",
+  "switch": "wards",
+  "group": "Places",
+  "enabled": true,
+  "select": "WardsSelect",
+  "record_fields": { "Locations": "App\\Modules\\Core\\Places\\Wards\\WardsLocationFields" },
+  "description": "Tanzania's wards with district and region; adds a Ward field to locations that fills in both"
+}
