@@ -1,5 +1,41 @@
 # Changelog
 
+## v1.3.0 - 2026-12-25
+
+Follows platform shell kit 2.32.0 and generator contract 18 (unchanged). Three of v1.2.0's "Not yet" items are done here.
+
+**Added**
+
+- **History in words** (#279). A record's History names the changed fields with the words the module's form uses (its `module.json` `"fields"`, then its import labels, then the column written as words), in the reader's language, on the web and on the phone's user page. The activity list also sends `changed_fields_labels`. The Users module now names its username and status fields, which also fixes the words on its approval requests.
+- **VAT beside the amount, and no VAT, on the phone** (#281). The phone's document lines take the same `vat-beside` and `no-vat` choice as the web (props on `LinesField` and `LinesCard`, and `documentTop(..., { vatBeside })`). A document saved on the phone gets the server's totals (`App\Local\LineTotals`). A module that passes nothing is unchanged.
+- **The API's tests on MySQL** (#282): `composer run test:mysql` (`api/scripts/test-mysql.sh`) starts a private mysqld on a free port, runs the tests, and removes it. It skips when mysqld isn't installed. The `api-mysql` job runs it in the daily full run. Tests gain `createTestTable()` and `assertSameIgnoringKeyOrder()`.
+
+**Fixed**
+
+- **Main roles get the permissions of a module added later** (#280). On a running product, a new module's permissions never reached Editor, Viewer or a product's own main roles, shared or an organization's copy. A redeploy (`db:migrate --seed`) now gives them the new permissions their `role_defaults` name. A permission an admin removed stays removed, and the Admin follows `core_permissions`. Running only the module's own seeder isn't enough.
+- **On MySQL** (#282):
+  - asking for approval to act on a record keyed by a uuid (removing a user from a location) failed;
+  - the action log stored such a key as a number, so undo acted on the wrong record or none (on SQLite too);
+  - an edit that changed nothing could wait for approval, because MySQL gives an uncast decimal back as text.
+  A short export no longer stays "running" (the counted-rows setting from v1.2.0, now proven by a test).
+- **On the phone, changing the quantity of a line made on the web no longer drops its VAT rate and discount** (#281). An exempt line came back at 18%.
+
+**Migrations**
+
+- `2026_12_25_000001_subject_id_holds_any_key_in_requests`: `requests.subject_id` becomes text (36).
+- `2026_12_25_000002_action_log_holds_any_key`: `action_runs.subject_id` and `action_run_effects.model_id` become text (36).
+
+**For a product made before this release**
+
+- Run the migrations (`php artisan db:migrate`), and a seed on deploy as usual; main roles then get the permissions of modules added since.
+- A product that gave its main roles a new module's permissions in its own code can remove that code.
+- Code that reads `subject_id` (requests, action runs) or `model_id` (action run effects) as an integer reads it as a string.
+
+**Not yet**
+
+- History still names fields by column name for a module whose `module.json` has neither `"fields"` nor import labels (it shows the column written as words).
+- `approval_delegations.source_id` holds numbers only; it matters only for a product record keyed by a uuid that opens delegations.
+
 ## v1.2.0 - 2026-12-25
 
 Follows platform shell kit 2.32.0 and generator contract 18 (unchanged).

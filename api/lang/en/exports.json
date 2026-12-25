@@ -53,9 +53,11 @@
     "roles.users.email": "Email",
     "roles.users.phone": "Phone",
     "terms.location": "Location",
+    "users.columns.status": "Status",
     "users.import.email": "Email",
     "users.import.mainRole": "Main role",
     "users.import.name": "Name",
     "users.import.phone": "Phone",
+    "users.page.username": "Username",
     "wards.field": "Ward"
 }

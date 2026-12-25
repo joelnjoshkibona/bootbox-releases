@@ -4,15 +4,16 @@ import { useI18n } from 'vue-i18n'
 import Sheet from '@/components/ui/Sheet.vue'
 import Btn from '@/components/ui/Btn.vue'
 import { Icon } from '@/components/ui/icon'
-import { formatNumber, lineLimit, r2, vatInside, type CatalogItem, type LinesModel } from './lines'
+import { formatNumber, lineCalc, lineLimit, vatOf, type CatalogItem, type LinesModel } from './lines'
 
 /**
  * A document with lines, on a phone: the quantity sheet. The item, its price and stock, a large quantity with − / + and quick steps, the line
  * total live, Add (or Update / Remove for an item already in the document). It never adds past a limit and says which one.
  * An item with no price of its own takes the line's price here, as the web's line form does
- * (left empty, the line is at 0: a free item).
+ * (left empty, the line is at 0: a free item). VAT beside the amount shows the line's amount before VAT and its own VAT;
+ * no VAT shows none. A line's own VAT rate wins over `vatRate`.
  */
-const props = withDefaults(defineProps<{ open: boolean; item: CatalogItem | null; lines: LinesModel; priced?: boolean; maxBy?: 'stock' | null; room?: number | null; pricesIncludeVat?: boolean; vatRate?: number }>(), { priced: true, pricesIncludeVat: false, vatRate: 18, maxBy: null, room: null })
+const props = withDefaults(defineProps<{ open: boolean; item: CatalogItem | null; lines: LinesModel; priced?: boolean; maxBy?: 'stock' | null; room?: number | null; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; vatRate?: number }>(), { priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, vatRate: 18, maxBy: null, room: null })
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const qty = ref(0)
@@ -33,8 +34,11 @@ const unitPrice = computed(() => (askPrice.value ? Math.max(0, Number(typedPrice
 const others = computed(() => props.lines.total.value - (props.item ? had.value * (props.lines.price(props.item.id) ?? props.item.price ?? 0) : 0))
 const limit = computed(() => (props.item ? lineLimit({ item: props.item, maxBy: props.maxBy, room: props.room, otherLinesTotal: others.value }) : { max: Infinity, reason: null }))
 const over = computed(() => qty.value > limit.value.max)
-const lineTotal = computed(() => qty.value * unitPrice.value)
-const lineVat = computed(() => (props.pricesIncludeVat ? vatInside(r2(lineTotal.value), props.vatRate) : 0))
+const vat = computed(() => vatOf(props))
+const own = computed(() => (props.item ? props.lines.line(props.item.id) : undefined))
+const calc = computed(() => lineCalc({ qty: qty.value, price: unitPrice.value, disc: own.value?.disc, vat: own.value?.vat ?? props.vatRate }, vat.value.inc, vat.value.mode))
+/** What the line comes to as the document shows it: the price paid when prices include VAT, else the amount before VAT. */
+const lineTotal = computed(() => (vat.value.inc ? calc.value.total : calc.value.net))
 const step = (n: number) => (qty.value = Math.max(0, Math.min(qty.value + n, Number.isFinite(limit.value.max) ? Math.max(limit.value.max, 0) : qty.value + n)))
 function typed(e: Event) {
   qty.value = Math.max(0, parseInt((e.target as HTMLInputElement).value.replace(/\D/g, '') || '0', 10))
@@ -55,7 +59,7 @@ function remove() {
     <div v-if="item" class="grid gap-4 px-5 pb-4">
       <div class="flex gap-3 text-sm text-muted-foreground">
         <span v-if="priced && item.price !== undefined">{{ t('phone.lines.price') }} <b class="text-foreground tabular-nums">{{ formatNumber(item.price) }}</b></span>
-        <span v-if="priced && pricesIncludeVat && item.price !== undefined">{{ t('phone.lines.inclVat') }}</span>
+        <span v-if="priced && vat.inc && item.price !== undefined">{{ t('phone.lines.inclVat') }}</span>
         <span v-if="item.stock !== undefined">{{ t('phone.lines.inStock') }} <b class="text-foreground tabular-nums">{{ formatNumber(item.stock) }}</b></span>
       </div>
       <label v-if="askPrice" class="grid gap-1 text-sm font-medium">
@@ -68,8 +72,11 @@ function remove() {
         <button type="button" class="press grid h-14 w-14 place-items-center rounded-xl border" :aria-label="t('phone.lines.more')" :disabled="qty >= limit.max" @click="step(1)"><Icon name="Plus" :size="22" /></button>
       </div>
       <div class="grid grid-cols-4 gap-2"><button v-for="n in [10, 20, 50, 100]" :key="n" type="button" class="press h-11 rounded-lg border text-sm font-semibold" @click="step(n)">+{{ n }}</button></div>
-      <p v-if="priced && pricesIncludeVat && qty > 0" class="flex justify-between text-xs text-muted-foreground tabular-nums" data-vat-inside>
-        <span>{{ t('phone.lines.exclVat', { n: formatNumber(lineTotal - lineVat) }) }}</span><span>{{ t('phone.lines.vatInside', { n: formatNumber(lineVat) }) }}</span>
+      <p v-if="priced && vat.inc && qty > 0" class="flex justify-between text-xs text-muted-foreground tabular-nums" data-vat-inside>
+        <span>{{ t('phone.lines.exclVat', { n: formatNumber(calc.net) }) }}</span><span>{{ t('phone.lines.vatInside', { n: formatNumber(calc.tax) }) }}</span>
+      </p>
+      <p v-if="priced && vat.mode === 'beside' && qty > 0" class="flex justify-between text-xs text-muted-foreground tabular-nums" data-vat-beside>
+        <span>{{ t('phone.lines.beforeVatN', { n: formatNumber(calc.net) }) }}</span><span>{{ t('phone.lines.vatBeside', { rate: formatNumber(calc.vat), n: formatNumber(calc.tax) }) }}</span>
       </p>
       <p v-if="over || (qty === limit.max && limit.reason)" :class="['text-sm', over ? 'text-destructive' : 'text-muted-foreground']" role="status">
         {{ limit.reason === 'room' ? t('phone.lines.roomLeft', { n: formatNumber(Math.max(0, limit.max)) }) : t('phone.lines.stockLeft', { n: formatNumber(Math.max(0, limit.max)) }) }}

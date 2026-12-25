@@ -30,13 +30,15 @@ export interface ActivityRow {
   user?: { name?: string | null } | null
   created_at: string
   changed_fields_summary?: string[]
+  /** the same fields by the names the form gives them, in the reader's language */
+  changed_fields_labels?: string[]
 }
 const ACTIVITY_ICON: Record<string, string> = { create: 'CirclePlus', update: 'Pencil', delete: 'Trash2', restore: 'RotateCcw' }
 const field = (k: string) => k.replace(/_id$/, '').replace(/_/g, ' ')
 
-/** What happened to the user's record, in words: "Changed email, phone", "Created". */
+/** What happened to the user's record, in words: "Changed Email, Phone", "Created". */
 export function activityLine(r: ActivityRow, t: (k: string, p?: Record<string, unknown>) => string): { icon: string; text: string } {
-  const fields = (r.changed_fields_summary ?? []).map(field)
+  const fields = r.changed_fields_labels ?? (r.changed_fields_summary ?? []).map(field)
   const text = r.action === 'update' && fields.length ? t('phone.usersAndApprovals.activity.changed', { fields: fields.join(', ') }) : ACTIVITY_ICON[r.action] ? t(`phone.usersAndApprovals.activity.${r.action}`) : r.action
   return { icon: ACTIVITY_ICON[r.action] ?? 'History', text }
 }

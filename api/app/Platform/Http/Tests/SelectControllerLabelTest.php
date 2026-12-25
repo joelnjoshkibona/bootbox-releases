@@ -9,7 +9,6 @@ use App\Platform\Support\ApplicationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -84,7 +83,7 @@ class SelectControllerLabelTest extends TestCase
 
     public function test_a_model_can_name_its_own_label_column(): void
     {
-        Schema::create('probe_things', function (Blueprint $table) {
+        $this->createTestTable('probe_things', function (Blueprint $table) {
             $table->id();
             $table->string('title');
         });

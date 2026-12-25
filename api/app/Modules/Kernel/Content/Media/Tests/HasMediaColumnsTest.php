@@ -6,7 +6,6 @@ use App\Modules\Kernel\Content\Media\MediaModel;
 use App\Platform\Models\BaseModel;
 use App\Platform\Models\Concerns\HasMediaColumns;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class MediaColumnsProbe extends BaseModel
@@ -24,18 +23,12 @@ class HasMediaColumnsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::create('media_columns_probe', function (Blueprint $table) {
+        $this->createTestTable('media_columns_probe', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->foreignId('photo_media_id')->nullable();
             $table->timestamps();
         });
-    }
-
-    protected function tearDown(): void
-    {
-        Schema::dropIfExists('media_columns_probe');
-        parent::tearDown();
     }
 
     public function test_the_uuid_in_is_stored_as_the_id_and_comes_out_as_the_uuid(): void

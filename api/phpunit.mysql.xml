@@ -5,15 +5,15 @@
          colors="true"
 >
     <testsuites>
-        <testsuite name="Unit">
-            <directory>tests/Unit</directory>
-        </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
-            <directory>tests/Conventions</directory>
             <!-- Tests live next to what they test: every module's Tests/ and Platform's. -->
             <directory suffix="Test.php">app/Modules</directory>
             <directory suffix="Test.php">app/Platform</directory>
+        </testsuite>
+        <!-- the layout rules and the words: they read every file of the repository, so they run on any change (ci.yml) -->
+        <testsuite name="Conventions">
+            <directory>tests/Conventions</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -28,10 +28,14 @@
         <env name="APP_ENV" value="testing"/>
         <!-- Every optional module is on in the tests; ModulesSwitchTest turns them off. -->
         <env name="MODULE_APPROVALS" value="true"/>
-        <!-- The same suite on MySQL 8, as production, run before a deploy with the configuration option set to
-             this file, in parallel, and DB_PASSWORD and LOGS_DB_PASSWORD set in the shell (README: Tests on MySQL).
-             The password comes from the shell, never from this file. Each process gets bootbox_test_main_<n> and
-             bootbox_test_logs_<n> (tests/CreatesApplication.php). -->
+        <env name="MODULE_REPORTS" value="true"/>
+        <env name="MODULE_ANNOUNCEMENTS" value="true"/>
+        <env name="MODULE_PHONE_RELEASES" value="true"/>
+        <env name="MODULE_WARDS" value="true"/>
+        <!-- The same suite on MySQL 8, as production: scripts/test-mysql.sh starts a private server and runs it with this
+             file (README: Tests on MySQL). The host, port and account come from the shell when set; a real password
+             only from the shell, never this file. Each parallel process gets bootbox_test_main_<n> and bootbox_test_logs_<n>
+             (tests/CreatesApplication.php). -->
         <env name="DB_DRIVER" value="mysql" force="true"/>
         <env name="DB_CONNECTION" value="mysql" force="true"/>
         <env name="DB_HOST" value="127.0.0.1"/>
@@ -46,7 +50,11 @@
         <env name="LOGS_DB_USERNAME" value="root"/>
         <env name="LOGS_DB_PASSWORD" value=""/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <!-- as .env.example: the suite expects the debug answers whether or not this machine has an .env -->
+        <env name="APP_DEBUG" value="true"/>
+        <!-- maintenance mode in this process only: a test that runs "down" never answers 503 to another parallel worker -->
+        <env name="APP_MAINTENANCE_DRIVER" value="cache"/>
+        <env name="APP_MAINTENANCE_STORE" value="array"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="MAIL_MAILER" value="array"/>

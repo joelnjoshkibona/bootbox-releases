@@ -77,7 +77,7 @@ class BatchRunsInTheBackgroundTest extends TestCase
         (new GenerateReportJob($run->id))->execute();
         $run->refresh();
         $this->assertSame('completed', $run->status);
-        $this->assertSame(['done' => 1, 'skipped' => [], 'skipped_count' => 0, 'rows' => 1], $run->result);
+        $this->assertSameIgnoringKeyOrder(['done' => 1, 'skipped' => [], 'skipped_count' => 0, 'rows' => 1], $run->result);
         $this->assertDatabaseHas('user_invitations', ['user_id' => $a->id]);
         $this->assertDatabaseMissing('user_invitations', ['user_id' => $b->id]);
 

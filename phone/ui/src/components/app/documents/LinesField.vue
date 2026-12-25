@@ -7,15 +7,16 @@ import Btn from '@/components/ui/Btn.vue'
 import Label from '@/components/ui/Label.vue'
 import Sheet from '@/components/ui/Sheet.vue'
 import ItemCatalog from '@/components/app/documents/ItemCatalog.vue'
-import { formatNumber, linesSummary, linesTotals, useLines, type CatalogItem, type SavedLine } from '@/components/app/documents/lines'
+import { formatNumber, linesSummary, linesTotals, useLines, vatOf, type CatalogItem, type SavedLine } from '@/components/app/documents/lines'
 
 /*
  * a document's lines in its form. The lines so far, their count and total, and a button that opens the item
  * catalog (the item module's records through the data layer, so it works in every data mode): tap an item for its
  * quantity sheet; the lines bar opens the lines to change or remove one. The value is the lines as the API takes them,
- * each keeping its uuid and linking its item by id, or by uuid for an item made on the phone.
+ * each keeping its uuid, its VAT rate and discount, and linking its item by id, or by uuid for an item made on the phone.
+ * `vatBeside` and `noVat` are the web's DocLines props; with `noVat` every line goes with VAT 0.
  */
-const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; priced?: boolean; pricesIncludeVat?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', priced: true, pricesIncludeVat: false, disabled: false })
+const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [lines: SavedLine[]] }>()
 const { t } = useI18n()
 
@@ -29,7 +30,7 @@ onMounted(async () => {
 
 // the lines kept by item: a line's own uuid and its item (id, uuid and name: what the record page shows offline) go back with it
 const kept = new Map(props.modelValue.map((l) => [String(l.item_id), l]))
-const lines = useLines(props.modelValue.map((l) => ({ id: String(l.item_id), qty: Number(l.qty), price: Number(l.price ?? 0) })))
+const lines = useLines(props.modelValue.map((l) => ({ id: String(l.item_id), qty: Number(l.qty), price: Number(l.price ?? 0), ...(l.vat !== undefined ? { vat: l.vat } : {}), ...(l.disc !== undefined ? { disc: l.disc } : {}) })))
 watch(
   () => lines.state.lines.map((l) => `${l.id}:${l.qty}:${l.price}`).join('|'),
   () =>
@@ -38,12 +39,14 @@ watch(
       lines.state.lines.map((l) => {
         const before = kept.get(l.id)
         const item = records.value.find((r) => String(linkOf(r)) === l.id)
-        return { id: l.id, ...(before?.uuid ? { uuid: before.uuid } : {}), item_id: /^\d+$/.test(l.id) ? Number(l.id) : l.id, qty: l.qty, price: l.price, item: item ? { id: item.id, uuid: item.uuid, [props.itemLabel]: item[props.itemLabel] } : (before?.item ?? null) }
+        const vat = props.noVat ? { vat: 0 } : l.vat !== undefined ? { vat: l.vat } : {}
+        return { id: l.id, ...(before?.uuid ? { uuid: before.uuid } : {}), item_id: /^\d+$/.test(l.id) ? Number(l.id) : l.id, qty: l.qty, price: l.price, ...(l.disc !== undefined ? { disc: l.disc } : {}), ...vat, item: item ? { id: item.id, uuid: item.uuid, [props.itemLabel]: item[props.itemLabel] } : (before?.item ?? null) }
       }),
     ),
 )
 const open = ref(false)
-const total = computed(() => linesTotals(props.modelValue, props.pricesIncludeVat).total)
+const vat = computed(() => vatOf(props))
+const total = computed(() => linesTotals(props.modelValue, vat.value.inc, vat.value.mode).total)
 </script>
 
 <template>
@@ -55,7 +58,7 @@ const total = computed(() => linesTotals(props.modelValue, props.pricesIncludeVa
       <Btn v="outline" size="md" full class="mt-2" :disabled="disabled" @click="open = true"><Icon :name="modelValue.length ? 'Pencil' : 'Plus'" :size="16" />{{ modelValue.length ? t('phone.lines.change') : t('phone.lines.addLines') }}</Btn>
     </div>
     <Sheet :open="open" :title="label" tall @close="open = false">
-      <ItemCatalog :items="items" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :lines-title="label" />
+      <ItemCatalog :items="items" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-beside="vatBeside" :no-vat="noVat" :lines-title="label" />
       <template #footer><Btn full @click="open = false">{{ t('phone.common.done') }}</Btn></template>
     </Sheet>
   </div>

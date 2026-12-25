@@ -25,6 +25,11 @@ class SystemSeeder extends Seeder
             $seeders[] = $namespace;
         }
 
+        // what the catalog held before this run: a permission not in it is new (a module added since the last seed, or
+        // a new action), and the main roles whose defaults list it get it below; one that was there and is missing from
+        // a role was taken away, and stays away.
+        $before = PermissionsModel::query()->pluck('name')->all();
+
         $this->call($seeders);
 
         // module seeders insert with the query builder, so fill organization_id afterwards.
@@ -38,7 +43,10 @@ class SystemSeeder extends Seeder
         $devRole->permissions = $allPermissionNames;
         $devRole->save();
 
-        // Owner / Admin / Editor / Viewer follow the permission catalog as it stands now.
+        // Editor, Viewer and a product's main roles keep their sets on a re-seed: they gain only the permissions new in
+        // this run that their defaults list. Then Owner / Admin follow the catalog as it stands now, empty sets are
+        // filled, and organization copies gain what their shared row gained.
+        MainRoles::grantNewPermissions(array_values(array_diff($allPermissionNames, $before)));
         MainRoles::syncPermissions();
 
         echo 'Seeding Permissions Completed ('.count($allPermissionNames)." permissions assigned) \n\n";

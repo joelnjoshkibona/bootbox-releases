@@ -10,7 +10,7 @@ import type { ActivityEntry } from '@/components/app/module-page/types'
 /*
  * History tab: the shared activity card fed by GET {endpoint} (/{module}/{uuid}/activity),
  * paginated with "Load older" and its own loading state (prototype LocationPage history).
- * Rows are normalized from BaseActivityListService's shape (action, user, changed_fields_summary, created_at; paging in
+ * Rows are normalized from BaseActivityListService's shape (action, user, changed_fields_labels, created_at; paging in
  * `pagination`), from the older (description, causer, properties) shape, or the already-shaped { icon, who, what, detail, when }.
  */
 export interface ActivityPage {
@@ -28,11 +28,16 @@ const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String
 const SYSTEM_USER = '1'
 const ACTION_ICON: Record<string, string> = { create: 'CirclePlus', update: 'Pencil', delete: 'Trash2', restore: 'RotateCcw' }
 const humanise = (key: string) => key.replace(/_id$/, '').replace(/_/g, ' ')
-/** What happened, from BaseActivityListService's `action` and `changed_fields_summary`. */
+/** The changed fields by the names the module's form gives them, in the reader's language (the API's `changed_fields_labels`); the columns in words from an older API. */
+function changedFields(r: Raw): string[] {
+  if (Array.isArray(r.changed_fields_labels)) return (r.changed_fields_labels as unknown[]).map(str)
+  return Array.isArray(r.changed_fields_summary) ? (r.changed_fields_summary as unknown[]).map((k) => humanise(str(k))) : []
+}
+/** What happened, from BaseActivityListService's `action` and the fields it changed. */
 function actionText(r: Raw): string {
   const action = str(r.action)
   if (!action) return ''
-  const fields = Array.isArray(r.changed_fields_summary) ? (r.changed_fields_summary as unknown[]).map((k) => humanise(str(k))) : []
+  const fields = changedFields(r)
   if (action === 'update' && fields.length) return t('modulePage.activity.changed', { fields: fields.join(', ') })
   return ['create', 'update', 'delete', 'restore'].includes(action) ? t(`modulePage.activity.${action}`) : action
 }

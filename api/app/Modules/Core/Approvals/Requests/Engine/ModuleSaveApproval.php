@@ -73,7 +73,7 @@ final class ModuleSaveApproval extends ModuleActionApproval
             $uuid = $made instanceof Model ? $made->getAttribute('uuid') : ($made['uuid'] ?? null);
             $record = $uuid ? ModuleActions::model($this->module)::query()->where('uuid', $uuid)->first() : null;
             if ($record) {
-                $request->update(['subject_type' => $record::class, 'subject_id' => $record->getKey(), 'subject_meta' => ['id' => $record->getAttribute('uuid')] + $meta]);
+                $request->update(['subject_type' => $record::class, 'subject_id' => (string) $record->getKey(), 'subject_meta' => ['id' => $record->getAttribute('uuid')] + $meta]);
             }
         }
 

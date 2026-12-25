@@ -4,6 +4,7 @@ namespace App\Platform\Actions;
 
 use App\Modules\Kernel\Content\Media\MediaModel;
 use App\Modules\Kernel\System\WorkflowStatuses\WorkflowStatuses;
+use App\Platform\Modules\FieldLabels;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Support\DocumentLines\LineMaths;
 use App\Platform\Support\Export\ExportText;
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
  * What a save would do, as rows a user reads: the field by its name on the form, its value now and the new one. A related
  * record shows its name and a status its label, never a number; a document shows each line that changes, and its total.
  *
- * The names are the web's own words: module.json `"fields": { "due_date": "tasks.form.due" }` (or
+ * The names are the web's own words (FieldLabels): module.json `"fields": { "due_date": "tasks.form.due" }` (or
  * `{ "label": …, "module": "Roles" }` for a value that is another module's uuid), else the label its import block gives the
  * field, else the column in words ("Due date"). A row keeps the key, so each reader sees it in their language.
  */
@@ -124,7 +125,8 @@ final class SaveChanges
             is_array($now) => json_encode($record->getAttribute($field)) === json_encode($now),
             ! is_scalar($now) => false,
             is_bool($now) || self::isBoolean($record, $field) => self::sameNumber((int) $was, is_bool($now) ? (int) $now : $now),
-            is_int($was) || is_float($was) || preg_match('/^(int|integer|real|float|double|decimal(:.*)?)$/', $cast) === 1 => self::sameNumber($was, $now),
+            is_int($was) || is_float($was) || preg_match('/^(int|integer|real|float|double|decimal(:.*)?)$/', $cast) === 1,
+            is_numeric($was) && self::holdsNumbers($record, $field) => self::sameNumber($was, $now),
             preg_match('/^(immutable_)?date(time)?(:.*)?$/', $cast) === 1 => in_array((string) $was, [(string) $now, "{$now} 00:00:00"], true),
             default => (string) $was === (string) $now,
         };
@@ -143,6 +145,17 @@ final class SaveChanges
         };
 
         return $plain($was) !== null && $plain($was) === $plain($now);
+    }
+
+    /**
+     * Whether the column is a number one. MySQL hands a decimal column back as text ("-3.5000000"), SQLite as a number,
+     * so a stored number is known by its column there, not by its PHP type.
+     */
+    private static function holdsNumbers(Model $record, string $field): bool
+    {
+        $column = collect(Schema::connection($record->getConnectionName())->getColumns($record->getTable()))->firstWhere('name', $field);
+
+        return preg_match('/^(tiny|small|medium|big)?int(eger)?$|^(decimal|numeric|float|double|real)$/', Str::lower((string) ($column['type_name'] ?? ''))) === 1;
     }
 
     private static function isBoolean(Model $record, string $field): bool
@@ -165,16 +178,12 @@ final class SaveChanges
     /** The label of a field: a key of the web's words, or words. */
     private static function label(string $module, string $field): string
     {
-        $manifest = ModuleRegistry::enabled()[$module]['manifest'] ?? [];
-        $own = $manifest['fields'][$field] ?? null;
-        $import = collect($manifest['import']['fields'] ?? [])->firstWhere('key', $field)['label'] ?? null;
-
-        return (is_array($own) ? ($own['label'] ?? null) : $own) ?? $import ?? self::inWords($field);
+        return FieldLabels::key($module, $field);
     }
 
     private static function inWords(string $field): string
     {
-        return Str::ucfirst(Str::lower(Str::headline(preg_replace('/_(id|uuid)$/', '', $field) ?? $field)));
+        return FieldLabels::inWords($field);
     }
 
     /** A value in words: the name of the record it points at, else the value. */

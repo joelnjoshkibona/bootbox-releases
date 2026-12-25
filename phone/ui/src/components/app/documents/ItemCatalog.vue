@@ -13,8 +13,10 @@ import { formatNumber, type CatalogItem, type LinesModel } from './lines'
  * that cannot be added says why. The lines bar opens the lines. Anything in the default slot sits above the items (a credit
  * meter, a note).
  */
-const props = withDefaults(defineProps<{ items: CatalogItem[]; lines: LinesModel; priced?: boolean; allowOut?: boolean; maxBy?: 'stock' | null; room?: number | null; linesTitle?: string; pricesIncludeVat?: boolean; vatRate?: number }>(), {
+const props = withDefaults(defineProps<{ items: CatalogItem[]; lines: LinesModel; priced?: boolean; allowOut?: boolean; maxBy?: 'stock' | null; room?: number | null; linesTitle?: string; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; vatRate?: number }>(), {
   pricesIncludeVat: false,
+  vatBeside: false,
+  noVat: false,
   vatRate: 18,
   priced: true,
   allowOut: false,
@@ -61,7 +63,7 @@ function tap(i: CatalogItem) {
       </button>
       <p v-if="!list.length" class="py-10 text-center text-sm text-muted-foreground">{{ t('phone.lines.none', { q }) }}</p>
     </div>
-    <LinesBar :lines="lines" :items="items" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-rate="vatRate" :title="linesTitle" @edit="picked = $event" />
-    <QtySheet :open="!!picked" :item="picked" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-rate="vatRate" :max-by="maxBy" :room="room" @close="picked = null" />
+    <LinesBar :lines="lines" :items="items" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-beside="vatBeside" :no-vat="noVat" :vat-rate="vatRate" :title="linesTitle" @edit="picked = $event" />
+    <QtySheet :open="!!picked" :item="picked" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-beside="vatBeside" :no-vat="noVat" :vat-rate="vatRate" :max-by="maxBy" :room="room" @close="picked = null" />
   </div>
 </template>

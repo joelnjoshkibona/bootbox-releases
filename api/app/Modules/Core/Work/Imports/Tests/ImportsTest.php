@@ -16,7 +16,6 @@ use App\Platform\Support\Helpers;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -45,7 +44,7 @@ class ImportsTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        Schema::create('import_things', function (Blueprint $t) {
+        $this->createTestTable('import_things', function (Blueprint $t) {
             $t->id();
             $t->uuid('uuid')->unique();
             $t->string('name')->unique();
@@ -153,7 +152,7 @@ class ImportsTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles('imports')); // the kept file is gone
 
         // the mapping is remembered: the same headers map themselves next time
-        $this->assertSame($mapping, ImportMappingsModel::query()->value('mapping'));
+        $this->assertSameIgnoringKeyOrder($mapping, ImportMappingsModel::query()->value('mapping'));
         $this->assertSame($mapping, $this->read($this->csv($file))['mapping']);
     }
 

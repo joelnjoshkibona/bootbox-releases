@@ -74,6 +74,27 @@ class ListExportRunTest extends TestCase
         $this->assertStringContainsString('no longer see this list', (string) $run->fresh()->error_message);
     }
 
+    /**
+     * A short export writes its progress at once: the same 0 and the same second as the write that set it running. An
+     * UPDATE that changes nothing must still count the row it found, or the job takes its own run for a canceled one
+     * and the run stays "running" for ever. SQLite counts the rows found; MySQL does only with the connections'
+     * PDO::MYSQL_ATTR_FOUND_ROWS (app/Platform/config.php), so this test proves that setting when the suite runs on
+     * MySQL (scripts/test-mysql.sh). The clock is held on one second so the two writes always match.
+     */
+    public function test_an_export_writing_the_same_progress_twice_in_one_second_still_finishes(): void
+    {
+        $this->freezeSecond();
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
+
+        $started = $this->postJson("/api/locations/{$org->uuid}/users/export", [], $as)->assertStatus(202)->json('data');
+
+        $run = ReportsModel::query()->where('uuid', $started['uuid'])->firstOrFail();
+        $this->assertSame('completed', $run->status, 'the run was taken for a canceled one: '.$run->status);
+        $this->assertSame(100, (int) $run->progress);
+        $this->get("/api/reports/runs/{$run->uuid}/download", $as)->assertOk();
+    }
+
     public function test_with_no_module_keeping_runs_post_sends_the_file_at_once(): void
     {
         $org = $this->makeOrganization('Kilima Retail');

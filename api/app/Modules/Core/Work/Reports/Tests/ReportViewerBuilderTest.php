@@ -198,7 +198,7 @@ class ReportViewerBuilderTest extends ReportsTestCase
             'params' => ['sort' => 'size', 'order' => 'asc'], 'cols' => ['name', 'size'], 'aggs' => ['size' => 'sum'],
         ]);
 
-        $this->assertSame(['file' => 'Files - Images - '.now()->format('Y-m-d').'.csv', 'format' => 'csv', 'rows' => 3], array_diff_key($run['result'], ['size' => 1, 'preview' => 1]));
+        $this->assertSameIgnoringKeyOrder(['file' => 'Files - Images - '.now()->format('Y-m-d').'.csv', 'format' => 'csv', 'rows' => 3], array_diff_key($run['result'], ['size' => 1, 'preview' => 1]));
         $this->assertSame('Files: Images', $run['title']);
         $response = $this->get("/api/reports/runs/{$run['uuid']}/download")->assertOk();
         $this->assertStringContainsString('filename="Files - Images - '.now()->format('Y-m-d').'.csv"', (string) $response->headers->get('Content-Disposition'));
@@ -278,8 +278,9 @@ class ReportViewerBuilderTest extends ReportsTestCase
 
         // the user presses Cancel as the first rows are read
         $canceled = false;
-        DB::listen(function ($q) use ($run, &$canceled) {
-            if (! $canceled && str_contains($q->sql, 'from "media"')) {
+        $media = 'from '.DB::getQueryGrammar()->wrapTable('media'); // "media" on SQLite, `media` on MySQL
+        DB::listen(function ($q) use ($run, &$canceled, $media) {
+            if (! $canceled && str_contains($q->sql, $media)) {
                 $canceled = true;
                 DB::table('reports')->where('id', $run->id)->update(['status' => 'canceled']);
             }

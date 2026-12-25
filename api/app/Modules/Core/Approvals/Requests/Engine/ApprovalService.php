@@ -56,7 +56,7 @@ class ApprovalService
         if ($subject) {
             // The same subject may have open requests of different types (publish and export of one form); one per type.
             $alreadyPending = RequestsModel::where('subject_type', $subject::class)
-                ->where('subject_id', $subject->getKey())
+                ->where('subject_id', (string) $subject->getKey())
                 ->where('request_type_id', $type->id)
                 ->whereIn('status', [
                     RequestsModel::STATUS_SUBMITTED,
@@ -75,7 +75,7 @@ class ApprovalService
             'requester_id' => $requesterId,
             'location_id' => $locationId,
             'subject_type' => $subject ? $subject::class : null,
-            'subject_id' => $subject?->getKey(),
+            'subject_id' => $subject ? (string) $subject->getKey() : null,
             'subject_meta' => $subjectMeta,
             'amount' => $amount,
             'reason' => $reason,

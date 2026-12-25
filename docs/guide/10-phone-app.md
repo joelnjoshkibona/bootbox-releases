@@ -136,6 +136,16 @@ phone's own Laravel works them out on save (`App\Local\LineTotals`, the same mat
 the phone with their price: `"sync": { "reference": [{ "module": "Products", "columns": ["price"] }] }` (a reference
 entry may name extra columns beyond what a picker shows).
 
+**How VAT shows on the phone** follows the web's `DocLines` (new-module.md, "A document with lines"): the module passes
+the same props, `prices-include-vat`, `vat-beside` or `no-vat`, to `LinesField` and `LinesCard`, and the same choice to
+`documentTop(t, rec, { vatBeside: true })`. With `vat-beside` the quantity sheet, the lines sheet and the record page
+show each line's amount before VAT with its own VAT ("VAT 18% · 360"), each rounded per line, and the totals read total
+before VAT, VAT, total. With `no-vat` no VAT shows anywhere and the field sends every line with VAT 0. A document whose
+mode depends on the record (the model's `lineVat()`) passes it from the record, as the web's page does. With no server,
+the module's `saving()` gives the phone's Laravel the same mode, `LineTotals::apply($record, false, LineTotals::BESIDE)`
+(or `NONE`, which also keeps the lines at VAT 0), so a document made offline has the totals the server works out once
+it syncs. A line made on the web keeps its own VAT rate and discount when the phone changes its quantity.
+
 A module made before contract 6 takes the new slots with `npm run make:module -- <name> --catch-up`.
 
 ## Users and approvals

@@ -45,6 +45,7 @@ class RequestsModel extends BaseModel
     protected $casts = [
         'amount' => 'decimal:2',
         'current_step' => 'integer',
+        'subject_id' => 'string', // a number or a uuid, whichever key the subject has
         'subject_meta' => 'array',
     ];
 

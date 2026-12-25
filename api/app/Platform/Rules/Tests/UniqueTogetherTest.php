@@ -6,7 +6,6 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Platform\Rules\UniqueTogether;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -18,19 +17,13 @@ class UniqueTogetherTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::create('unique_together_probe', function (Blueprint $table) {
+        $this->createTestTable('unique_together_probe', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id')->nullable();
             $table->unsignedBigInteger('item_id');
             $table->unsignedBigInteger('price_list_id');
             $table->string('order_type')->nullable();
         });
-    }
-
-    protected function tearDown(): void
-    {
-        Schema::dropIfExists('unique_together_probe');
-        parent::tearDown();
     }
 
     private function passes(array $data, ?int $ignore = null): bool

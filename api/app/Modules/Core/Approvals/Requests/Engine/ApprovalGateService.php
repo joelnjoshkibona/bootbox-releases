@@ -133,7 +133,7 @@ class ApprovalGateService
     public function openRequest(ApprovalAction $action, Model $subject, RequestTypesModel $type, ?array $meta): ?RequestsModel
     {
         return RequestsModel::query()
-            ->where('subject_type', $subject::class)->where('subject_id', $subject->getKey())
+            ->where('subject_type', $subject::class)->where('subject_id', (string) $subject->getKey())
             ->where('request_type_id', $type->id)
             ->whereIn('status', [RequestsModel::STATUS_SUBMITTED, RequestsModel::STATUS_IN_REVIEW])
             ->latest('id')->get()

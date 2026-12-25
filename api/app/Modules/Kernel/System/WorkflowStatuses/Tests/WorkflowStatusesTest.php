@@ -120,7 +120,8 @@ class WorkflowStatusesTest extends TestCase
         try {
             $migration->up();
             $this->assertFalse(Schema::hasColumn('old_statuses', 'label_sw'));
-            $this->assertSame(['{"sw":"Wazi"}', null], \DB::table('old_statuses')->orderBy('id')->pluck('labels')->all());
+            // read as JSON: MySQL hands a JSON column back in its own spacing
+            $this->assertSame([['sw' => 'Wazi'], null], \DB::table('old_statuses')->orderBy('id')->pluck('labels')->map(fn ($l) => $l === null ? null : json_decode($l, true))->all());
             $migration->down();
             $this->assertSame(['Wazi', null], \DB::table('old_statuses')->orderBy('id')->pluck('label_sw')->all());
         } finally {

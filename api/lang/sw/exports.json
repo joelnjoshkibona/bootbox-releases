@@ -53,9 +53,11 @@
     "roles.users.email": "Barua pepe",
     "roles.users.phone": "Simu",
     "terms.location": "Eneo",
+    "users.columns.status": "Hali",
     "users.import.email": "Barua pepe",
     "users.import.mainRole": "Jukumu kuu",
     "users.import.name": "Jina",
     "users.import.phone": "Simu",
+    "users.page.username": "Jina la mtumiaji",
     "wards.field": "Kata"
 }

@@ -5,7 +5,6 @@ namespace App\Platform\Services\Tests;
 use App\Platform\Services\DocumentNumberService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -19,17 +18,11 @@ class DocumentNumberServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::create(self::TABLE, function (Blueprint $table) {
+        $this->createTestTable(self::TABLE, function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id')->nullable();
             $table->string('number', 30)->unique();
         });
-    }
-
-    protected function tearDown(): void
-    {
-        Schema::dropIfExists(self::TABLE);
-        parent::tearDown();
     }
 
     private function next(string $prefix = 'DN', ?int $year = 2026): string

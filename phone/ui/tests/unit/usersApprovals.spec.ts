@@ -39,6 +39,8 @@ describe("a user's page", () => {
 
   it('says what changed in their record in words', () => {
     expect(activityLine({ id: 1, action: 'update', created_at: '', changed_fields_summary: ['email', 'status_id'] }, t).text).toBe('phone.usersAndApprovals.activity.changed {"fields":"email, status"}')
+    // the API's names for the fields, as the form says them in the reader's language, win over the columns
+    expect(activityLine({ id: 4, action: 'update', created_at: '', changed_fields_summary: ['email', 'status_id'], changed_fields_labels: ['Barua pepe', 'Hali'] }, t).text).toBe('phone.usersAndApprovals.activity.changed {"fields":"Barua pepe, Hali"}')
     expect(activityLine({ id: 2, action: 'create', created_at: '' }, t)).toEqual({ icon: 'CirclePlus', text: 'phone.usersAndApprovals.activity.create' })
     expect(activityLine({ id: 3, action: 'import', created_at: '' }, t)).toEqual({ icon: 'History', text: 'import' })
   })

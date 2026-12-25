@@ -6,14 +6,13 @@ use App\Modules\Core\Offline\Sync\Services\SyncModules;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /** Makes the probe Notes module syncable for a test: its table, its permissions and its sync entry. */
 trait WorksWithSync
 {
     protected function setUpSync(array $keep = [], array $reference = []): void
     {
-        Schema::create('probe_notes', function (Blueprint $t) {
+        $this->createTestTable('probe_notes', function (Blueprint $t) {
             $t->id();
             $t->unsignedBigInteger('organization_id')->nullable();
             $t->unsignedBigInteger('location_id')->nullable();

@@ -11,5 +11,5 @@ class ActionRunEffectsModel extends UnloggedModel
 
     public $timestamps = false;
 
-    protected $casts = ['before' => 'array', 'model_id' => 'integer', 'seq' => 'integer', 'after_version' => 'integer'];
+    protected $casts = ['before' => 'array', 'model_id' => 'string', 'seq' => 'integer', 'after_version' => 'integer'];
 }

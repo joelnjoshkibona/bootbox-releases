@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -100,6 +101,53 @@ abstract class TestCase extends BaseTestCase
         $this->lastAuthorization = $authorization ?? $this->lastAuthorization;
 
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+    }
+
+    /**
+     * A table only this test uses, gone after it. On SQLite it is made inside the test's transaction and rolled back
+     * with it. On MySQL a CREATE TABLE commits the open transaction: what the test wrote after it would stay, and a
+     * service's rollback to its savepoint would fail ("SAVEPOINT trans2 does not exist"). So there the test's
+     * transaction is ended, the table made, a new transaction begun, and the table dropped once the test's transaction
+     * is rolled back. Make it before the test writes anything: on MySQL what was written before is rolled back.
+     */
+    protected function createTestTable(string $table, \Closure $columns): void
+    {
+        $db = DB::connection();
+        if ($db->getDriverName() !== 'mysql') {
+            Schema::create($table, $columns);
+
+            return;
+        }
+        $level = $db->transactionLevel();
+        while ($db->transactionLevel() > 0) {
+            $db->rollBack();
+        }
+        Schema::dropIfExists($table); // left by a run that stopped halfway
+        Schema::create($table, $columns);
+        for ($i = 0; $i < $level; $i++) {
+            $db->beginTransaction();
+        }
+        // registered after RefreshDatabase's rollback, so it runs after it: a DROP waits for the transaction's lock
+        $this->beforeApplicationDestroyed(fn () => Schema::dropIfExists($table));
+    }
+
+    /**
+     * The same values, of the same types, whatever order an object's keys come in (a list keeps its order). A JSON
+     * column hands its objects back in its own order on MySQL (by key length, then name), and JSON says an object's
+     * keys have no order, so an answer read back from one is the same answer.
+     */
+    protected function assertSameIgnoringKeyOrder(mixed $expected, mixed $actual, string $message = ''): void
+    {
+        $sorted = function (mixed $value) use (&$sorted): mixed {
+            if (! is_array($value)) {
+                return $value;
+            }
+            $value = array_map($sorted, $value);
+            array_is_list($value) || ksort($value);
+
+            return $value;
+        };
+        $this->assertSame($sorted($expected), $sorted($actual), $message);
     }
 
     /** The seeded organization (root location) every test runs in by default. */

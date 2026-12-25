@@ -47,6 +47,8 @@ namespace App\Platform\Services;
 use App\Modules\Kernel\Places\Locations\Services\LocationContextService;
 use App\Modules\Kernel\System\Logs\ActivityLogsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\FieldLabels;
+use App\Platform\Support\Export\ExportText;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -83,6 +85,11 @@ abstract class BaseActivityListService
      * @return string Fully qualified model class name
      */
     abstract protected function getModelClass(): string;
+
+    /** The module the record belongs to, and the reader's words: found once per list. */
+    private ?string $module = null;
+
+    private ?ExportText $text = null;
 
     /**
      * Static entry point for retrieving activity history
@@ -325,7 +332,9 @@ abstract class BaseActivityListService
      * - user: User info [id, name, email]
      * - created_at: Timestamp in ISO 8601 format
      * - changed_fields_count: (update only) Number of changed fields
-     * - changed_fields_summary: (update only) List of changed field names
+     * - changed_fields_summary: (update only) List of changed field names (the columns)
+     * - changed_fields_labels: (update only) The same fields by the names the module's form gives them, in the
+     *   reader's language (FieldLabels); a field with no name is the column in words ("Due date"), never the column
      * - changed_fields: (if includeFullData) Detailed before/after values
      *
      * @param  ActivityLogsModel  $entry  The activity log entry to transform
@@ -374,6 +383,7 @@ abstract class BaseActivityListService
         if ($entry->action === 'update') {
             $response['changed_fields_count'] = count($changedFields);
             $response['changed_fields_summary'] = array_keys($changedFields);
+            $response['changed_fields_labels'] = $this->labels(array_keys($changedFields));
         }
 
         // Add full details if requested (for expanded view)
@@ -437,6 +447,21 @@ abstract class BaseActivityListService
         }
 
         return $changes;
+    }
+
+    /**
+     * The fields by their names on the module's form, in the reader's language: History says "changed Location,
+     * Due date", not "location_id, due_date".
+     *
+     * @param  list<string>  $fields
+     * @return list<string>
+     */
+    private function labels(array $fields): array
+    {
+        $this->module ??= FieldLabels::moduleOf($this->getModelClass()) ?? '';
+        $this->text ??= ExportText::current();
+
+        return array_map(fn (string $field) => FieldLabels::say($this->module, $field, $this->text), $fields);
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Platform\Support\DocumentLines\LineMaths;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -21,7 +20,7 @@ class DocumentVatTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::create('vat_documents', function (Blueprint $table) {
+        $this->createTestTable('vat_documents', function (Blueprint $table) {
             $table->id();
             $table->boolean('charges_vat');
             $table->decimal('subtotal', 14, 2)->default(0);
@@ -29,7 +28,7 @@ class DocumentVatTest extends TestCase
             $table->decimal('total', 14, 2)->default(0);
             $table->timestamps();
         });
-        Schema::create('vat_document_lines', function (Blueprint $table) {
+        $this->createTestTable('vat_document_lines', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('document_id');
@@ -62,12 +61,12 @@ class DocumentVatTest extends TestCase
 
     public function test_a_document_restored_from_the_trash_has_the_lines_it_was_deleted_with(): void
     {
-        Schema::create('trash_documents', function (Blueprint $table) {
+        $this->createTestTable('trash_documents', function (Blueprint $table) {
             $table->id();
             $table->softDeletes();
         });
         foreach (['trash_document_lines' => true, 'trash_plain_lines' => false] as $name => $soft) {
-            Schema::create($name, function (Blueprint $table) use ($soft) {
+            $this->createTestTable($name, function (Blueprint $table) use ($soft) {
                 $table->id();
                 $table->foreignId('document_id');
                 $table->string('item');

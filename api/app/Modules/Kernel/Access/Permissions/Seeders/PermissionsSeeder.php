@@ -3,7 +3,6 @@
 namespace App\Modules\Kernel\Access\Permissions\Seeders;
 
 use App\Modules\Kernel\Access\Permissions\PermissionsModel;
-use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
@@ -26,18 +25,11 @@ class PermissionsSeeder extends Seeder
     protected function permissions(): void
     {
         Helpers::saveModuleCRUDPermissions('Permissions');
+        // permissions new in a seed run reach the main roles in SystemSeeder, once every module has seeded its own.
         if (isset($this->jsonData['permissions'])) {
-            $created = [];
             foreach ($this->jsonData['permissions'] as $record) {
-                if (! PermissionsModel::query()->where('name', $record['name'])->exists()) {
-                    $created[] = $record['name'];
-                }
                 Helpers::savePermission($record);
             }
-
-            // a re-seed leaves the Editor / Viewer sets alone, so permissions that are new in this run
-            // are added to the roles whose default set lists them.
-            MainRoles::grantNewPermissions($created);
         }
     }
 

@@ -16,13 +16,15 @@ An organization is the **top of its location tree**: a location with no parent, 
 | **Developer** | The platform account only. Every permission, every organization and location. **Never given to anyone**: refused on every assignment, and no organization sees or edits the role. |
 | **Owner** | Every permission an organization may hold, and owns it. |
 | **Admin** | The same as Owner, except owning the organization. |
-| Editor, Viewer | Their default sets (`MainRoles::ROLES`); an organization may change them. |
+| Editor, Viewer | Their default sets (`MainRoles::ROLES` and each module's `role_defaults`); an organization may change them. |
 
 **Platform tools** (Menu management, Logs, Queue, Scheduled tasks) are never an organization's: only the Developer holds them (`MainRoles::PLATFORM_ONLY_MODULES`).
 
 ## Permissions
 
 Named `Module.action` (`Tasks.create`). Each module's seeder creates its own (`Helpers::saveModuleCRUDPermissions('Tasks')` gives list, view, create, edit, delete, bulkAction). Every route names one with `->middleware('permission:Tasks.create')`, and the web hides what a user cannot do with `auth.can('Tasks.create')`. The sidebar shows a link when the user holds its permission (a section when any of its links shows).
+
+A seed fills a main role's set once and then leaves it to the organizations: a re-seed adds only the permissions new in that run (a module added since, a new action) to the main roles whose defaults list them, and to organizations' copies that did not take them away; one that existed before and is missing from a role stays missing. Owner and Admin follow the whole catalog. What happens when a module is added to a running product: [Creating a module](new-module.md#who-gets-it-by-default).
 
 Every platform route answers only a signed-in user. The few that must answer before sign-in are signing in itself, accepting an invitation, the phone app's updates and error reports, and the settings the sign-in page shows. `PlatformRoutesNeedSignInTest` fails on any other Kernel or Core route left open, so a new public one is added to its list on purpose. A product's own modules are not held to that list, but the rule is the same: put a module's routes in the signed-in group, and leave one out only when it must answer a visitor.
 

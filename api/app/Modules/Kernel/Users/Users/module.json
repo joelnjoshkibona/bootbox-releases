@@ -40,6 +40,10 @@
       "class": "App\\Modules\\Kernel\\Users\\Users\\Operations\\ForceResetPassword"
     }
   },
+  "fields": {
+    "username": "users.page.username",
+    "status_id": "users.columns.status"
+  },
   "references": {
     "location_id": { "module": "Locations", "label": "name" }
   },

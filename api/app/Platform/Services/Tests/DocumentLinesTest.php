@@ -6,7 +6,6 @@ use App\Platform\Services\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -20,12 +19,12 @@ class DocumentLinesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Schema::create('probe_documents', function (Blueprint $table) {
+        $this->createTestTable('probe_documents', function (Blueprint $table) {
             $table->id();
             $table->string('number');
             $table->decimal('total', 14, 2)->default(0);
         });
-        Schema::create('probe_document_lines', function (Blueprint $table) {
+        $this->createTestTable('probe_document_lines', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->foreignId('document_id');

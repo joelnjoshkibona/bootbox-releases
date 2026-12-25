@@ -12,7 +12,6 @@ use App\Platform\Models\BaseModel;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\WorksWithApprovals;
 use Tests\TestCase;
 
@@ -46,8 +45,7 @@ class DelegationConsentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->setUpApprovals();
-        Schema::create('consent_test_leaves', function (Blueprint $t) {
+        $this->createTestTable('consent_test_leaves', function (Blueprint $t) {
             $t->id();
             $t->uuid()->nullable();
             $t->foreignId('organization_id')->nullable();
@@ -60,11 +58,11 @@ class DelegationConsentTest extends TestCase
             $t->timestamps();
             $t->softDeletes();
         });
+        $this->setUpApprovals();
     }
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('consent_test_leaves');
         $this->tearDownApprovals();
         parent::tearDown();
     }

@@ -375,9 +375,12 @@ class MainRoles
     }
 
     /**
-     * Adds permissions that are new in this seed run to the shared Editor and Viewer rows that already hold a set (a re-seed
-     * leaves those sets alone), for the roles whose default set (ROLES) lists them. Run before syncPermissions(), whose
-     * syncCopies() then carries them to organization copies that did not remove them.
+     * Adds the permissions that are new in this seed run (a module added since the last seed, a new action) to the shared
+     * main rows that already hold a set (a re-seed leaves those sets alone): Editor, Viewer and a product's main roles, each
+     * gets the ones its default set lists (ROLES, main_roles and every module's role_defaults). A permission that existed
+     * before the run is never added, so one taken away from a role stays away. SystemSeeder runs it after every module has
+     * seeded, before syncPermissions(), whose syncCopies() then carries them to organization copies that did not remove
+     * them. Bumps the permission cache when anything changed.
      *
      * @param  string[]  $names  permission names created in this run
      */
@@ -386,20 +389,27 @@ class MainRoles
         if (! $names) {
             return;
         }
-        CurrentOrganization::instance()->outside(function () use ($names) {
+        $changed = false;
+        CurrentOrganization::instance()->outside(function () use ($names, &$changed) {
             foreach (self::roles() as $key => [$name]) {
                 $permissions = self::defaultPermissions($key);
                 if ($permissions === '*') {
                     continue;
                 }
-                $add = array_values(array_intersect($names, self::permissionNames($permissions)));
                 $role = RolesModel::withoutGlobalScopes()->whereNull('organization_id')->where('role_type', 'system')->where('name', $name)->first();
-                if (! $add || ! $role || empty($role->permissions)) {
-                    continue; // an empty set is filled whole by syncPermissions()
+                if (! $role || empty($role->permissions) || $key === RolesModel::ADMIN) {
+                    continue; // an empty set is filled whole, and the Admin follows its defaults, in syncPermissions()
                 }
-                $role->update(['permissions' => array_values(array_unique(array_merge((array) $role->permissions, $add)))]);
+                $add = array_values(array_diff(array_intersect($names, self::permissionNames($permissions)), (array) $role->permissions));
+                if ($add) {
+                    $role->update(['permissions' => array_values(array_merge((array) $role->permissions, $add))]);
+                    $changed = true;
+                }
             }
         });
+        if ($changed) {
+            app(EffectivePermissionService::class)->bump();
+        }
     }
 
     /**

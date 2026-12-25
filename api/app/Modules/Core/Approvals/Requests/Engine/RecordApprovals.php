@@ -36,14 +36,14 @@ class RecordApprovals
     /** The record's open (submitted / in review) request, newest first. */
     public static function open(Model $subject): ?RequestsModel
     {
-        return RequestsModel::query()->where('subject_type', $subject::class)->where('subject_id', $subject->getKey())
+        return RequestsModel::query()->where('subject_type', $subject::class)->where('subject_id', (string) $subject->getKey())
             ->whereIn('status', ApprovalEngine::OPEN)->latest('id')->first();
     }
 
     /** The record's latest request (any status), newest first. */
     public static function latest(Model $subject): ?RequestsModel
     {
-        return RequestsModel::query()->where('subject_type', $subject::class)->where('subject_id', $subject->getKey())->latest('id')->first();
+        return RequestsModel::query()->where('subject_type', $subject::class)->where('subject_id', (string) $subject->getKey())->latest('id')->first();
     }
 
     /**

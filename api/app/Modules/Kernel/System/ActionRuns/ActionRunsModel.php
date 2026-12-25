@@ -10,7 +10,7 @@ class ActionRunsModel extends UnloggedModel
 {
     protected $table = 'action_runs';
 
-    protected $casts = ['subject_id' => 'integer', 'approval_request_id' => 'integer', 'reversed_by_run_id' => 'integer'];
+    protected $casts = ['subject_id' => 'string', 'approval_request_id' => 'integer', 'reversed_by_run_id' => 'integer'];
 
     public function effects(): HasMany
     {

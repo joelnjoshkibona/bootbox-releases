@@ -1,6 +1,10 @@
 # The API's checks, run on this machine (never on a hosted CI service): composer run ci (-- --list names the jobs).
 # Each job runs in a fresh worktree of the last commit with fresh installs, its steps in order, in this folder.
-# Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip, bcmath), Composer, Python 3 with PyYAML.
+# Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip, bcmath), Composer, Python 3 with PyYAML; api-mysql also pdo_mysql
+# and mysqld 8 (skipped without it).
+# The port of api-mysql's private MySQL server: the runner moves it off a port already in use here.
+ports:
+  MYSQL_TEST_PORT: {default: 3417}
 jobs:
   api:
     name: API tests
@@ -38,3 +42,15 @@ jobs:
         # every switch in config/modules.php, off; a switched-off module's own tests skip, the rest must pass
         for s in $(grep -oE "env\('MODULE_[A-Z_]+'" config/modules.php | grep -oE 'MODULE_[A-Z_]+'); do export "$s=false"; done
         php artisan test --parallel --processes=4
+  api-mysql:
+    name: API tests on MySQL 8, on a private server of their own (skipped where mysqld is missing)
+    # the whole suite on MySQL takes several times as long as on SQLite: on a change, it runs when the database setup
+    # changes; the daily full run runs it whatever changed
+    paths: [app/Platform/config.php, config/database.php, phpunit.mysql.xml, scripts/test-mysql.sh, tests/CreatesApplication.php, tests/TestCase.php]
+    steps:
+    - name: Install
+      run: composer install --no-interaction --prefer-dist --no-progress
+    - name: Prepare
+      run: cp .env.example .env && php artisan key:generate
+    - name: Test
+      run: bash scripts/test-mysql.sh

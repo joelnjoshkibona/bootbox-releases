@@ -141,7 +141,7 @@ final class ModuleActions
     {
         $target = (string) (self::entry($module, $key)['reverses'] ?? throw new \LogicException("{$module}.{$key} reverses no action"));
         $run = ActionRunsModel::query()
-            ->where('subject_type', $record::class)->where('subject_id', $record->getKey())
+            ->where('subject_type', $record::class)->where('subject_id', (string) $record->getKey())
             ->where('module', $module)->where('action', $target)->whereNull('reversed_by_run_id')
             ->latest('id')->first();
         if ($run === null) {

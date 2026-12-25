@@ -110,7 +110,7 @@ class SyncTest extends TestCase
         $this->assertSame([$id, 'Made on the phone', 1], [$first[0]['record']['uuid'], $first[0]['record']['name'], $first[0]['record']['version']]);
 
         $again = $this->push([$change]);
-        $this->assertSame($first, $again, 'a resend gets the same answer');
+        $this->assertSameIgnoringKeyOrder($first, $again, 'a resend gets the same answer');
         $this->assertSame(1, NotesModel::query()->withoutGlobalScopes()->count());
 
         $edited = $this->push([['key' => 'k-2', 'module' => 'Notes', 'op' => 'edit', 'id' => $id, 'record' => ['name' => 'Renamed'], 'version' => 1]]);

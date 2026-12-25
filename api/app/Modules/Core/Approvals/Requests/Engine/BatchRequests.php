@@ -197,7 +197,7 @@ final class BatchRequests
         $numbers = [];
         foreach (array_chunk($batch->rows, 500) as $chunk) {
             $uuids = array_column($chunk, 'uuid', 'id');
-            foreach ($open()->where('subject_type', $batch->sample::class)->whereIn('subject_id', array_keys($uuids))->get(['subject_id', 'number']) as $r) {
+            foreach ($open()->where('subject_type', $batch->sample::class)->whereIn('subject_id', array_map('strval', array_keys($uuids)))->get(['subject_id', 'number']) as $r) {
                 $numbers[$uuids[$r->subject_id]] = $r->number;
             }
             $numbers += DB::table(self::ROWS)->joinSub($open()->select(['id', 'number']), 'r', 'r.id', '=', self::ROWS.'.request_id')->whereIn('record_uuid', $uuids)->pluck('number', 'record_uuid')->all();

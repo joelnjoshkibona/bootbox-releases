@@ -10,6 +10,7 @@ Every task runs through `composer run`; the files behind them are Artisan comman
 | --- | --- |
 | `composer run dev` | The API at http://127.0.0.1:8000, with its queue and its logs |
 | `composer run test` | Every API test (SQLite, no setup) |
+| `composer run test:mysql` | Every API test on MySQL 8, on a private server it starts and stops (below); skipped without `mysqld` |
 | `composer run check` | Code style and every test, as CI runs them |
 | `composer run format` | Fix the code style (Pint) |
 | `composer run make:module -- Tasks --group=Work` | A new module (`docs/guide/new-module.md`) |
@@ -31,6 +32,10 @@ Two databases: `main` (everything) and `logs` (request, error and activity logs,
 ## Tests
 
 The tests use SQLite (`database/testing_main.sqlite` and `testing_logs.sqlite`), with no setup. They live next to what they test: `app/Modules/**/Tests/` and `app/Platform/**/Tests/`, plus `tests/Feature` and `tests/Unit` for what spans modules. `tests/Support/` holds the shared helpers: `WorksInOrganizations` (organizations, branches, users, roles) and `WorksWithApprovals` (an organization with seven sample approval-gated actions).
+
+### Tests on MySQL
+
+Production runs MySQL, and a few things only MySQL does: an UPDATE that changes nothing counts 0 rows unless the connections ask for the rows found (`PDO::MYSQL_ATTR_FOUND_ROWS`, set in `app/Platform/config.php`; without it a short export stayed "running"). `composer run test:mysql` (`scripts/test-mysql.sh`) runs the Feature suite on MySQL 8 in 4 processes, with `phpunit.mysql.xml`: it starts a server of its own (`mysqld --initialize-insecure`, a data folder in a temp folder, the first free port from 3417 up, reserved as the other test ports are) and stops and removes it at the end, so it never touches a MySQL already running here. `-- --filter=ListExport` runs some of it; `MYSQL_TEST_PORT` picks the port. Without `mysqld` and `mysqladmin` it says so and stops with success. The CI job `api-mysql` runs it (`ci.yml`). Run it once a day, and before a deploy that changes migrations or queries.
 
 ## Add a module
 

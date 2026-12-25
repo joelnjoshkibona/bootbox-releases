@@ -10,12 +10,13 @@ const ICON: Record<string, string> = { create: 'CirclePlus', update: 'Pencil', d
 
 const humanise = (key: string) => key.replace(/_id$/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
-/** One row of GET /locations/{uuid}/activity (action, user, created_at, changed_fields_summary) as a history entry. */
+/** One row of GET /locations/{uuid}/activity (action, user, created_at, changed_fields_labels) as a history entry. */
 export function activityEntry(r: Raw): ActivityEntry {
   const { t, te, locale } = i18n.global as unknown as I18nLike
   const user = (r.user as Raw | undefined) ?? {}
   const action = String(r.action ?? 'update')
-  const fields = ((r.changed_fields_summary as string[] | undefined) ?? []).map((k) => (te(`locations.fields.${k}`) ? t(`locations.fields.${k}`) : humanise(k)))
+  // the API names the fields as the form does, in the reader's language (changed_fields_labels)
+  const fields = (r.changed_fields_labels as string[] | undefined) ?? ((r.changed_fields_summary as string[] | undefined) ?? []).map((k) => (te(`locations.fields.${k}`) ? t(`locations.fields.${k}`) : humanise(k)))
   const what = action === 'update' && fields.length ? t('locations.activity.changed', { fields: fields.join(', ') }) : t(`locations.activity.${action}`)
   const when = r.created_at ? new Date(String(r.created_at)).toLocaleString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
   return { icon: ICON[action] ?? 'Pencil', who: String(user.name ?? t('modulePage.system')), what, when }
