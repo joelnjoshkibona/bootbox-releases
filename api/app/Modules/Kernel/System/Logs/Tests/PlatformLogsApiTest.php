@@ -181,7 +181,7 @@ class PlatformLogsApiTest extends TestCase
     {
         $request = $this->request(['request_id' => 'rq-view', 'user_id' => UsersModel::DEVELOPER, 'response_body' => '<html>Server Error</html>', 'payload' => json_encode([])]);
         $typeId = (int) QueueJobTypesModel::query()->where('key', 'notification.send')->value('id');
-        $conn = DB::connection('logs_'.env('DB_DRIVER', 'sqlite'));
+        $conn = DB::connection(config('database.logs'));
         $row = fn (string $status, array $extra = []) => $extra + ['uuid' => (string) Str::uuid(), 'status' => $status, 'queue_job_type_id' => $typeId, 'queue' => 'default', 'channel' => 'default', 'request_id' => 'rq-view', 'queued_at' => now()->subMinute(), 'created_at' => time()];
         $live = $row('PENDING');
         $done = $row('FAILED', ['id' => 1, 'error_message' => 'It broke', 'error_trace' => '#0']);
@@ -209,7 +209,7 @@ class PlatformLogsApiTest extends TestCase
         $this->request(['request_id' => 'rq-time', 'occurred_at' => now()->subSeconds(2)]);
         $this->activity(['request_id' => 'rq-time', 'event_sequence' => 1]);
         $typeId = (int) QueueJobTypesModel::query()->where('key', 'notification.send')->value('id');
-        $conn = DB::connection('logs_'.env('DB_DRIVER', 'sqlite'));
+        $conn = DB::connection(config('database.logs'));
         $base = ['queue_job_type_id' => $typeId, 'queue' => 'default', 'channel' => 'default', 'request_id' => 'rq-time', 'queued_at' => now()->subSecond(), 'created_at' => time()];
         $conn->table('queue_job_runs')->insert($base + ['uuid' => 'live-uuid', 'status' => 'PENDING', 'event_sequence' => 2]);
         $conn->table('queue_job_logs')->insert($base + ['uuid' => 'done-uuid', 'status' => 'COMPLETED', 'event_sequence' => 3]);

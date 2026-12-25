@@ -94,6 +94,10 @@ class ApplicationServiceProvider extends ServiceProvider
 
     protected function overrideConfigs(): void
     {
+        // A cached configuration already holds these; reading them again would find no .env (Laravel does not load it then).
+        if ($this->app->configurationIsCached()) {
+            return;
+        }
 
         $configs = require app_path('Platform/config.php');
 

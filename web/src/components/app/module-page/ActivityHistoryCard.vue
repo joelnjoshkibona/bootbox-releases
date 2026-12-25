@@ -24,6 +24,8 @@ const { t, locale } = useI18n()
 
 type Raw = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v))
+/** The account the platform itself acts as (its name in the database is SYSTEM). */
+const SYSTEM_USER = '1'
 const ACTION_ICON: Record<string, string> = { create: 'CirclePlus', update: 'Pencil', delete: 'Trash2', restore: 'RotateCcw' }
 const humanise = (key: string) => key.replace(/_id$/, '').replace(/_/g, ' ')
 /** What happened, from BaseActivityListService's `action` and `changed_fields_summary`. */
@@ -40,7 +42,7 @@ function normalize(r: Raw): ActivityEntry {
   const when = str(r.when) || (r.created_at ? new Date(str(r.created_at)).toLocaleString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')
   return {
     icon: str(r.icon) || ACTION_ICON[str(r.action)] || undefined,
-    who: str(r.who) || str(user?.name) || str(causer?.name) || str(r.causer_name) || t('modulePage.system'),
+    who: str(r.who) || (str(user?.id) === SYSTEM_USER ? t('modulePage.system') : str(user?.name)) || str(causer?.name) || str(r.causer_name) || t('modulePage.system'),
     what: str(r.what) || str(r.description) || actionText(r),
     detail: str(r.detail) || undefined,
     when,

@@ -38,7 +38,7 @@ class NotificationDispatchService
      *
      * @param  int  $userId  The recipient user ID
      * @param  string  $actionKey  The action key e.g. 'user.registered'
-     * @param  array  $data  Placeholder resolution data e.g. ['name' => 'John']
+     * @param  array  $data  Placeholder resolution data e.g. ['name' => 'John']; 'needs_permission' => 'Tasks.view' keeps it out of the bell of a user who may no longer see what it is about
      * @param  list<string>|null  $channels  only these of the action's channels (a subscription's choice); null for all
      * @return array Array of created notification IDs
      *

@@ -66,10 +66,27 @@ class GlobalSearchService
         return $out;
     }
 
+    /**
+     * What this user can search, in the groups' order.
+     *
+     * @return list<array{key: string, label: string}>
+     */
+    public function groups(): array
+    {
+        $mine = array_filter($this->searchable(), fn (array $config, string $module) => $this->maySearch($module, $config), ARRAY_FILTER_USE_BOTH);
+
+        return array_values(array_map(fn (array $config) => ['key' => $config['key'], 'label' => __($config['label'])], $mine));
+    }
+
+    private function maySearch(string $moduleName, array $config): bool
+    {
+        return Gate::allows('permission', [$config['perm'] ?? "{$moduleName}.list"]);
+    }
+
     private function group(string $moduleName, array $config, string $q): ?array
     {
         $modelClass = ModuleResolver::resolve($moduleName);
-        if (! $modelClass || ! Gate::allows('permission', [$config['perm'] ?? "{$moduleName}.list"])) {
+        if (! $modelClass || ! $this->maySearch($moduleName, $config)) {
             return null;
         }
 

@@ -46,6 +46,35 @@ describe('document lines maths', () => {
   })
 })
 
+describe('VAT beside the amount, and a business without VAT', () => {
+  it('beside: amount before VAT and its VAT, each rounded per line, add up to the totals', () => {
+    const three = [1, 2, 3].map((id) => ({ id: `t${id}`, item: 'a', qty: 1, price: 33.35, disc: 5, vat: 18 }))
+    expect(lineCalc(three[0], false, 'beside')).toMatchObject({ net: 31.68, tax: 5.7, total: 37.38 })
+    expect(linesTotals(three, false, 'beside')).toMatchObject({ net: 95.04, tax: 17.1, total: 112.14 }) // as the server (DocumentLineMathsTest)
+
+    const w = mount(DocLines, { props: { modelValue: LINES, kind: 'sale', readonly: true, vatBeside: true, itemOf }, global, attachTo: document.body })
+    const text = w.text()
+    for (const part of ['Before discount', 'Total before VAT', '187,750', '33,795', '221,545']) expect(text).toContain(part)
+    expect(text).not.toContain('59,000') // no line shows its price with VAT in it
+    w.unmount()
+  })
+
+  it('none: the word VAT is nowhere, and the total is the amount', () => {
+    expect(linesTotals(LINES, true, 'none')).toMatchObject({ net: 187750, tax: 0, total: 187750 })
+    const w = mount(DocLines, { props: { modelValue: LINES, kind: 'sale', readonly: true, noVat: true, itemOf }, global, attachTo: document.body })
+    expect(w.text()).not.toContain('VAT')
+    expect(w.text()).toContain('187,750')
+    w.unmount()
+  })
+
+  it('a unit reads as its quantity does', () => {
+    const w = mount(DocLines, { props: { modelValue: [{ ...LINES[0], qty: 1 }, { ...LINES[1], qty: 12 }], kind: 'stock', readonly: true, itemOf: () => ({ name: 'Support', unit: 'month', units: 'months' }) }, global, attachTo: document.body })
+    expect(w.text()).toMatch(/1\s*month(?!s)/)
+    expect(w.text()).toMatch(/12\s*months/)
+    w.unmount()
+  })
+})
+
 describe('prices including VAT', () => {
   /* the kit's worked priced document: prices with VAT 18% inside */
   const PRICED_INCL: DocLine[] = [

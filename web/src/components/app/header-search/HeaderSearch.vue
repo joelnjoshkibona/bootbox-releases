@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
+import { intl } from '@/app/i18n'
 import { api } from '@/app/lib/api'
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -253,6 +254,27 @@ const mark = (s: string) => {
   return i < 0 ? [s] : [s.slice(0, i), s.slice(i, i + text.length), s.slice(i + text.length)]
 }
 const panelWidth = computed(() => (scope.value?.mode === 'list' ? 'var(--reka-popper-anchor-width)' : 'max(var(--reka-popper-anchor-width), 420px)'))
+
+/** The line under an empty search: only what this user can search ("Search users, locations and roles."). */
+const searchable = ref<string[]>([])
+const hint = computed(() =>
+  searchable.value.length
+    ? t('headerSearch.globalHint', { list: new Intl.ListFormat(intl(), { type: 'conjunction' }).format(searchable.value.map((x) => x.toLowerCase())) })
+    : t('headerSearch.anyHint'),
+)
+const atHint = computed(() => scope.value?.mode === 'global' && term.value.length < 2 && !recent.value.length && !!props.phone) // on a computer the empty search shows no panel
+watch(
+  atHint,
+  async (on) => {
+    if (!on || props.fetcher === undefined) return
+    try {
+      searchable.value = (await api<{ data: { label: string }[] }>('/search/groups')).data.map((g) => g.label)
+    } catch {
+      searchable.value = [] // a backend without it: the general line
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -279,7 +301,7 @@ const panelWidth = computed(() => (scope.value?.mode === 'list' ? 'var(--reka-po
         <template v-else-if="scope.mode === 'global' && term.length < 2">
           <p class="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('headerSearch.recent') }}</p>
           <button v-for="r in recent" :key="r" type="button" class="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm hover:bg-accent" @click="q = r"><Icon name="History" :size="15" class="text-muted-foreground" />{{ r }}</button>
-          <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">{{ t('headerSearch.globalHint') }}</p>
+          <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">{{ hint }}</p>
         </template>
         <template v-else>
           <template v-for="g in groups" :key="g.key">
@@ -309,7 +331,7 @@ const panelWidth = computed(() => (scope.value?.mode === 'list' ? 'var(--reka-po
       <template v-else-if="scope.mode === 'global' && term.length < 2">
         <p class="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t('headerSearch.recent') }}</p>
         <button v-for="r in recent" :key="r" type="button" class="flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm hover:bg-accent" @click="q = r"><Icon name="History" :size="15" class="text-muted-foreground" />{{ r }}</button>
-        <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">{{ t('headerSearch.globalHint') }}</p>
+        <p v-if="!recent.length" class="px-2 py-6 text-center text-sm text-muted-foreground">{{ hint }}</p>
       </template>
       <template v-else>
         <template v-for="g in groups" :key="g.key">

@@ -1,4 +1,6 @@
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
@@ -25,10 +27,12 @@ vi.mock('@/app/composables/useModal', () => ({
 }))
 
 const { ApiError } = await import('@/app/lib/api')
-const { contextBody, openForm, openFormState, parseForm, registerForms, serializeForm } = await import('@/app/forms')
+const { useAuthStore } = await import('@/app/stores/auth')
+const { contextBody, openForm, openFormState, parseForm, registerForms, serializeForm, useFormDialogLink } = await import('@/app/forms')
 const Form = defineComponent({ render: () => h('form') })
 
 beforeEach(() => {
+  setActivePinia(createPinia())
   calls.length = toasts.length = opened.length = 0
   openFormState.current = null
   registerForms([{ key: 'Locations', path: 'locations', forms: { create: { component: Form, title: 'locations.new.title' } } }])
@@ -72,5 +76,40 @@ describe('a form opened with settings', () => {
     await openForm('locations.create', { prefill: { code: 'ARU-02' } })
     expect(calls).toEqual([])
     expect(contextBody(opened[0].props.context as never)).toEqual({})
+  })
+})
+
+describe('a user who may not open the form', () => {
+  const signIn = (permissions: string[], viewAs: unknown = null) => {
+    const auth = useAuthStore()
+    auth.permissions = permissions
+    auth.profileLoaded = true
+    auth.viewAs = viewAs as never
+  }
+
+  it('gets a reason and no form, and the server is not asked', async () => {
+    signIn(['Locations.view'])
+    await openForm('locations.create', { lock: { parent_id: 'u-aru' } })
+    expect([opened.length, calls.length, toasts]).toEqual([0, 0, ["You can't open this form"]])
+
+    signIn(['Locations.create'])
+    await openForm('locations.create')
+    expect(opened).toHaveLength(1)
+  })
+
+  it('opens none while viewing as someone, whatever that user may do', async () => {
+    signIn(['Locations.create'], { user: { name: 'Rehema' } })
+    await openForm('locations.create')
+    expect([opened.length, toasts]).toEqual([0, ['Read-only while viewing as someone']])
+  })
+
+  it('following a link to the form stays on the page, and the link loses the form', async () => {
+    signIn([])
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: Form }] })
+    await router.push('/kilima/locations?page=2&form=locations.create&lock[parent_id]=u-aru')
+    mount(defineComponent({ setup: () => (useFormDialogLink(), () => null) }), { global: { plugins: [router] } })
+    await flushPromises()
+    expect(opened).toHaveLength(0)
+    expect(router.currentRoute.value.query).toEqual({ page: '2' })
   })
 })

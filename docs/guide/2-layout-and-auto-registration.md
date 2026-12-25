@@ -63,6 +63,7 @@ Adding a module is adding a folder. Removing one is deleting the folder. Switchi
     "coordinator": { "name": "Coordinator", "description": "Plans and assigns the work.", "base": "viewer" }
   },
   "role_defaults": { "editor": ["Tasks.list", "Tasks.view", "Tasks.create"], "viewer": ["Tasks.list", "Tasks.view"], "coordinator": ["Tasks.list", "Tasks.view", "Tasks.assign"] },
+  "core_permissions": { "admin": ["Users.list", "Notifications.list", "Requests.list"] },   // optional: the platform permissions a platform role has
   "media_references": { "tasks": ["cover_media_id"] },   // columns that hold a Media file's id
   "record_fields": { "Locations": "App\\Modules\\Custom\\Work\\Tasks\\TasksLocationFields" },   // fields it adds to another module's records
   "demo_after": ["Projects"],     // its demo seeder runs after that module's
@@ -81,9 +82,11 @@ Adding a module is adding a folder. Removing one is deleting the folder. Switchi
 (JSON has no comments; they are here to explain.) A menu entry's `permission` defaults to `{Key}.list`; `section` is one of the platform's sections (`access`, `places`, `approvals`, `system`, `configuration`), a section a module declares in `menu_sections`, or `null` for the top level.
 
 - **`menu_sections`**: a product groups its modules under its own dropdown, panel or section heading. Declare the section once, in the module that leads the group; the other modules name its `key`. The section shows when any of its links does (the OR rule); a key used twice, or by the platform, fails the seed. Like every menu row, it is seeded once and then belongs to Menu Management.
+- **`reserved_slugs`**: words no organization may take as its address, for a module with pages outside an organization (`["portal"]`); the platform's own are always reserved.
 - **`approval_actions`**: classes for the actions that need one to wait for an approval; the module's own `actions`, its delete, and creating and changing its records need nothing (new-module.md, "Behind an approval"). **`delete`**, **`create`** and **`edit`** rule one out of approvals, or start it on; **`fields`** names the form's fields for the requests that show them. A request opens the record it is about only when the module says where its page is, from its provider: `RequestPresenter::$subjectRoutes[TasksModel::class] = 'tasks'` (the API then sends `subject.path`, `tasks/<uuid>`); a module with a `search` entry has said so already (its `route`). Without either the request names the record and opens nothing; the web and phone apps know no module's pages of their own.
 - **`main_roles`**: main roles of the product's own, next to Owner, Admin, Editor and Viewer (P110). Each is seeded like those four (one shared row, `role_type` system), is held as a user's one main role (P13), and appears in the Roles list under Main, the invite and change-role pickers, View as's role preview and the approvers' main roles. `name` is shown everywhere; `base` (`viewer`, the default, `editor` or `none`) is the platform role's own set it starts from. A key used twice, a platform key or name (`owner`, `admin`, `editor`, `viewer`, `developer`) fails loudly.
 - **`role_defaults`**: what the Editor, the Viewer and the product's main roles get of the module's own permissions (P110; new-module.md). A key no main role has fails loudly.
+- **`core_permissions`**: exactly the platform permissions the Admin, Editor or Viewer has, in place of the platform's own set (P110), for a product whose Admin runs its records but does not invite users, change roles or save settings. The names are `MainRoles::PERMISSION_MAP`'s or permissions as they are. Admin still holds every permission of the product's own modules, and the Owner everything. One module sets a role, once. The Admin follows the list at every seed; the Editor and Viewer take it when they are first filled, and a copy an organization has edited keeps its own.
 - **`media_references`**: `{ "table": ["column", …] }`, the columns that hold a Media id. The Media library's delete check counts them, and the delete itself refuses (the endpoint, `MediaDeleteService`, `MediaService::deleteFile()` and the trash's force delete), so a file a record still uses cannot be deleted however it is asked. There is no database foreign key to find them, so a module that stores a file id declares it here.
 - **`record_fields`**: `{ "<Module>": "<class>" }`, fields this module adds to another module's records, so that module never names it (a ward on a location). The class implements `App\Platform\Forms\RecordFields`: `rules()` (merged into the record's create and edit), `resolve($valid, $current)` (the validated data before it is saved) and `view($model)` (keys added to the record's view). The record's services ask `DeclaredFields::rules('<Module>')`, `resolve()` and `view()`; a switched-off module adds nothing, and a field it sends anyway is not saved. Its column is added by the declaring module's own migration. The web side declares the same field in `extraFields` (below). Locations reads them; `Wards/WardsLocationFields.php` is the example.
 - **`refers_to`**: `{ "<Module>": { "table": "column" } }`, this module's rows that point at another module's records, so that module's delete check counts them without naming it (a request at a location: `{ "Locations": { "requests": "location_id" } }`). `App\Platform\Modules\References::counts('<Module>', $id)` reads them; trashed rows do not count.
@@ -108,6 +111,9 @@ export default defineModule({
   label: 'tasks.record',               // i18n key of one record's kind ("Task")
   tabs,                                // [{ key, label, permission? }], Overview first, History last
   page: () => import('@/modules/tasks/pages/TaskPage.vue'),
+  // permission: 'Tasks.view',         // what it takes to open one (this is the default; '' for none), asked before it opens
+  // The sidebar's Recent: the user's latest records (five in all).
+  // recent: { permission: 'Tasks.list', items: async () => (await myTasks()).map((x) => ({ id: x.uuid, title: x.name, to: `/tasks/${x.uuid}` })) },
   // A module without a page keeps the side-sheet preview: setup: () => registerRelatedPanel('Tasks', TasksPreview),
   // Its forms that open with settings, from any screen or a link (needs `path`): see below.
   forms: { create: { component: () => import('@/modules/tasks/pages/TasksFormDialog.vue'), title: 'tasks.form.newTitle' } },
@@ -275,6 +281,11 @@ says "That form's settings were refused", and the plain form opens. The save sen
 link changes nothing. The open form is in the link,
 `?form=locations.create&lock[parent_id]=<uuid>&ftitle=…&after=open`: a reload, a copied link, Back and Forward keep it.
 A third argument passes the form's own props (`openForm(id, settings, { onCreated })`), which take the place of `after`.
+
+A form asks for its permission before it opens: `{Key}.create` for `create`, or the `permission` its entry in `forms`
+names (`''` for a form anyone may open). Without it the user gets "You can't open this form" and nothing opens, and no
+form opens while viewing as someone; a link to it loses the form and keeps the page. `openRecordTab()` and `?open=` do
+the same with the module's `permission`, in the same words whether or not the record exists. The server checks again.
 
 The form draws itself with `FormHost` (`@/components/app/forms`) and reads its settings with `useFormContext`:
 

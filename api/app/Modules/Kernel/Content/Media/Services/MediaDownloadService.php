@@ -42,11 +42,10 @@ class MediaDownloadService
         return validator(
             $params,
             [
-                'uuid' => ['required', 'string', 'exists:media,uuid'],
+                'uuid' => ['required', 'string'],
             ], [
                 'uuid.string' => 'The Uuid must be a string.',
                 'uuid.required' => 'The Uuid is required.',
-                'uuid.exists' => 'The selected Uuid does not exist in Media.',
             ]
         )->validate();
     }

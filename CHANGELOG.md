@@ -1,5 +1,50 @@
 # Changelog
 
+## v1.2.0 - 2026-12-25
+
+Follows platform shell kit 2.32.0 and generator contract 18 (unchanged).
+
+**Added**
+
+- **Permission before a record or form opens** (#275). A record or a form opened from a button or a link asks for its permission first. Without it, nothing opens, a message says why, and the link loses it. The message is the same whether the record exists or not. No form opens while viewing as someone else.
+- **`core_permissions` in a module's `module.json`** (#275) sets exactly which platform permissions the Admin, Editor or Viewer has. The Owner keeps everything, and a module without the key changes nothing. An Admin who was given no approvals is no longer sent requests they can't open.
+- **Notifications that need a permission** (#275). A notification can name the permission it takes to read it. The bell leaves it out, and doesn't count it, once the user loses that permission.
+- **Documents with lines** (#275):
+  - `vat-beside` shows each line's amount before VAT with its VAT beside it, both rounded per line, so the columns add up to the totals.
+  - `no-vat` shows no VAT anywhere, and the lines are saved with VAT 0. `lineVat()` on the model decides the mode per document.
+  - An item can have a plural unit (1 month, 12 months).
+- **A module can fill the sidebar's Recent** (#275).
+- **`reserved_slugs` in `module.json`** (#277).
+- **The menu and the reports list speak the user's language** (#277). Translations go in `lang/{en,sw}/menus.json`, and a title an admin typed stays as typed. A new core menu title needs an entry in both files. A product adds its own as `"messages": {"menus.Clients": "Wateja"}` in `lang/product/{locale}.json`.
+
+**Changed**
+
+- Log and queue connections come from `config('database.logs')`, never `'logs_'.env('DB_DRIVER')`, so `php artisan config:cache` keeps the database, log and queue settings. A product module that built the name itself switches to `config('database.logs')` (#277).
+- A picker (`/select/{module}?label=`) shows only `name`, the model's `SELECT_LABEL`, or a column the module's list searches, filters or sorts by. A picker with no label it may show answers 400 (#277).
+- The line under an empty search names only what the user can search (#275).
+- A document's totals are rounded as the server rounds them: `linesTotals` always rounds to 2 decimals. `docLines.modal.lineVatBeside` is removed. With VAT beside the amount, the line form shows the amount and its VAT (#277).
+- An edit that changes the business a document is sent from must send its lines too, so the totals are worked out again (#275).
+
+**Fixed**
+
+- On MySQL, a short export could stay "running" forever. MySQL connections now count the rows an UPDATE matches, not only the rows it changes (#277).
+- Trash: a document comes back with the lines deleted with it. Lines without SoftDeletes are kept when the document is soft-deleted. A refused restore says why: 422, where it was 500 (#277).
+- An unknown name at sign-in takes as long as a wrong password (#277).
+- An unknown media file answers 404, where it was 500. A request's logged duration is never negative. Plain-text emails hold no HTML entities. An export's page names its fields, and History says "System" (#277).
+- Two tests failed in a product with modules of its own: the Admin role test, and the generated export test when every optional module is off (#276).
+
+**Not yet**
+
+- The phone app's document lines don't have the `vat-beside` and `no-vat` modes.
+- History shows a changed field by its column name.
+- A product's main roles on an existing database may not gain the rights of modules added later; this isn't checked yet.
+
+**For a product made before this release**
+
+- A module that names the log or queue connection as `'logs_'.env('DB_DRIVER')` uses `config('database.logs')`.
+- A picker whose `label` isn't `name`, `SELECT_LABEL`, or a list field now answers 400: add the column to the module's list fields or to `SELECT_LABEL`.
+- A product's own menu titles get Swahili through `lang/product/sw.json` (`"menus.<Title>"`).
+
 ## v1.1.1 - 2026-12-24
 
 Follows platform shell kit 2.30.0 and generator contract 18 (unchanged).

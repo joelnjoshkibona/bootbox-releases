@@ -20,7 +20,7 @@ const SamplePage = defineComponent({
     return () => h('p', { class: 'text-sm text-muted-foreground' }, `The ${p.embedTab} tab of the record's own details page.`)
   },
 })
-addRecordModule({ key: 'DesignLinkSample', path: 'design-link-sample', label: 'locations.curtain.show', page: SamplePage })
+addRecordModule({ key: 'DesignLinkSample', path: 'design-link-sample', label: 'locations.curtain.show', page: SamplePage, permission: '' })
 </script>
 
 <template>

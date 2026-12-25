@@ -11,7 +11,7 @@ return new class extends Migration
 {
     private function connection(): string
     {
-        return 'logs_'.env('DB_DRIVER', 'sqlite');
+        return config('database.logs');
     }
 
     public function up()

@@ -18,7 +18,7 @@ class MigrateMultipleCommand extends Command
 
         $migrateCommand = $this->option('fresh') ? 'migrate:fresh' : 'migrate';
 
-        $connection = 'main_'.env('DB_DRIVER', 'sqlite');
+        $connection = config('database.default');
 
         $this->info("Processing {$connection} connection...");
 
@@ -34,7 +34,7 @@ class MigrateMultipleCommand extends Command
 
         $this->comment(Artisan::output());
 
-        $connection = 'logs_'.env('DB_DRIVER', 'sqlite');
+        $connection = config('database.logs');
         $this->info("Processing {$connection} connection...");
 
         // Run migrations for this connection

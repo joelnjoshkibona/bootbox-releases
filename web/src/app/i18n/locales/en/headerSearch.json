@@ -8,7 +8,7 @@
   "clear": "Clear search",
   "results": "Results for {q}",
   "recent": "Recent searches",
-  "globalHint": "Search forms, responses, users, @.lower:{'terms.locations'} and templates.",
+  "globalHint": "Search {list}.",
   "seeAll": "See all {n} in {label}",
   "searching": "Searching…",
   "nothing": "Nothing matches \"{q}\".",
@@ -19,5 +19,6 @@
       "placeholder": "Search everything",
       "label": "Everything"
     }
-  }
+  },
+  "anyHint": "Search by name, number or code."
 }

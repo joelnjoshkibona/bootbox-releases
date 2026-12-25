@@ -11,7 +11,7 @@ class QueueStatusService
     {
         try {
             // Get the project name from the environment
-            $projectName = env('APP_NAME');
+            $projectName = config('app.name');
             $workerName = strtolower(str_replace(' ', '_', $projectName)).'_worker';
 
             // Check if our specific worker is running

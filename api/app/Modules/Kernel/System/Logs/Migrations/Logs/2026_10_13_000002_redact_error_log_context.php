@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         $logs = app(RequestLoggingMiddleware::class);
-        $table = DB::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('error_logs');
+        $table = DB::connection(config('database.logs'))->table('error_logs');
 
         $table->clone()->whereNotNull('context')->orderBy('id')->select(['id', 'context'])->chunkById(500, function ($rows) use ($logs, $table) {
             foreach ($rows as $row) {

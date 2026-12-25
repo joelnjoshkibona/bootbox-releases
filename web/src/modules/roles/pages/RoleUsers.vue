@@ -7,6 +7,7 @@ import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu'
 import { Icon } from '@/components/ui/icon'
 import { useListQuery } from '@/app/composables/useListQuery'
 import { RECORD_DIALOG } from '@/app/composables/recordDialogContext'
+import { recordModule } from '@/app/recordModules'
 import { openRecordTab } from '@/components/app/record-dialog'
 import { orgPath } from '@/app/lib/menus'
 import { useAuthStore } from '@/app/stores/auth'
@@ -95,7 +96,10 @@ function onSelect(h: RoleHolder, it: MenuItem) {
 /** A location: its page, or, from inside a record dialog, a dialog on top, so the role's dialog stays. */
 const inDialog = !!inject(RECORD_DIALOG, null)
 function openLocation(uuid: string, tab: 'users' | 'overview' = 'users') {
-  if (inDialog && openRecordTab('Locations', uuid, tab)) return
+  if (inDialog && recordModule('Locations')) {
+    openRecordTab('Locations', uuid, tab)
+    return
+  }
   void router.push({ path: orgPath(slug.value, `/locations/${uuid}`), query: tab === 'users' ? { tab } : {} })
 }
 </script>

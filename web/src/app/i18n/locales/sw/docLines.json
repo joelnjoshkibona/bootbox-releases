@@ -16,7 +16,8 @@
     "priceExcl": "Bila VAT",
     "priceIncl": "Pamoja na VAT",
     "qtyPrice": "Kiasi × bei",
-    "amount": "Jumla"
+    "amount": "Jumla",
+    "beforeVat": "Kabla ya VAT"
   },
   "aria": {
     "view": "Tazama mstari {n}, {name}",
@@ -36,7 +37,9 @@
     "total": "Jumla",
     "discountIncl": "Punguzo pamoja na VAT",
     "subtotalExcl": "Jumla ndogo bila VAT",
-    "totalIncl": "Jumla pamoja na VAT"
+    "totalIncl": "Jumla pamoja na VAT",
+    "beforeDiscount": "Kabla ya punguzo",
+    "beforeVat": "Jumla kabla ya VAT"
   },
   "modal": {
     "newLine": "Mstari mpya",
@@ -77,7 +80,8 @@
     "priceLabelIncl": "Bei ya kipimo (pamoja na VAT)",
     "priceLabelCurIncl": "Bei ya kipimo ({currency}, pamoja na VAT)",
     "exclLive": "Bila VAT: {amount}",
-    "lineVatInside": "VAT {amount} ndani"
+    "lineVatInside": "VAT {amount} ndani",
+    "priceLabelCurPlain": "Bei ya kipimo ({currency})"
   },
   "errors": {
     "item": "Chagua bidhaa.",
@@ -115,5 +119,6 @@
   "noVat": "bila VAT",
   "vatIn": "pamoja na VAT {rate}% · {tax}",
   "vatOn": "+ VAT {rate}% · {tax}",
-  "exclVat": "bila VAT"
+  "exclVat": "bila VAT",
+  "vatBeside": "VAT {rate}% · {tax}"
 }

@@ -10,6 +10,7 @@ use App\Modules\Kernel\Places\Locations\Services\LocationContextService;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleResolver;
+use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -292,6 +293,11 @@ class SelectController
                 ],
             ], 'Data fetched successfully');
 
+        } catch (ApplicationException $e) {
+            // The request asked for a picker that can't be drawn (no label it may show): a mistake in the caller, not a crash.
+            Log::warning('Select request refused', ['user_id' => auth()->id(), 'module' => $module, 'error' => $e->getMessage()]);
+
+            return Helpers::error($e->getMessage(), 400);
         } catch (\Exception $e) {
             Log::error('Select controller error', [
                 'user_id' => auth()->id(),
@@ -520,7 +526,7 @@ class SelectController
             $table = (new $modelClass)->getTable();
             $labelColumn = self::resolveLabelColumn($label, $modelClass, $table);
             if ($labelColumn === null) {
-                throw new \RuntimeException(
+                throw new ApplicationException(
                     "Select endpoint for '{$moduleName}' has no 'name' column on '{$table}' and no format{$moduleName}() override, ".
                     'and the request named no valid ?label= column. '.
                     "Pass the column the picker displays as ?label=, or declare a ModuleSelect in the module's module.json (\"select\") ".
@@ -556,7 +562,8 @@ class SelectController
      * The request value is untrusted, so it is held to a bare identifier AND checked
      * against the table's real columns before it can reach a query, and a column the
      * model hides (a password hash, a token) is refused the same way an unlisted
-     * ?filter[] column is: it is never a valid label, whatever the picker asks for.
+     * ?filter[] column is: it is never a valid label, whatever the picker asks for. So is a column the module's own list
+     * neither shows, searches nor filters by: searching a label would answer what an undisclosed column holds.
      */
     public static function resolveLabelColumn(mixed $requested, string $modelClass, string $table): ?string
     {
@@ -565,6 +572,7 @@ class SelectController
             && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $requested) === 1
             && ! in_array($requested, (new $modelClass)->getHidden(), true)
             && Schema::hasColumn($table, $requested)
+            && in_array($requested, self::selectLabelFields($modelClass), true)
         ) {
             return $requested;
         }
@@ -578,6 +586,27 @@ class SelectController
         }
 
         return Schema::hasColumn($table, 'name') ? 'name' : null;
+    }
+
+    /** The columns a picker may show as its label: `name`, the model's SELECT_LABEL, and what the module's list works with. */
+    protected static function selectLabelFields(string $modelClass): array
+    {
+        $module = Str::beforeLast(class_basename($modelClass), 'Model');
+        $service = Str::beforeLast($modelClass, '\\')."\\Services\\{$module}ListService";
+        $fields = ['name'];
+        if (defined($modelClass.'::SELECT_LABEL')) {
+            $fields[] = constant($modelClass.'::SELECT_LABEL');
+        }
+        if (class_exists($service)) {
+            $class = new \ReflectionClass($service);
+            foreach (['searchableFields', 'filterableFields', 'sortableFields'] as $property) {
+                if ($class->hasProperty($property) && $class->getProperty($property)->isStatic()) {
+                    $fields = array_merge($fields, (array) $class->getStaticPropertyValue($property, []));
+                }
+            }
+        }
+
+        return array_values(array_filter($fields, 'is_string'));
     }
 
     /**

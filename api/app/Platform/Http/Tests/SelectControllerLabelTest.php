@@ -5,6 +5,7 @@ namespace App\Platform\Http\Tests;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Http\SelectController;
+use App\Platform\Support\ApplicationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -53,20 +54,20 @@ class SelectControllerLabelTest extends TestCase
     {
         $response = $this->getJson('/api/select/UserLocations?per_page=10');
 
-        $response->assertStatus(500);
+        $response->assertStatus(400);
         $this->assertStringContainsString("no 'name' column", $response->json('message'));
         $this->assertStringContainsString('?label=', $response->json('message'));
     }
 
     public function test_a_label_that_is_not_a_column_is_not_used(): void
     {
-        $this->getJson('/api/select/UserLocations?per_page=10&label=not_a_column')->assertStatus(500);
+        $this->getJson('/api/select/UserLocations?per_page=10&label=not_a_column')->assertStatus(400);
     }
 
     public function test_a_label_that_is_not_a_bare_identifier_never_reaches_a_query(): void
     {
-        $this->getJson('/api/select/UserLocations?per_page=10&label='.urlencode('id`) or 1=1 --'))->assertStatus(500);
-        $this->getJson('/api/select/UserLocations?per_page=10&label[]=user_id')->assertStatus(500);
+        $this->getJson('/api/select/UserLocations?per_page=10&label='.urlencode('id`) or 1=1 --'))->assertStatus(400);
+        $this->getJson('/api/select/UserLocations?per_page=10&label[]=user_id')->assertStatus(400);
     }
 
     public function test_a_hidden_column_is_never_a_valid_label(): void
@@ -94,8 +95,14 @@ class SelectControllerLabelTest extends TestCase
         $this->assertSame(['Count the shelves'], $found->pluck('title')->all());
 
         // without it the model still fails loudly, as before
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(ApplicationException::class);
         SelectController::searchQuery(UnlabeledProbe::class, 'Probes', null, 'x');
+    }
+
+    public function test_a_column_the_modules_list_never_shows_can_not_be_searched_as_a_label(): void
+    {
+        // a picker must not answer "who was given Users.delete?": the list neither shows nor filters by it
+        $this->getJson('/api/select/UserLocations?label=granted_permissions&search=Users.delete')->assertStatus(400);
     }
 }
 

@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('cache', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('cache', function (Blueprint $table) {
             $table->string('key')->primary();
             $table->mediumText('value');
             $table->integer('expiration');
         });
 
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('cache_locks', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('cache_locks', function (Blueprint $table) {
             $table->string('key')->primary();
             $table->string('owner');
             $table->integer('expiration');
@@ -29,7 +29,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('cache');
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('cache_locks');
+        Schema::connection(config('database.logs'))->dropIfExists('cache');
+        Schema::connection(config('database.logs'))->dropIfExists('cache_locks');
     }
 };

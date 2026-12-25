@@ -17,7 +17,7 @@ class QueueArchiveIdCollisionTest extends TestCase
 {
     private function conn(): Connection
     {
-        return DB::connection('logs_'.env('DB_DRIVER', 'sqlite'));
+        return DB::connection(config('database.logs'));
     }
 
     private function row(int $id, string $uuid, string $status): array

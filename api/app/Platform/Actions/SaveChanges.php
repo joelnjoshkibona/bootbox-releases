@@ -237,6 +237,10 @@ final class SaveChanges
     private static function lines(Model $record, array $input, array $rules): array
     {
         $c = $record::LINES;
+        $vat = app(LineMaths::class)->vatOf($record, array_diff_key($input, ['lines' => 1, 'total' => 1]));
+        if ($vat === LineMaths::NONE && in_array('vat', $c['columns'], true)) {
+            $input['lines'] = array_map(fn ($line) => ['vat' => 0] + $line, $input['lines']); // as it will be saved
+        }
         $say = function (array $line) use ($c, $rules) {
             $parts = [];
             foreach ($c['columns'] as $column) {
@@ -270,7 +274,7 @@ final class SaveChanges
             $rows[] = ['label' => 'forms.changes.order', 'field' => 'lines', 'kind' => 'text', 'was' => implode(', ', array_keys(array_intersect($places, $kept))), 'now' => implode(', ', array_map(fn (string $uuid) => array_search($uuid, $places, true), $kept))];
         }
         if ($rows !== [] && ($c['kind'] ?? 'sale') !== 'stock') {
-            $total = app(LineMaths::class)->totals(array_values($input['lines']), (bool) ($c['prices_include_vat'] ?? false))['total'];
+            $total = app(LineMaths::class)->totals(array_values($input['lines']), (bool) ($c['prices_include_vat'] ?? false), [], $vat)['total'];
             $rows[] = ['label' => 'forms.changes.total', 'field' => 'total', 'kind' => 'text', 'was' => $record->exists ? number_format((float) $record->getAttribute('total'), 2) : null, 'now' => number_format($total, 2)];
         }
 

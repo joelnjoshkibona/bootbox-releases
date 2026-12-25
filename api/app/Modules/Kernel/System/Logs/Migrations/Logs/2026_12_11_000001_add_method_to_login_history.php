@@ -9,14 +9,14 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('login_history', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('login_history', function (Blueprint $table) {
             $table->string('method', 40)->nullable()->after('user_agent');
         });
     }
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('login_history', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('login_history', function (Blueprint $table) {
             $table->dropColumn('method');
         });
     }

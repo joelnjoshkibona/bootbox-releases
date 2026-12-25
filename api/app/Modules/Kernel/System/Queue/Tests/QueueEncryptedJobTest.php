@@ -24,7 +24,7 @@ class QueueEncryptedJobTest extends TestCase
 {
     private function runs()
     {
-        return DB::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('queue_job_runs');
+        return DB::connection(config('database.logs'))->table('queue_job_runs');
     }
 
     public function test_an_encrypted_email_is_queued_on_the_priority_queue(): void

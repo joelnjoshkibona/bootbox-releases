@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         // the logs connection: no FK to the main database's api_keys (the same as drafts and activity)
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('api_key_uses', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('api_key_uses', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('api_key_id')->index();
             $table->unsignedBigInteger('organization_id')->index();
@@ -24,6 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('api_key_uses');
+        Schema::connection(config('database.logs'))->dropIfExists('api_key_uses');
     }
 };

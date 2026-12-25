@@ -5,6 +5,7 @@ namespace App\Modules\Kernel\Content\Menus\Services;
 use App\Modules\Kernel\Access\Auth\Services\Profile\EffectivePermissions;
 use App\Modules\Kernel\Access\Permissions\PermissionsModel;
 use App\Modules\Kernel\Content\Menus\MenusModel;
+use App\Modules\Kernel\Content\Menus\Support\MenuWords;
 use App\Platform\Modules\ModuleRegistry;
 
 /**
@@ -55,12 +56,12 @@ class MenusMineService
 
             return [
                 'id' => $row->uuid,
-                'title' => $row->title,
+                'title' => MenuWords::of($row->title),
                 'icon' => $row->icon,
                 'route' => $isParent ? null : $row->url,
                 'mode' => $isParent ? ($row->display_mode ?? 'dropdown') : null,
                 'animation' => $isParent ? $row->animation : null,
-                'group_label' => $row->group_label,
+                'group_label' => MenuWords::of($row->group_label),
                 'permission' => $isParent ? null : ($required[0] ?? null),
                 'permission_title' => $isParent || $required === [] ? null : ($titles[$required[0]] ?? null),
                 'visible' => $visible,

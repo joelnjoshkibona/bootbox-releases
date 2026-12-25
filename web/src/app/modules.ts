@@ -27,6 +27,13 @@ export interface ModuleDefinition {
   rootRoutes?: RouteRecordRaw[]
   /** Only in development builds (the design page). */
   devOnly?: boolean
+  /**
+   * The sidebar's Recent: a few of the module's own records, newest first (the first five of all modules show). Without
+   * `permission` they are left out; with nothing to show, or no module that declares it, the sidebar has no Recent.
+   *
+   *   recent: { permission: 'Tasks.list', items: async () => (await tasksClient().mine()).map((x) => ({ id: x.uuid, title: x.name, to: `/tasks/${x.uuid}` })) }
+   */
+  recent?: RecentDefinition
   /** Runs once at start-up, before the router: register previews, panels, listeners. */
   setup?: () => void
   /** Cards on the Home page, above the platform's figures. `permission` (e.g. 'Tasks.list') hides the card from users without it. */
@@ -52,6 +59,11 @@ export interface ModuleDefinition {
    * Needed together with `page`.
    */
   path?: string
+  /**
+   * What a user needs to open one of the module's records: `{key}.view` when left out, '' for records without one. Asked
+   * before the record is, by a button, a RecordLink and `?open=`; the server asks it again.
+   */
+  permission?: string
   /** i18n key of one record's kind ("Location"), shown above its name in a record dialog. */
   label?: string
   /** the record's tabs, in order (Overview first, History last). A link may open one of them from any module. */
@@ -280,6 +292,19 @@ export interface LogsTabDefinition {
   permission?: string
 }
 
+export interface RecentLink {
+  id: string | number
+  title: string
+  /** Its page inside the organization ('/tasks/<uuid>'). */
+  to: string
+  /** Accent (a preset key or a #rrggbb) for the dot. */
+  accent?: string
+}
+export interface RecentDefinition {
+  permission?: string
+  items: () => Promise<RecentLink[]>
+}
+
 export interface DashboardWidget {
   /** Unique across modules. */
   key: string
@@ -325,6 +350,12 @@ export const modules = loadModules()
 // the record dialog and RecordLink read the modules' pages from here, without importing every module.
 registerRecordModules(modules)
 registerForms(modules)
+
+/** The sidebar's Recent for this user, in module order; a module that cannot answer is left out. */
+export async function collectRecent(can: (permission: string) => boolean, mods: ModuleDefinition[] = modules): Promise<RecentLink[]> {
+  const asked = mods.flatMap((m) => (m.recent && (!m.recent.permission || can(m.recent.permission)) ? [m.recent.items().catch(() => [])] : []))
+  return (await Promise.all(asked)).flat().slice(0, 5)
+}
 
 /** The modules' Home cards, in order, each ready to render (`<component :is>`). */
 export function collectDashboardWidgets(mods: ModuleDefinition[] = modules): { key: string; component: Component; permission?: string; shown?: () => boolean }[] {

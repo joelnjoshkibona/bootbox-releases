@@ -66,11 +66,10 @@ class MediaDeleteService
         return validator(
             $params,
             [
-                'uuid' => ['required', 'string', 'exists:media,uuid'],
+                'uuid' => ['required', 'string'],
             ], [
                 'uuid.required' => 'The Uuid field is required.',
                 'uuid.string' => 'The Uuid must be a string.',
-                'uuid.exists' => 'The selected Uuid is invalid or does not exist in media.',
             ]
         )->validate();
     }

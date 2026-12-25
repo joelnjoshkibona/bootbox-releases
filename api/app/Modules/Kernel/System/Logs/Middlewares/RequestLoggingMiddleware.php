@@ -115,7 +115,8 @@ class RequestLoggingMiddleware
             'user_id' => app()->environment('testing') ? null : (auth()->id() ?? UsersModel::SYSTEM),
             'response_status' => $statusCode,
             'response_body' => $responseBody,
-            'duration' => round($duration * 1000, 2),
+            // The clock may be set back while a request runs, and the column takes no negative number.
+            'duration' => min(4294967295, max(0, (int) round($duration * 1000))),
             // The exception itself is written to error_logs (SaveErrorLog); request_logs has no column for it.
         ]);
 

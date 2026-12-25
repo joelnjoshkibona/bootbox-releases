@@ -86,6 +86,15 @@ usePageTitle(() => run.value?.title ?? null)
 
 const reportPath = computed(() => (run.value?.report ? orgPath(slug.value, `/reports/${run.value.report}`) : orgPath(slug.value, '/reports')))
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–')
+/* A field in words: the report's own label for it, else its code read as words (a list's export knows no labels). */
+const fieldLabels = shallowRef<Record<string, string>>({})
+const fieldName = (key: string) => fieldLabels.value[key] ?? key.replace(/^.*\./, '').replace(/_(id|uuid)$/, '').replace(/_/g, ' ')
+watch(() => (run.value?.type === 'view' ? run.value.report : null), async (key) => {
+  fieldLabels.value = {}
+  if (!key || props.client) return
+  const def = await reportsClient.definition(key).catch(() => null) // the page reads without it (the report may be gone)
+  if (def && run.value?.report === key) fieldLabels.value = Object.fromEntries(def.fields.map((f) => [f.key, f.label]))
+}, { immediate: true })
 const took = computed(() => {
   const r = run.value
   if (!r?.created_at || !r.finished_at) return null
@@ -113,7 +122,7 @@ const asked = computed<[string, string][]>(() => {
       [t('reports.run.asked'), when(run.value?.created_at ?? null)],
       finished,
     ]
-  const list = (v: unknown) => (Array.isArray(v) && v.length ? v.join(', ') : t('reports.run.none'))
+  const list = (v: unknown) => (Array.isArray(v) && v.length ? v.map((k) => fieldName(String(k))).join(', ') : t('reports.run.none'))
   // a list's export keeps the list's view itself (its filters, its sort and its fixed parent), not a saved view's name
   if (run.value?.type === 'list') {
     const v = (p.view ?? {}) as { filters?: Record<string, { value?: unknown }>; params?: { sort?: string; order?: string }; scope?: string[] }
@@ -122,22 +131,22 @@ const asked = computed<[string, string][]>(() => {
     return [
       [t('reports.run.list'), String(p.file ?? '')],
       [t('reports.run.format'), t(`reports.export.${String(p.format ?? 'csv')}`)],
-      [t('reports.run.filters'), own.length || term ? [...own, ...(term ? [`“${String(term)}”`] : [])].join(', ') : t('reports.run.none')],
-      [t('reports.run.sort'), v.params?.sort ? `${v.params.sort}${v.params.order === 'desc' ? ' ↓' : ' ↑'}` : t('reports.run.none')],
+      [t('reports.run.filters'), own.length || term ? [...own.map(fieldName), ...(term ? [`“${String(term)}”`] : [])].join(', ') : t('reports.run.none')],
+      [t('reports.run.sort'), v.params?.sort ? `${fieldName(v.params.sort)}${v.params.order === 'desc' ? ' ↓' : ' ↑'}` : t('reports.run.none')],
       [t('reports.run.asked'), when(run.value?.created_at ?? null)],
       finished,
     ]
   }
   const filters = Object.keys((p.filters as object) ?? {}).filter((k) => k !== 'search')
   const search = ((p.filters as Record<string, { value?: unknown }>) ?? {}).search?.value
-  const aggs = Object.entries((p.aggs as Record<string, string>) ?? {}).filter(([, a]) => a).map(([k, a]) => `${t(`reports.agg.${a}`)} · ${k}`)
+  const aggs = Object.entries((p.aggs as Record<string, string>) ?? {}).filter(([, a]) => a).map(([k, a]) => `${t(`reports.agg.${a}`)} · ${fieldName(k)}`)
   return [
     [t('reports.run.report'), String(p.report_name ?? p.report ?? '')],
     [t('reports.run.view'), typeof p.view === 'string' && p.view ? p.view : t('reports.run.unsaved')],
     [t('reports.run.format'), t(`reports.export.${String(p.format ?? 'csv')}`)],
-    [t('reports.run.filters'), filters.length || search ? [...filters, ...(search ? [`“${String(search)}”`] : [])].join(', ') : t('reports.run.none')],
+    [t('reports.run.filters'), filters.length || search ? [...filters.map(fieldName), ...(search ? [`“${String(search)}”`] : [])].join(', ') : t('reports.run.none')],
     [t('reports.run.columns'), list(p.cols)],
-    [t('reports.run.grouping'), String(p.group ?? '') || t('reports.run.none')],
+    [t('reports.run.grouping'), (p.group ? fieldName(String(p.group)) : '') || t('reports.run.none')],
     [t('reports.run.totals'), aggs.length ? aggs.join(', ') : t('reports.run.none')],
     [t('reports.run.asked'), when(run.value?.created_at ?? null)],
     [t('reports.run.finished'), run.value?.finished_at ? `${when(run.value.finished_at)}${took.value ? ` · ${took.value}` : ''}` : '–'],

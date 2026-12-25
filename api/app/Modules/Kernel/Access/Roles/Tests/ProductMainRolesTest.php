@@ -2,11 +2,14 @@
 
 namespace App\Modules\Kernel\Access\Roles\Tests;
 
+use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
+use App\Modules\Kernel\Access\Permissions\PermissionsModel;
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\ModuleRegistry;
 use Tests\Support\ProductRoleDoubles\ProductModules;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
@@ -112,6 +115,49 @@ class ProductMainRolesTest extends TestCase
         $main = collect($groups)->firstWhere('group', 'Main roles')['options'];
         $this->assertContains('probe_keeper', array_column($main, 'id'));
         $this->assertContains('Probe keeper (main role)', array_column($main, 'label'));
+    }
+
+    public function test_a_product_sets_the_admins_platform_permissions_and_the_api_follows(): void
+    {
+        $admin = $this->makeUserIn($this->org, RolesModel::ADMIN);
+        $this->getJson('/api/users/list', $this->asUserIn($admin, $this->org))->assertOk();
+        $this->getJson('/api/roles/list', $this->asUserIn($admin, $this->org))->assertOk();
+
+        ProductModules::add('Storerooms', ['core_permissions' => ['admin' => ['Users.list', 'Notifications.list'], 'viewer' => ['Notifications.list']], 'role_defaults' => ['viewer' => ['Storerooms.list']]]);
+        PermissionsModel::query()->create(['name' => 'Storerooms.close', 'title' => 'Close', 'module' => 'Storerooms', 'created_by_id' => UsersModel::SYSTEM]);
+        MainRoles::syncPermissions(); // a re-seed: the Admin follows it, as it follows the catalog
+        app(EffectivePermissionService::class)->bump();
+        $role = fn (string $name) => RolesModel::withoutGlobalScopes()->whereNull('organization_id')->where('role_type', 'system')->where('name', $name)->firstOrFail()->permissions;
+
+        // a product's real modules are the Admin's too: only the platform's and this probe's are compared
+        $own = PermissionsModel::query()->whereIn('module', array_keys(array_filter(ModuleRegistry::enabled(), fn (array $m) => ($m['manifest']['tier'] ?? '') === 'Custom')))->where('module', '!=', 'Storerooms')->pluck('name')->all();
+        $this->assertEqualsCanonicalizing(['Users.list', 'Users.view', 'Notifications.list', 'Notifications.view', 'Storerooms.close'], array_values(array_diff($role('Admin'), $own)), 'the list, and everything of the product');
+        $this->assertContains('Roles.edit', $role('Owner'), 'the Owner keeps everything');
+        $this->assertSame(['Notifications.list', 'Storerooms.list'], MainRoles::defaultPermissions('viewer'));
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/users/list', $this->asUserIn($admin, $this->org))->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/roles/list', $this->asUserIn($admin, $this->org))->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/users/invite', ['contact' => 'new@example.com', 'main_role' => 'viewer', 'locations' => [$this->org->uuid]], $this->asUserIn($admin, $this->org))->assertForbidden();
+    }
+
+    public function test_core_permissions_that_cannot_hold_fail_loudly(): void
+    {
+        foreach ([
+            [[['core_permissions' => ['owner' => []]]], "'owner' (admin, editor or viewer"],
+            [[['core_permissions' => ['admin' => ['Logs.list']]]], "platform tool permission 'Logs.list'"],
+            [[['core_permissions' => ['admin' => ['settings']]]], 'not a permission name'],
+            [[['core_permissions' => ['admin' => []]], ['core_permissions' => ['admin' => []]]], "'admin' is set by both module M0 and module M1"],
+        ] as [$manifests, $message]) {
+            try {
+                MainRoles::corePermissions('admin', $this->modules(...$manifests));
+                $this->fail("expected: {$message}");
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
     }
 
     public function test_a_repeated_key_fails_loudly(): void

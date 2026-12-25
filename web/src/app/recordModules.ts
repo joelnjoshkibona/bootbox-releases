@@ -12,6 +12,8 @@ export interface RecordModule {
   label?: string
   tabs: readonly ModuleTab[]
   page: Component
+  /** What a user needs to open one of its records; empty: nothing. */
+  permission: string
 }
 
 /** A tab one module adds to another module's details page, ready to render. */
@@ -68,7 +70,7 @@ function toRecordModule(m: ModuleDefinition): RecordModule | null {
   if (!m.page || !m.path) return null
   const page = asComponent(m.page)
   const added = extraTabsOf(m.key).map((e) => ({ key: e.key, label: e.label, permission: e.permission }))
-  return { key: m.key, path: m.path, label: m.label, tabs: withExtraTabs(m.tabs ?? [], added), page }
+  return { key: m.key, path: m.path, label: m.label, tabs: withExtraTabs(m.tabs ?? [], added), page, permission: m.permission ?? `${m.key}.view` }
 }
 
 /** Replaces the registered record modules with the ones these modules declare (modules.ts at start-up; tests). */

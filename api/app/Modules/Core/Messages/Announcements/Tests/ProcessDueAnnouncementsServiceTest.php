@@ -49,7 +49,7 @@ class ProcessDueAnnouncementsServiceTest extends TestCase
             'task_key' => "announcement:{$announcement->uuid}",
             'task_type' => 'announcement',
             'status' => 'completed',
-        ], 'logs_'.env('DB_DRIVER', 'sqlite'));
+        ], config('database.logs'));
     }
 
     public function test_recurring_announcement_advances_next_run_at_instead_of_staying_sent(): void
@@ -119,6 +119,6 @@ class ProcessDueAnnouncementsServiceTest extends TestCase
         $this->assertDatabaseHas('scheduled_task_runs', [
             'task_key' => "announcement:{$announcement->uuid}",
             'status' => 'failed',
-        ], 'logs_'.env('DB_DRIVER', 'sqlite'));
+        ], config('database.logs'));
     }
 }

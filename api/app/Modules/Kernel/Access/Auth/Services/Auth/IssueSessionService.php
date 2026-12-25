@@ -38,7 +38,7 @@ class IssueSessionService
             : now()->addMinutes((int) SettingsModel::getSetting('session_lifetime', 120));
 
         $token = $user->createToken(
-            env('APP_NAME').($remember ? self::REMEMBER_SUFFIX : ''),
+            config('app.name').($remember ? self::REMEMBER_SUFFIX : ''),
             // a sign-in method (Google) is both steps: its session never owes an organization the authenticator app
             $method === 'password' ? ['*'] : ['*', TwoStepOwed::BY_METHOD],
             $expiresAt,

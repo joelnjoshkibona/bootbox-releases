@@ -34,7 +34,7 @@ const HostPage = defineComponent({
   },
 })
 addRecordModules([
-  { key: 'DesignHost', path: 'design-host', label: 'locations.curtain.show', tabs: own().map(({ key }) => ({ key, label: `locations.tabs.${key}` })), page: HostPage },
+  { key: 'DesignHost', path: 'design-host', label: 'locations.curtain.show', tabs: own().map(({ key }) => ({ key, label: `locations.tabs.${key}` })), page: HostPage, permission: '' },
   { key: 'DesignStock', extraTabs: [{ on: 'DesignHost.stock' as never, label: 'designDemo.extraTabs.stock', component: StockTab }] },
 ])
 

@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('activity_logs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('activity_logs', function (Blueprint $table) {
             $table->unsignedBigInteger('organization_id')->nullable()->after('user_id');
             $table->index(['organization_id', 'created_at'], 'idx_activity_logs_org_created');
         });
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('activity_logs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('activity_logs', function (Blueprint $table) {
             $table->dropIndex('idx_activity_logs_org_created');
             $table->dropColumn('organization_id');
         });

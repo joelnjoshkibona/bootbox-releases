@@ -81,7 +81,7 @@ class AccessRequestCreateService
                 'location_id' => $organizationId,
                 'subject' => $subject,
                 'body_text' => $body,
-                'data' => ['permission' => $permission->name, 'page' => $page, 'requester_uuid' => $requester->uuid, 'action_url' => 'users'],
+                'data' => ['permission' => $permission->name, 'page' => $page, 'requester_uuid' => $requester->uuid, 'action_url' => 'users', 'needs_permission' => 'Users.view'],
                 'status_id' => StatusesModel::ACTIVE, // in-app needs no delivery: it is there once it exists
                 'dispatch_status' => 'sent',
                 'queued_at' => $now,

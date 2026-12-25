@@ -14,15 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginService
 {
-    private static ?string $dummyHash = null;
-
+    /**
+     * A hash no password matches, checked when nobody has the name given, so that answer takes as long as a wrong
+     * password. Kept: making one for each request would take twice as long, which tells the two apart again.
+     */
     private function dummyHash(): string
     {
-        if (self::$dummyHash === null) {
-            self::$dummyHash = password_hash('dummy-'.bin2hex(random_bytes(16)), PASSWORD_BCRYPT, ['cost' => 12]);
-        }
-
-        return self::$dummyHash;
+        return Cache::rememberForever('login_dummy_hash:'.config('hashing.bcrypt.rounds', 12), fn () => Hash::make(Str::random(40)));
     }
 
     public function execute(array $data)

@@ -6,6 +6,7 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Places\LocationTypes\LocationTypesModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Support\ApplicationException;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\WorksInOrganizations;
@@ -238,5 +239,16 @@ class TrashCrudTest extends TestCase
 
         $this->assertDatabaseMissing('location_types', ['id' => $old->id]);
         $this->assertSoftDeleted('location_types', ['id' => $recent->id]);
+    }
+
+    public function test_a_module_that_refuses_a_restore_says_why_and_the_record_stays_in_the_trash(): void
+    {
+        $type = LocationTypesModel::factory()->create();
+        $type->delete();
+        LocationTypesModel::restoring(fn () => throw new ApplicationException('Its number is used by another record.'));
+
+        $this->postJson("/api/trash/LocationTypes/{$type->uuid}/restore")->assertStatus(422)->assertJsonPath('message', 'Its number is used by another record.');
+        $this->assertSoftDeleted($type);
+        LocationTypesModel::flushEventListeners();
     }
 }

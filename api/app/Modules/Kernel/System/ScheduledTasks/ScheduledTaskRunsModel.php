@@ -46,7 +46,7 @@ class ScheduledTaskRunsModel extends Model
 
     public function getConnectionName()
     {
-        return 'logs_'.env('DB_DRIVER', 'sqlite');
+        return config('database.logs');
     }
 
     public function scopeByStatus($query, string $status)

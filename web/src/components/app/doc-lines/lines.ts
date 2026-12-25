@@ -38,6 +38,8 @@ export interface LineItem {
   name: string
   sku?: string
   unit?: string
+  /** The unit for any quantity but 1 ('1 month', '12 months'). */
+  units?: string
 }
 
 export interface LinePrice {
@@ -52,6 +54,9 @@ export interface LineLimit {
 }
 
 export const DEFAULT_VAT = 18
+
+/** How VAT shows: '' (as the prices say) · beside: each line's amount before VAT, its own VAT beside it · none: the business charges none. */
+export type VatMode = '' | 'beside' | 'none'
 
 const n = (v: unknown) => {
   const x = typeof v === 'number' ? v : Number.parseFloat(String(v ?? ''))
@@ -78,18 +83,24 @@ export const r2 = (v: number) => (Math.sign(v) * Math.round(Math.abs(v) * 100 + 
  * One line. Prices before VAT (the default): quantity × price, less its discount %, plus VAT % on the net. Prices including
  * VAT (`inc`): the line total is quantity × price less the discount, rounded; VAT is taken out of it
  * (total × rate / (100 + rate)), rounded; the net is total − VAT, so net + VAT is always the total. A line without a VAT
- * rate takes DEFAULT_VAT.
+ * rate takes DEFAULT_VAT. `beside` (prices before VAT) rounds the net and its VAT per line, so the two columns add up to the
+ * totals; `none` has no VAT whatever the line says. The server works them out the same way (LineMaths).
  */
-export function lineCalc(l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false): LineCalc {
+export function lineCalc(l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false, mode: VatMode = ''): LineCalc {
   const qty = n(l.qty)
   const price = n(l.price)
   const disc = n(l.disc)
-  const vat = l.vat === null || l.vat === undefined || l.vat === '' ? DEFAULT_VAT : n(l.vat)
+  const vat = mode === 'none' ? 0 : l.vat === null || l.vat === undefined || l.vat === '' ? DEFAULT_VAT : n(l.vat)
   const gross = qty * price
-  if (inc) {
+  if (inc && mode !== 'none') {
     const total = r2(gross * (1 - disc / 100))
     const tax = r2((total * vat) / (100 + vat))
     return { qty, price, unitNet: r2((price * 100) / (100 + vat)), disc: r2(gross - total), net: r2(total - tax), tax, total }
+  }
+  if (mode === 'beside') {
+    const net = r2(gross * (1 - disc / 100))
+    const tax = r2((net * vat) / 100)
+    return { qty, price, unitNet: price, disc: r2(gross - net), net, tax, total: r2(net + tax) }
   }
   const net = gross * (1 - disc / 100)
   const tax = (net * vat) / 100
@@ -106,10 +117,10 @@ export interface LineTotals {
 }
 
 /** The document's totals: each the sum of its lines' figures (`inc` as lineCalc). */
-export function linesTotals(lines: DocLine[], inc = false): LineTotals {
+export function linesTotals(lines: DocLine[], inc = false, mode: VatMode = ''): LineTotals {
   const t = lines.reduce<LineTotals>(
     (t, l) => {
-      const c = lineCalc(l, inc)
+      const c = lineCalc(l, inc, mode)
       t.lines += 1
       t.qty += c.qty
       t.disc += c.disc
@@ -120,7 +131,8 @@ export function linesTotals(lines: DocLine[], inc = false): LineTotals {
     },
     { lines: 0, qty: 0, disc: 0, net: 0, tax: 0, total: 0 },
   )
-  if (inc) for (const k of ['disc', 'net', 'tax', 'total'] as const) t[k] = r2(t[k])
+  // Always rounded, as the server's totals are: fractions of a cent kept here made the page and the saved document differ.
+  for (const k of ['disc', 'net', 'tax', 'total'] as const) t[k] = r2(t[k])
   return t
 }
 

@@ -170,4 +170,17 @@ class MenusMineTest extends TestCase
     {
         $this->getJson('/api/menus/mine')->assertUnauthorized();
     }
+
+    public function test_the_menu_speaks_the_users_language_and_keeps_a_title_an_admin_typed(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $headers = $this->asUserIn($this->makeUserIn($org, 'owner'), $org);
+        MenusModel::where('title', 'Roles')->update(['title' => 'Our roles']);
+
+        $tree = $this->tree($headers + ['Accept-Language' => 'sw']);
+
+        $this->assertNotNull($this->find($tree, 'Watumiaji'));
+        $this->assertNull($this->find($tree, 'Users'));
+        $this->assertNotNull($this->find($tree, 'Our roles'));
+    }
 }

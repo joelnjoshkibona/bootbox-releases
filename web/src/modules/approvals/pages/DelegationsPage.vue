@@ -62,7 +62,7 @@ const columns = computed<ListColumn<Delegation>[]>(() => [
 const canCreate = computed(() => !auth.viewAs && auth.can('ApprovalDelegations.create'))
 function openNew() {
   openModal(NewDelegationDialog, {
-    admin: ['owner', 'admin'].includes(orgs.current?.role ?? ''),   // Owner and Admin delegate for anyone; others their own
+    admin: canCreate.value && ['owner', 'admin'].includes(orgs.current?.role ?? ''),   // Owner and Admin delegate for anyone; others their own
     onSaved: (d: Delegation) => {
       toast(t('delegations.saved'), t('delegations.savedBody', { to: d.to.name }), 'Forward')
       void LS.load()

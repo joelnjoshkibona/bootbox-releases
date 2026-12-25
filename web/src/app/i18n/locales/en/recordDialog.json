@@ -6,5 +6,7 @@
   "trail": "Open dialogs",
   "cantSee": "You can't see {tab} on this record",
   "showingInstead": "Showing {tab} instead.",
-  "gone": "That record no longer exists"
+  "gone": "That record no longer exists",
+  "denied": "You can't open this: {kind}",
+  "deniedHelp": "Your role in this @.lower:{'terms.organization'} doesn't include it."
 }

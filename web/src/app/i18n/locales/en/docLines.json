@@ -16,7 +16,8 @@
     "priceExcl": "Excl. VAT",
     "priceIncl": "Incl. VAT",
     "qtyPrice": "Quantity × price",
-    "amount": "Amount"
+    "amount": "Amount",
+    "beforeVat": "Before VAT"
   },
   "aria": {
     "view": "View line {n}, {name}",
@@ -36,7 +37,9 @@
     "total": "Total",
     "discountIncl": "Discount incl. VAT",
     "subtotalExcl": "Subtotal excl. VAT",
-    "totalIncl": "Total incl. VAT"
+    "totalIncl": "Total incl. VAT",
+    "beforeDiscount": "Before discount",
+    "beforeVat": "Total before VAT"
   },
   "modal": {
     "newLine": "New line",
@@ -77,7 +80,8 @@
     "priceLabelIncl": "Unit price (incl. VAT)",
     "priceLabelCurIncl": "Unit price ({currency}, incl. VAT)",
     "exclLive": "Excl. VAT: {amount}",
-    "lineVatInside": "VAT {amount} inside"
+    "lineVatInside": "VAT {amount} inside",
+    "priceLabelCurPlain": "Unit price ({currency})"
   },
   "errors": {
     "item": "Choose the item.",
@@ -115,5 +119,6 @@
   "noVat": "no VAT",
   "vatIn": "incl. VAT {rate}% · {tax}",
   "vatOn": "+ VAT {rate}% · {tax}",
-  "exclVat": "excl. VAT"
+  "exclVat": "excl. VAT",
+  "vatBeside": "VAT {rate}% · {tax}"
 }

@@ -377,6 +377,8 @@ example.
 A result opens its record page when the web app has one at `<route>/<id>` (`tasks/:uuid`), and otherwise the module's
 list, searched for the result's title.
 
+The line under an empty search names what this user may search (`GET /search/groups`), so it needs nothing from the module.
+
 ### Write to the log (P113)
 
 A feature is not done until it writes to the log users can read: the Logs page (P97), never only Laravel's own file. A job, a scheduled task, a call to another system or a destroy writes its lines with `App\Platform\Support\AppLog`:
@@ -474,6 +476,12 @@ export default defineModule({
   out) and `'total' => ['nullable', 'numeric']`. The scaffolded create and edit already save them
   (`splitDocumentLines`, `saveDocumentLines`): in order, the server's totals stored, a claimed total a cent off a 409,
   a bad line's error keyed by its id, and the lines refused once the status is past `editable_status`.
+- **How VAT shows.** `'vat' => 'beside'` in `LINES` keeps prices before VAT and shows each line's amount with its own VAT
+  beside it (`<DocLines vat-beside>`); both are rounded per line, so the columns add up to the totals. `'vat' => 'none'`
+  is a business that charges no VAT (`<DocLines no-vat>`): the word shows nowhere and the lines are saved with VAT 0.
+  When it depends on the document (the business it is sent from), the model says it in `lineVat()`, read with the header
+  as it is being saved. An edit that changes the business sends the lines too, so the totals are worked out again. An
+  item's `units` is its unit for any quantity but 1 (`1 month`, `12 months`). The phone app's lines have no such modes yet.
 - The view loads `lines.item:id,uuid,name`. On the web the form holds them in the same draft (`toDocLines`,
   `fromDocLines`, `savedLineIds`, `useLineItems` for the item names and prices, `docLineErrors`) and the details page
   shows them read-only on the Overview (`overview-extra`) and on a Lines tab (`own-tabs`, `tab-bodies`).

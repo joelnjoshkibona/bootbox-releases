@@ -56,7 +56,7 @@ class QueueRunRowModel extends Model
 
     public function getConnectionName()
     {
-        return 'logs_'.env('DB_DRIVER', 'sqlite');
+        return config('database.logs');
     }
 
     public function jobType(): BelongsTo
@@ -75,7 +75,7 @@ class QueueRunRowModel extends Model
         $live = $statuses === null || $statuses === [] || array_intersect($statuses, self::LIVE_STATUSES) !== [];
         $finished = $statuses === null || $statuses === [] || array_intersect($statuses, self::FINISHED_STATUSES) !== [];
 
-        $connection = DB::connection('logs_'.env('DB_DRIVER', 'sqlite'));
+        $connection = DB::connection(config('database.logs'));
         $liveRows = $connection->table(QueueJobRunsModel::TABLE)->select(self::COLUMNS)
             ->selectRaw('NULL as retried_by_uuid')
             ->selectRaw('CASE WHEN raw_payload IS NULL THEN 0 ELSE 1 END as has_payload');

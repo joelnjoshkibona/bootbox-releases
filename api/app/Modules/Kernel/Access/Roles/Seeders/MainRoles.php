@@ -120,6 +120,52 @@ class MainRoles
         return self::ROLES + self::$declared;
     }
 
+    /**
+     * The platform permissions a product sets for one of the platform's roles, in place of the platform's own set; null
+     * when no module does. One module says it in its module.json, with the names in PERMISSION_MAP or permissions as they are:
+     *
+     *   "core_permissions": { "admin": ["Users.list", "Notifications.list", "Requests.list"] }
+     *
+     * That Admin runs the product's records without inviting users, changing roles or saving settings. The product's own
+     * permissions are not part of the list: Admin holds them all, and Editor and Viewer get theirs from "role_defaults".
+     * The Owner always holds everything.
+     *
+     * @param  array<string, array>|null  $modules  ModuleRegistry entries (default: the enabled modules)
+     * @return string[]|null
+     */
+    public static function corePermissions(string $key, ?array $modules = null): ?array
+    {
+        $names = null;
+        $from = null;
+        foreach ($modules ?? ModuleRegistry::enabled() as $moduleKey => $module) {
+            $declared = (array) ($module['manifest']['core_permissions'] ?? []);
+            foreach (array_keys($declared) as $role) {
+                if (! in_array($role, [RolesModel::ADMIN, RolesModel::EDITOR, RolesModel::VIEWER], true)) {
+                    throw new \RuntimeException("core_permissions in module {$moduleKey}: '{$role}' (admin, editor or viewer; the Owner holds everything)");
+                }
+            }
+            if (! array_key_exists($key, $declared)) {
+                continue;
+            }
+            if ($from !== null) {
+                throw new \RuntimeException("core_permissions: '{$key}' is set by both module {$from} and module {$moduleKey}");
+            }
+            $from = $moduleKey;
+            $names = [];
+            foreach ((array) $declared[$key] as $name) {
+                if (! is_string($name) || ! preg_match('/^[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9_.]*$/', $name)) {
+                    throw new \RuntimeException("core_permissions in module {$moduleKey}: '{$key}' lists '".json_encode($name)."', not a permission name (Module.action)");
+                }
+                if (self::isPlatformOnly($name)) {
+                    throw new \RuntimeException("core_permissions in module {$moduleKey}: '{$key}' cannot hold the platform tool permission '{$name}'");
+                }
+                $names[] = $name;
+            }
+        }
+
+        return $names;
+    }
+
     /** Forget the cached product main roles (tests that change the enabled modules). */
     public static function forget(): void
     {
@@ -224,18 +270,21 @@ class MainRoles
     /**
      * a main role's default permission names: its own set (ROLES) plus what the enabled modules give it in their
      * module.json ("role_defaults": { "editor": [...], "viewer": [...] }). A product module says what each main role gets
-     * of its permissions from its own folder; Core never names them. Owner and Admin hold everything ('*').
+     * of its permissions from its own folder; Core never names them. Owner and Admin hold everything ('*'), unless the
+     * product sets the Admin's platform permissions (corePermissions): then those, and every permission of the product's modules.
      *
      * @return string[]|'*'
      */
     public static function defaultPermissions(string $key): array|string
     {
         $own = self::roles()[$key][2] ?? [];
-        if ($own === '*') {
-            return '*';
+        $set = isset(self::ROLES[$key]) ? self::corePermissions($key) : null;
+        $products = array_filter(ModuleRegistry::enabled(), fn (array $m) => $m['tier'] === 'Custom');
+        if ($set === null) {
+            return $own === '*' ? '*' : array_values(array_unique(array_merge($own, self::moduleDefaults($key))));
         }
 
-        return array_values(array_unique(array_merge($own, self::moduleDefaults($key))));
+        return array_values(array_unique(array_merge($set, $own === '*' ? array_map(fn ($m) => "{$m}.*", array_keys($products)) : self::moduleDefaults($key, $products))));
     }
 
     /**
@@ -273,7 +322,7 @@ class MainRoles
 
     /**
      * Fills the permission sets once every module has seeded its permissions. Owner and Admin always
-     * follow the full catalog; Editor and Viewer are only filled while empty, so a later edit of
+     * follow the full catalog (Admin: what the product sets for it, when it does); Editor and Viewer are only filled while empty, so a later edit of
      * them is not overwritten by a re-seed.
      */
     public static function syncPermissions(): void
@@ -282,7 +331,7 @@ class MainRoles
             foreach (self::roles() as $key => [$name]) {
                 $permissions = self::defaultPermissions($key);
                 $role = RolesModel::withoutGlobalScopes()->whereNull('organization_id')->where('role_type', 'system')->where('name', $name)->first();
-                if (! $role || ($permissions !== '*' && ! empty($role->permissions))) {
+                if (! $role || ($permissions !== '*' && $key !== RolesModel::ADMIN && ! empty($role->permissions))) {
                     continue;
                 }
                 $role->update(['permissions' => self::permissionNames($permissions)]);
@@ -370,7 +419,7 @@ class MainRoles
                 }
                 $removed = (array) $copy->removed_permissions;
                 $target = $key === RolesModel::ADMIN
-                    ? self::permissionNames('*')
+                    ? self::permissionNames(self::defaultPermissions($key))
                     : (array) RolesModel::withoutGlobalScopes()->whereNull('organization_id')->where('role_type', 'system')->where('name', $copy->name)->value('permissions');
                 $have = (array) $copy->permissions;
                 $missing = array_values(array_diff($target, $have, $removed));
@@ -494,7 +543,7 @@ class MainRoles
         });
     }
 
-    /** Permission names for prototype permission names; '*' is every permission an organization role may hold. */
+    /** Permission names for prototype permission names; '*' is every permission an organization role may hold, 'Tasks.*' every one of a module. */
     public static function permissionNames(array|string $names): array
     {
         if ($names === '*') {
@@ -502,7 +551,8 @@ class MainRoles
         }
 
         $actual = collect($names)->flatMap(fn ($name) => array_merge([$name], self::PERMISSION_MAP[$name] ?? []))->unique()->all();
+        $whole = array_map(fn ($name) => substr($name, 0, -2), array_values(array_filter($actual, fn ($name) => str_ends_with($name, '.*'))));
 
-        return PermissionsModel::query()->whereIn('name', $actual)->whereNotIn('module', self::platformOnlyModules())->pluck('name')->all();
+        return PermissionsModel::query()->where(fn ($q) => $q->whereIn('name', $actual)->orWhereIn('module', $whole))->whereNotIn('module', self::platformOnlyModules())->pluck('name')->all();
     }
 }

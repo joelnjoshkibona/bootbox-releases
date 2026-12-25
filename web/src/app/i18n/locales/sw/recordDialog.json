@@ -6,5 +6,7 @@
   "trail": "Madirisha yaliyo wazi",
   "cantSee": "Huwezi kuona {tab} kwenye rekodi hii",
   "showingInstead": "Inaonyesha {tab} badala yake.",
-  "gone": "Rekodi hiyo haipo tena"
+  "gone": "Rekodi hiyo haipo tena",
+  "denied": "Huwezi kufungua hii: {kind}",
+  "deniedHelp": "Jukumu lako katika @.lower:{'terms.organization'} hili halijumuishi ruhusa hiyo."
 }

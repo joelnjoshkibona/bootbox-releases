@@ -107,7 +107,7 @@ abstract class BaseService
         if (is_array($valid['lines'] ?? null) && defined($record::class.'::LINES')) {
             $this->refuseLinesPastTheirStatus($record);
             if (($record::LINES['kind'] ?? 'sale') !== 'stock') {
-                $this->lineTotals(array_values($valid['lines']), (bool) ($record::LINES['prices_include_vat'] ?? false), $valid['total'] ?? null);
+                $this->lineTotals(array_values($valid['lines']), (bool) ($record::LINES['prices_include_vat'] ?? false), $valid['total'] ?? null, [], app(LineMaths::class)->vatOf($record, Arr::except($valid, ['lines', 'total'])));
             }
         }
     }
@@ -199,11 +199,12 @@ abstract class BaseService
      *
      * @param  array<int, array<string, mixed>>  $lines
      * @param  array<string, string>  $fields  the line's column for qty, price, disc and vat, when named otherwise
+     * @param  string  $vat  how VAT shows: '', 'beside' or 'none' (LineMaths)
      * @return array{lines: int, qty: float, disc: float, net: float, tax: float, total: float}
      */
-    protected function lineTotals(array $lines, bool $pricesIncludeVat = false, int|float|string|null $claimed = null, array $fields = []): array
+    protected function lineTotals(array $lines, bool $pricesIncludeVat = false, int|float|string|null $claimed = null, array $fields = [], string $vat = ''): array
     {
-        $totals = app(LineMaths::class)->totals($lines, $pricesIncludeVat, $fields);
+        $totals = app(LineMaths::class)->totals($lines, $pricesIncludeVat, $fields, $vat);
         if ($claimed !== null && $claimed !== '' && abs((float) $claimed - $totals['total']) >= 0.005) {
             throw new LineTotalsChangedException('The totals changed: check the lines and save again.', ['totals' => $totals]);
         }
@@ -216,7 +217,7 @@ abstract class BaseService
      * after the header is saved. A model without lines (HasDocumentLines) gives them back untouched and null.
      *
      * @param  class-string<Model>  $model
-     * @return array{0: array, 1: ?array{lines: array, total: mixed}}
+     * @return array{0: array, 1: ?array{lines: array, total: mixed, header: array}}
      */
     protected function splitDocumentLines(string $model, array $valid): array
     {
@@ -225,6 +226,7 @@ abstract class BaseService
         }
         $lines = ['lines' => $valid['lines'], 'total' => $valid['total'] ?? null];
         unset($valid['lines'], $valid['total']);
+        $lines['header'] = $valid;
 
         return [$valid, $lines];
     }
@@ -272,9 +274,13 @@ abstract class BaseService
         $c = $document::LINES;
         $this->refuseLinesPastTheirStatus($document);
         $rows = array_map(fn ($line, $i) => $line + ['position' => $i + 1], array_values($lines['lines']), array_keys(array_values($lines['lines'])));
+        $vat = app(LineMaths::class)->vatOf($document, $lines['header'] ?? []);
+        if ($vat === LineMaths::NONE && in_array('vat', $c['columns'], true)) {
+            $rows = array_map(fn ($line) => ['vat' => 0] + $line, $rows);
+        }
         $this->saveLines($document, $c['model'], $c['key'], $rows, [...$c['columns'], 'position']);
         if (($c['kind'] ?? 'sale') !== 'stock') { // a stock document has quantities only: no money
-            $totals = $this->lineTotals($rows, (bool) ($c['prices_include_vat'] ?? false), $lines['total']);
+            $totals = $this->lineTotals($rows, (bool) ($c['prices_include_vat'] ?? false), $lines['total'], [], $vat);
             $document->forceFill(['subtotal' => $totals['net'], 'tax' => $totals['tax'], 'total' => $totals['total']]);
         }
         // one create or edit is one version. On create the header was just saved (version 1): its totals go in

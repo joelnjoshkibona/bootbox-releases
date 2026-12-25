@@ -5,18 +5,18 @@
     // the code once more in another of the product's languages: English, or for an English email the next one (none when English is the only one)
     $other = app()->getLocale() !== 'en' ? 'en' : (array_values(array_diff(\App\Platform\Support\Languages::codes(), ['en']))[0] ?? null);
 @endphp
-{{ __('mail.otp.heading') }}
+{!! __('mail.otp.heading') !!}
 
-{{ __('mail.hello', ['name' => $data['user_name'] ?? '']) }}
+{!! __('mail.hello', ['name' => $data['user_name'] ?? '']) !!}
 
-{{ __("mail.otp.intro.{$purpose}", ['app' => $app]) }}
+{!! __("mail.otp.intro.{$purpose}", ['app' => $app]) !!}
 
-    {{ $data['code'] ?? '' }}
+    {!! $data['code'] ?? '' !!}
 
-{{ __('mail.otp.expires') }}
-{{ __('mail.otp.ignore') }}
+{!! __('mail.otp.expires') !!}
+{!! __('mail.otp.ignore') !!}
 
 --
 @if ($other)
-{{ __('mail.otp.other', ['app' => $app, 'code' => $data['code'] ?? '', ], $other) }}
+{!! __('mail.otp.other', ['app' => $app, 'code' => $data['code'] ?? '', ], $other) !!}
 @endif

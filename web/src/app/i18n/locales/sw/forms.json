@@ -3,5 +3,9 @@
   "requestCreate": "Omba kuunda",
   "changes": { "line": "Mstari {n}", "order": "Mpangilio wa mistari", "total": "Jumla", "yes": "Ndiyo", "no": "Hapana" },
   "refused": "Mipangilio ya fomu hiyo imekataliwa",
-  "refusedHelp": "Fomu imefunguka bila mipangilio hiyo."
+  "refusedHelp": "Fomu imefunguka bila mipangilio hiyo.",
+  "denied": "Huwezi kufungua fomu hii",
+  "deniedHelp": "Jukumu lako katika @.lower:{'terms.organization'} hili halijumuishi ruhusa hiyo.",
+  "readOnly": "Ni kusoma tu unapotazama kama mtu mwingine",
+  "readOnlyHelp": "Toka kwenye Tazama kama ili ufungue fomu hii."
 }

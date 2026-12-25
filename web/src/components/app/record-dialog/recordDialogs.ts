@@ -3,9 +3,12 @@ import { useRoute, useRouter, type LocationQueryRaw, type RouteLocationNormalize
 import type { LeaveGuard } from '@/app/composables/useLeaveGuard'
 import { closeModal, openModal } from '@/app/composables/useModal'
 import type { RecordModuleKey, RecordTabOf } from '@/app/modules'
+import { i18n } from '@/app/i18n'
 import { recordModule, recordModuleByPath } from '@/app/recordModules'
+import { useAuthStore } from '@/app/stores/auth'
 import type { DetailsTab } from '@/components/app/module-page/types'
 import RecordDialog from '@/components/app/record-dialog/RecordDialog.vue'
+import { toast } from '@/components/app/toast'
 
 /*
  * another record's tab, in a dialog, without leaving your page. Any module opens one with
@@ -59,15 +62,36 @@ export function setFullScreenPref(kind: string, on: boolean): void {
 export interface OpenRecordOptions {
   /** The record's name when the caller knows it (a link's label), shown until the page loads. */
   label?: string
+  /** What the user needs, when it is not the module's own ('' for nothing). */
+  permission?: string
+}
+
+/**
+ * The permission before the record: without it no dialog opens and a toast says so, in the same words for a record that
+ * exists and one that does not, so the answer tells nothing about the record.
+ */
+function mayOpen(key: string, permission: string): boolean {
+  let auth: ReturnType<typeof useAuthStore>
+  try {
+    auth = useAuthStore()
+  } catch {
+    return true // outside the app (a unit test with no store)
+  }
+  if (!permission || !auth.profileLoaded || auth.can(permission)) return true
+  const t = (i18n.global as unknown as { t: (k: string, p?: Record<string, unknown>) => string }).t
+  const label = recordModule(key)?.label
+  toast(t('recordDialog.denied', { kind: label ? t(label) : key }), t('recordDialog.deniedHelp'), 'Lock')
+  return false
 }
 
 /**
  * Opens a record's tab in a record dialog, on top of whatever is open. Returns null when the module has no details
- * page a dialog can draw (the caller keeps its own fallback, e.g. RecordLink's side sheet).
+ * page a dialog can draw (the caller keeps its own fallback, e.g. RecordLink's side sheet), and when the user may not
+ * open the module's records (a toast has said so: a caller with a fallback asks recordModule() first).
  */
 export function openRecordTab<M extends RecordModuleKey>(module: M, id: string | number, tab?: RecordTabOf<M>, options: OpenRecordOptions = {}): RecordDialogEntry | null {
   const rm = recordModule(module)
-  if (!rm) return null
+  if (!rm || !mayOpen(rm.key, options.permission ?? rm.permission)) return null
   const entry = reactive<RecordDialogEntry>({
     uid: ++seq,
     module: rm.key,
@@ -210,7 +234,18 @@ export function useRecordDialogLink(): void {
       void (fewer || sameStack(before ?? '', now) ? router.replace({ query }) : router.push({ query }))
     },
   )
-  watch(current, (v) => syncRecordDialogs(v), { immediate: true })
+  watch(
+    current,
+    (v) => {
+      syncRecordDialogs(v)
+      if (recordDialogs.length >= parseOpen(v).length) return
+      const query: LocationQueryRaw = { ...route.query } // one the user may not open leaves the address too
+      if (recordDialogs.length) query.open = serializeOpen()
+      else delete query.open
+      void router.replace({ query })
+    },
+    { immediate: true },
+  )
   const stop = router.beforeEach((to, from) => {
     for (const entry of closedBy(to, from)) {
       if (held(entry, () => router.push(to.fullPath))) return false

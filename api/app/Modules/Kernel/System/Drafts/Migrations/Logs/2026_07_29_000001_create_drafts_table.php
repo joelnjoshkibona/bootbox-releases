@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('drafts', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('drafts', function (Blueprint $table) {
             $table->id();
             $table->uuid()->default(DB::raw(Helpers::getDefaultUuidByDriver()));
             // Not an FK — this table lives on the logs connection, cross-DB
@@ -44,6 +44,6 @@ return new class extends Migration
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('drafts');
+        Schema::connection(config('database.logs'))->dropIfExists('drafts');
     }
 };

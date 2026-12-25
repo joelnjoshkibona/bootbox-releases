@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DEFAULT_VAT, fifoLots, lineCalc, linesTotals, lotsPicked, lotState, money, type DocKind, type DocLine, type LineItem, type LineLimit, type LinePrice, type Lot } from './lines'
+import { DEFAULT_VAT, fifoLots, lineCalc, linesTotals, lotsPicked, lotState, money, type DocKind, type DocLine, type LineItem, type LineLimit, type LinePrice, type Lot, type VatMode } from './lines'
 
 /*
  * DocLines: the lines of a document as a list that never holds inputs. One read-only row per line: columns when
@@ -47,6 +47,10 @@ const props = withDefaults(
     currency?: string
     /** The unit price includes VAT (sale and purchase); VAT is taken out of each line, not added. */
     pricesIncludeVat?: boolean
+    /** Prices before VAT: each line shows its amount before VAT and its own VAT beside it (rounded per line); totals read total before VAT, VAT, total. */
+    vatBeside?: boolean
+    /** The business charges no VAT: no VAT column, row or field, and a saved line has VAT 0. */
+    noVat?: boolean
     addLabel?: string
     emptyText?: string
   }>(),
@@ -65,6 +69,8 @@ const props = withDefaults(
     totals: true,
     currency: '',
     pricesIncludeVat: false,
+    vatBeside: false,
+    noVat: false,
     addLabel: '',
     emptyText: '',
   },
@@ -89,17 +95,25 @@ onMounted(() => {
 onBeforeUnmount(() => ro?.disconnect())
 
 const priced = computed(() => props.kind !== 'stock')
-const inc = computed(() => props.pricesIncludeVat && priced.value)
-const calc = (l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>) => lineCalc(l, inc.value)
-const wide = computed(() => width.value >= (priced.value ? 560 : 440))
+const inc = computed(() => props.pricesIncludeVat && priced.value && !props.noVat)
+const mode = computed<VatMode>(() => (!priced.value ? '' : props.noVat ? 'none' : props.vatBeside && !inc.value ? 'beside' : ''))
+const beside = computed(() => mode.value === 'beside')
+const vatShown = computed(() => priced.value && mode.value !== 'none')
+/** The unit as the quantity reads: 1 month, 12 months. */
+const unitOf = (l: { item: DocLine['item'] | ''; qty: number | string }) => {
+  const it = l.item === '' ? undefined : props.itemOf(l.item)
+  return (Number(l.qty) === 1 ? it?.unit : (it?.units ?? it?.unit)) ?? ''
+}
+const calc = (l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>) => lineCalc(l, inc.value, mode.value)
+const wide = computed(() => width.value >= (beside.value ? 640 : priced.value ? 560 : 440))
 // Two facts per column: item | quantity over price | amount over its VAT | ⋮ (no ⋮ when read-only: a click opens the line)
 const tpl = computed(() => {
   const act = props.readonly ? '' : ' 2rem'
-  if (priced.value) return `minmax(0,1fr) ${inc.value ? '10rem' : '9rem'} 9.5rem${act}`
+  if (priced.value) return `minmax(0,1fr) ${inc.value ? '10rem' : '9rem'} ${beside.value ? '7rem 6rem' : '9.5rem'}${act}`
   return `minmax(0,1fr) 6rem${props.lots ? ' 8rem' : ''}${act}`
 })
 /** Under a line's amount: its VAT ("incl. VAT 18% · 2,700", "+ VAT 18% · 2,700", "no VAT"). */
-const vatNote = (l: DocLine) => (!Number(l.vat) ? t('docLines.noVat') : t(inc.value ? 'docLines.vatIn' : 'docLines.vatOn', { rate: formatQuantity(l.vat), tax: money(calc(l).tax) }))
+const vatNote = (l: DocLine) => (!Number(l.vat) ? t('docLines.noVat') : t(inc.value ? 'docLines.vatIn' : beside.value ? 'docLines.vatBeside' : 'docLines.vatOn', { rate: formatQuantity(l.vat), tax: money(calc(l).tax) }))
 const lineMenu = computed(() => [
   { id: 'view', label: t('docLines.menu.view'), icon: 'Eye' },
   { id: 'edit', label: t('docLines.menu.edit'), icon: 'Pencil' },
@@ -111,7 +125,7 @@ function onLineMenu(it: { id?: string }, l: DocLine) {
   else if (it.id === 'edit') edit(l)
   else if (it.id === 'delete') askDelete(l)
 }
-const T = computed(() => linesTotals(props.modelValue, inc.value))
+const T = computed(() => linesTotals(props.modelValue, inc.value, mode.value))
 const cur = (v: number) => (props.currency ? `${props.currency} ${money(v)}` : money(v))
 const addText = computed(() => props.addLabel || t('docLines.add'))
 const set = (lines: DocLine[]) => emit('update:modelValue', lines)
@@ -155,7 +169,7 @@ function open(mode: 'view' | 'edit' | 'add', l?: DocLine) {
   M.err = {}
   M.d = l
     ? { item: l.item, qty: l.qty, price: l.price ?? 0, list: l.list ?? '', disc: l.disc ?? 0, vat: l.vat ?? DEFAULT_VAT }
-    : { item: '', qty: 1, price: 0, list: '', disc: 0, vat: priced.value ? DEFAULT_VAT : 0 }
+    : { item: '', qty: 1, price: 0, list: '', disc: 0, vat: vatShown.value ? DEFAULT_VAT : 0 }
   M.lots = l && props.lots ? lotRows(l.item, l.lots) : []
   M.open = true
 }
@@ -200,7 +214,7 @@ function save() {
     motionInvalid(formEl.value)
     return
   }
-  const vals: Partial<DocLine> = { qty: Number(M.d.qty), price: Number(M.d.price) || 0, list: M.d.list || '', disc: Number(M.d.disc) || 0, vat: priced.value ? Number(M.d.vat) || 0 : 0 }
+  const vals: Partial<DocLine> = { qty: Number(M.d.qty), price: Number(M.d.price) || 0, list: M.d.list || '', disc: Number(M.d.disc) || 0, vat: vatShown.value ? Number(M.d.vat) || 0 : 0 }
   if (props.lots) vals.lots = M.lots.filter((r) => Number(r.take) > 0).map((r) => ({ lot: r.id, qty: Math.min(Number(r.take), r.qty) }))
   const item = M.d.item as DocLine['item']
   if (M.mode === 'edit' && M.line) {
@@ -242,7 +256,7 @@ const deleteWhat = computed(() => {
   const l = D.line
   if (!l) return ''
   const it = props.itemOf(l.item)
-  return [it.name, `${l.qty}${it.unit ? ` ${it.unit}` : ''}`, ...(priced.value ? [cur(calc(l).total)] : [])].join(' · ')
+  return [it.name, `${l.qty}${unitOf(l) ? ` ${unitOf(l)}` : ''}`, ...(priced.value ? [cur(calc(l).total)] : [])].join(' · ')
 })
 const fmtDay = (at: string) => {
   const dt = new Date(at)
@@ -265,8 +279,9 @@ const fmtDay = (at: string) => {
         <div class="grid h-9 items-center gap-x-4 border-b bg-muted/40 px-4 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: tpl }">
           <span>{{ t('docLines.cols.item') }}</span>
           <span class="text-right">{{ priced ? t('docLines.cols.qtyPrice') : t('docLines.cols.qty') }}</span>
-          <span v-if="priced" class="text-right">{{ t('docLines.cols.amount') }}</span>
-          <span v-else-if="lots">{{ t('docLines.cols.lots') }}</span>
+          <span v-if="priced" class="text-right">{{ t(beside ? 'docLines.cols.beforeVat' : 'docLines.cols.amount') }}</span>
+          <span v-if="beside" class="text-right">{{ t('docLines.totals.vat') }}</span>
+          <span v-if="!priced && lots">{{ t('docLines.cols.lots') }}</span>
           <span v-if="!readonly" class="sr-only">{{ t('docLines.cols.actions') }}</span>
         </div>
         <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid items-center gap-x-4 border-b px-4 py-2.5 last:border-b-0 hover:bg-muted/40', lineErr(l) && 'bg-destructive/5']" :style="{ gridTemplateColumns: tpl }" data-line>
@@ -277,15 +292,19 @@ const fmtDay = (at: string) => {
             <p v-if="lineErr(l)" class="text-xs text-destructive">{{ lineErr(l) }}</p>
           </div>
           <div class="tnum text-right">
-            <p class="text-sm">{{ formatQuantity(l.qty) }}<span class="ml-1 text-xs text-muted-foreground">{{ itemOf(l.item).unit || '' }}</span><template v-if="priced"> × {{ money(Number(l.price)) }}<span v-if="inc" class="text-xs text-muted-foreground"> {{ t('docLines.inclVat') }}</span></template></p>
+            <p class="text-sm">{{ formatQuantity(l.qty) }}<span class="ml-1 text-xs text-muted-foreground">{{ unitOf(l) }}</span><template v-if="priced"> × {{ money(Number(l.price)) }}<span v-if="inc" class="text-xs text-muted-foreground"> {{ t('docLines.inclVat') }}</span></template></p>
             <!-- an inclusive price shows its excl. figure too; a sale's discount under it -->
             <p v-if="priced && (inc || (kind === 'sale' && Number(l.disc)))" class="text-xs text-muted-foreground"><template v-if="inc">{{ money(calc(l).unitNet) }} {{ t('docLines.exclVat') }}</template><template v-if="inc && kind === 'sale' && Number(l.disc)"> · </template><template v-if="kind === 'sale' && Number(l.disc)">− {{ l.disc }}%</template></p>
           </div>
           <div v-if="priced" class="tnum text-right">
-            <p class="text-sm font-semibold">{{ money(calc(l).total) }}</p>
-            <p class="text-xs text-muted-foreground">{{ vatNote(l) }}</p>
+            <p class="text-sm font-semibold">{{ money(beside ? calc(l).net : calc(l).total) }}</p>
+            <p v-if="vatShown && !beside" class="text-xs text-muted-foreground">{{ vatNote(l) }}</p>
           </div>
-          <span v-else-if="lots" :class="['tnum inline-flex items-center gap-1 text-xs', lotState(l) === 'ok' ? 'text-muted-foreground' : 'text-warning']"><Icon :name="lotState(l) === 'ok' ? 'CircleCheck' : 'TriangleAlert'" :size="12" />{{ t('docLines.picked', { got: lotsPicked(l), need: l.qty }) }}</span>
+          <div v-if="beside" class="tnum text-right text-muted-foreground">
+            <p class="text-sm">{{ money(calc(l).tax) }}</p>
+            <p class="text-xs">{{ formatQuantity(l.vat ?? DEFAULT_VAT) }}%</p>
+          </div>
+          <span v-if="!priced && lots" :class="['tnum inline-flex items-center gap-1 text-xs', lotState(l) === 'ok' ? 'text-muted-foreground' : 'text-warning']"><Icon :name="lotState(l) === 'ok' ? 'CircleCheck' : 'TriangleAlert'" :size="12" />{{ t('docLines.picked', { got: lotsPicked(l), need: l.qty }) }}</span>
           <div v-if="!readonly" class="relative z-10 flex justify-end">
             <DropdownMenu :items="lineMenu" @select="(it) => onLineMenu(it, l)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="t('docLines.aria.menu', { n: i + 1 })"><Icon name="EllipsisVertical" :size="15" /></Button></template></DropdownMenu>
           </div>
@@ -299,14 +318,14 @@ const fmtDay = (at: string) => {
               <p class="truncate text-sm font-medium">{{ nameOf(l) }}</p>
               <p class="truncate text-xs text-muted-foreground"><span class="font-mono">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l)!.label }}</template></p>
             </div>
-            <span v-if="priced" class="tnum shrink-0 text-sm font-semibold">{{ money(calc(l).total) }}</span>
+            <span v-if="priced" class="tnum shrink-0 text-sm font-semibold">{{ money(beside ? calc(l).net : calc(l).total) }}</span>
             <div v-if="!readonly" class="relative z-10 -mr-2 -mt-1 shrink-0">
               <DropdownMenu :items="lineMenu" @select="(it) => onLineMenu(it, l)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="t('docLines.aria.menu', { n: i + 1 })"><Icon name="EllipsisVertical" :size="15" /></Button></template></DropdownMenu>
             </div>
           </div>
           <p class="tnum flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
-            <span class="text-sm text-foreground">{{ formatQuantity(l.qty) }} {{ itemOf(l.item).unit || '' }}</span>
-            <template v-if="priced"><span>× {{ money(Number(l.price)) }}{{ inc ? ` ${t('docLines.inclVat')}` : '' }}</span><span v-if="inc">({{ money(calc(l).unitNet) }} {{ t('docLines.exclVat') }})</span><span v-if="kind === 'sale' && Number(l.disc)">· − {{ l.disc }}%</span><span>· {{ vatNote(l) }}</span></template>
+            <span class="text-sm text-foreground">{{ formatQuantity(l.qty) }} {{ unitOf(l) }}</span>
+            <template v-if="priced"><span>× {{ money(Number(l.price)) }}{{ inc ? ` ${t('docLines.inclVat')}` : '' }}</span><span v-if="inc">({{ money(calc(l).unitNet) }} {{ t('docLines.exclVat') }})</span><span v-if="kind === 'sale' && Number(l.disc)">· − {{ l.disc }}%</span><span v-if="vatShown">· {{ vatNote(l) }}</span></template>
             <span v-if="overridden(l)" class="text-warning">· {{ t('docLines.priceChanged') }}</span>
             <span v-if="lots" :class="['inline-flex items-center gap-1', lotState(l) === 'ok' ? '' : 'text-warning']">· <Icon :name="lotState(l) === 'ok' ? 'CircleCheck' : 'TriangleAlert'" :size="11" />{{ t('docLines.picked', { got: lotsPicked(l), need: l.qty }) }}</span>
           </p>
@@ -327,9 +346,10 @@ const fmtDay = (at: string) => {
         <div class="flex justify-between gap-4 border-t pt-1.5 text-base font-semibold"><span>{{ t('docLines.totals.totalIncl') }}</span><Num :value="T.total" :format="cur" /></div>
       </template>
       <template v-else>
-        <div class="flex justify-between gap-4 text-muted-foreground"><span>{{ t('docLines.totals.subtotal') }}</span><Num :value="T.net + T.disc" :format="money" /></div>
+        <div v-if="!mode || T.disc" class="flex justify-between gap-4 text-muted-foreground"><span>{{ t(mode ? 'docLines.totals.beforeDiscount' : 'docLines.totals.subtotal') }}</span><Num :value="T.net + T.disc" :format="money" /></div>
         <div v-if="T.disc" class="flex justify-between gap-4 text-muted-foreground"><span>{{ t('docLines.totals.discount') }}</span><span>− {{ money(T.disc) }}</span></div>
-        <div class="flex justify-between gap-4 text-muted-foreground"><span>{{ t('docLines.totals.vat') }}</span><Num :value="T.tax" :format="money" /></div>
+        <div v-if="beside" class="flex justify-between gap-4 text-muted-foreground"><span>{{ t('docLines.totals.beforeVat') }}</span><Num :value="T.net" :format="money" /></div>
+        <div v-if="vatShown" class="flex justify-between gap-4 text-muted-foreground"><span>{{ t('docLines.totals.vat') }}</span><Num :value="T.tax" :format="money" /></div>
         <div class="flex justify-between gap-4 border-t pt-1.5 text-base font-semibold"><span>{{ t('docLines.totals.total') }}</span><Num :value="T.total" :format="cur" /></div>
       </template>
     </div>
@@ -341,15 +361,17 @@ const fmtDay = (at: string) => {
         <template v-if="M.mode === 'view'">
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
             <dt class="text-muted-foreground">{{ t('docLines.modal.quantity') }}</dt>
-            <dd class="tnum text-right">{{ M.d.qty }} {{ M.d.item !== '' ? itemOf(M.d.item).unit || '' : '' }}</dd>
+            <dd class="tnum text-right">{{ M.d.qty }} {{ unitOf(M.d) }}</dd>
             <template v-if="mLimit"><dt class="text-muted-foreground">{{ t('docLines.modal.limit') }}</dt><dd class="text-right">{{ mLimit.label }}</dd></template>
             <template v-if="priced">
               <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.unitPriceIncl') : t('docLines.modal.unitPrice') }}</dt>
               <dd class="tnum text-right">{{ money(Number(M.d.price)) }}<span v-if="M.d.list" class="block text-xs text-muted-foreground">{{ M.d.list }}</span></dd>
               <template v-if="inc"><dt class="text-muted-foreground">{{ t('docLines.modal.unitPriceExcl') }}</dt><dd class="tnum text-right">{{ money(mCalc.unitNet) }}</dd></template>
               <template v-if="kind === 'sale'"><dt class="text-muted-foreground">{{ t('docLines.modal.discount') }}</dt><dd class="tnum text-right">{{ Number(M.d.disc) ? `${M.d.disc}% · − ${money(mCalc.disc)}` : t('docLines.modal.none') }}</dd></template>
-              <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.netExcl') : t('docLines.modal.net') }}</dt><dd class="tnum text-right">{{ money(mCalc.net) }}</dd>
-              <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.vatInside', { rate: M.d.vat }) : t('docLines.modal.vat', { rate: M.d.vat }) }}</dt><dd class="tnum text-right">{{ money(mCalc.tax) }}</dd>
+              <template v-if="vatShown">
+                <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.netExcl') : beside ? t('docLines.totals.beforeVat') : t('docLines.modal.net') }}</dt><dd class="tnum text-right">{{ money(mCalc.net) }}</dd>
+                <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.vatInside', { rate: M.d.vat }) : t('docLines.modal.vat', { rate: M.d.vat }) }}</dt><dd class="tnum text-right">{{ money(mCalc.tax) }}</dd>
+              </template>
             </template>
           </dl>
           <p v-if="priced" class="tnum -mt-2 flex justify-between border-t pt-2 text-sm font-semibold"><span>{{ t('docLines.modal.lineTotal') }}</span><span>{{ cur(mCalc.total) }}</span></p>
@@ -372,7 +394,7 @@ const fmtDay = (at: string) => {
           </div>
           <template v-if="priced">
             <div class="grid gap-1.5">
-              <Label for="dl-price" required>{{ inc ? (currency ? t('docLines.modal.priceLabelCurIncl', { currency }) : t('docLines.modal.priceLabelIncl')) : currency ? t('docLines.modal.priceLabelCur', { currency }) : t('docLines.modal.priceLabel') }}</Label>
+              <Label for="dl-price" required>{{ !vatShown ? (currency ? t('docLines.modal.priceLabelCurPlain', { currency }) : t('docLines.modal.unitPrice')) : inc ? (currency ? t('docLines.modal.priceLabelCurIncl', { currency }) : t('docLines.modal.priceLabelIncl')) : currency ? t('docLines.modal.priceLabelCur', { currency }) : t('docLines.modal.priceLabel') }}</Label>
               <Input id="dl-price" v-model="M.d.price" inputmode="decimal" class="tnum" :disabled="priceLocked" />
               <p v-if="M.err.price" class="text-xs text-destructive">{{ M.err.price }}</p>
               <p v-else-if="priceLocked" class="text-xs text-muted-foreground">{{ t('docLines.modal.priceLocked') }}</p>
@@ -383,12 +405,12 @@ const fmtDay = (at: string) => {
               <Field v-if="kind === 'sale'" id="dl-disc" :label="t('docLines.modal.discLabel')" :error="M.err.disc">
                 <Input v-model="M.d.disc" inputmode="decimal" class="tnum" />
               </Field>
-              <div class="grid gap-1.5">
+              <div v-if="vatShown" class="grid gap-1.5">
                 <Label for="dl-vat">{{ t('docLines.modal.vatLabel') }}</Label>
                 <Input id="dl-vat" v-model="M.d.vat" inputmode="decimal" class="tnum" />
               </div>
             </div>
-            <p class="tnum flex justify-between rounded-md bg-muted/50 px-3 py-2 text-sm"><span class="text-muted-foreground">{{ t('docLines.modal.lineTotalLive') }}<template v-if="inc"> · {{ t('docLines.modal.lineVatInside', { amount: money(mCalc.tax) }) }}</template></span><span class="font-semibold">{{ cur(mCalc.total) }}</span></p>
+            <p class="tnum flex justify-between rounded-md bg-muted/50 px-3 py-2 text-sm"><span class="text-muted-foreground"><template v-if="beside">{{ t('docLines.totals.beforeVat') }} · {{ t('docLines.totals.vat') }} {{ money(mCalc.tax) }}</template><template v-else>{{ t(vatShown ? 'docLines.modal.lineTotalLive' : 'docLines.modal.lineTotal') }}<template v-if="inc"> · {{ t('docLines.modal.lineVatInside', { amount: money(mCalc.tax) }) }}</template></template></span><span class="font-semibold">{{ cur(beside ? mCalc.net : mCalc.total) }}</span></p>
           </template>
           <div v-if="lots && M.d.item !== ''" class="grid gap-1.5">
             <div class="flex items-center justify-between gap-2">

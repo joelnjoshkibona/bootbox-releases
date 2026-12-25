@@ -72,6 +72,21 @@ class GlobalSearchTest extends TestCase
         $this->assertSame('Custom role · 1 permission', $role['items'][0]['sub']);
     }
 
+    public function test_the_groups_name_only_what_the_user_can_search(): void
+    {
+        $keys = function (array $headers) {
+            $this->app['auth']->forgetGuards();
+
+            return array_column($this->withHeaders($headers)->getJson('/api/search/groups')->assertOk()->json('data'), 'key');
+        };
+        $clerk = $this->makeUserIn($this->org, 'viewer', [], null, ['name' => 'Rehema Mrema', 'email' => 'rehema@kilima.test']);
+
+        $this->assertContains('users', $keys($this->headers));
+        $mine = $keys($this->asUserIn($clerk, $this->org));
+        $this->assertNotContains('users', $mine);
+        $this->assertNotContains('roles', $mine);
+    }
+
     public function test_main_roles_say_so_and_count_their_permissions(): void
     {
         $role = $this->group($this->search('q=Viewer')->assertOk()->json('data'), 'roles');

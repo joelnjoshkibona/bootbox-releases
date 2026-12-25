@@ -8,7 +8,7 @@
   "clear": "Futa utafutaji",
   "results": "Matokeo ya {q}",
   "recent": "Utafutaji wa hivi karibuni",
-  "globalHint": "Tafuta fomu, majibu, watumiaji, @.lower:{'terms.locations'} na violezo.",
+  "globalHint": "Tafuta {list}.",
   "seeAll": "Ona zote {n} katika {label}",
   "searching": "Inatafuta…",
   "nothing": "Hakuna kinacholingana na \"{q}\".",
@@ -19,5 +19,6 @@
       "placeholder": "Tafuta kila kitu",
       "label": "Kila kitu"
     }
-  }
+  },
+  "anyHint": "Tafuta kwa jina, namba au msimbo."
 }

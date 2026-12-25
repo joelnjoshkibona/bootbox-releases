@@ -71,7 +71,10 @@ function open(e: MouseEvent) {
   if (!props.value || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
   e.preventDefault()
   const id = props.value.uuid ?? props.value.id
-  if (inDialog.value && openRecordTab(props.module, id, props.tab, { label: props.value.label })) return
+  if (inDialog.value) {
+    openRecordTab(props.module, id, props.tab, { label: props.value.label, permission: props.permission })
+    return
+  }
   openModal(RecordSheet, { module: props.module, value: props.value, to: props.to })
 }
 </script>

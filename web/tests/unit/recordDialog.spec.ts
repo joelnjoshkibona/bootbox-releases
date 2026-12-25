@@ -7,6 +7,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/app/i18n'
 import { closeAll } from '@/app/composables/useModal'
 import { registerRecordModules } from '@/app/recordModules'
+import { useAuthStore } from '@/app/stores/auth'
 import type { ModuleDefinition } from '@/app/modules'
 import { useLeaveGuard } from '@/app/composables/useLeaveGuard'
 import { closedBy, closeRecordDialog, closeRecordDialogsAbove, openRecordTab, parseOpen, recordDialogs, serializeOpen, syncRecordDialogs } from '@/components/app/record-dialog'
@@ -188,5 +189,20 @@ describe('editing inside a record dialog', () => {
     expect(closedBy({ path: '/kilima/home', query: { open: 'places/A/users' } }, on)).toEqual([r])
     expect(closedBy({ path: '/kilima/home', query: { open: 'places/A/overview,grants/R1/history' } }, on)).toEqual([])
     expect(closedBy({ path: '/kilima/roles/R1', query: {} }, on)).toEqual([r, a])
+  })
+})
+
+describe('a user who may not see the module', () => {
+  it('opens no dialog for its records, real or invented, and a link keeps only what they may open', () => {
+    const auth = useAuthStore()
+    auth.permissions = ['Places.view']
+    auth.profileLoaded = true
+
+    expect(openRecordTab('Grants', 'R1')).toBeNull()
+    expect(openRecordTab('Grants', 'no-such-role')).toBeNull()
+    expect(recordDialogs).toHaveLength(0)
+
+    syncRecordDialogs('places/ARU-01/users,grants/R1/overview')
+    expect(serializeOpen()).toBe('places/ARU-01/users')
   })
 })

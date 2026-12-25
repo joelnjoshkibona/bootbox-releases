@@ -9,14 +9,14 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('activity_logs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('activity_logs', function (Blueprint $table) {
             $table->unsignedBigInteger('on_behalf_of_user_id')->nullable()->after('user_id');
         });
     }
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->table('activity_logs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->table('activity_logs', function (Blueprint $table) {
             $table->dropColumn('on_behalf_of_user_id');
         });
     }

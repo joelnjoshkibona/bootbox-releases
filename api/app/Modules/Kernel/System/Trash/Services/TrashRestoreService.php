@@ -2,12 +2,14 @@
 
 namespace App\Modules\Kernel\System\Trash\Services;
 
+use App\Platform\Support\ApplicationException;
 use App\Platform\Support\AppLog;
 use App\Platform\Support\BatchOutcome;
 use App\Platform\Support\Helpers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Restore: the record goes back where it was, with the records deleted in the same request that are still in the
@@ -43,6 +45,12 @@ class TrashRestoreService
             $with = collect($companions)->countBy(fn ($c) => $c[0])->map(fn ($n, $k) => ['module' => $k, 'module_label' => Str::headline($k), 'count' => $n])->values()->all();
 
             return Helpers::success(['uuid' => $record->uuid, 'label' => $this->records->label($record), 'with' => $with], __('messages.restored', ['resource' => 'Record']));
+        } catch (ApplicationException|ValidationException $e) {
+            // The module says why it may not come back (its name is taken, its parent is gone): the user reads that.
+            DB::rollBack();
+            AppLog::info('Trash', 'restore.refused', 'A record was not restored from the trash', ['record_module' => $key, 'uuid' => $uuid, 'user_id' => Auth::id()]);
+
+            return Helpers::error($e->getMessage(), 422);
         } catch (\Exception $e) {
             DB::rollBack();
             AppLog::error('Trash', 'restore.failed', 'A record could not be restored', ['record_module' => $key, 'uuid' => $uuid] + AppLog::reason($e));

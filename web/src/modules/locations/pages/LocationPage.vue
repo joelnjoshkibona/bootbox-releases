@@ -169,7 +169,10 @@ function navigate(to: RouteLocationRaw) {
 }
 /** Another location: its page, or, from inside a record dialog, a dialog on top. */
 function openLocation(u: string, on?: 'users') {
-  if (embedded.value && openRecordTab('Locations', u, on)) return
+  if (embedded.value) {
+    openRecordTab('Locations', u, on)
+    return
+  }
   navigate(on ? { path: pathOf(u), query: { tab: on } } : pathOf(u))
 }
 </script>

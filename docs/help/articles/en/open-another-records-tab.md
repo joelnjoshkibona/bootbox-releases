@@ -33,3 +33,5 @@ A link to another record opens that record in a window over your page, so you ca
 > A few kinds of record (an approval request, for example) open a short preview at the side instead, with **View full page**.
 
 > A name with a lock is a record you can't open: point at it to see why (you don't have permission, or it is outside your locations). A name struck through with **Deleted** is in the Trash, and **No longer exists** means the record is gone.
+
+> If a shared link or a button leads to records your role doesn't include, a message says **You can't open this** and nothing opens. Ask an Owner or Admin of your organization.

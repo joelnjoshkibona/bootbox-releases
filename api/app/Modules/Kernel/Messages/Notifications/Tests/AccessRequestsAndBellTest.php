@@ -211,6 +211,19 @@ class AccessRequestsAndBellTest extends TestCase
         $this->assertSame([], $this->as($this->editor)->getJson('/api/my-notifications')->json('data'));
     }
 
+    public function test_the_bell_leaves_out_what_the_user_may_no_longer_see(): void
+    {
+        foreach (['Users.view' => 'Asking for access', 'Notifications.view' => 'Import finished', '' => 'Welcome'] as $needs => $subject) {
+            NotificationsModel::create(['recipient_user_id' => $this->viewer->id, 'channel' => 'inapp', 'location_id' => $this->org->id, 'subject' => $subject,
+                'data' => $needs === '' ? [] : ['needs_permission' => $needs], 'status_id' => 1, 'created_by_id' => 1]);
+        }
+
+        $bell = $this->as($this->viewer)->getJson('/api/my-notifications')->assertOk();
+
+        $this->assertEqualsCanonicalizing(['Import finished', 'Welcome'], array_column($bell->json('data'), 'title'), 'a viewer does not see users');
+        $this->assertSame(2, $bell->json('unread'));
+    }
+
     public function test_the_bell_needs_a_signed_in_user(): void
     {
         $this->getJson('/api/my-notifications')->assertUnauthorized();

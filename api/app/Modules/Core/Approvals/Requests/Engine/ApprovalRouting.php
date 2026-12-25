@@ -133,7 +133,9 @@ class ApprovalRouting
         if (! $approvers) {
             $escalated = true;
             foreach ($roster->active() as $m) {
-                if ($m->id !== $requesterId && in_array($m->main, [RolesModel::OWNER, RolesModel::ADMIN], true)) {
+                // an Admin the product gave no approvals to could not open the request
+                $decides = $m->main === RolesModel::OWNER || ($m->main === RolesModel::ADMIN && in_array('Requests.act', $roster->permissionsOf($m->id, $roster->organizationId), true));
+                if ($m->id !== $requesterId && $decides) {
                     $approvers[$m->id] = self::approverRow($m, 'Escalated: '.self::mainName($m->main));
                 }
             }

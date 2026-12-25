@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('login_history', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('login_history', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->string('ip_address');
@@ -26,6 +26,6 @@ return new class extends Migration
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('login_history');
+        Schema::connection(config('database.logs'))->dropIfExists('login_history');
     }
 };

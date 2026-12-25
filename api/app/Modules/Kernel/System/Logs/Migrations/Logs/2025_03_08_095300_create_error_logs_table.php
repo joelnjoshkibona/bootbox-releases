@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('error_logs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('error_logs', function (Blueprint $table) {
             $table->id();
             $table->string('request_id');
             $table->unsignedSmallInteger('event_sequence')->nullable();
@@ -28,6 +28,6 @@ return new class extends Migration
 
     public function down()
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('error_logs');
+        Schema::connection(config('database.logs'))->dropIfExists('error_logs');
     }
 };

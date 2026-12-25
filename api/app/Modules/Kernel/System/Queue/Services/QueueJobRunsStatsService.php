@@ -17,7 +17,7 @@ class QueueJobRunsStatsService
 
     public function execute(array $data = []): array
     {
-        $conn = 'logs_'.env('DB_DRIVER', 'sqlite');
+        $conn = config('database.logs');
         $since = now()->subDay()->getTimestamp();
 
         $counts = fn (string $table, ?int $from = null) => DB::connection($conn)->table($table)

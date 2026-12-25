@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('sessions', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->foreignId('user_id')->nullable()->index();
             $table->string('ip_address', 45)->nullable();
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('sessions');
+        Schema::connection(config('database.logs'))->dropIfExists('sessions');
     }
 };

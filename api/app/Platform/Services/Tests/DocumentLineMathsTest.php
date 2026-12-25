@@ -55,6 +55,26 @@ class DocumentLineMathsTest extends TestCase
         $this->assertEquals([187750.0, 33795.0, 221545.0], [$t['net'], $t['tax'], $t['total']]);
     }
 
+    public function test_vat_beside_the_amount_rounds_per_line_so_the_columns_add_up(): void
+    {
+        $lines = array_fill(0, 3, ['qty' => 1, 'price' => 33.35, 'disc' => 5, 'vat' => 18]); // 31.6825 → 31.68, VAT 5.7024 → 5.70
+        $maths = app(LineMaths::class);
+        $line = $maths->line($lines[0], mode: LineMaths::BESIDE);
+        $t = $maths->totals($lines, mode: LineMaths::BESIDE);
+
+        $this->assertEquals([31.68, 5.70, 37.38], [$line['net'], $line['tax'], $line['total']]);
+        $this->assertEquals([95.04, 17.10, 112.14], [$t['net'], $t['tax'], $t['total']]);
+        $this->assertEquals([95.05, 17.11, 112.16], array_values(array_intersect_key($maths->totals($lines), ['net' => 0, 'tax' => 0, 'total' => 0])), 'the default still rounds only the totals');
+    }
+
+    public function test_a_business_without_vat_has_none_on_any_line_whatever_the_line_says(): void
+    {
+        foreach ([false, true] as $inclusive) {
+            $t = app(LineMaths::class)->totals([['qty' => 2, 'price' => 100, 'vat' => 18], ['qty' => 1, 'price' => 50]], $inclusive, mode: LineMaths::NONE);
+            $this->assertEquals([250.0, 0.0, 250.0], [$t['net'], $t['tax'], $t['total']]);
+        }
+    }
+
     public function test_a_total_that_differs_from_the_servers_is_refused_with_409_and_the_servers_totals(): void
     {
         $service = app(ProbeLineTotalsService::class);

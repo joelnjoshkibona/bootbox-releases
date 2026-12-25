@@ -430,9 +430,11 @@ export const DS_COMPONENTS: DsComponent[] = [
       ["Delete", "a short confirm dialog naming the line; no YES gate, the line is an unsaved change of the document"],
       ["Price", "from the product's price source (priceOf); overriding needs a permission; a changed price is marked"],
       ["Lots", "lots: true puts lot picking in the line form, filled oldest first (FIFO), changeable"],
-      ["Totals", "subtotal, discount, VAT, total under the list (they move); currency prop for the label"]
+      ["Totals", "subtotal, discount, VAT, total under the list (they move); currency prop for the label"],
+      ["VAT beside", "vatBeside: each line shows its amount before VAT and its own VAT; totals read total before VAT, VAT, total"],
+      ["No VAT", "noVat: no VAT column, row or field, for a business that charges none"]
     ],
-    "variants": "sale · purchase · stock · stock with lots · read-only",
+    "variants": "sale · VAT beside · no VAT · purchase · stock · stock with lots · read-only",
     "used": "Documents with lines: offers, orders, invoices, receipts, transfers (a product's modules)"
   },
   {

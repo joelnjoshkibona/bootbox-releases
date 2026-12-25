@@ -2,6 +2,10 @@
 
 use App\Modules\Kernel\Users\Users\UsersModel;
 
+// An UPDATE answers how many rows it found, as SQLite does, not how many it changed: code that reads 0 as "no such row"
+// (a report's progress written twice in one second) would otherwise take an unchanged row for a missing one.
+$mysqlOptions = extension_loaded('pdo_mysql') ? [PDO::MYSQL_ATTR_FOUND_ROWS => true] : [];
+
 return [
     'auth.providers.users' => [
         'driver' => 'eloquent',
@@ -9,6 +13,9 @@ return [
     ],
 
     'database.default' => 'main_'.env('DB_DRIVER', 'mysql'),
+
+    // Where the logs live. Code reads config('database.logs'), never env(): with a cached configuration env() is empty.
+    'database.logs' => 'logs_'.env('DB_DRIVER', 'mysql'),
 
     'queue.failed.database' => 'logs_'.env('DB_DRIVER', 'mysql'),
 
@@ -47,6 +54,7 @@ return [
         'prefix' => '',
         'strict' => true,
         'engine' => null,
+        'options' => $mysqlOptions,
     ],
 
     'database.connections.logs_mysql' => [
@@ -56,7 +64,7 @@ return [
         'database' => env('LOGS_DB_DATABASE'),
         'username' => env('LOGS_DB_USERNAME'),
         'password' => env('LOGS_DB_PASSWORD'),
-        // ...other mysql settings
+        'options' => $mysqlOptions,
     ],
 
     'database.connections.logs_sqlite' => [

@@ -23,7 +23,7 @@ import { ApiError, api, apiHooks } from '@/app/lib/api'
 import { connection } from '@/app/lib/connection'
 import { findLeafBySegment, orgPath, relativePath, segmentOf } from '@/app/lib/menus'
 import { searchResultTo } from '@/app/lib/searchLinks'
-import { modules } from '@/app/modules'
+import { collectRecent, modules, type RecentLink } from '@/app/modules'
 import { arrange, shellHeader, shellPlace } from '@/app/extensions'
 import { useAuthStore } from '@/app/stores/auth'
 import { useMenusStore } from '@/app/stores/menus'
@@ -341,7 +341,18 @@ async function exitViewAs() {
 
 /* ---- loading: the bell and the drafts count follow the organization; the bell polls every 60 seconds and reloads
  * after every write that may raise an alert */
+const recent = ref<RecentLink[]>([])
+async function loadRecent() {
+  const at = pageKey.value
+  const found = await collectRecent(auth.can)
+  if (at === pageKey.value) recent.value = found // not another organization's, answered late
+}
+function openRecent(item: { id: string | number }) {
+  const link = recent.value.find((x) => x.id === item.id)
+  if (link) navigate(link.to)
+}
 function loadAround() {
+  void loadRecent()
   if (caps.notifications) void notifs.load().catch(() => undefined)
   void loadDrafts()
 }
@@ -358,7 +369,10 @@ onBeforeUnmount(() => {
   if (poll) clearInterval(poll)
   apiHooks.onWrite = null
 })
-watch(slug, loadAround)
+watch(pageKey, () => {
+  recent.value = []
+  loadAround()
+})
 
 const retrying = ref(false)
 async function retry() {
@@ -380,6 +394,7 @@ watch(
     :menus="menus.nodes"
     :org="org"
     :orgs="orgs.switcherOrgs"
+    :recent="recent"
     :footer="footer"
     :title="title"
     :current-route="sidebarCurrent"
@@ -397,6 +412,7 @@ watch(
     @navigate="navigate"
     @switch-org="switchTo($event.slug)"
     @create-org="openNewOrg"
+    @open-recent="openRecent"
     @footer="onFooter"
     @view-as="openViewAs"
     @exit-view-as="exitViewAs"

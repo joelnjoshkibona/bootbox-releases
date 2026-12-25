@@ -1,10 +1,10 @@
-Welcome to {{ $data['app_name'] ?? '' }} — Activate Your Account
+Welcome to {!! $data['app_name'] ?? '' !!} — Activate Your Account
 
-Hello {{ $data['name'] ?? '' }},
+Hello {!! $data['name'] ?? '' !!},
 
 Your account has been successfully created.
 
-Please activate your account here: {{ $data['invitation_url'] ?? '' }}
+Please activate your account here: {!! $data['invitation_url'] ?? '' !!}
 
 This link expires in 7 days.
 

@@ -3,5 +3,9 @@
   "requestCreate": "Request to create",
   "changes": { "line": "Line {n}", "order": "Order of the lines", "total": "Total", "yes": "Yes", "no": "No" },
   "refused": "That form's settings were refused",
-  "refusedHelp": "The form opened without them."
+  "refusedHelp": "The form opened without them.",
+  "denied": "You can't open this form",
+  "deniedHelp": "Your role in this @.lower:{'terms.organization'} doesn't include it.",
+  "readOnly": "Read-only while viewing as someone",
+  "readOnlyHelp": "Exit View as to open this form."
 }

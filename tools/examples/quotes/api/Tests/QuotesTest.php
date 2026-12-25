@@ -54,7 +54,7 @@ class QuotesTest extends TestCase
         $csv = $this->get('/api/quotes/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();
         $this->assertStringContainsString('First Quote', $csv); // the list's view as a file
         $started = $this->post('/api/quotes/list/export', ['filters' => ['search' => ['value' => 'First']]], $as);
-        if ($started->status() === 202) { // POST: a run, made in the background (the queue runs it at once in tests), the same file
+        if ($started->getStatusCode() === 202) { // POST: a run, made in the background (the queue runs it at once in tests), the same file
             $run = $this->getJson('/api/reports/runs/'.$started->json('data.uuid'), $as)->assertOk()->json('data');
             $this->assertSame('completed', $run['status'], (string) $run['error_message']);
             $this->assertSame($csv, $this->get("/api/reports/runs/{$run['uuid']}/download", $as)->assertOk()->streamedContent());

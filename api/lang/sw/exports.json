@@ -1,6 +1,7 @@
 {
     "docLines.cols.actions": "Vitendo",
     "docLines.cols.amount": "Jumla",
+    "docLines.cols.beforeVat": "Kabla ya VAT",
     "docLines.cols.disc": "Punguzo %",
     "docLines.cols.item": "Bidhaa",
     "docLines.cols.lots": "Mafungu",

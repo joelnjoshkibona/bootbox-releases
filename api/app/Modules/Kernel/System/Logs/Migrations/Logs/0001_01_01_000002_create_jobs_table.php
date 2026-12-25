@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('jobs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('jobs', function (Blueprint $table) {
             $table->id();
             $table->string('queue')->index();
             $table->longText('payload');
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->unsignedInteger('created_at');
         });
 
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('job_batches', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('job_batches', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->string('name');
             $table->integer('total_jobs');
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->integer('finished_at')->nullable();
         });
 
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->create('failed_jobs', function (Blueprint $table) {
+        Schema::connection(config('database.logs'))->create('failed_jobs', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
             $table->text('connection');
@@ -50,8 +50,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('jobs');
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('job_batches');
-        Schema::connection('logs_'.env('DB_DRIVER', 'sqlite'))->dropIfExists('failed_jobs');
+        Schema::connection(config('database.logs'))->dropIfExists('jobs');
+        Schema::connection(config('database.logs'))->dropIfExists('job_batches');
+        Schema::connection(config('database.logs'))->dropIfExists('failed_jobs');
     }
 };

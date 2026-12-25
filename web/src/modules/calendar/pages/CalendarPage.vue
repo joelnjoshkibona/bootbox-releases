@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { intl } from '@/app/i18n'
 import { CalendarView, iso, rangeOf, step, type CalendarItem, type CalendarMode as View, type CalendarSource } from '@/components/app/calendar'
+import { recordModule } from '@/app/recordModules'
 import { openRecordTab } from '@/components/app/record-dialog/recordDialogs'
 import RecordSheet from '@/components/app/record-link/RecordSheet.vue'
 import { EmptyState, Skeleton } from '@/components/app/states'
@@ -85,7 +86,10 @@ const title = computed(() => {
 const viewItems = computed(() => VIEWS.map((v) => ({ value: v, label: t(`calendar.views.${v}`) })))
 
 function open(item: CalendarItem) {
-  if (openRecordTab(item.module, item.uuid, undefined, { label: item.title })) return
+  if (recordModule(item.module)) {
+    openRecordTab(item.module, item.uuid, undefined, { label: item.title })
+    return
+  }
   openModal(RecordSheet, { module: item.module, value: { id: item.uuid, uuid: item.uuid, label: item.title } })
 }
 function showDay(d: string) {

@@ -24,7 +24,7 @@ const SamplePage = defineComponent({
       ])
   },
 })
-addRecordModule({ key: 'DesignSample', path: 'design-sample', label: 'locations.curtain.show', page: SamplePage })
+addRecordModule({ key: 'DesignSample', path: 'design-sample', label: 'locations.curtain.show', page: SamplePage, permission: '' })
 </script>
 
 <template>

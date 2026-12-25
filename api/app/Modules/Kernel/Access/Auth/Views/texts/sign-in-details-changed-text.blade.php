@@ -6,12 +6,12 @@
         default => __('mail.changed.intro.email', $words),
     };
 @endphp
-{{ __('mail.changed.heading') }} · {{ $app }}
+{!! __('mail.changed.heading') !!} · {!! $app !!}
 
-{{ __('mail.hello', ['name' => $data['name'] ?? '']) }}
+{!! __('mail.hello', ['name' => $data['name'] ?? '']) !!}
 
-{{ $intro }}
+{!! $intro !!}
 
-{{ ! empty($data['by_admin']) ? __('mail.changed.by_admin', ['app' => $app]) : __('mail.changed.by_you') }}
+{!! ! empty($data['by_admin']) ? __('mail.changed.by_admin', ['app' => $app]) : __('mail.changed.by_you') !!}
 
-{{ __('mail.changed.not_you') }}
+{!! __('mail.changed.not_you') !!}

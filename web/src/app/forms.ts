@@ -3,6 +3,7 @@ import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from '
 import { api, ApiError } from '@/app/lib/api'
 import { closeModal, openModal } from '@/app/composables/useModal'
 import { i18n } from '@/app/i18n'
+import { useAuthStore } from '@/app/stores/auth'
 import { toast } from '@/components/app/toast'
 
 /*
@@ -15,6 +16,7 @@ import { toast } from '@/components/app/toast'
  *   title    the dialog's title             after    what Save does next: 'stay' (another), 'open' (the new record), 'back'
  *   draft    a draft to resume (its key)
  *
+ * A user without the form's permission ('Locations.create'), or viewing as someone, gets a toast and no form.
  * The server checks the context first (GET /<module>/create/check: a lock to a record the user can't see is refused,
  * a toast says so and the plain form opens) and again on save (a locked or hidden field sent with another value is a
  * 422), so editing the link changes nothing. The open form is in the link,
@@ -58,6 +60,8 @@ export interface FormDefinition {
   component: Component | (() => Promise<Component | { default: Component }>)
   /** i18n key of its usual title. */
   title: string
+  /** What a user needs to open it: `{module}.{mode}` ('Locations.create') when left out, '' for a form anyone may open. */
+  permission?: string
 }
 
 interface RegisteredForm {
@@ -67,6 +71,7 @@ interface RegisteredForm {
   path: string
   component: Component
   title: string
+  permission: string
 }
 
 const forms: RegisteredForm[] = []
@@ -79,7 +84,7 @@ export function registerForms(mods: { key: string; path?: string; forms?: Record
   forms.splice(0)
   for (const m of mods) {
     if (!m.forms || !m.path) continue
-    for (const [mode, def] of Object.entries(m.forms)) forms.push({ id: `${m.path}.${mode}`, path: m.path, component: markRaw(asComponent(def.component)), title: def.title })
+    for (const [mode, def] of Object.entries(m.forms)) forms.push({ id: `${m.path}.${mode}`, path: m.path, component: markRaw(asComponent(def.component)), title: def.title, permission: def.permission ?? `${m.key}.${mode}` })
   }
 }
 
@@ -103,6 +108,25 @@ export interface OpenForm {
 export const openFormState = reactive<{ current: OpenForm | null }>({ current: null })
 
 const tr = (key: string, p: Record<string, unknown> = {}) => (i18n.global as unknown as { t: (k: string, p: Record<string, unknown>) => string }).t(key, p)
+
+/**
+ * Whether this user may open the form, asked before it opens: not while viewing as someone, and not without its
+ * permission. Says why with a toast. The server asks both again (its check, and the save).
+ */
+export function mayOpenForm(id: string): boolean {
+  const f = registeredForm(id)
+  let auth: ReturnType<typeof useAuthStore>
+  try {
+    auth = useAuthStore()
+  } catch {
+    return true // outside the app (a unit test with no store)
+  }
+  if (!f || !auth.profileLoaded) return true
+  if (auth.viewAs) toast(tr('forms.readOnly'), tr('forms.readOnlyHelp'), 'Eye')
+  else if (f.permission && !auth.can(f.permission)) toast(tr('forms.denied'), tr('forms.deniedHelp'), 'Lock')
+  else return true
+  return false
+}
 
 /** The server's answer on the fixed fields, or null when it refused them (the toast has said why). */
 async function check(path: string, input: FormContextInput): Promise<Pick<FormContext, 'locked' | 'hidden'> | null> {
@@ -135,6 +159,7 @@ export async function resolveContext(id: string, input: FormContextInput): Promi
 export async function openForm(id: string, input: FormContextInput = {}, props: Record<string, unknown> = {}): Promise<unknown> {
   const f = registeredForm(id)
   if (!f) throw new Error(`No form ${id}: declare it in its module.ts (forms)`)
+  if (!mayOpenForm(id)) return undefined
   const context = await resolveContext(id, input)
   if (openFormState.current) closeModal(openFormState.current.modalId)
   const entry: OpenForm = { id, context, modalId: 0 }
@@ -218,7 +243,9 @@ export function useFormDialogLink(): void {
         if (open) (open.requestClose ?? (() => closeModal(open.modalId)))()
         return
       }
-      if (registeredForm(want.id)) void openForm(want.id, want.input)
+      if (!registeredForm(want.id)) return
+      if (mayOpenForm(want.id)) void openForm(want.id, want.input)
+      else void router.replace({ query: Object.fromEntries(Object.entries(route.query).filter(([k]) => !isFormKey(k))) })
     },
     { immediate: true },
   )

@@ -33,7 +33,7 @@ class QueueRunsApiTest extends TestCase
 
     private function conn()
     {
-        return DB::connection('logs_'.env('DB_DRIVER', 'sqlite'));
+        return DB::connection(config('database.logs'));
     }
 
     private function typeId(string $key): int

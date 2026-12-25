@@ -7,6 +7,7 @@ use App\Modules\Kernel\Organizations\Organizations\Scopes\OrganizationScope;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\ModuleRegistry;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -19,9 +20,22 @@ class Organizations
     /** Slugs that are routes of the SPA or the API, so no organization may take them. */
     public const RESERVED_SLUGS = ['login', 'orgs', 'design', 'api', 'f', 'admin', 'accept-invitation', 'app'];
 
+    /**
+     * The platform's reserved slugs and the ones modules add for pages of their own outside an organization
+     * ("reserved_slugs": ["portal"] in module.json). A switched-off module's stay reserved: it may be switched on again.
+     *
+     * @return string[]
+     */
+    public static function reservedSlugs(): array
+    {
+        $declared = array_map(fn (array $module) => (array) ($module['manifest']['reserved_slugs'] ?? []), array_values(ModuleRegistry::all()));
+
+        return array_values(array_unique(array_merge(self::RESERVED_SLUGS, ...$declared)));
+    }
+
     public static function slugAvailable(string $slug): bool
     {
-        return ! in_array($slug, self::RESERVED_SLUGS, true)
+        return ! in_array($slug, self::reservedSlugs(), true)
             && ! LocationsModel::withoutGlobalScope(OrganizationScope::class)->withTrashed()->where('slug', $slug)->exists();
     }
 

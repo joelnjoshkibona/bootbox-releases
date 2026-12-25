@@ -12,6 +12,7 @@ use App\Modules\Core\Work\Reports\Services\ReportViewRunService;
 use App\Modules\Core\Work\Reports\Services\ReportViewsDeleteService;
 use App\Modules\Core\Work\Reports\Services\ReportViewsSaveService;
 use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
+use App\Modules\Kernel\Content\Menus\Support\MenuWords;
 use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Reports\Report;
@@ -51,7 +52,7 @@ class ReportViewerController extends Controller
             'key' => $r->key(),
             'name' => $r->name(),
             'description' => $r->description(),
-            'module' => $r->module(),
+            'module' => MenuWords::of($r->module()),
             'fields' => count($r->fieldKeys()),
         ], ReportDefinitions::visible()));
         usort($rows, fn ($a, $b) => strcasecmp($a['name'], $b['name']));

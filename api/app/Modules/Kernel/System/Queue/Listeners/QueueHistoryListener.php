@@ -34,7 +34,7 @@ class QueueHistoryListener
 {
     private function conn(): string
     {
-        return 'logs_'.env('DB_DRIVER', 'sqlite');
+        return config('database.logs');
     }
 
     // ── JobQueued ─────────────────────────────────────────────────────────────

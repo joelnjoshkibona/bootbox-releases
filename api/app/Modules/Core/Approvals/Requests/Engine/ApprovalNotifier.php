@@ -267,6 +267,7 @@ class ApprovalNotifier
                     'event' => $delivery->event,
                     'action_url' => $slug ? "/{$slug}/approvals/{$request->uuid}" : null,
                     'action_label' => 'Open the request',
+                    'needs_permission' => 'Requests.view',
                 ],
                 'status_id' => StatusesModel::PENDING,
                 'dispatch_status' => 'queued',

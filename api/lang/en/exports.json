@@ -1,6 +1,7 @@
 {
     "docLines.cols.actions": "Actions",
     "docLines.cols.amount": "Amount",
+    "docLines.cols.beforeVat": "Before VAT",
     "docLines.cols.disc": "Disc %",
     "docLines.cols.item": "Item",
     "docLines.cols.lots": "Lots",

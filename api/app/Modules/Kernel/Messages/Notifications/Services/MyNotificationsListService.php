@@ -7,12 +7,14 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Organizations\Organizations\Organizations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * GET /my-notifications?limit=10: the bell. The signed-in user's in-app notifications, newest
  * first, with the unread count. Notifications carry the organization as their location_id (the
  * root) when they belong to one; those of other organizations are left out, and platform-wide
- * ones (no location) show everywhere.
+ * ones (no location) show everywhere. One that names the permission it takes to read it (data.needs_permission) is left
+ * out, and not counted, while the user does not hold it.
  */
 class MyNotificationsListService
 {
@@ -71,8 +73,12 @@ class MyNotificationsListService
     {
         $organizationId = CurrentOrganization::instance()->id();
 
-        return NotificationsModel::query()
-            ->where('recipient_user_id', Auth::id())->where('channel', 'inapp')
+        $own = NotificationsModel::query()->where('recipient_user_id', Auth::id())->where('channel', 'inapp');
+        $needs = (clone $own)->whereNotNull('data->needs_permission')->select('data->needs_permission as needs')->distinct()->toBase()->pluck('needs')
+            ->map(fn ($name) => trim((string) $name, '"'))->filter(fn (string $name) => Gate::allows('permission', [$name]))->values()->all();
+
+        return $own
+            ->where(fn (Builder $q) => $q->whereNull('data->needs_permission')->orWhereIn('data->needs_permission', $needs))
             ->when($organizationId, fn (Builder $q) => $q->where(fn ($q) => $q
                 ->whereNull('location_id')
                 ->orWhereIn('location_id', Organizations::locationIdsIn($organizationId))));
