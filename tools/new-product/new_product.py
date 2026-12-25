@@ -379,7 +379,7 @@ def since_commit(kit):
     its release's tag names here (a checkout of the releases alone, or the other way round, holds other commits)."""
     commit, version = kit.get('bootbox_commit'), kit.get('bootbox_version')
     if commit and git('cat-file', '-e', f'{commit}^{{commit}}', check=False).returncode == 0:
-        return commit
+        return git('rev-parse', f'{commit}^{{commit}}').stdout.strip()  # a tag's id (kit.json written before it was peeled): its commit
     if version:
         tagged = git('rev-parse', '--verify', '--quiet', f'v{version}^{{commit}}', check=False).stdout.strip()
         if tagged:
@@ -475,10 +475,20 @@ def migrate_skips(rel, parts=PARTS):
                           r'|^(?:(?:api|web|phone|mobile)/)?brand/(?!README\.md$)[^/]+$', rel))
 
 
+def at_own(rel, paths):
+    """A product's path at its own name for a Bootbox folder (--path OLD=NEW)."""
+    for old, new in paths:
+        if rel == new or rel.startswith(new + '/'):
+            return old + rel[len(new):]
+    return rel
+
+
 def generate(commit, product, into, paths=()):
     """
-    The product as a commit's own generator makes it, from the answers product.json records, written under `into`;
-    its paths. None when that generator can't make it (it asks something product.json does not answer).
+    The product as a commit's own generator makes it, from the answers product.json records, written under `into`:
+    (its paths, the ones of them that are Bootbox's), the second as the made product's bootbox-files.txt lists them
+    (None from a generator before the list). None when that generator can't make it (it asks something product.json
+    does not answer).
     """
     tree = tempfile.mkdtemp(prefix='bootbox-at-')
     out = os.path.join(tempfile.mkdtemp(prefix='bootbox-made-'), 'product')
@@ -493,6 +503,10 @@ def generate(commit, product, into, paths=()):
         made = subprocess.run([sys.executable, 'tools/new-product/new_product.py', *args], cwd=tree, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if made.returncode != 0 or not os.path.isdir(out):
             return None
+        # Bootbox's files, as that generator listed them: what it writes for the product after the copy (its records,
+        # agents and guide builder, its words, an adapter's stub) is the product's own from its first commit
+        listed = os.path.join(out, FILE_LIST)
+        bootbox = {at_own(x, paths) for x in open(listed, encoding='utf-8').read().split('\n') if x} if os.path.isfile(listed) else None
         files = []
         for d, dirs, names in os.walk(out):
             dirs[:] = [x for x in dirs if x != '.git']
@@ -500,14 +514,11 @@ def generate(commit, product, into, paths=()):
                 rel = os.path.relpath(os.path.join(d, n), out)
                 if migrate_skips(rel, parts_of(product)):
                     continue
-                dst = rel
-                for old, new in paths:  # a product's own name for a Bootbox folder
-                    if dst == new or dst.startswith(new + '/'):
-                        dst = old + dst[len(new):]
+                dst = at_own(rel, paths)
                 os.makedirs(os.path.dirname(os.path.join(into, dst)) or into, exist_ok=True)
                 shutil.copy2(os.path.join(d, n), os.path.join(into, dst), follow_symlinks=False)
                 files.append(dst)
-        return files
+        return files, bootbox
     finally:
         git('worktree', 'remove', '--force', tree, check=False)
         shutil.rmtree(tree, ignore_errors=True)
@@ -528,7 +539,10 @@ def migrate(product_file, upto, paths, dry_run):
     kit_path = os.path.join(product_dir, 'kit.json')
     kit = json.load(open(kit_path))
     since = since_commit(kit)
-    upto_sha = git('rev-parse', upto).stdout.strip()
+    # the commit a tag names, never the tag's own object (kit.json records the commit the product follows)
+    upto_sha = git('rev-parse', '--verify', '--quiet', f'{upto}^{{commit}}', check=False).stdout.strip()
+    if not upto_sha:
+        sys.exit(f'{upto} is not a commit of this Bootbox checkout')
     parts = parts_of(product)
     name, slug = product['name'], product['slug']
     # the product may be a folder of a larger repository (a phone app kept inside another product's): every Git command
@@ -567,14 +581,27 @@ def migrate(product_file, upto, paths, dry_run):
         how = []
 
         def side(commit, gen, ps, into):
+            """(the side's paths, the ones of them that are Bootbox's)"""
             made = generate(commit, product, into, ps)
             how.append('generated' if made is not None else 'laid out')
-            return made if made is not None else lay_out(commit, gen, parts, name, slug, into, ps)
+            if made is None:
+                files = lay_out(commit, gen, parts, name, slug, into, ps)
+                return files, files  # Bootbox's files alone
+            files, bootbox = made
+            if bootbox is None:  # a generator before the list: Bootbox's files are the ones its tree places
+                placed = (gen.place(x, parts) for x in git('ls-tree', '-r', '--name-only', commit).stdout.split('\n') if x)
+                bootbox = {at_own(x, ps) for x in placed if x}
+            return files, [x for x in files if x in bootbox]
 
         base = snapshot(lambda: side(since, generator_at(since), paths, work), f'Bootbox {since[:8]}')
         g('checkout', '-q', '-b', 'target')
-        target_files = set()
-        snapshot(lambda: target_files.update(side(upto_sha, sys.modules[__name__], (), work)), f'Bootbox {upto_sha[:8]}')
+        target_files, target_bootbox = set(), set()
+
+        def target_side():
+            files, bootbox = side(upto_sha, sys.modules[__name__], (), work)
+            target_files.update(files)
+            target_bootbox.update(bootbox)
+        snapshot(target_side, f'Bootbox {upto_sha[:8]}')
         g('checkout', '-q', '-b', 'product', base)
 
         def copy_product():
@@ -749,13 +776,14 @@ def migrate(product_file, upto, paths, dry_run):
             ours = {}
         kit = bootbox_record({**kit, **ours, 'name': kit.get('name', slug)}, upto_sha)
         open(os.path.join(work, kit_rel), 'w').write(json.dumps(kit, indent=2))
-        # Bootbox's files at the target, at the product's own paths (a folder it renamed keeps its name)
+        # Bootbox's files at the target (never what the generator writes for the product), at the product's own paths (a
+        # folder it renamed keeps its name)
         def ours_path(x):
             for old, new in paths:
                 if x == new or x.startswith(new + '/'):
                     return old + x[len(new):]
             return x
-        write_file_list(os.path.join(work, os.path.dirname(kit_rel)), [ours_path(x) for x in target_files], parts)
+        write_file_list(os.path.join(work, os.path.dirname(kit_rel)), [ours_path(x) for x in target_bootbox], parts)
         g('add', '-A')
         moves = g('diff', '--cached', '-M', '--name-status', 'HEAD').stdout.split('\n')
         migrations = [] if 'api' not in parts else [x for x in git('diff', '--name-only', '--diff-filter=A', since, upto_sha, '--', 'api/app/Modules', 'api/database').stdout.split('\n')

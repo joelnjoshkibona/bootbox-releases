@@ -175,7 +175,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 SaveErrorLog::dispatch([
-                    'request_id' => $request->header('X-Request-ID') ?? (string) Str::uuid(),
+                    // the app's own id only when it is a plain one: an error before the request log's middleware ran still has
+                    // the header as the client sent it, and error_logs.request_id holds 255 characters and no null
+                    'request_id' => RequestLoggingMiddleware::plainRequestId($request->header('X-Request-ID')) ?? (string) Str::uuid(),
                     'event_sequence' => RequestContext::nextSequence(),
                     'occurred_at' => RequestContext::getOccurredAt(),
                     'module' => 'System',

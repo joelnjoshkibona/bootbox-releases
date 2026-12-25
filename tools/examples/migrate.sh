@@ -5,7 +5,7 @@
 #
 # The old commit's own generator makes products (a full one, the phone app alone, the web app alone, and a full one
 # that keeps its phone app as MOBILE_APP/, and a phone app alone kept in MOBILE_APP/ of a web product's repository), each with a module of its own in each app that imports the old shared
-# package. Each is migrated to HEAD (commit first) and must then hold exactly the files of a product made at HEAD, plus
+# package. Each is migrated to HEAD (commit first; to an annotated tag naming it, as a release is) and must then hold exactly the files of a product made at HEAD, plus
 # its own module, moved with the folders and its imports rewritten; Bootbox's files with the same contents as a product
 # made at HEAD (apart from those the product owns or regenerates); kit.json naming HEAD; and no conflict. --dry-run
 # writes nothing.
@@ -13,6 +13,9 @@ set -euo pipefail
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 OLD="${1:-d84c3d40}"
 HEAD_SHA="$(git -C "$ROOT" rev-parse HEAD)"
+# a release is an annotated tag: the products go up to one that names HEAD (an object of its own, with no ref: nothing
+# else sees it), and kit.json must then name the commit, never the tag
+HEAD_TAG="$(printf 'object %s\ntype commit\ntag migrate-check\ntagger examples <examples@localhost> 0 +0000\n\nHEAD, as a release names it\n' "$HEAD_SHA" | git -C "$ROOT" mktag)"
 TMP="$(mktemp -d "$(dirname "$ROOT")/.bootbox-migrate-XXXXXX")"
 cleanup() {
   if [[ -n "${EXAMPLE_KEEP:-}" ]]; then printf '\nKept (EXAMPLE_KEEP): %s\n' "$TMP"; return; fi
@@ -78,7 +81,7 @@ check() {  # check <kind> <phone folder in the old product> [--path OLD=NEW]
 
   if [[ -n "$outer" ]]; then  # the outer product first: it migrates and leaves the product inside it alone
     local inner_before; inner_before="$(git -C "$p" ls-files -s | git hash-object --stdin)"
-    (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$outer/product.json" --upto "$HEAD_SHA" > "$TMP/$kind-outer.report") \
+    (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$outer/product.json" --upto "$HEAD_TAG" > "$TMP/$kind-outer.report") \
       || { cat "$TMP/$kind-outer.report"; fail "$kind: the outer product's migration left conflicts"; }
     grep -q 'Left alone: MOBILE_APP/' "$TMP/$kind-outer.report" || fail "$kind: the outer report does not name MOBILE_APP/ as left alone"
     [[ -z "$(git -C "$p" status --porcelain -- .)" && "$(git -C "$p" ls-files -s | git hash-object --stdin)" == "$inner_before" ]] \
@@ -86,9 +89,9 @@ check() {  # check <kind> <phone folder in the old product> [--path OLD=NEW]
     commit "$outer" 'the outer product migrated'
   fi
 
-  (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$p/product.json" --upto "$HEAD_SHA" --dry-run "$@" >/dev/null) || true
+  (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$p/product.json" --upto "$HEAD_TAG" --dry-run "$@" >/dev/null) || true
   [[ -z "$(git -C "$p" status --porcelain)" ]] || fail "$kind: --dry-run changed the product"
-  if ! (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$p/product.json" --upto "$HEAD_SHA" "$@" > "$TMP/$kind.report"); then
+  if ! (cd "$ROOT" && python3 tools/new-product/new_product.py --migrate "$p/product.json" --upto "$HEAD_TAG" "$@" > "$TMP/$kind.report"); then
     cat "$TMP/$kind.report"; fail "$kind: the migration left conflicts"
   fi
 
@@ -135,6 +138,8 @@ if listed & own:
     problems.append('bootbox-files.txt lists the product\'s own module: ' + ', '.join(sorted(listed & own)[:5]))
 if listed - tracked:
     problems.append('bootbox-files.txt lists files the product does not have: ' + ', '.join(sorted(listed - tracked)[:5]))
+if listed - made_list:  # the product's records, the files the generator writes for it: its own from its first commit
+    problems.append('bootbox-files.txt lists files a product made at HEAD has as its own: ' + ', '.join(sorted(listed - made_list)[:5]))
 if (made_list - listed) - {x for x in made_list if lock(x) or x.endswith(regen)}:
     problems.append('bootbox-files.txt leaves out Bootbox files: ' + ', '.join(sorted(made_list - listed)[:5]))
 for x in sorted(tracked & fresh):

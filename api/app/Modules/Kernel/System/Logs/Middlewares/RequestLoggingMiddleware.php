@@ -32,8 +32,7 @@ class RequestLoggingMiddleware
     public function handle(Request $request, Closure $next)
     {
         // An app names its request, so its log and this one can be matched; anything else than a plain id gets one of ours.
-        $sent = (string) $request->headers->get('X-Request-ID');
-        $requestId = preg_match('/\A[A-Za-z0-9-]{8,64}\z/', $sent) ? $sent : (string) hrtime(true);
+        $requestId = self::plainRequestId($request->headers->get('X-Request-ID')) ?? (string) hrtime(true);
         $request->headers->set('X-Request-ID', $requestId);
         $request->headers->set('X-Request-Start', microtime(true));
 
@@ -49,6 +48,12 @@ class RequestLoggingMiddleware
             $request->attributes->set('_log_exception', $exception);
             throw $exception;
         }
+    }
+
+    /** The id an app gave its request when it is a plain one (8 to 64 letters, digits and hyphens), else null. */
+    public static function plainRequestId(?string $sent): ?string
+    {
+        return preg_match('/\A[A-Za-z0-9-]{8,64}\z/', (string) $sent) ? $sent : null;
     }
 
     public function terminate(Request $request, $response)
@@ -107,7 +112,7 @@ class RequestLoggingMiddleware
             'headers' => $this->safeJsonEncode($this->redact($request->headers->all())),
             'payload' => $this->safeJsonEncode($this->redact($request->all())),
             'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
+            'user_agent' => RequestContext::userAgent($request),
             // request_logs.user_id is an unsigned bigint, so -1 is not a valid
             // sentinel there (MySQL strict mode rejects it outright — this only
             // went unnoticed under the old SQLite-memory test setup, which

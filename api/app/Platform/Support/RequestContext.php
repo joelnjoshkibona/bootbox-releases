@@ -2,6 +2,8 @@
 
 namespace App\Platform\Support;
 
+use Illuminate\Http\Request;
+
 /**
  * RequestContext
  *
@@ -17,6 +19,9 @@ namespace App\Platform\Support;
  */
 class RequestContext
 {
+    /** The characters a log's user_agent column holds (request_logs, login_history: a string of 255). */
+    public const USER_AGENT_LENGTH = 255;
+
     private static int $sequence = 0;
 
     private static ?string $requestId = null;
@@ -45,6 +50,18 @@ class RequestContext
     public static function getRequestId(): ?string
     {
         return self::$requestId;
+    }
+
+    /**
+     * The request's User-Agent as a log keeps it: empty when the request sent none (a script, a health check), cut to
+     * the column's length, and in valid UTF-8. A header is the client's to send: a null or one longer than the column
+     * failed the insert on MySQL and the row was lost.
+     */
+    public static function userAgent(?Request $request = null): string
+    {
+        $agent = (string) ($request ?? request())->userAgent();
+
+        return mb_substr(mb_scrub($agent, 'UTF-8'), 0, self::USER_AGENT_LENGTH, 'UTF-8');
     }
 
     /**

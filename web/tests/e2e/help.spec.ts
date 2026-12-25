@@ -12,8 +12,28 @@ import { curtainOpen } from './curtain'
  */
 const ORG = OWNER.org
 const SHOTS = '../test-results/e2e'
-/** The owner sees every English article the API serves: counted from what it serves, so a new article needs no edit here. */
-const ARTICLES = (JSON.parse(readFileSync(path.join(API_DIR, 'resources/help/help.json'), 'utf8')) as { lang: string }[]).filter((a) => a.lang === 'en').length
+/** Every English article built into the API's help.json, of every module. */
+const BUILT = new Set((JSON.parse(readFileSync(path.join(API_DIR, 'resources/help/help.json'), 'utf8')) as { id: string; lang: string }[]).filter((a) => a.lang === 'en').map((a) => a.id))
+
+/**
+ * The English articles the API serves the page for the modules that are on (a switched-off module's go): the page's own
+ * list, so neither a new article nor a module switched off (MODULE_ANNOUNCEMENTS=false) needs an edit here. Each is a
+ * built one. Start waiting before the page asks.
+ */
+function served(page: Page): Promise<number> {
+  return page
+    .waitForResponse((r) => {
+      const u = new URL(r.url())
+      return u.pathname.endsWith('/api/help') && u.searchParams.get('lang') === 'en' && !u.searchParams.has('q') && !u.searchParams.has('screen')
+    })
+    .then(async (r) => {
+      const body = (await r.json()) as { data?: { id: string }[] } | { id: string }[]
+      const ids = (Array.isArray(body) ? body : (body.data ?? [])).map((a) => a.id)
+      expect(ids.length, 'the API serves articles').toBeGreaterThan(0)
+      expect(ids.filter((id) => !BUILT.has(id)), 'every article served is a built one').toEqual([])
+      return ids.length
+    })
+}
 /** The page curtain and the sidebar settle before a picture. */
 const settle = (page: Page) => curtainOpen(page)
 
@@ -36,11 +56,13 @@ test.describe('the owner', () => {
     const problems = watch(page)
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(`/${ORG}/users`)
+    const listed = served(page)
     await page.getByRole('button', { name: 'Help and guides' }).click()
     await expect(page).toHaveURL(new RegExp(`/${ORG}/help$`))
+    const articles = await listed
     const help = page.getByTestId('help-page')
     await expect(help.getByRole('heading', { name: 'Help and guides' })).toBeVisible()
-    await expect(help.locator('[data-help-row]')).toHaveCount(ARTICLES)
+    await expect(help.locator('[data-help-row]')).toHaveCount(articles)
 
     // every word must match; the address keeps the search
     await help.getByRole('searchbox', { name: 'Search the guides' }).fill('restore deleted')
@@ -49,7 +71,7 @@ test.describe('the owner', () => {
     await help.getByRole('searchbox', { name: 'Search the guides' }).fill('nothing like this at all')
     await expect(help.getByText('No guide matches')).toBeVisible()
     await help.getByRole('searchbox', { name: 'Search the guides' }).fill('')
-    await expect(help.locator('[data-help-row]')).toHaveCount(ARTICLES)
+    await expect(help.locator('[data-help-row]')).toHaveCount(articles)
     await settle(page)
     await page.screenshot({ path: `${SHOTS}/help__desktop-light.png`, fullPage: true })
 
@@ -101,8 +123,9 @@ test.describe('the owner', () => {
     const problems = watch(page)
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: 'dark' })
+    const listed = served(page)
     await page.goto(`/${ORG}/help`)
-    await expect(page.getByTestId('help-page').locator('[data-help-row]')).toHaveCount(ARTICLES)
+    await expect(page.getByTestId('help-page').locator('[data-help-row]')).toHaveCount(await listed)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await settle(page)
     await page.screenshot({ path: `${SHOTS}/help__phone-dark.png`, fullPage: true })

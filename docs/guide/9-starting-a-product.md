@@ -86,7 +86,7 @@ python3 ../bootbox/tools/new-product/new_product.py --migrate product.json      
 
 It is a three-way merge:
 - **The base** is the product as the generator at its `bootbox_commit` made it, from the answers `product.json` records.
-- **The target** is the same product as the generator at `--upto` (default `main`) makes it.
+- **The target** is the same product as the generator at `--upto` (default `main`; a commit, a branch or a release's tag) makes it. `kit.json` then records the commit, never the tag.
 - **The third side** is the product as it is.
 
 Git's rename detection carries Bootbox's files to their new places with their changes and keeps the product's edits. The product's own files in a moved folder follow it: `mobile/resources/spa/src/modules/orders/` becomes `phone/ui/src/modules/orders/`. <!-- guide-paths: allow (an example of a moved folder) -->
@@ -101,7 +101,9 @@ It then:
   `.env.example`, where they were empty or Bootbox's `bootbox`);
 - takes out of a product's `composer.product.json` a plugin every app now carries (with its provider; `retired` in
   `plugins.json` lists them: `nativephp/mobile-browser`);
-- sets `kit.json` to the target, and writes `bootbox-files.txt` again for it.
+- sets `kit.json` to the target, and writes `bootbox-files.txt` again for it: Bootbox's files at the target, as a product
+  made there lists them, never what the generator writes for the product (its records, agents and guide builder, its
+  words), which are the product's own from its first commit.
 
 **Nothing is committed.** The report lists:
 - the conflicts left to resolve, and every file that holds conflict markers (where two renames met in one file git

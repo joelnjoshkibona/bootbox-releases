@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.3.1 - 2026-12-25
+
+Follows platform shell kit 2.32.0 and generator contract 18 (unchanged). Faults found when a product updated to v1.3.0 (#284).
+
+**Fixed**
+
+- **`new_product.py --migrate`** wrote the product's own files (its plan, progress, decisions, guide, agents and guide builder) into `bootbox-files.txt`, so the product's glossary and product-name tests checked its own documents and failed. The list now holds only Bootbox's files, as a new product's does.
+- **`--migrate --upto <tag>`** recorded the tag's own id as `bootbox_commit` instead of the commit it names. It now records the commit, and a product whose `kit.json` already holds a tag id updates from the right commit.
+- **A request with no User-Agent, or one longer than 255 characters, lost its request log row** on MySQL (and the first on SQLite too), and a long one also lost the sign-in history row. Both are logged now, with an empty or shortened value. A client's `X-Request-ID` reaches the error log only when it passes the request log's own rule.
+- **The help journey test** counted every article, so it failed in a product with a module switched off. It now counts the articles the API serves.
+
+**Corrected**
+
+- v1.2.0 said a product adds a menu title's words in `lang/product/{locale}.json`, with only a Swahili example. Every word needs its English first: add `"messages": {"menus.Clients": "Clients"}` to `lang/product/en.json`, then the Swahili to `lang/product/sw.json`. ProductWordsTest's message now says so.
+
+**For a product made before this release**
+
+- A product that took v1.3.0 with `--migrate` takes this release the same way: its `bootbox-files.txt` is written again from Bootbox's own list. Check that the product's own documents are no longer in it.
+- A product that kept only `lang/product/sw.json` for its menu titles adds the same keys to `en.json`.
+
 ## v1.3.0 - 2026-12-25
 
 Follows platform shell kit 2.32.0 and generator contract 18 (unchanged). Three of v1.2.0's "Not yet" items are done here.

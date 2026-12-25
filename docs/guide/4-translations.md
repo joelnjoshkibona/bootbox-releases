@@ -63,7 +63,18 @@ The API spells the links out the same way (`App\Platform\Support\Words`, read by
 
 **Only English is needed.** A product's other languages are its developer's to add: a term or message the product leaves out of `sw.json` (or no `sw.json` at all) keeps the platform's Swahili, never English. The rule that every language has English's keys covers the platform's messages, not a product's words.
 
-**Checks.** A product's words file fails its part's tests when it names a message the platform does not have or gives a term without all three forms (`tests/unit/productWords.spec.ts` in the web and phone apps, `app/Platform/Support/Tests/ProductWordsTest.php` in the API).
+**A word of the product's own needs English first.** A key the platform does not have, such as the menu title of a product's own module (the API's menu titles are `lang/{en,sw}/menus.json`, read by `MenuWords`), goes in `en.json` and then in any other language, because English is the fallback of every language:
+
+```jsonc
+// lang/product/en.json
+{ "messages": { "menus.Clients": "Clients" } }
+// lang/product/sw.json
+{ "messages": { "menus.Clients": "Wateja" } }
+```
+
+With `sw.json` alone the API's `ProductWordsTest` fails: `sw: messages.menus.Clients is not a platform message. A word of the product's own (its module's menu title) needs its English too: add it to lang/product/en.json`.
+
+**Checks.** A product's words file fails its part's tests when it names a message the platform does not have (in the API, one its `en.json` does not give either) or gives a term without all three forms (`tests/unit/productWords.spec.ts` in the web and phone apps, `app/Platform/Support/Tests/ProductWordsTest.php` in the API).
 
 ### A language the platform does not have
 

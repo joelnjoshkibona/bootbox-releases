@@ -129,7 +129,7 @@ class IssueSessionService
                 'user_id' => $user->id,
                 'ip_address' => $ip,
                 'country_code' => app(GeoIpService::class)->resolveCountry($ip),
-                'user_agent' => request()->userAgent(),
+                'user_agent' => RequestContext::userAgent(),
                 'method' => $method,
                 'occurred_at' => RequestContext::getOccurredAt(),
             ]);

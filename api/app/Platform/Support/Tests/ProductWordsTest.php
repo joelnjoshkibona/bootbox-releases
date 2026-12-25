@@ -111,8 +111,10 @@ class ProductWordsTest extends TestCase
             }
             foreach (array_keys($words['messages'] ?? []) as $key) {
                 // a message the code writes out in English is its own key, so it is not looked up here
+                // its own key (its module's menu title, menus.Clients) is in English first, the fallback of every language
                 if (! Words::isSentence($key) && ! trans()->hasForLocale($key, 'en')) {
-                    $problems[] = "{$locale}: messages.{$key} is not a platform message";
+                    $problems[] = "{$locale}: messages.{$key} is not a platform message. A word of the product's own (its module's menu title) "
+                        .'needs its English too: add it to lang/product/en.json';
                 }
             }
         }
