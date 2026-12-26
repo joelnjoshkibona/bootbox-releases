@@ -1,6 +1,6 @@
 import { closeKeyboard, expect, test, type Page } from './phone-test'
+import { ADMIN, OWNER, openAs } from './signIn'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * The organization on the phone, on the real API: the Owner finds Notification rules, Statuses and Locations under
@@ -11,33 +11,6 @@ import { totp } from '../../../../web/tests/e2e/totp'
 const ORG = 'kilima-retail'
 const API = `${API_ORIGIN.replace(String(API_PORT), String(API_PORT + 10))}/api`
 
-/** Signs in with the code: from the authenticator app for the Owner and the Admin (taken once per 30 seconds), else the emailed one. */
-async function signIn(page: Page, username: string, code: () => string = () => '123456') {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill(username)
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await closeKeyboard(page)
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(code())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000)
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-/** Another user on the same phone: the Owner's sign-in is left as it is on the server (the spec still uses its token). */
-async function forget(page: Page) {
-  await page.evaluate(() => {
-    localStorage.clear()
-    sessionStorage.clear()
-  })
-}
 const headersOf = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json', 'Content-Type': 'application/json' })
 async function call(headers: Record<string, string>, method: string, path: string, body?: unknown) {
   const res = await fetch(`${API}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
@@ -52,7 +25,7 @@ test('the Owner looks after the notification rules, the statuses and the locatio
   page.on('response', (r) => {
     if (r.url().includes('/api/') && r.status() >= 500) problems.push(`${r.status()} ${r.url()}`)
   })
-  await signIn(page, 'amina.j', () => totp())
+  await openAs(page, OWNER)
   const owner = await headersOf(page)
 
   // Settings › Notification rules: a rule switched off is off for this organization, and its sheet says how it goes out
@@ -135,8 +108,7 @@ test('the Owner looks after the notification rules, the statuses and the locatio
   // the Owner makes changing a location wait for approval; an Admin's Save asks for it and changes nothing
   await call(owner, 'POST', '/request-types/actions/Locations.edit/active', { active: true })
   try {
-    await forget(page)
-    await signIn(page, 'omari.m', () => totp())
+    await openAs(page, ADMIN)
     const arusha = (await tree()).find((l) => l.name === 'Arusha Branch')!
     await page.goto(`/${ORG}/locations/${arusha.uuid}`)
     await page.getByTestId('location-edit').click()

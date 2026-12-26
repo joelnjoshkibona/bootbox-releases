@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
-import { signInToOrganization } from './signIn'
+import { ADMIN_STATE, API_ORIGIN, OWNER, OWNER_STATE } from './env'
 
 /*
  * An Owner puts an action behind an approval, with no code: switches "Delete" on for locations; an Admin's Delete is then
@@ -31,9 +30,8 @@ test('an Owner switches an approval on; an Admin’s delete waits for it and run
   await expect(row).toContainText('The owner')
   await expect(row.getByRole('switch')).toBeChecked()
 
-  const omari = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+  const omari = await (await browser.newContext({ storageState: ADMIN_STATE, reducedMotion: 'reduce' })).newPage()
   omari.on('pageerror', (e) => problems.push(e.message))
-  await signInToOrganization(omari, { username: 'omari.m', password: 'password' }, { slug: ORG, name: OWNER.orgName })
   await omari.goto(`/${ORG}/locations/${uuid}`)
   await omari.getByRole('button', { name: 'More actions' }).click()
   await omari.getByRole('menuitem', { name: 'Request to delete' }).click()

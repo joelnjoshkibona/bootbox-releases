@@ -1,9 +1,9 @@
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { clearRateLimits } from './db'
 import { curtainOpen } from './curtain'
-import { API_DIR, API_ORIGIN, OWNER, VIEWER, apiEnv } from './env'
+import { API_ORIGIN, OWNER, VIEWER } from './env'
+import { onServer } from './server'
 import { signInWithCode } from './signIn'
 import { totp } from './totp'
 
@@ -17,16 +17,9 @@ import { totp } from './totp'
  */
 const ORG = { slug: OWNER.org, name: OWNER.orgName }
 
-/** Runs PHP in the test API, the way the API itself writes (inside the organization where it is the organization's). */
-function onServer(php: string) {
-  execFileSync('php', ['artisan', 'tinker', '--execute', `
-    $org = App\\Modules\\Kernel\\Organizations\\Organizations\\Organizations::query()->where('slug', '${ORG.slug}')->firstOrFail();
-    $rehema = App\\Modules\\Kernel\\Users\\Users\\UsersModel::query()->where('username', '${VIEWER.username}')->firstOrFail();
-    ${php}
-  `], { cwd: API_DIR, env: { ...process.env, ...apiEnv }, stdio: 'pipe' })
-}
 const requireApp = (on: boolean) => onServer(`App\\Modules\\Kernel\\Organizations\\Organizations\\CurrentOrganization::instance()->run($org, fn () => App\\Modules\\Kernel\\Organizations\\Organizations\\OrganizationSettings::put('require_2fa', '${on ? 'true' : 'false'}'));`)
 const removeRehemasApp = () => onServer(`
+  $rehema = App\\Modules\\Kernel\\Users\\Users\\UsersModel::query()->where('username', '${VIEWER.username}')->firstOrFail();
   $rehema->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null])->save();
   App\\Modules\\Kernel\\Access\\Auth\\TrustedDeviceModel::query()->where('user_id', $rehema->id)->delete();
 `)
@@ -86,7 +79,6 @@ test('a user without an authenticator app sets one up before the organization op
   expect(refused.status()).toBe(403)
   expect((await refused.json()).reason).toBe('two_step_required')
   await curtainOpen(page)
-  await page.screenshot({ path: test.info().outputPath('two-step-required.png') })
 
   // 1. the key under the QR code (Copy puts it on the clipboard), 2. the app's code, Turn on
   await expect(step.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible()
@@ -107,7 +99,6 @@ test('a user without an authenticator app sets one up before the organization op
   // the recovery codes, once: Copy, Download, I have saved them, which opens the page she asked for
   await expect(page.getByRole('heading', { name: 'Your recovery codes' })).toBeVisible()
   await expect(step.getByTestId('recovery-codes').locator('li')).toHaveCount(8)
-  await page.screenshot({ path: test.info().outputPath('two-step-required-codes.png') })
   const download = page.waitForEvent('download')
   await step.getByRole('button', { name: 'Download' }).click()
   const file = await (await download).path()

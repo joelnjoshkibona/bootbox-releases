@@ -1,10 +1,10 @@
 import { closeKeyboard, expect, noSignal, ON_EMULATOR, pressBack, signal, syncNow, test, type Page } from './phone-test'
+import { OWNER, openAs } from './signIn'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * Create from a picker, in every data mode: a task note's Task picker offers to create the task that isn't there
@@ -22,25 +22,6 @@ const TASK = 'Label the shelves' // no other spec's task: the run's server is sh
 const NOTE = 'Shelf labels'
 const asOwner = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json' })
 
-async function signInOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000) // a code is taken once per 30 seconds
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 /** The phone's screen as it is, kept with the test's results (a WebView's own screenshot misses the sheets' layer). */
 async function shot(name: string) {
   const file = test.info().outputPath(`${MODE}-${name}.png`)
@@ -55,7 +36,7 @@ test('a task made from the task note\'s picker is picked in the note, which keep
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('response', (r) => r.url().includes('/api/') && r.status() >= 500 && problems.push(`${r.status()} ${r.url()}`))
-  if (MODE !== 'phone') await signInOwner(page)
+  if (MODE !== 'phone') await openAs(page, OWNER)
   if (MODE === 'sync') {
     await expect(page.getByTestId('first-sync')).toBeHidden({ timeout: 30_000 })
     await expect(page.getByTestId('sync-line')).toContainText('Last synced', { timeout: 30_000 })

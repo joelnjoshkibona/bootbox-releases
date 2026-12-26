@@ -17,7 +17,13 @@
  *                                                  write the manifest (shots/index.json) and remove the pictures no shot
  *                                                  uses any more
  *     --only-stale                                 only the pictures --stale lists (and remove the unused ones)
- *     --only a,b                                   only these articles' pictures (implies --shots); removes nothing
+ *     --only a,b                                   only these pictures: an article's id (invite-a-user) for all of its
+ *                                                  pictures, or its id and a picture's number (invite-a-user-2) for that
+ *                                                  one, in its sizes and themes
+ *     --module a,b                                 only the pictures whose sources include one of these module folders
+ *                                                  (users). Each implies --shots, removes nothing and leaves every other
+ *                                                  entry as it was; given together, with --only-stale too, a picture must
+ *                                                  match them all
  *   --phone URL --phone-state FILE                 with --shots, also the pictures of the phone sections, from the
  *                                                  running phone app (its interface served in a browser, connected)
  *   --org SLUG                                     the organization the routes open in (default: demo)
@@ -27,8 +33,9 @@
  *   --src-root DIR                                 read the screens' sources from another repository (the test's)
  *
  * The manifest, <out>/shots/index.json, says for each picture what it was taken from: the route, the app (web or
- * phone), the source folders that draw the screen, their fingerprint and the commit. A picture is out of date when the
- * fingerprint of its screen's sources today is not the one it was taken with. The platform shell kit defines it
+ * phone), its module folders, their fingerprint and the commit. A picture is out of date when the
+ * fingerprint of its screen's sources today is not the one it was taken with. A change to the shared folders (components,
+ * the frame, the styles) lists no picture: one line says they changed. The platform shell kit defines it
  * in its decisions, and its own help builder computes the same: see sourcesFor() and fingerprint() below.
  *
  * A route is a route of the app inside the organization ("users", "reports") or a link ("#/locations/<uuid>?tab=users"
@@ -97,9 +104,10 @@ const PHONE = opt('phone', ''), PHONE_STATE = opt('phone-state', '');
 // the phone app's interface, when the product has one: its help is built into it, so it opens with no signal
 const PHONE_UI = has('out') ? null : [path.join(L.ROOT, 'phone/ui'), path.join(L.ROOT, 'ui')].find(d => fs.existsSync(path.join(d, 'src/app')));
 const PHONE_HELP = PHONE_UI && path.join(PHONE_UI, 'src/app/help');
-const ONLY = (opt('only', '') || '').split(',').filter(Boolean);
+const csv = k => (opt(k, '') || '').split(',').map(s => s.trim()).filter(Boolean);
+const NARROWED = has('only') || has('module');   // some pictures by name: the rest, unused ones too, stay as they are
 const CHECK = has('check'), STALE = has('stale'), ONLY_STALE = has('only-stale');
-const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || ONLY.length > 0);
+const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || NARROWED);
 const COMBOS = { desktop: { viewport: { width: 1280, height: 900 }, minH: 420 }, phone: { viewport: { width: 390, height: 844 }, minH: 560 }, app: { viewport: { width: 390, height: 844 }, minH: 560 } };
 const PHONE_HEADING = /^## On the phone[ \t]*$/m;
 // every picture in both themes: the reader sees the one in the theme they read in (2026-11-25 review: a dark picture in a
@@ -314,29 +322,31 @@ const viewOf = c => c === 'desktop' ? 'desktop' : 'phone';
 const appOf = c => c === 'app' ? 'phone' : 'web';
 /** The route a picture opens: the phone route for the web at a phone's width. */
 const routeOf = (s, c) => c === 'phone' ? s.phoneRoute : s.route;
-/** The routes a picture shows: its route and every "> hash" step's, by their first segment. */
+/** The routes a picture shows: its route and every "> hash" step's, by their first segment ('' is the home page). */
 function routesOf(s, c) {
   const first = r => r.replace(/^#?\/?/, '').split(/[/?#]/)[0];
-  return [...new Set([first(routeOf(s, c)), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))].filter(Boolean))];
+  return [...new Set([first(routeOf(s, c)), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))])];
 }
 /**
  * The folders that draw a screen, relative to the repository: every module folder whose routes.ts declares a path whose
- * first segment is one of the picture's routes, and the shared folders below that exist. The app's root is web/src (or
+ * first segment is one of the picture's routes, and nothing else. The app's root is web/src (or
  * src, in a repository that is the web app alone) for the web, phone/ui/src (or ui/src) for the phone app; an app with
  * no module folders is its whole source folder.
+ * The shared folders below are no picture's source: a change there is said in one line (sharedChanged).
  */
 const SHARED = { web: ['components', 'app/frame', 'app/styles'], phone: ['components', 'app/layout', 'app/styles'] };
+const rootsOf = app => app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src'];
+const moduleRoot = app => rootsOf(app).find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
 function sourcesFor(routes, app) {
-  const roots = app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src'];
-  const root = roots.find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
-  if (!root) return roots.filter(d => fs.existsSync(path.join(SRC_ROOT, d))).slice(0, 1);
+  const root = moduleRoot(app);
+  if (!root) return rootsOf(app).filter(d => fs.existsSync(path.join(SRC_ROOT, d))).slice(0, 1);
   const mods = fs.readdirSync(path.join(SRC_ROOT, root, 'modules')).sort().filter(m => {
     const f = path.join(SRC_ROOT, root, 'modules', m, 'routes.ts');
     if (!fs.existsSync(f)) return false;
     const src = fs.readFileSync(f, 'utf8');
-    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`/])`).test(src));
+    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`${r && '/'}])`).test(src));
   });
-  return [...mods.map(m => `${root}/modules/${m}`), ...SHARED[app].map(d => `${root}/${d}`).filter(d => fs.existsSync(path.join(SRC_ROOT, d)))];
+  return mods.map(m => `${root}/modules/${m}`);
 }
 /** Left out of a fingerprint: tests, dotfiles, node_modules, and the files the kit's own builder writes or versions. */
 const skipped = f => /(^|\/)(tests|__tests__|node_modules)\//.test(f) || /(^|\/)\./.test(f) || /\.(test|spec)\./.test(path.posix.basename(f)) || ['parts_help_data.js', 'kit.json'].includes(path.posix.basename(f));
@@ -360,7 +370,7 @@ function fingerprint(sources) {
   fpCache.set(key, fp); return fp;
 }
 function commitNow() {
-  try { return execFileSync('git', ['-C', L.ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
+  try { return execFileSync('git', ['-C', SRC_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
 }
 const readManifest = () => fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : { format: 1, shots: {} };
 function writeManifest(m) {
@@ -393,7 +403,48 @@ function staleList(arts) {
   for (const f of [...new Set([...pngs(path.join(OUT, 'shots')), ...pngs(PHONE_HELP && path.join(PHONE_HELP, 'shots')), ...Object.keys(m.shots)])].sort()) if (!names.has(f)) list.push({ file: f, kind: 'unused', why: 'no shot uses it' });
   return list;
 }
+/**
+ * The pictures asked for by name: all of them, or those that match --only and --module (both, when both are given).
+ * An article's exact id wins over the same words read as an id and a picture's number. A name no picture has is an error.
+ */
+function picked(arts) {
+  const all = wanted(arts), ids = new Set(arts.map(a => a.id)), bad = [];
+  const match = (k, is, what) => {
+    if (!has(k)) return () => true;
+    const names = csv(k);
+    if (!names.length) bad.push(`--${k} needs ${what}`);
+    for (const n of names) if (!all.some(w => is(w.entry, n))) bad.push(`--${k}: no picture matches "${n}" (${what})`);
+    return e => names.some(n => is(e, n));
+  };
+  const only = match('only', (e, n) => ids.has(n) ? e.article === n : `${e.article}-${e.shot}` === n, "an article's id, or its id and a picture's number: invite-a-user-2");
+  const module = match('module', (e, n) => e.sources.some(s => s.endsWith(`/modules/${n}`)), "a module's folder in the app that has pictures: users");
+  if (bad.length) throw new Error(bad.join('\n✗ '));
+  return new Set(all.filter(w => only(w.entry) && module(w.entry)).map(w => w.file));
+}
+/**
+ * The shared folders that changed since the oldest commit the manifest lists, for the one line that says so. Information
+ * only: null when nothing changed, the apps have no module folders, or git or the commits are not there (a shallow copy).
+ */
+function sharedChanged() {
+  const shots = Object.values(readManifest().shots), apps = [...new Set(shots.map(e => e.app))].filter(a => SHARED[a] && moduleRoot(a));
+  const folders = apps.flatMap(a => SHARED[a].map(d => `${moduleRoot(a)}/${d}`));
+  const commits = [...new Set(shots.map(e => e.commit))].filter(c => /^[0-9a-f]{40,64}$/.test(c));
+  if (!folders.length || !commits.length) return null;
+  const git = (...a) => execFileSync('git', ['-C', SRC_ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+  try {
+    const since = git('log', '--no-walk=sorted', '--ignore-missing', '--format=%H', ...commits).trim().split('\n').pop();   // newest first
+    if (!since) return null;
+    const files = git('diff', '--name-only', '--no-renames', '--relative', '-z', since, '--', ...folders).split('\0').filter(f => f && !skipped(f));
+    const changed = folders.filter(d => files.some(f => f.startsWith(d + '/')));
+    return changed.length ? { since, changed } : null;
+  } catch (e) { return null; }
+}
 function report(list) {
+  reportList(list);
+  const s = sharedChanged();
+  if (s) console.log(`  Shared parts changed since ${s.since.slice(0, 7)} (${s.changed.join(', ')}): pictures may show the older look; retake any by article, picture or module (--only <id>, --only <id>-<number>, --module <name>)`);
+}
+function reportList(list) {
   if (!list.length) { console.log('✓ Every help picture is up to date'); return; }
   const n = k => list.filter(x => x.kind === k).length;
   console.log(`Help pictures to retake (not a failure): ${n('stale')} out of date, ${n('missing')} missing, ${n('unused')} unused`);
@@ -482,6 +533,8 @@ async function shoot(arts, want = () => true, taken = []) {
   let arts;
   try { arts = readArticles(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
   if (STALE) { report(staleList(arts)); return; }
+  let asked;
+  if (SHOTS) try { asked = picked(arts); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
   if (SHOTS && !APP && !PHONE) { console.error('✗ --shots takes the pictures from the running app: give --app <url> --state <file> (and --phone <url> --phone-state <file>)'); process.exit(1); }
   const outs = outputs(arts);
   const errors = [];
@@ -498,13 +551,16 @@ async function shoot(arts, want = () => true, taken = []) {
   }
   if (SHOTS) {
     const before = staleList(arts), redo = new Set(before.filter(x => x.kind !== 'unused').map(x => x.file));
-    const articleOf = new Map(wanted(arts).map(w => [w.file, w.entry.article]));
-    const pick = ONLY_STALE ? f => redo.has(f) : f => !ONLY.length || ONLY.includes(articleOf.get(f));
+    const pick = f => asked.has(f) && (!ONLY_STALE || redo.has(f));
     const taken = [];
     errors.push(...await shoot(arts, pick, taken));
     const m = readManifest(), now = commitNow(), byFile = new Map(wanted(arts).map(w => [w.file, w.entry]));
     for (const f of taken) m.shots[f] = { ...byFile.get(f), commit: now };
-    if (!ONLY.length) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
+    for (const [app, given, flag] of [['web', APP, '--app'], ['phone', PHONE, '--phone']]) {
+      const n = given ? 0 : [...byFile].filter(([f, e]) => e.app === app && pick(f)).length;
+      if (n) console.log(`Not taken: ${n} of the ${app} app, which needs ${flag} <url>`);
+    }
+    if (!NARROWED) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
       delete m.shots[x.file];
       for (const d of [path.join(OUT, 'shots'), PHONE_HELP && path.join(PHONE_HELP, 'shots')].filter(Boolean)) if (fs.existsSync(path.join(d, x.file))) fs.unlinkSync(path.join(d, x.file));
     }

@@ -3,7 +3,8 @@
 #   A broken article fails the build and is named; --check fails on an output that is out of date.
 #   The pictures have their own track: each records what it was taken from (route, app, sources, fingerprint, commit);
 #   a changed screen lists its pictures as out of date, a picture not taken yet as missing and a stray one as unused,
-#   --check still passes, and --shots --only-stale retakes only those. The fingerprint is the one the kit defines.
+#   --check still passes, and --shots --only-stale retakes only those. The fingerprint is the one the kit defines. A
+#   changed shared part lists nothing and is said in one line; an article, one picture or a module is retaken alone.
 set -uo pipefail
 cd "$(dirname "$0")"
 tmp="$(mktemp -d)"; server=''
@@ -24,7 +25,7 @@ out="$(node ../build.js --articles missing-shot --out "$tmp/b" --check 2>&1)" &&
 grep -qF 'help.json is out of date' <<<"$out" || fail "the failure does not name help.json:" "$out"
 echo "✓ broken articles and stale outputs fail the build and are named; a picture not taken yet is listed and has its words"
 
-# a repository whose apps have module folders: on the web users, trash and roles; on the phone profile; and the shared folders
+# a repository whose apps have module folders: on the web users, trash and roles; on the phone profile; and the shared folders, in git
 repo="$tmp/repo"; o="$tmp/out"
 mkdir -p "$repo/web/src/modules/users/pages" "$repo/web/src/modules/users/tests" "$repo/web/src/modules/trash" "$repo/web/src/modules/roles" "$repo/web/src/components/ui" "$repo/web/src/app/styles" "$repo/web/src/app/frame" "$repo/web/src/app/i18n" \
   "$repo/phone/ui/src/modules/profile/screens" "$repo/phone/ui/src/components" "$repo/phone/ui/src/app/layout" "$repo/phone/ui/src/app/styles" "$repo/phone/ui/src/app/help"
@@ -52,7 +53,10 @@ server=$!
 for _ in $(seq 50); do [ -s "$tmp/port" ] && break; sleep 0.1; done
 [ -s "$tmp/port" ] || fail "the stub app did not start"
 url="http://127.0.0.1:$(cat "$tmp/port")"
-run() { node ../build.js --articles pictures --out "$o" --src-root "$repo" "$@" 2>&1; }
+g() { git -C "$repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false "$@"; }
+g init -q && g add -A && g commit -qm start || fail "the test's repository could not be made"
+arts=pictures
+run() { node ../build.js --articles "$arts" --out "$o" --src-root "$repo" "$@" 2>&1; }
 shots() { run --app "$url" --phone "$url" "$@"; }
 
 out="$(run --shots)" && fail "--shots without a running app did not fail"
@@ -61,11 +65,11 @@ m="$o/shots/index.json"
 [ "$(ls "$o/shots" | grep -c '\.png$')" = 6 ] || fail "--shots did not take the six pictures:" "$out"
 entry() { node -e 'const m=require(process.argv[1]);console.log(JSON.stringify(m.shots[process.argv[2]]))' "$m" "$1"; }
 e1="$(entry two-pictures-1__desktop-light.png)"
-for want in '"article":"two-pictures","lang":"en","shot":1,"view":"desktop","app":"web","route":"users"' '"sources":["web/src/modules/users","web/src/components","web/src/app/frame","web/src/app/styles"]' "\"commit\":\"$(git rev-parse HEAD)\""; do
+for want in '"article":"two-pictures","lang":"en","shot":1,"view":"desktop","app":"web","route":"users"' '"sources":["web/src/modules/users"]' "\"commit\":\"$(g rev-parse HEAD)\""; do
   grep -qF "$want" <<<"$e1" || fail "the manifest entry lacks $want:" "$e1"
 done
 e3="$(entry two-pictures-3__app-dark.png)"
-for want in '"shot":3,"view":"phone","app":"phone","route":"profile"' '"sources":["phone/ui/src/modules/profile","phone/ui/src/components","phone/ui/src/app/layout","phone/ui/src/app/styles"]'; do
+for want in '"shot":3,"view":"phone","app":"phone","route":"profile"' '"sources":["phone/ui/src/modules/profile"]'; do
   grep -qF "$want" <<<"$e3" || fail "the phone picture's entry lacks $want:" "$e3"
 done
 # the fingerprint, computed the way the kit defines it, by other tools: sha256sum over "<sha256>  <path>" lines in byte
@@ -73,9 +77,9 @@ done
 fp() { echo "sha256:$(cd "$repo" && find "$@" -type f ! -path '*/tests/*' ! -path '*/__tests__/*' ! -path '*/node_modules/*' ! -path '*/.*' \
     ! -name '*.test.*' ! -name '*.spec.*' ! -name parts_help_data.js ! -name kit.json | LC_ALL=C sort \
   | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done | sha256sum | cut -c1-64)"; }
-f1="$(fp web/src/modules/users web/src/components web/src/app/frame web/src/app/styles)"
+f1="$(fp web/src/modules/users)"
 grep -qF "\"fingerprint\":\"$f1\"" <<<"$e1" || fail "the web picture's fingerprint is not the one the kit defines ($f1):" "$e1"
-f3="$(fp phone/ui/src/modules/profile phone/ui/src/components phone/ui/src/app/layout phone/ui/src/app/styles)"
+f3="$(fp phone/ui/src/modules/profile)"
 grep -qF "\"fingerprint\":\"$f3\"" <<<"$e3" || fail "the phone picture's fingerprint is not the one the kit defines ($f3):" "$e3"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "fresh pictures were listed:" "$out"
 echo "✓ each picture records its route, app, sources, fingerprint and commit, as the kit defines them"
@@ -107,3 +111,49 @@ for f in two-pictures-1__desktop-light two-pictures-1__desktop-dark two-pictures
 [ -e "$o/shots/gone-1__desktop-light.png" ] && fail "the unused picture was not removed"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "after --only-stale, pictures are still listed:" "$out"
 echo "✓ --shots --only-stale retakes only the listed pictures and removes the unused"
+
+# a changed shared part lists no picture: one line names the folders, in --stale and --check, and never fails
+grep -qF 'Shared parts changed since' <<<"$out" && fail "the shared line shows with no shared part changed:" "$out"
+printf 'rounder\n' >> "$repo/web/src/components/ui/Button.vue"; printf 'wider\n' >> "$repo/web/src/app/frame/OrgLayout.vue"
+for how in --stale --check; do
+  out="$(run $how)" || fail "$how failed on a changed shared part:" "$out"
+  grep -qF 'Every help picture is up to date' <<<"$out" || fail "a changed shared part listed pictures ($how):" "$out"
+  [ "$(grep -cF "Shared parts changed since $(g rev-parse HEAD | cut -c1-7) (web/src/components, web/src/app/frame)" <<<"$out")" = 1 ] || fail "$how does not say which shared folders changed, in one line:" "$out"
+done
+mv "$repo/.git" "$repo/.git-away"
+out="$(run --stale)" || fail "--stale failed without git:" "$out"
+grep -qF 'Shared parts changed since' <<<"$out" && fail "the shared line shows without git:" "$out"
+mv "$repo/.git-away" "$repo/.git"
+echo "✓ a changed shared part lists nothing and is said in one line"
+
+# retaken alone: one picture, a module's, an article's; every other entry stays as it was and nothing is removed
+others() { node -e 'const m=require(process.argv[1]).shots;for(const f of Object.keys(m).sort())if(!f.startsWith(process.argv[2]))console.log(f,JSON.stringify(m[f]))' "$m" "$1"; }
+took() { grep '^shot ' <<<"$out" | sed 's|^shot shots/||' | sort | tr '\n' ' '; }
+g commit -qam 'shared parts'; touch "$o/shots/gone-1__desktop-light.png"
+rest="$(others two-pictures-2__)"
+out="$(shots --only two-pictures-2)" || fail "--only with one picture failed:" "$out"
+[ "$(took)" = 'two-pictures-2__desktop-dark.png two-pictures-2__desktop-light.png ' ] || fail "--only two-pictures-2 did not retake just that picture:" "$out"
+[ "$rest" = "$(others two-pictures-2__)" ] || fail "--only changed another picture's entry"
+node -e 'const e=require(process.argv[1]).shots[process.argv[2]];process.exit(e.commit===process.argv[3]?0:1)' "$m" "two-pictures-2__desktop-light.png" "$(g rev-parse HEAD)" || fail "the retaken picture's entry does not say the new commit"
+[ -e "$o/shots/gone-1__desktop-light.png" ] || fail "--only removed an unused picture"
+out="$(shots --module users)" || fail "--module failed:" "$out"
+[ "$(took)" = 'two-pictures-1__desktop-dark.png two-pictures-1__desktop-light.png ' ] || fail "--module users did not retake just that module's pictures:" "$out"
+[ -e "$o/shots/gone-1__desktop-light.png" ] || fail "--module removed an unused picture"
+printf '<template>Everyone</template>\n' > "$repo/web/src/modules/users/pages/UsersPage.vue"
+out="$(shots --only two-pictures --only-stale)" || fail "--only with --only-stale failed:" "$out"
+[ "$(took)" = 'two-pictures-1__desktop-dark.png two-pictures-1__desktop-light.png ' ] || fail "--only with --only-stale did not retake just the article's stale pictures:" "$out"
+out="$(shots --module trash --only-stale)" || fail "--module with --only-stale failed:" "$out"
+[ -z "$(took)" ] || fail "--module with --only-stale retook a current picture:" "$out"
+before="$(md5sum "$m")"
+for wrong in '--only no-such-guide' '--only two-pictures,two-pictures-9' '--module no-such-module' '--only'; do
+  out="$(shots $wrong)" && fail "$wrong did not fail:" "$out"
+  grep -qF -e "${wrong##*[ ,]}" <<<"$out" || fail "the failure does not name what was not found ($wrong):" "$out"
+  [ -z "$(took)" ] || fail "$wrong took a picture:" "$out"
+done
+[ "$before" = "$(md5sum "$m")" ] || fail "a name not found changed the manifest"
+# an article whose own id ends in a number wins over the picture of that number
+arts="$tmp/articles"; cp -r pictures "$arts"
+sed 's/^id: .*/id: two-pictures-2/' pictures/en/two-pictures.md > "$arts/en/two-pictures-2.md"
+out="$(shots --only two-pictures-2)" || fail "--only with an id that ends in a number failed:" "$out"
+grep -q 'shots/two-pictures-2-1__' <<<"$out" && ! grep -q 'shots/two-pictures-2__' <<<"$out" || fail "the exact article id did not win:" "$out"
+echo "✓ one picture, an article's or a module's are retaken alone, and a name not found fails"

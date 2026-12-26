@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.5.1 - 2026-12-26
+
+Follows platform shell kit 2.37.0 (P171, amended) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Fixed**
+
+- The web's help did not show the phone app's pictures: 19 articles with an "On the phone" section said "The picture for this step is coming." for all 44 of them (#303).
+- A product made of the web part alone failed one of Bootbox's own tests, which read the API's help file; the app itself was not affected (#302).
+- The activity article marks the Changes card, on desktop and on a phone (#300).
+
+**Changed**
+
+- **Help pictures are retaken one by one** (#299). `node tools/help/build.js --only <article>` or `<article>-<number>` retakes one article's pictures or a single one, and `--module <name>` a module's. A picture is out of date only when its screen's own module changed; a change to shared components lists no picture and is said in one line. No full retake is ever required.
+- The 30 pictures of changed screens, and the activity article's, were retaken; none is out of date (#301).
+- **The web's browser tests run in two halves at once** (`npm run test:e2e:halves`, #304), each with its own ports, databases and sign-ins: about 3.2 minutes instead of 4.9. With less than 5 GB of memory free, or with `E2E_ONE_BY_ONE=1`, they run one after the other. `npm run test:e2e` still runs them all in one.
+- The Help and first report browser tests follow a user's workflow instead of single controls, and the phone's browser tests share one sign-in, `phone/ui/tests/e2e/signIn.ts` (#304).
+
+**For a product made before this release**
+
+- Pictures a product took with v1.5.0 are listed as out of date once, because what they were taken from is recorded differently now. The list never holds back a merge or a release; retake them one by one when it suits.
+- A product's own browser test must not depend on another having run before it: the two halves run apart. A phone test can start signed in with `openAs` from `signIn.ts`.
+- No migrations and no new .env settings.
+
+**Not yet**
+
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.0 - 2026-12-26
 
 Follows platform shell kit 2.36.0 (P170, P171) and generator contract 18 (unchanged). Nothing is owed to the kit.

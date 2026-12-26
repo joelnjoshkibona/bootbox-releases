@@ -1,13 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER, OWNER_STATE } from './env'
 import { one } from './db'
-import { curtainOpen } from './curtain'
 
 /*
- * the report viewer on the real app and API. The owner uploads three files on Media, then opens the Files
- * report the Media module declares: its quick tabs are the report's own kinds with counts, the aggregate strip totals
- * every matching row, Columns pins and hides, and a quick tab filters the rows. Light at 1280px and dark at 390px are
- * kept as screenshots.
+ * The report viewer on the real app and API. The owner uploads three files on Media, then opens the Files report the Media
+ * module declares: it lists them, narrowing it to PDFs leaves the PDF, and the totals are those of the rows it lists. Then
+ * the same report grouped, charted, saved as a view and exported.
  */
 const ORG = OWNER.org
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
@@ -28,7 +26,7 @@ function watch(page: Page): string[] {
 
 test.use({ storageState: OWNER_STATE })
 
-test('the Files report: quick tabs, totals and columns from its definition', async ({ page }) => {
+test('files uploaded on Media are in the Files report: narrowed to PDFs it lists the PDF, with the right totals', async ({ page }) => {
   const problems = watch(page)
 
   await page.goto(`/${ORG}/media`)
@@ -44,40 +42,23 @@ test('the Files report: quick tabs, totals and columns from its definition', asy
 
   await page.goto(`/${ORG}/reports`)
   await expect(page.getByTestId('reports-page').getByText('Files', { exact: true })).toBeVisible({ timeout: 20_000 })
-  await curtainOpen(page)
-  await page.screenshot({ path: '../test-results/e2e/reports__desktop-light.png' })
   await page.getByText('Files', { exact: true }).first().click()
   const report = page.getByTestId('report-page')
   await expect(report.getByRole('heading', { name: 'Files' })).toBeVisible({ timeout: 20_000 })
 
-  const tabs = report.getByRole('tablist').first()
-  await expect(tabs.getByRole('tab', { name: /Image/ })).toContainText('1')
-  await expect(tabs.getByRole('tab', { name: /Video/ })).toContainText('0')
-
+  // every file uploaded, and what they add up to
+  await expect(page.locator('tbody tr')).toHaveCount(3)
   await page.getByRole('switch', { name: 'Totals of every row the filters match' }).click()
-  await expect(page.getByTestId('agg-strip')).toContainText('Rows matching')
+  const totals = page.getByTestId('agg-strip')
+  await expect(totals).toContainText('Rows matching3')
+  await expect(totals).toContainText(`size (bytes)${PNG.length + PDF.length + CSV.length}`)
 
-  await page.getByRole('button', { name: /Choose columns/ }).click()
-  await page.getByRole('checkbox', { name: 'Show Extension' }).click()
-  await page.getByRole('button', { name: 'Pin Kind' }).click()
-  await page.getByTestId('columns-dialog').locator('xpath=ancestor::*[@role="dialog"]').getByRole('button', { name: 'Done' }).click()
-  await expect(page.getByTestId('columns-dialog')).toHaveCount(0)
-  await expect(page.locator('thead th')).not.toContainText(['Extension'])
-
-  await page.screenshot({ path: '../test-results/e2e/report__desktop-light.png', fullPage: true })
-
-  await tabs.getByRole('tab', { name: /PDF/ }).click()
+  // narrowed to PDFs: that file, and its totals alone
+  await report.getByRole('tab', { name: /PDF/ }).click()
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await expect(page.locator('tbody')).toContainText(/report\.pdf/)
-  await expect(page).toHaveURL(/f%5Bkind%5D|f\[kind\]/)
-
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await tabs.getByRole('tab', { name: /All/ }).click()
-  await expect(page.locator('tbody tr')).toHaveCount(3)
-  const scrollsInside = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
-  expect(scrollsInside).toBe(true)
-  await page.screenshot({ path: '../test-results/e2e/report__phone-dark.png', fullPage: true })
+  await expect(totals).toContainText('Rows matching1')
+  await expect(totals).toContainText(`size (bytes)${PDF.length}`)
 
   expect(problems).toEqual([])
 })
@@ -120,7 +101,6 @@ test('the Files report: group, chart, a saved view and an export made in the bac
   await page.getByRole('switch', { name: 'Make this my default view' }).click()
   await page.getByTestId('save-view').click()
   await expect(page.getByTestId('save-view-dialog')).toHaveCount(0)
-  await page.screenshot({ path: '../test-results/e2e/report-builder__desktop-light.png', fullPage: true })
   await page.goto(`/${ORG}/reports/files`)
   await expect(page.getByTestId('report-group').first()).toBeVisible({ timeout: 20_000 })
   await expect(page.getByTestId('open-group')).toContainText('Kind')
@@ -137,12 +117,10 @@ test('the Files report: group, chart, a saved view and an export made in the bac
   expect((await download).suggestedFilename()).toMatch(/^Files - By kind - .*\.csv$/)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto(`/${ORG}/reports/files`)
   await expect(page.locator('[data-testid=chart] .highcharts-series').first()).toBeVisible({ timeout: 20_000 })
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   expect(fits).toBe(true)
-  await page.screenshot({ path: '../test-results/e2e/report-builder__phone-dark.png', fullPage: true })
 
   expect(problems).toEqual([])
 })

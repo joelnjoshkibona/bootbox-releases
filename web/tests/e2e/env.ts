@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { testPorts } from '../ports'
+import type { Half } from './halves'
 
 /*
  * The real API and the real web app, side by side. Shared by playwright.config.ts, start-api.mjs and the specs.
@@ -10,7 +11,12 @@ import { testPorts } from '../ports'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 
 export const API_DIR = path.resolve(HERE, '../../../api')
-export const RUN_DIR = path.join(HERE, '.run')
+/** The half this run is (run-halves.mjs runs both at once), or null for a run of every spec, or of some by hand. */
+export const HALF = (process.env.E2E_HALF ? Number(process.env.E2E_HALF) : null) as Half | null
+if (HALF !== null && HALF !== 1 && HALF !== 2) throw new Error('E2E_HALF is 1 or 2')
+/** What each half keeps apart: its databases and sign-ins (.run-1), its results, its report and its Vite cache. */
+export const OF_HALF = HALF ? `-${HALF}` : ''
+export const RUN_DIR = path.join(HERE, `.run${OF_HALF}`)
 export const MAIN_DB = path.join(RUN_DIR, 'main.sqlite')
 export const LOGS_DB = path.join(RUN_DIR, 'logs.sqlite')
 
@@ -40,6 +46,9 @@ export const apiEnv: Record<string, string> = {
   // every journey signs in from this one address: the sign-in limits (5 and 3 a minute) would turn later ones away
   AUTH_SIGN_INS_PER_MINUTE: '120',
   AUTH_CODES_PER_MINUTE: '120',
+  // no Continue with Google, whatever the developer's own .env has: the journeys use passwords
+  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_SECRET: '',
   // SMS: written to the log, never sent.
   SMS_DRIVER: 'log',
   // The demo organization (Kilima Retail) and its users are what the journeys work in.
@@ -52,9 +61,13 @@ export const apiEnv: Record<string, string> = {
 /** An organization owner seeded by DemoSeeder, signed in with a password and the demo authenticator code. */
 export const OWNER = { username: 'amina.j', password: 'password', org: 'kilima-retail', orgName: 'Kilima Retail' }
 
+/** The demo's Admin (Omari Mwinyi), with an authenticator app like the Owner. */
+export const ADMIN = { username: 'omari.m', password: 'password' }
+
 /** The demo's viewer at Arusha Branch (Rehema Mrema): no authenticator, so the second step is the emailed code, 123456 locally (FixedOtp). */
 export const VIEWER = { username: 'rehema.m', password: 'password', code: '123456' }
 
 /** The signed-in browser state of each user, written once per run by auth.setup.ts (the journeys share it). */
 export const OWNER_STATE = path.join(RUN_DIR, 'owner.json')
+export const ADMIN_STATE = path.join(RUN_DIR, 'admin.json')
 export const VIEWER_STATE = path.join(RUN_DIR, 'viewer.json')

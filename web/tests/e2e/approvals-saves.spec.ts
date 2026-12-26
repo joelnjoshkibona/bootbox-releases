@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
-import { signInToOrganization } from './signIn'
+import { ADMIN_STATE, API_ORIGIN, OWNER, OWNER_STATE } from './env'
 
 /*
  * An Owner puts creating and changing a location behind an approval. An Admin's forms then ask: the change shows what it
@@ -31,9 +30,8 @@ test('an Admin’s new location and change to one wait for the Owner', async ({ 
   }
   await flip(true)
 
-  const omari = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+  const omari = await (await browser.newContext({ storageState: ADMIN_STATE, reducedMotion: 'reduce' })).newPage()
   omari.on('pageerror', (e) => problems.push(e.message))
-  await signInToOrganization(omari, { username: 'omari.m', password: 'password' }, { slug: ORG, name: OWNER.orgName })
 
   // a new one, under Arusha Branch
   const arusha = one<{ uuid: string }>("select uuid from locations where name = 'Arusha Branch'")!.uuid
@@ -65,7 +63,7 @@ test('an Admin’s new location and change to one wait for the Owner', async ({ 
   expect(named('Approved Kiosk')).toBe(1)
 
   await flip(false)
-  // gone again: the journeys after this one count what is under Arusha Branch
+  // gone again: other journeys count what is under Arusha Branch
   const token = await owner.evaluate(() => localStorage.getItem('bootbox.token'))
   const gone = await owner.request.delete(`${API_ORIGIN}/api/locations/${uuid}/delete`, { headers: { Authorization: `Bearer ${token}`, 'X-Organization': ORG, Accept: 'application/json' } })
   expect(gone.ok(), await gone.text()).toBe(true)

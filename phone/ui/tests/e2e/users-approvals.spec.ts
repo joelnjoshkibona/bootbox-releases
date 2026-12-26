@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { closeKeyboard, expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { ADMIN, openAs } from './signIn'
 import { API_DIR, API_ORIGIN, API_PORT, RUN_DIR, apiEnv } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * Users and approvals on the phone, as an Admin (Omari) while the Owner made removing a user wait for approval: a user's
@@ -54,27 +54,6 @@ test.afterAll(() => {
   `)
 })
 
-async function signInAsOmari(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('omari.m')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await closeKeyboard(page)
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  // an authenticator code counts once: a used one waits for the next 30 seconds
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/auth/otp/confirm'), { timeout: 30_000 })
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    test.info().setTimeout(test.info().timeout + 31_000)
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000)
-  }
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
-}
-
 const userRow = (page: Page, name: string) => page.locator('[data-user]').filter({ hasText: name })
 
 test('an Admin opens users, asks to remove one, follows and cancels the request, and answers and asks for delegations', async ({ page }) => {
@@ -83,7 +62,7 @@ test('an Admin opens users, asks to remove one, follows and cancels the request,
   page.on('response', (r) => {
     if (r.url().includes('/api/') && r.status() >= 500) problems.push(`${r.status()} ${r.url()}`)
   })
-  await signInAsOmari(page)
+  await openAs(page, ADMIN)
 
   // the Owner and yourself cannot be removed: the foot says why
   await page.goto(`/${ORG}/users`)

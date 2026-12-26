@@ -1,4 +1,5 @@
 import { coldStart, expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { signIn, VIEWER } from './signIn'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { API_DIR, API_ORIGIN, API_PORT, RUN_DIR, apiEnv } from '../../../../web/tests/e2e/env'
@@ -19,15 +20,6 @@ function ownerTurnsLockOn(minutes: number) {
   `], { cwd: API_DIR, env: API_ENV, stdio: 'pipe' })
 }
 
-async function signIn(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('rehema.m')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-  await page.keyboard.type('123456')
-}
 const tap = async (page: Page, pin: string) => {
   for (const d of pin) await page.getByTestId(`pin-key-${d}`).click()
 }
@@ -41,9 +33,7 @@ test('the lock: choose a PIN, lock, wrong PINs, a cold start, and five wrong sig
   page.on('pageerror', (e) => problems.push(e.message))
   ownerTurnsLockOn(1)
 
-  await signIn(page)
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
+  await signIn(page, VIEWER)
 
   // the owner turned it on and there is no PIN yet: choose one (typed twice; a mismatch starts again)
   let lock = page.getByTestId('lock')

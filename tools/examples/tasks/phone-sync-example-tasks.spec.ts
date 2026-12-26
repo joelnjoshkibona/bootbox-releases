@@ -1,9 +1,9 @@
 import { closeKeyboard, expect, noSignal, ON_EMULATOR, shootPhoto, signal, syncNow, tap, test, type Page } from './phone-test'
+import { OWNER, openAs } from './signIn'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * The generated example Tasks in sync mode (generator contract 3): a task made without signal, with its location, waits
@@ -16,31 +16,12 @@ const API = API_ORIGIN.replace(String(API_PORT), String(API_PORT + 10))
 const ORG = 'kilima-retail'
 test.skip(!existsSync(path.resolve(HERE, '../../src/modules/tasks/module.ts')), 'needs the generated example Tasks phone module (tools/examples/check.sh)')
 
-async function signInOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000) // a code is taken once per 30 seconds
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 const asOwner = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json' })
 
 test('a generated sync module works offline: pickers from the phone, waiting per module, sent, then a fresh copy', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await signInOwner(page)
+  await openAs(page, OWNER)
   await expect(page.getByTestId('first-sync')).toBeHidden({ timeout: 30_000 })
   // the first sync is over (its overlay shows only once it has started: hidden alone can be too soon on a phone)
   await expect(page.getByTestId('sync-line')).toContainText('Last synced', { timeout: 30_000 })
@@ -158,7 +139,7 @@ test('a photo taken without signal goes after its task', async ({ page }) => {
   test.skip(!ON_EMULATOR, 'the camera is the phone\'s')
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await signInOwner(page)
+  await openAs(page, OWNER)
   await expect(page.getByTestId('first-sync')).toBeHidden({ timeout: 30_000 })
   await expect(page.getByTestId('sync-line')).toContainText('Last synced', { timeout: 30_000 })
   const headers = await asOwner(page)

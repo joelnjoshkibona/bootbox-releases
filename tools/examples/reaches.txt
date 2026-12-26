@@ -12,6 +12,12 @@ web/scripts/brand.mjs  # the API beside it (../api): its favicon and its default
 phone/ui/tests/e2e/lock.spec.ts  # Bootbox's API suite: left out of a product without the api
 phone/ui/tests/e2e/playwright.config.ts  # Bootbox's API suite: left out of a product without the api
 phone/ui/tests/e2e/playwright.emulator.config.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/account.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/lists.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/organization.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/two-step-required.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/users-approvals.spec.ts  # Bootbox's API suite: left out of a product without the api
+phone/ui/tests/e2e/signIn.ts  # Bootbox's API suite: left out of a product without the api
 phone/ui/tests/e2e/sync.spec.ts  # Bootbox's API suite: left out of a product without the api
 web/src/modules/design/pages/DesignPage.vue  # the repository's kit.json, for the kit links' version (glob: none is fine)
 web/tests/e2e/env.ts  # Bootbox's API suite: left out of a product without the api

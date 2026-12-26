@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
-import { closeKeyboard, cutText, expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { cutText, expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { OWNER, openAs } from './signIn'
 import { API_DIR, API_ORIGIN, API_PORT, RUN_DIR, apiEnv } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * Lists never cut text, on a 390px phone. A user, a location and a notification have very long names (one word in them
@@ -60,27 +60,6 @@ test.afterAll(() => {
   `)
 })
 
-async function signInAsOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await closeKeyboard(page)
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    test.info().setTimeout(test.info().timeout + 31_000)
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000) // a code is taken once per 30 seconds
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 /** Nothing on the screen is cut, and each of `whole` is there in full. */
 async function nothingCut(page: Page, screen: string, whole: string[] = []) {
   await page.waitForLoadState('networkidle')
@@ -95,7 +74,7 @@ async function nothingCut(page: Page, screen: string, whole: string[] = []) {
 test('the Owner reads every core list on a 390px phone and no long name is cut', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await signInAsOwner(page)
+  await openAs(page, OWNER)
   await nothingCut(page, 'Home')
 
   await page.goto(`/${ORG}/notifications`)

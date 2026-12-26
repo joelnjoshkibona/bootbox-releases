@@ -30,4 +30,4 @@ Tests run only what a change can affect: none for whitespace, comments or docs; 
 `python3 tools/ci/run.py --changed`. `bash tools/guide/check.sh` checks that the plan, the tracker, the guide and the help
 moved with the code; a commit line `Guide: no change` or `Help: no change` says why one did not. A step carries its help
 articles' text, never their pictures: the help writer retakes the ones `node tools/help/build.js --stale` lists in a Help
-pictures pull request of its own (kit P171).
+pictures pull request of its own, or the article, picture or module you name (kit P171).

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
-import { expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { expect, RUN_PREFIX, test } from './phone-test'
+import { signIn, VIEWER } from './signIn'
 import { API_DIR, API_ORIGIN, API_PORT, RUN_DIR, apiEnv } from '../../../../web/tests/e2e/env'
 import { totp } from '../../../../web/tests/e2e/totp'
 
@@ -34,18 +35,6 @@ test.afterAll(() => {
   `)
 })
 
-async function signInAsRehema(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('rehema.m')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-  await page.keyboard.type('123456')
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-}
-
 test('an organization that requires an authenticator app holds Rehema at its setup until she has one, then lets her in', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
@@ -53,7 +42,7 @@ test('an organization that requires an authenticator app holds Rehema at its set
   const tabs = page.getByRole('navigation', { name: 'Main' })
 
   // she works in Kilima Retail as usual while it does not require the app
-  await signInAsRehema(page)
+  await signIn(page, VIEWER)
   await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
   await expect(tabs).toBeVisible()
 

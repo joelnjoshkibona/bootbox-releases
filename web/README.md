@@ -16,6 +16,7 @@ Every task runs through `npm run`; the files behind them sit in `scripts/`.
 | `npm run i18n:check` | Every English string has its Swahili, and the language rules hold |
 | `npm run test:shell` | The shell in a browser with no server |
 | `npm run test:e2e` | The real app against the real API (PHP and SQLite); needs `npx playwright install chromium` |
+| `npm run test:e2e:halves` | The same tests in two halves at once (`tests/e2e/README.md`) |
 | `npm run build` | The production build, into `dist/` |
 | `npm run preview` | Serve that build at http://localhost:4173 |
 | `npm run make:module -- tasks --label Task` | A module's screens, for an API module of the same key (`docs/guide/new-module.md`) |

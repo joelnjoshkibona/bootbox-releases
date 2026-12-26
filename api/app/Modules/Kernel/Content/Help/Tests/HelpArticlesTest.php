@@ -2,6 +2,7 @@
 
 namespace App\Modules\Kernel\Content\Help\Tests;
 
+use App\Modules\Kernel\Content\Help\Services\HelpArticlesService;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleRegistry;
 use Illuminate\Support\Facades\File;
@@ -74,6 +75,10 @@ class HelpArticlesTest extends TestCase
         }
         Sanctum::actingAs(UsersModel::factory()->create());
         $this->get('/api/help/shots/not-taken-yet-1__desktop-light.png')->assertNotFound();
+        // and every picture that was taken is served, the phone app's too, or the reader would see those words for good
+        $served = app(HelpArticlesService::class);
+        $refused = array_filter(array_map('basename', glob(config('help.shots').'/*.png')), fn ($shot) => $served->shot($shot) === null);
+        $this->assertSame([], array_values($refused));
     }
 
     public function test_a_switched_off_features_articles_and_the_links_to_them_are_left_out(): void

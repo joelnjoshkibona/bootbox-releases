@@ -1,9 +1,9 @@
 import { closeKeyboard, cutText, expect, noSignal, type Page, signal, syncNow, test } from './phone-test'
+import { OWNER, openAs } from './signIn'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * Sync mode, end to end: the phone app with its own store against the real API. A task made without signal waits on
@@ -16,25 +16,6 @@ const ORG = 'kilima-retail'
 const LONG = 'Count the Wauzajiwavifaavyaujenziwamsokonimkuu shelves and the boxes behind the counter before the shop opens'
 test.skip(!existsSync(path.resolve(HERE, '../../src/modules/tasks/module.ts')), 'needs the generated Tasks phone module (npm run make:module -- tasks)')
 
-async function signInOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000) // a code is taken once per 30 seconds
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 const asOwner = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json' })
 
 async function syncNowOnItsPage(page: Page) {
@@ -46,7 +27,7 @@ test('changes made without signal wait on the phone, arrive with Sync now, and a
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
 
-  await signInOwner(page)
+  await openAs(page, OWNER)
   await expect(page.getByTestId('sync-line')).toBeVisible()
   await expect(page.getByTestId('first-sync')).toBeHidden({ timeout: 30_000 })
   // the first sync is over (its overlay shows only once it has started: hidden alone can be too soon on a phone)

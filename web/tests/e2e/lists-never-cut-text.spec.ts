@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
-import { OWNER, OWNER_STATE } from './env'
+import { one } from './db'
+import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
 
 /*
  * Lists never cut text. The owner reads the core lists at a desk (1200px) and on a phone (390px): nothing in a list
@@ -108,6 +109,18 @@ async function read(page: Page, list: string, heading: RegExp): Promise<Look> {
 
 test.describe('lists never cut text', () => {
   test.use({ storageState: OWNER_STATE })
+
+  // the generated module's own journey starts from an empty list
+  test.afterAll(async ({ browser }) => {
+    const task = TASKS && one<{ uuid: string }>(`select uuid from tasks where name = '${TASK}' and deleted_at is null`)
+    if (!task) return
+    const page = await browser.newPage({ storageState: OWNER_STATE })
+    await page.goto(`/${ORG}`)
+    const token = await page.evaluate(() => localStorage.getItem('bootbox.token'))
+    const gone = await page.request.delete(`${API_ORIGIN}/api/tasks/${task.uuid}/delete`, { headers: { Authorization: `Bearer ${token}`, 'X-Organization': ORG, Accept: 'application/json' } })
+    expect(gone.ok(), await gone.text()).toBe(true)
+    await page.close()
+  })
 
   for (const w of [1200, 390]) {
     test(`at ${w}px the core lists show every word whole and line up with their headers`, async ({ page }) => {

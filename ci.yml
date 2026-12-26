@@ -95,9 +95,9 @@ jobs:
     - name: The generated module type-checks, lints and keeps the conventions
       working-directory: web
       run: npm run typecheck && npx eslint src/modules/tasks && npx vitest run tests/unit/modules.spec.ts tests/unit/translationRules.spec.ts
-    - name: Run
+    - name: Run, in two halves at once (one after the other when memory is short, or with E2E_ONE_BY_ONE=1)
       working-directory: web
-      run: npm run test:e2e
+      run: npm run test:e2e:halves
   phone-e2e:
     name: Phone app end to end (against the API)
     paths: [phone]

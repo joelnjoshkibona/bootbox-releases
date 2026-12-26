@@ -1,19 +1,10 @@
-import { expect, ON_EMULATOR, test, type Page } from './phone-test'
+import { expect, ON_EMULATOR, test } from './phone-test'
+import { signIn, VIEWER } from './signIn'
 
 /*
  * The phone's core on the real API: sign in with the emailed code (123456 locally), pick the organization, land on Home,
  * open Notifications and Profile — no error on the way.
  */
-async function signIn(page: Page, username: string) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill(username)
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-  await page.keyboard.type('123456')
-}
-
 test('a user signs in on the phone and finds home, notifications and profile', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
@@ -21,9 +12,7 @@ test('a user signs in on the phone and finds home, notifications and profile', a
     if (r.url().includes('/api/') && r.status() >= 500) problems.push(`${r.status()} ${r.url()}`)
   })
 
-  await signIn(page, 'rehema.m')
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
+  await signIn(page, VIEWER)
   await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText(/Good (morning|afternoon|evening), Rehema/)).toBeVisible()
 

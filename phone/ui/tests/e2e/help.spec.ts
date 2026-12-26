@@ -1,4 +1,5 @@
 import { expect, noSignal, test, type Page } from './phone-test'
+import { openAs, VIEWER } from './signIn'
 
 /*
  * Help and guides on the phone: from Profile and from the menu, Everything you can do first, an article with its
@@ -12,16 +13,7 @@ async function home(page: Page): Promise<string> {
     await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
     return 'this-phone'
   }
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('rehema.m')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-  await page.keyboard.type('123456')
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
+  await openAs(page, VIEWER)
   return 'kilima-retail'
 }
 

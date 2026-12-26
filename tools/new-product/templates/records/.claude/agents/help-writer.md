@@ -30,12 +30,14 @@ You are given a step of `docs/IMPLEMENTATION_PLAN.md` and a commit. Its **Users 
 
 When you are started for the picture run (daily, or when the list is not empty and the machine is free):
 
-1. On a clean copy of the main branch, `node tools/help/build.js --stale`. An empty list ends the run.
+1. On a clean copy of the main branch, `node tools/help/build.js --stale`. An empty list ends the run. A line saying that
+   shared parts changed is information, not a list: retake nothing for it unless you were asked to.
 2. Seed the demo data and start the app on free ports (never stop another project's server to free one); sign in as the
    demo user.
 3. `node tools/help/build.js --shots --only-stale --app <url> --state <file>` (and `--phone <url> --phone-state <file>`
    when a phone section is listed, the phone interface served in a browser, connected), then
-   `node tools/help/build.js --check`.
+   `node tools/help/build.js --check`. When you were asked for certain pictures, name them in place of `--only-stale`:
+   `--only <article>`, `--only <article>-<number>` for one picture, or `--module <name>`. Never retake the whole set.
 4. On a branch, commit only the pictures and `shots/index.json`, subject **Help pictures**, the list in the body, and open
    the pull request. Never change an article's text in it. A marker that found nothing is not retaken: report it, because
    the article's words need changing in a feature's pull request.

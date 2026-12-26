@@ -1,9 +1,9 @@
 import { closeKeyboard, expect, ON_EMULATOR, shootPhoto, tap, test, type Page } from './phone-test'
+import { OWNER, openAs } from './signIn'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
-import { totp } from '../../../../web/tests/e2e/totp'
 
 /*
  * The example Tasks module on the phone, on the real API: the list with its status pills and quick tabs, the
@@ -18,30 +18,11 @@ const ORG = 'kilima-retail'
 const API = API_ORIGIN.replace(String(API_PORT), String(API_PORT + 10))
 const asOwner = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json' })
 
-async function signInOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000)
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 test('a task made on the phone: status, date and assignee from sheets, pills and quick tabs', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('response', (r) => r.url().includes('/api/') && r.status() >= 500 && problems.push(`${r.status()} ${r.url()}`))
-  await signInOwner(page)
+  await openAs(page, OWNER)
 
   await page.goto(`/${ORG}/tasks`)
   await page.getByRole('button', { name: 'New task' }).click()
@@ -145,7 +126,7 @@ test('a task\'s photo from the camera, kept in the Media library', async ({ page
   test.skip(!ON_EMULATOR, 'the camera is the phone\'s')
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await signInOwner(page)
+  await openAs(page, OWNER)
   await page.goto(`/${ORG}/tasks`)
   await page.getByRole('button', { name: 'New task' }).click()
   await page.getByTestId('tasks-name').fill('Photo of the shelf')

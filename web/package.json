@@ -14,6 +14,7 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "test:shell": "playwright test -c tests/shell/playwright.config.ts",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:halves": "node tests/e2e/run-halves.mjs",
     "check": "node scripts/check.mjs",
     "make:module": "node scripts/make-module.mjs",
     "export:strings": "node scripts/export-strings.mjs",

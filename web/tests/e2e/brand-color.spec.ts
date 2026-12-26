@@ -6,11 +6,9 @@ import { curtainOpen } from './curtain'
 /*
  * Any brand color, contrast enforced, on the real app and API: the owner picks any color in Settings › Brand color. A bright yellow is darkened for
  * readability (the picker says so, before → after), the app follows at once, the API stores the color with the tokens
- * it derived, and the next load (boot curtain included) paints those. Then a preset puts it back. Light at 1280px and
- * dark at 390px are kept as screenshots.
+ * it derived, and the next load (boot curtain included) paints those. Then a preset puts it back.
  */
 const ORG = OWNER.org
-const SHOTS = '../test-results/e2e'
 
 function watch(page: Page): string[] {
   const problems: string[] = []
@@ -61,7 +59,6 @@ test('the owner picks any color: adjusted for readability, saved with its tokens
   await expect(page.getByText('Saved', { exact: false }).first()).toBeVisible()
   await expect.poll(() => branding().accent, { timeout: 15_000 }).toBe('#ffd400') // saved after the toast; a busy machine takes longer
   expect(branding().accent_tokens).toMatchObject({ value: '#ffd400', preset: false, l: '50 100% 26.5%', adjusted: { from: '#ffd400', to: '#877100' } })
-  await page.screenshot({ path: `${SHOTS}/brand-color__desktop-light.png`, fullPage: true })
 
   // the next load paints the stored tokens, and the boot curtain remembers the curtain pair
   await page.reload()
@@ -84,8 +81,6 @@ test('the owner picks any color: adjusted for readability, saved with its tokens
   await curtainOpen(page)
   await expect.poll(() => primary(page)).toBe(branding().accent_tokens.d)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await picker(page).scrollIntoViewIfNeeded()
-  await page.screenshot({ path: `${SHOTS}/brand-color__phone-dark.png`, fullPage: true })
 
   await picker(page).getByRole('radio', { name: 'Blue' }).click()
   await expect.poll(() => branding().accent, { timeout: 15_000 }).toBe('blue')

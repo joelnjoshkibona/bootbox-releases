@@ -1,6 +1,4 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/app/i18n'
 import HelpArticle from '@/components/app/help/HelpArticle.vue'
@@ -19,8 +17,20 @@ vi.mock('@/app/lib/api', () => ({
   }),
 }))
 
-/** An article as the help builder made it (the shipped help.json), with its desktop and phone pictures in both themes. */
-const built = (JSON.parse(readFileSync(resolve(__dirname, '../../../api/resources/help/help.json'), 'utf8')) as HelpArticleData[]).find((a) => a.lang === 'en' && a.html.includes('<picture class="shot-light">'))!
+/** An article as the help builder writes it (written out here: the web part is also used without the API beside it). */
+const picture = (theme: string) => `<picture class="shot-${theme}"><source media="(max-width: 640px)" srcset="@help/shots/send-an-announcement-1__phone-${theme}.png"><img src="@help/shots/send-an-announcement-1__desktop-${theme}.png" alt="Send an announcement: the screen with markers 1 to 1" loading="lazy"></picture>`
+const built: HelpArticleData = {
+  id: 'send-an-announcement',
+  lang: 'en',
+  title: 'Send an announcement',
+  module: 'Announcements',
+  area: 'Announcements',
+  who: 'Owners and admins',
+  screens: ['notifications'],
+  related: [],
+  summary: 'Tell everyone in the organization something.',
+  html: `<figure class="help-shot" data-coming="The picture for this step is coming.">${picture('light')}${picture('dark')}<ol class="help-marks"><li><span class="mk">1</span><span>Write a new announcement</span></li></ol></figure>`,
+}
 const files = [...built.html.matchAll(/@help\/shots\/([\w-]+\.png)/g)].map((m) => m[1])
 
 beforeEach(() => {

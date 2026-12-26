@@ -51,10 +51,10 @@ class HelpArticlesService
         return 'en';
     }
 
-    /** The path of one marked picture, or null: only a plain file name inside the shots folder ("<id>-<n>__desktop-light.png"; desktop or phone, light or dark). */
+    /** The path of one marked picture, or null: only a plain file name inside the shots folder ("<id>-<n>__desktop-light.png"; desktop, phone or the phone app, light or dark). */
     public function shot(string $file): ?string
     {
-        if (! preg_match('/^[a-z0-9-]+-\d+__(desktop|phone)-(light|dark)\.png$/', $file)) {
+        if (! preg_match('/^[a-z0-9-]+-\d+__(desktop|phone|app)-(light|dark)\.png$/', $file)) {
             return null;
         }
         $path = rtrim((string) config('help.shots'), '/').'/'.$file;

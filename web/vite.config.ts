@@ -76,6 +76,8 @@ function brandBoot(): Plugin {
 }
 
 export default defineConfig({
+  // two dev servers at once (the two halves of the end-to-end tests) each keep their own pre-bundled packages
+  cacheDir: process.env.E2E_VITE_CACHE_DIR || undefined,
   plugins: [vue(), brandBoot(), icons, versionedBundle(), legalCommentsAtEnd()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)), '@brand': fileURLToPath(new URL('./brand', import.meta.url)) },

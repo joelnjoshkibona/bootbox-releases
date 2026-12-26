@@ -28,7 +28,7 @@ Activity is the organization's record of changes: who created, edited or deleted
 > click main table tbody tr:first-child, main ul li:first-child button
 > waitfor [data-testid=activity-entry]
 1 = main [data-testid=activity-entry] > :first-child  Who, when, which kind of record and the action
-2 = main [data-testid=activity-changes] || main [data-testid=activity-entry] > :nth-child(2)  What changed
+2 = main [data-testid=activity-changes]  What changed
 :::
 
 1. The top ① names the user, the time, the kind of record and the action (created, updated or deleted).

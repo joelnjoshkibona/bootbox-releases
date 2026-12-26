@@ -8,11 +8,9 @@ import { curtainOpen } from './curtain'
  * stack with a trail, Esc closes the top one only, a reload keeps them (?open=), Open full page goes to the page on the
  * same tab. Editing works in the dialog as on the page: Edit sits in the footer and saves, closing with
  * staged permission changes asks first (Stay / Discard and close / Save and close), and a changed form is kept as a
- * draft. A link to a module with no details page keeps the side sheet. Light at 1280px and dark at 390px are kept
- * as screenshots.
+ * draft. A link to a module with no details page keeps the side sheet.
  */
 const ORG = OWNER.org
-const SHOTS = '../test-results/e2e'
 
 function watch(page: Page): string[] {
   const problems: string[] = []
@@ -114,10 +112,7 @@ test('editing a location in its dialog saves; closing a changed form keeps a dra
   // own, as on the page.
   await top(page).getByTestId('dialog-body').getByRole('button', { name: 'Edit' }).first().click()
   await top(page).getByLabel('Opening hours').fill('Every day 07:00–20:00')
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.waitForTimeout(400)
-  await page.screenshot({ path: `${SHOTS}/record-dialog__edit-phone-dark.png` })
+  await page.setViewportSize({ width: 390, height: 844 }) // on a phone too
   await top(page).getByTestId('dialog-close').click()
   await expect(dialogs(page)).toHaveCount(0)
   await expect(page.getByText('Kept as a draft').first()).toBeVisible()
@@ -144,7 +139,6 @@ test('closing a dialog with staged permission changes asks first', async ({ page
   // Close asks; Stay keeps the dialog and the change
   await top(page).getByTestId('dialog-close').click()
   await expect(question(page)).toBeVisible()
-  await page.screenshot({ path: `${SHOTS}/record-dialog__close-asks-desktop-light.png` })
   await question(page).getByRole('button', { name: 'Stay' }).click()
   await expect(question(page)).toHaveCount(0)
   await expect(dialogs(page)).toHaveCount(1)

@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, tap, test, type Page } from './phone-test'
-import { totp } from '../../../../web/tests/e2e/totp'
+import { expect, tap, test } from './phone-test'
+import { OWNER, openAs } from './signIn'
 
 /*
  * The capability fixture on the phone: each module that opts in (phone: true) opens on the phone and takes a
@@ -19,25 +19,6 @@ const route = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowe
 const installed = specs.length > 0 && specs.every((s) => existsSync(path.join(HERE, `../../src/modules/${route(s.module_name)}/module.ts`)))
 const ORG = 'kilima-retail'
 
-async function signInOwner(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('amina.j')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 30_000 })
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const answer = page.waitForResponse((r) => r.url().endsWith('/auth/otp/confirm') && r.request().method() === 'POST')
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-    await page.keyboard.type(totp())
-    if ((await answer).ok()) break
-    await page.waitForTimeout(30_000 - (Date.now() % 30_000) + 1000)
-    await page.getByRole('textbox', { name: 'Two-step verification 1' }).fill('')
-  }
-  await page.waitForURL(new RegExp(`/(${ORG}|orgs)`), { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 30_000 })
-}
-
 test.skip(!installed, 'the phone fixture is not generated (tools/examples/check.sh --fixture generates it)')
 
 test('every phone module of the fixture lists and takes a record', async ({ page }) => {
@@ -45,7 +26,7 @@ test('every phone module of the fixture lists and takes a record', async ({ page
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('response', (r) => r.url().includes('/api/') && r.status() >= 500 && problems.push(`${r.status()} ${r.url()}`))
-  await signInOwner(page)
+  await openAs(page, OWNER)
 
   for (const [n, spec] of specs.entries()) {
     const k = route(spec.module_name)

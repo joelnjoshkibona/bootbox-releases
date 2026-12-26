@@ -1,19 +1,21 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { API_ORIGIN, OWNER } from './env'
-import { signInWithCode, submitSignIn } from './signIn'
+import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
+import { submitSignIn } from './signIn'
 
 /*
  * Accept a user invitation on the real app and the real API. An owner invites a user by phone; with no SMS
  * sender the API hands back the link, as the admin would copy it. Opening that link signed out shows the
  * invitation, not the sign-in page; the user chooses a password and can then sign in with their phone number.
  */
+test.use({ storageState: OWNER_STATE })
+
 test('a user invited by phone opens the link, sets a password and signs in', async ({ page, browser }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
 
-  // The owner signs in and invites through the API with their own session.
-  await signInWithCode(page, OWNER)
+  // The owner invites through the API with her own session.
+  await page.goto(`/${OWNER.org}`)
   const token = await page.evaluate(() => localStorage.getItem('bootbox.token'))
   const root = one<{ uuid: string }>(`select uuid from locations where slug = '${OWNER.org}'`)!
 
@@ -27,7 +29,7 @@ test('a user invited by phone opens the link, sets a password and signs in', asy
   expect(link).toContain('/accept-invitation?token=')
 
   // The invited user, signed out, in their own browser.
-  const guest = await browser.newContext()
+  const guest = await browser.newContext({ storageState: { cookies: [], origins: [] } })
   const invitee = await guest.newPage()
   invitee.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
   await invitee.goto(new URL(link).pathname + new URL(link).search)

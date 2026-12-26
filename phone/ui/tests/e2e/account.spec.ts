@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { closeKeyboard, expect, RUN_PREFIX, test, type Page } from './phone-test'
+import { typeCode, typePassword, VIEWER } from './signIn'
 import { API_DIR, API_ORIGIN, API_PORT, RUN_DIR, apiEnv } from '../../../../web/tests/e2e/env'
 
 /*
@@ -48,29 +49,17 @@ function totp(key: string): string {
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0')
 }
 
-async function signIn(page: Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email, phone or username').fill('rehema.m')
-  await page.getByLabel('Password', { exact: true }).fill('password')
-  await closeKeyboard(page)
-  await page.getByRole('button', { name: /^Sign in$/ }).click()
-  await page.getByRole('heading', { name: 'Two-step verification' }).waitFor({ timeout: 20_000 })
-  // "Remember this device for 30 days" is ticked: this phone becomes a trusted device
-  await expect(page.getByLabel('Remember this device for 30 days')).toBeChecked()
-  await page.getByRole('textbox', { name: 'Two-step verification 1' }).click()
-  await page.keyboard.type('123456')
-  await page.waitForURL(/\/(kilima-retail|orgs)/, { timeout: 30_000 })
-  if (page.url().includes('/orgs')) await page.getByText('Kilima Retail').first().click()
-  await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
-}
-
 const sheet = (page: Page, name: string) => page.getByRole('dialog', { name })
 const toastSays = (page: Page, text: string) => expect(page.getByText(text, { exact: true }).first()).toBeVisible()
 
 test('your account: details with a code for a new email, a new password, an authenticator app on this phone, trusted devices', async ({ page }) => {
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await signIn(page)
+  await typePassword(page, VIEWER)
+  // "Remember this device for 30 days" is ticked: this phone becomes a trusted device
+  await expect(page.getByLabel('Remember this device for 30 days')).toBeChecked()
+  await typeCode(page, VIEWER)
+  await expect(page.getByTestId('home')).toBeVisible({ timeout: 20_000 })
   await page.goto('/kilima-retail/profile')
 
   // Your details: a new name saves at once, without the password
