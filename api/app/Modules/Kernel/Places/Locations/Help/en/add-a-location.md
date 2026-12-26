@@ -28,6 +28,7 @@ Locations are the places your organization works from: branches, warehouses, off
 3. Type a **Code** ②, for example DOD-01. It is shown in capitals.
 4. Check the **Type**. It starts as Branch; other types are Warehouse, Office, Zone and Company.
 5. Choose the **Parent**: the location it sits under. It is required. A location at the top of the tree is an organization, and is made elsewhere.
+   If the parent isn't there yet, type its name in the list and choose **+ Create "…"** at its foot (or **+ New location**). Its form opens on top with the name filled in; once you create it, it is chosen as the parent, and what you typed for this location stays. If creating a location waits for approval, the request is sent and the Parent stays empty until it is approved.
 6. Choose **Create location** ③.
 
 ## What happens next

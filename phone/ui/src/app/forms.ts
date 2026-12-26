@@ -4,6 +4,7 @@ import { data, DATA_MODE, linkOf, modulePath, type SavedContext } from '@/app/da
 import { backend } from '@/app/backend'
 import { ApiError } from '@/app/lib/api'
 import { toast } from '@/components/app/toast'
+import { useAuthStore } from '@/app/stores/auth'
 
 /*
  * A module's form opened with settings, as on the web (web/src/app/forms.ts), drawn in the module's own sheet:
@@ -16,9 +17,15 @@ import { toast } from '@/components/app/toast'
  * sync, it must be a record in the phone's copy. A refused one is a toast and the plain form. The save sends the
  * fixed fields with the record (data.save's context): the API's create checks them again, and in sync the queued
  * create carries them, so the server checks them when it arrives.
+ *
+ * A picker's create row (RecordPick) opens its module's form with `after: 'pick'` (openPickForm): a sheet over the form
+ * the picker is in, one level deep (its own pickers offer no create row), out of the link, the typed text in the
+ * module's name field and the picker's `createLock` fields locked. Its save is announced with the form as `by`
+ * (app/dialogs/changes.ts), and only the picker that opened it picks the new record. Back or Close closes it alone:
+ * the form underneath keeps its values and its settings.
  */
 
-export type FormAfter = 'stay' | 'open' | 'back'
+export type FormAfter = 'stay' | 'open' | 'back' | 'pick'
 
 export interface FormContextInput {
   prefill?: Record<string, string | number>
@@ -52,6 +59,10 @@ export interface FormDefinition {
   title: string
   /** The fields a form may fix, each with the module whose records it holds, or null for a plain value (the API's form_context). */
   fixable?: Record<string, string | null>
+  /** What a user needs to open it: `{module}.{mode}` ('Tasks.create') when left out, '' for a form anyone may open. */
+  permission?: string
+  /** The field a picker's typed text fills when its create row opens this form; left out, the column the picker names its records by (name). */
+  nameField?: string
 }
 
 interface RegisteredForm extends FormDefinition {
@@ -69,6 +80,33 @@ export function registerForms(mods: { key: string; forms?: Record<string, FormDe
 }
 
 export const registeredForm = (id: string): RegisteredForm | undefined => forms.find((f) => f.id === id)
+
+/** A module's create form, by its key or its path ('Tasks', 'tasks', 'task-notes'): what its pickers open. */
+export function createFormOf(module: string): RegisteredForm | undefined {
+  const squashed = module.replace(/[-_]/g, '').toLowerCase()
+  return forms.find((f) => f.id.endsWith('.create') && (f.module === module || f.id === `${module}.create` || f.module.toLowerCase() === squashed))
+}
+
+/** The permission a form needs ('Tasks.create'); '' when anyone may open it. */
+export const formPermission = (f: RegisteredForm) => f.permission ?? `${f.module}.${f.id.slice(f.id.lastIndexOf('.') + 1)}`
+
+/**
+ * Whether this user may open the form: not while viewing as someone, and not without its permission. A picker asks to
+ * know whether it offers its create row. The server asks both again on save.
+ */
+export function mayOpenForm(id: string): boolean {
+  const f = registeredForm(id)
+  if (!f) return false
+  let auth: ReturnType<typeof useAuthStore>
+  try {
+    auth = useAuthStore()
+  } catch {
+    return true // outside the app (a unit test with no store)
+  }
+  if (auth.viewAs) return false
+  const perm = formPermission(f)
+  return !perm || auth.can(perm)
+}
 
 export function emptyContext(): FormContext {
   return { prefill: {}, lock: {}, hide: {}, disable: {}, title: '', after: '', locked: {}, hidden: {} }
@@ -131,7 +169,7 @@ export async function resolveContext(id: string, input: FormContextInput): Promi
   return { ...emptyContext(), title: input.title ?? '', after: input.after ?? '', prefill: input.prefill ?? {}, lock, hide, disable: input.disable ?? {}, ...fixed }
 }
 
-/* ---- the open form: one at a time, drawn by FormHost in the shell */
+/* ---- the open form: one at a time, drawn by FormHost in the shell; a picker's form over it (below) */
 
 export interface OpenForm {
   id: string
@@ -141,13 +179,14 @@ export interface OpenForm {
   props: Record<string, unknown>
   done: (record: unknown) => void
 }
-export const openFormState = reactive<{ current: OpenForm | null }>({ current: null })
+export const openFormState = reactive<{ current: OpenForm | null; pick: (OpenForm & { by: number }) | null }>({ current: null, pick: null })
 
 /**
  * Opens a module's form with its settings; resolves with the saved record, or null when it is closed unsaved. A form
- * opened from a form replaces it (its draft is kept, as any closed form's is).
+ * opened from a form replaces it (its draft is kept, as any closed form's is). `after: 'pick'` is a picker's: openPickForm.
  */
 export async function openForm(id: string, input: FormContextInput = {}, props: Record<string, unknown> = {}): Promise<unknown> {
+  if (input.after === 'pick') return (await openPickForm(id, input, props))?.closed ?? null
   const f = registeredForm(id)
   if (!f) throw new Error(`No form ${id}: declare it in its module.ts (forms)`)
   const context = await resolveContext(id, input)
@@ -163,6 +202,45 @@ export function closeForm(record: unknown = null): void {
   openFormState.current = null
   open?.done(record)
 }
+
+/** A form opened from a picker's create row: `by` is its handle, which its save is announced with; `closed` resolves with the record it saved, or null. */
+export interface PickForm {
+  by: number
+  closed: Promise<unknown>
+}
+
+let lastBy = 0
+
+/**
+ * openForm(id, { prefill, lock, after: 'pick' }) for a picker: the form opens as a sheet over the screen and the form
+ * under it, one level deep and out of the link, and when it saves the new record is announced as created `by` this form
+ * (FormHost). Only one is open at a time; null when it doesn't open.
+ */
+export async function openPickForm(id: string, input: FormContextInput = {}, props: Record<string, unknown> = {}): Promise<PickForm | null> {
+  const f = registeredForm(id)
+  if (!f) throw new Error(`No form ${id}: declare it in its module.ts (forms)`)
+  if (!mayOpenForm(id)) return null
+  const context = await resolveContext(id, { ...input, after: 'pick' })
+  context.after = 'pick'
+  closePickForm()
+  const by = ++lastBy
+  const closed = new Promise<unknown>((done) => {
+    openFormState.pick = { id, module: f.module, component: f.component, context, props, done, by }
+  })
+  return { by, closed }
+}
+
+/** The picker's form closes, with the record it saved or null; the form under it stays as it was. */
+export function closePickForm(record: unknown = null): void {
+  const open = openFormState.pick
+  openFormState.pick = null
+  open?.done(record)
+}
+
+/** The module of the picker's form, if one is open: a save of it that waits for approval says the field stays as it was. */
+export const pickFormOnTop = (): string | null => openFormState.pick?.module ?? null
+
+export { PICK_FORM, isPickForm } from '@/app/dialogs/pickScope'
 
 /** What a save sends beside its record: the fixed fields, as they were asked (uuids as the link has them); undefined when none. */
 export function savedContext(ctx: FormContext | null | undefined): SavedContext | undefined {
@@ -195,7 +273,7 @@ export function parseForm(query: LocationQuery): { id: string; input: FormContex
     if (m && typeof value === 'string') ((input[m[1] as (typeof BAG)[number]] ??= {}) as Record<string, string>)[m[2]] = value
   }
   if (typeof query.ftitle === 'string') input.title = query.ftitle
-  if (query.after === 'stay' || query.after === 'open' || query.after === 'back') input.after = query.after
+  if (query.after === 'stay' || query.after === 'open' || query.after === 'back') input.after = query.after // never 'pick': a link has no picker
   return { id, input }
 }
 

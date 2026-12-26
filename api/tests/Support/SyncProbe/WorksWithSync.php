@@ -17,6 +17,7 @@ trait WorksWithSync
             $t->unsignedBigInteger('organization_id')->nullable();
             $t->unsignedBigInteger('location_id')->nullable();
             $t->string('name', 50);
+            $t->unsignedBigInteger('parent_id')->nullable(); // another note it points at (a delivery's supplier)
             $t->unsignedInteger('version')->default(1);
             $t->unsignedBigInteger('created_by_id')->nullable();
             $t->unsignedBigInteger('updated_by_id')->nullable();

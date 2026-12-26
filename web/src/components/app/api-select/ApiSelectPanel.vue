@@ -18,11 +18,13 @@ const props = defineProps<{
   sheet: boolean
   canCreate: boolean
   createLabel: string
+  /** The create row is the arrow keys' stop now. */
+  createActive?: boolean
   setSearch: (el: HTMLInputElement | null) => void
   setList: (el: HTMLElement | null) => void
   setSentinel: (el: HTMLElement | null) => void
 }>()
-const emit = defineEmits<{ query: [value: string]; key: [event: KeyboardEvent]; choose: [option: SelectOption]; hover: [index: number]; load: [next: boolean]; create: [] }>()
+const emit = defineEmits<{ query: [value: string]; key: [event: KeyboardEvent]; choose: [option: SelectOption]; hover: [index: number]; load: [next: boolean]; create: []; hoverCreate: [] }>()
 defineSlots<{ option?: (props: { option: SelectOption; selected: boolean; query: string }) => unknown }>()
 
 const { t } = useI18n()
@@ -88,5 +90,6 @@ const fallbackLabel = (r: SelectOption) => r.label || (r.status === 'restricted'
       <p v-else-if="options.length && !state.hasMore && !state.loading" class="px-2 py-1.5 text-center text-[11px] text-muted-foreground">{{ t('apiSelect.thatsAll', { n: options.length }) }}</p>
     </template>
   </div>
-  <button v-if="canCreate" type="button" class="flex items-center gap-2 border-t px-3 py-2.5 text-left text-sm font-medium text-primary hover:bg-accent" @click="emit('create')"><Icon name="Plus" :size="15" />{{ createLabel }}<template v-if="state.q.trim()"> "{{ state.q.trim() }}"</template></button>
+  <!-- the create row: fixed at the foot, above Clear and Save, whether or not anything matched; the last arrow stop -->
+  <button v-if="canCreate" type="button" data-testid="picker-create" :data-active="createActive ? 'true' : undefined" :class="cn('flex shrink-0 items-start gap-2 border-t px-3 py-2.5 text-left text-sm font-medium text-primary hover:bg-accent', sheet && 'min-h-11', createActive && 'bg-accent')" @mouseenter="emit('hoverCreate')" @click="emit('create')"><Icon name="Plus" :size="15" class="mt-0.5 shrink-0" /><span class="min-w-0 break-words">{{ createLabel }}</span></button>
 </template>

@@ -3,7 +3,7 @@ import { inLanguage } from '@/app/lib/workflowStatuses'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { childTabsOf } from '@/app/modules'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { data } from '@/app/data'
 import { ask } from '@/app/lib/confirm'
 import { useReference } from '@/app/lib/useReference'
@@ -52,7 +52,9 @@ const moreOpen = ref(false)
 const reference = useReference(() => !!props.failed)
 const primaryKey = computed(() => props.header.find((a) => !a.danger && !a.blocked)?.key ?? null)
 const children = computed(() => (props.module ? childTabsOf(props.module).filter((c) => can(`${c.module}.list`)) : []))
-const tab = ref('details')
+// a link or openRecord may name the tab (?tab=notes); one this user has not is Details
+const asked = useRoute().query.tab
+const tab = ref(typeof asked === 'string' && children.value.some((c) => c.key === asked) ? asked : 'details')
 const tabs = computed(() => [{ id: 'details', label: t('phone.record.details') }, ...children.value.map((c) => ({ id: c.key, label: inLanguage(c.tab, c.tabs, locale.value, c.tab_sw) }))])
 const child = computed(() => children.value.find((c) => c.key === tab.value) ?? null)
 function runMore(key: string) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { announceChange } from '@/app/dialogs/changes'
 import { backend } from '@/app/backend'
 import { DeleteDialog } from '@/components/app/delete-dialog'
 import { ListCard, ListRows, useQuickFilter, type ListColumn, type QuickTab } from '@/components/app/list-card'
@@ -82,6 +83,9 @@ async function restore(r: TrashRow) {
     const res = await restoreRecord(r)
     const w = res?.data?.with ?? []
     toast(t('trash.restored', { name: r.label }), w.length ? t('trash.restoredWith', { list: withText(t, w) }) : t('trash.restoredAlone'), 'Undo2')
+    // back in its module: what is open of it shows it again
+    announceChange({ module: r.module, id: r.uuid, change: 'created' })
+    for (const x of w) announceChange({ module: x.module, id: null, change: 'created' })
     LS.load()
   } catch {
     toast(t('trash.restoreFailed'), { tone: 'danger', icon: 'CircleAlert' })

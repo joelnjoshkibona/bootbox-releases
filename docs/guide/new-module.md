@@ -75,6 +75,16 @@ A picker names what it lists after the module's own title ("No tasks yet.", from
 
 `ApiSelect` opens as a dialog in the middle of the screen (from the bottom on phones) with Clear and Save: choosing several is one change, made by Save, and closing it any other way changes nothing. One choice is saved on the click. Its footer counts the choices ("20 selected") and Show selected lists them alone, so it stays one line however many there are. A product that wants the list under the field instead, each choice saved as it is made, sets `apiSelectDefaults.presentation = 'popover'` (from `@/components/app/api-select`) once, before the app mounts. One picker can differ with its own `presentation`.
 
+Every picker ends with a create row (P169): **+ New task**, or **+ Create "Inspect the roof"** with text typed, for a
+user who may open the module's create form. It opens that form on top of the one the picker is in, the typed text in its
+name field, and Save picks the new task in that field (chapter 2, "Create from a picker"). The generated form fills
+`name`; a module whose name field is another says so in its `forms` entry, `create: { component, title, nameField:
+'title' }`. A picker that filters (`:filters`) offers the row only with `:create-lock`, the fields that keep a new record
+inside its filters (each in `form_context`); `:create="false"` switches it off and `@create` takes it over. A module that
+belongs to another (a task's notes) names it with `refreshes: ['Tasks']` in its `module.ts`, so a note saved refreshes
+the open task; a child tab says it already. Lists, details pages and pickers refresh by themselves after a save (chapter
+2, "Changes refresh what is open"): the generated pages need nothing of their own.
+
 On a phone's browser, anything of your own fixed to the bottom of the window (a sheet, a bar) that can be open while the user types sits at `bottom-[var(--kb,0px)]`, not `bottom-0`: `--kb` is what the keyboard covers (`app/lib/keyboard.ts`), and Safari on an iPhone does not shrink the page for it. The platform's dialogs, sheets, pickers and form bar already do.
 
 Each field is a `Field` (P151): `<Field id="tasks-name" :label="t('tasks.form.name')" required :help="…" :error="errors.name"><Input v-model="form.name" /></Field>`. It draws the label, the help and the first error under the control, and marks the control `aria-invalid` (the red border) and described by the message; `Input`, `Select`, `Textarea`, `TimeField`, `DatePicker`, `ApiSelect`, `FilePicker` and `RichText` read it. Write no error line or `aria-invalid` of your own.

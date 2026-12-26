@@ -115,7 +115,9 @@ class LocalController extends Controller
     {
         $request->validate(['changes' => ['present', 'array'], 'cursor' => ['nullable', 'string']]);
 
-        return $this->ok(['applied' => $this->queue->changes($request->input('changes'), $request->input('cursor'))]);
+        $applied = $this->queue->changes($request->input('changes'), $request->input('cursor'));
+
+        return $this->ok(['applied' => $applied, 'heard' => $this->queue->heard()]);
     }
 
     public function decide(string $ulid, string $choice): JsonResponse

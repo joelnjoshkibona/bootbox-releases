@@ -4,7 +4,8 @@ import type { MenuItem } from '@/components/ui/dropdown-menu'
 import { openModal, type ModalHandle } from '@/app/composables/useModal'
 import { useAuthStore } from '@/app/stores/auth'
 import { RECORD_DIALOG } from '@/app/composables/recordDialogContext'
-import { computed, inject } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
+import { onChange } from '@/app/dialogs/changes'
 import { extraTabsOf } from '@/app/recordModules'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
@@ -106,6 +107,24 @@ function onMore(it: MenuItem) {
   if (it.id === 'delete') openDelete()
   emit('more', it)
 }
+/* a change to this record (to several of its module's records, or to a record that belongs to it) refreshes the page quietly: the
+   open tab, the scroll and what is typed stay, and the page does not dim */
+const quiet = ref(false)
+const ownId = computed(() => props.uuid ?? (props.record?.uuid as string | undefined) ?? null)
+if (props.recordModule)
+  onChange(props.recordModule, (c) => {
+    if (c.repeat || c.change === 'deleted' || !ownId.value || (c.id !== null && String(c.id) !== String(ownId.value))) return
+    quiet.value = true
+    emit('refresh')
+  })
+watch(
+  () => props.refreshing,
+  (now, was) => {
+    if (was && !now) quiet.value = false
+  },
+)
+const dim = computed(() => props.refreshing && !quiet.value)
+
 defineExpose({ openDelete, closeDelete })
 </script>
 
@@ -123,7 +142,7 @@ defineExpose({ openDelete, closeDelete })
     <TerminalBanner v-if="terminal" :banner="terminal" />
     <ModuleSlot v-if="recordModule" name="record.header" :module="recordModule" :record="record" />
     <DetailsTabs v-if="!bare" v-model:active-tab="tab" :tabs="tabs" />
-    <div :class="['grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity', refreshing && 'pointer-events-none opacity-60']">
+    <div :class="['grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity', dim && 'pointer-events-none opacity-60']">
       <TabPanel :name="tab" class="grid grid-cols-[minmax(0,1fr)] gap-4">
         <ActivityHistoryCard v-if="isHistory && endpoint" :endpoint="endpoint" :fetcher="activityFetcher" />
         <component :is="extraTab.component" v-else-if="extraTab && extraTab.child" :key="`${extraTab.key}:${uuid ?? ''}`" :parent="{ ...extraTab.child, key: extraTab.key, uuid: uuid ?? '', label: title ?? '' }" />

@@ -1,5 +1,44 @@
 # Changelog
 
+## v1.4.0 - 2026-12-26
+
+Follows platform shell kit 2.33.0 (P169) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Added**
+
+- **Create from a picker** (#286 web, #287 phone).
+  - **The row:** every picker ends with a fixed row above its buttons, "+ New {noun}" or "+ Create "{text}"", shown to a user who may create that record, not while viewing as someone, and never for users.
+  - **The form:** it opens the module's create form on top, one level deep and outside the link, with the typed text filled in.
+  - **After Save:** only the field that asked picks the new record, and the form underneath keeps its values. A create that waits for approval says so and leaves the field as it was.
+  - **On the phone with no signal:** the record is made in the phone's copy and picked at once; it syncs before the record that refers to it.
+- **Changes refresh what is open** (#286, #287). Every write announces itself (`announceChange`, `onChange`): approvals carried out, restores, and on the phone the sync's push and pull. Open lists, record pages, record dialogs, pickers and menu counts refresh quietly, also in the user's other tabs of the same organization. A form with unsaved changes keeps the user's values and shows a note. A module names the parents it refreshes with `refreshes`.
+- **One set of open helpers:** `openForm` (a picker's form stacks on the open form), `openRecord` and `linkTo()`, which builds the `?form=` and `?open=` links, on the phone with the product's host or scheme.
+
+**Changed**
+
+- `openRecordTab` is renamed `openRecord`, with no old name kept.
+
+**Fixed**
+
+- A create sent for approval closed every open form of its module, losing the form underneath; now only the top one closes.
+- Two stacked New location forms shared form ids, so Save on the top one submitted the one underneath.
+- After a role's first change made the organization's own copy, its open page reloaded into "Role not found".
+- On the phone, a record picked in a new form showed its raw id instead of its name.
+
+**For a product made before this release**
+
+- Rename `openRecordTab` to `openRecord` in the product's own code.
+- A picker with `filters`, or one linked to a parent record, shows the create row only with `createLock`: name the fields the new record is fixed to, for example `:create-lock="{ project_id: task.project_uuid }"`. Add `create: false` where the row isn't wanted, or a form id to use another form.
+- A module whose name field isn't `name` sets `nameField` on its form, e.g. `title`.
+- Optionally, `refreshes` in a module's `defineModule` names the parent modules its changes refresh.
+- Generated modules need nothing new.
+
+**Not yet**
+
+- The phone's create row hasn't been tried on an emulator or a real phone; Bootbox's own phone screens have no picker whose module has a form.
+- History still names fields by column name for a module whose `module.json` has neither `"fields"` nor import labels.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.3.1 - 2026-12-25
 
 Follows platform shell kit 2.32.0 and generator contract 18 (unchanged). Faults found when a product updated to v1.3.0 (#284).

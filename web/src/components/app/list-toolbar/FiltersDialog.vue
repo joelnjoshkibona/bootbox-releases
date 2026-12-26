@@ -111,7 +111,7 @@ const asText = (v: unknown) => (v == null ? '' : String(v))
               <DatePicker v-else :model-value="asText(draft[f.key].value)" :label="f.label" :placeholder="t('listToolbar.anyDate')" @update:model-value="draft[f.key].value = $event" />
             </template>
             <template v-else-if="f.type === 'select_paginated'">
-              <ApiSelect :model-value="pair(draft[f.key])" :module="f.module ?? ''" multiple :placeholder="t('listToolbar.any', { field: f.label.toLowerCase() })" @update:model-value="draft[f.key].value = Array.isArray($event) ? $event : [$event]" />
+              <ApiSelect :model-value="pair(draft[f.key])" :module="f.module ?? ''" multiple :create="false" :placeholder="t('listToolbar.any', { field: f.label.toLowerCase() })" @update:model-value="draft[f.key].value = Array.isArray($event) ? $event : [$event]" />
               <label v-if="f.module?.toLowerCase() === 'locations'" class="flex items-center gap-2 text-xs text-muted-foreground"><Switch v-model="draft[f.key].below" />{{ t('listToolbar.includeBelow') }}</label>
             </template>
             <div v-else-if="f.type === 'select'" class="flex flex-wrap gap-1.5" role="group" :aria-label="f.label">

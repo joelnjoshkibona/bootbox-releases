@@ -2,8 +2,8 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 /* dates, related records and choices are picked from sheets; workflow statuses on the phone. */
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k: string) => k, locale: { value: 'en' } }) }))
-vi.mock('@/app/i18n', () => ({ intl: () => 'en-GB' }))
+vi.mock('vue-i18n', async (orig) => ({ ...(await orig<object>()), useI18n: () => ({ t: (k: string) => k, locale: { value: 'en' } }) }))
+vi.mock('@/app/i18n', async (orig) => ({ ...(await orig<object>()), intl: () => 'en-GB' }))
 vi.mock('@/components/ui/Sheet.vue', () => ({ default: { props: ['open'], template: '<div v-if="open"><slot /><slot name="footer" /></div>' } }))
 const lists = vi.hoisted(() => ({ calls: [] as { module: string; query: unknown }[] }))
 vi.mock('@/app/data', () => ({

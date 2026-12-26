@@ -10,7 +10,7 @@ import { registerRecordModules } from '@/app/recordModules'
 import { useAuthStore } from '@/app/stores/auth'
 import type { ModuleDefinition } from '@/app/modules'
 import { useLeaveGuard } from '@/app/composables/useLeaveGuard'
-import { closedBy, closeRecordDialog, closeRecordDialogsAbove, openRecordTab, parseOpen, recordDialogs, serializeOpen, syncRecordDialogs } from '@/components/app/record-dialog'
+import { closedBy, closeRecordDialog, closeRecordDialogsAbove, openRecord, parseOpen, recordDialogs, serializeOpen, syncRecordDialogs } from '@/components/app/record-dialog'
 import { CoreModulePage } from '@/components/app/module-page'
 import { LeaveGuardDialog } from '@/components/app/save-bar'
 import { ModalHost } from '@/components/app/modal-host'
@@ -96,8 +96,8 @@ describe('the record dialog link', () => {
   })
 
   it('a module without a page opens no dialog', () => {
-    expect(openRecordTab('Notes', 1)).toBeNull()
-    expect(openRecordTab('Nobody', 1)).toBeNull()
+    expect(openRecord('Notes', 1)).toBeNull()
+    expect(openRecord('Nobody', 1)).toBeNull()
     expect(recordDialogs).toHaveLength(0)
   })
 
@@ -118,7 +118,7 @@ describe('the record dialog link', () => {
 
   it('a tab the user may not see opens the first tab instead', async () => {
     const w = mountHost()
-    openRecordTab('Places', 'A', 'costs')
+    openRecord('Places', 'A', 'costs')
     await flushPromises()
     expect(recordDialogs[0].tab).toBe('overview')
     w.unmount()
@@ -131,7 +131,7 @@ describe('editing inside a record dialog', () => {
 
   it('closing with staged edits asks first: Stay keeps the dialog, Discard and close closes it', async () => {
     const w = mountHost()
-    openRecordTab('Grants', 'R1')
+    openRecord('Grants', 'R1')
     await flushPromises()
     dirty.value = true
     closeRecordDialog(recordDialogs[0])
@@ -154,8 +154,8 @@ describe('editing inside a record dialog', () => {
 
   it('Save and close saves, then closes; a trail step asks for the dialog it closes', async () => {
     const w = mountHost()
-    openRecordTab('Places', 'A')
-    openRecordTab('Grants', 'R1')
+    openRecord('Places', 'A')
+    openRecord('Grants', 'R1')
     await flushPromises()
     dirty.value = true
     closeRecordDialogsAbove(0)
@@ -171,7 +171,7 @@ describe('editing inside a record dialog', () => {
   it('a record saved to a new address moves the dialog there without drawing the page again', async () => {
     const w = mountHost()
     dirty.value = false
-    openRecordTab('Grants', 'R1')
+    openRecord('Grants', 'R1')
     await flushPromises()
     const before = mounts
     document.body.querySelector<HTMLButtonElement>('[data-testid=page-edit]')!.click()
@@ -198,8 +198,8 @@ describe('a user who may not see the module', () => {
     auth.permissions = ['Places.view']
     auth.profileLoaded = true
 
-    expect(openRecordTab('Grants', 'R1')).toBeNull()
-    expect(openRecordTab('Grants', 'no-such-role')).toBeNull()
+    expect(openRecord('Grants', 'R1')).toBeNull()
+    expect(openRecord('Grants', 'no-such-role')).toBeNull()
     expect(recordDialogs).toHaveLength(0)
 
     syncRecordDialogs('places/ARU-01/users,grants/R1/overview')

@@ -8,7 +8,7 @@ class NotesCreateService extends BaseService
 {
     protected function rules(array $data, array $params): array
     {
-        return ['name' => ['required', 'string', 'max:50'], 'location_id' => ['nullable', 'integer']];
+        return ['name' => ['required', 'string', 'max:50'], 'location_id' => ['nullable', 'integer'], 'parent_id' => ['nullable', 'integer']];
     }
 
     protected function process(array $valid, array $params): array

@@ -8,6 +8,10 @@ import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRo
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ApiSelectPanel from '@/components/app/api-select/ApiSelectPanel.vue'
+import { createFormOf, isPickForm, mayOpenForm, openPickForm, registeredForm } from '@/app/forms'
+import { moduleKeyOf, onChange } from '@/app/dialogs/changes'
+import { useModalId } from '@/app/composables/modalScope'
+import { useAuthStore } from '@/app/stores/auth'
 import { useFieldControl } from '@/components/ui/field/context'
 import { apiSelectDefaults, type ApiSelectPresentation } from '@/components/app/api-select/defaults'
 import type { ApiSelectPanelState } from '@/components/app/api-select/types'
@@ -15,6 +19,12 @@ import type { ApiSelectPanelState } from '@/components/app/api-select/types'
 // Server-backed picker: search from 2 letters, mixed page/cursor paging, batched label
 // lookups, stale values kept and flagged. Popover on desktop (portalled), bottom sheet on phones.
 // Or a dialog with Clear and Save on both (`presentation`, apiSelectDefaults): several choices are then one change.
+// Its foot offers to create the record that isn't there yet ("+ New location", '+ Create "Southern Highlands"'): the
+// module's create form opens on top (openForm with after: 'pick'), the typed text in its name field and `createLock`
+// locked, and its save picks the new record here, in this field only. Shown to whoever may open that form, never while
+// viewing as someone, never for users, never inside a form opened from a picker, and, when the picker filters, only
+// with `createLock` (the fields that keep a new record inside the filters: stated, never guessed from them).
+// `create: false` switches it off, `create: 'suppliers.create'` names another form, and an `@create` handler wins.
 const props = withDefaults(
   defineProps<{
     modelValue?: SelectId | SelectId[] | null
@@ -31,8 +41,12 @@ const props = withDefaults(
     error?: string
     disabled?: boolean
     presentation?: ApiSelectPresentation
+    /** The create row: true (the module's create form), false (none) or another form's name ('suppliers.create'). */
+    create?: boolean | string
+    /** The fields a record made from this picker is fixed to, so it is one the picker lists (its filters). */
+    createLock?: Record<string, string | number> | null
   }>(),
-  { multiple: false, selectedOptions: () => [], exclude: () => [], filters: () => ({}), perPage: 20 },
+  { multiple: false, selectedOptions: () => [], exclude: () => [], filters: () => ({}), perPage: 20, create: true, createLock: null },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: SelectId | SelectId[]]; create: [query: string] }>()
 defineSlots<{ option?: (props: { option: SelectOption; selected: boolean; query: string }) => unknown }>()
@@ -59,9 +73,35 @@ const noun = computed(() => {
   if (te(`${moduleKey.value}.noun`)) return t(`${moduleKey.value}.noun`)
   return te(`${words.value}.title`) ? t(`${words.value}.title`).replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase()) : t('apiSelect.defaultNoun')
 })
-const createLabel = computed(() => (te(`${moduleKey.value}.create`) ? t(`${moduleKey.value}.create`) : t('apiSelect.createNew')))
-// "Create new …" shows only when the form listens for it (it binds @create when the user has Module.create).
-const canCreate = computed(() => !!instance?.vnode.props?.onCreate)
+/* ---- the create row */
+const auth = (() => {
+  try {
+    return useAuthStore()
+  } catch {
+    return null // a picker outside the app (a demo, a test): no one is viewed as
+  }
+})()
+const changeKey = computed(() => moduleKeyOf(props.module))
+const ownHandler = computed(() => !!instance?.vnode.props?.onCreate)
+const createForm = computed(() => {
+  if (ownHandler.value || props.create === false) return undefined
+  return typeof props.create === 'string' ? registeredForm(props.create) : createFormOf(changeKey.value)
+})
+// inside a form opened from a picker its pickers offer none (one level deep)
+const inPickForm = isPickForm(useModalId())
+const canCreate = computed(() => {
+  if (props.create === false || props.disabled || inPickForm || auth?.viewAs) return false
+  if (changeKey.value === 'Users' && !ownHandler.value) return false // inviting needs an email, a role and a location
+  if (Object.keys(props.filters).length && !props.createLock && !ownHandler.value) return false
+  if (ownHandler.value) return true // the form's own handler, bound when its user may create
+  return !!createForm.value && mayOpenForm(createForm.value.id, true)
+})
+const createLabel = computed(() => {
+  const q = A.q.trim()
+  if (q) return t('apiSelect.createNamed', { text: q })
+  if (te(`${moduleKey.value}.create`)) return t(`${moduleKey.value}.create`)
+  return createForm.value ? t(createForm.value.title) : t('apiSelect.createNew', { noun: noun.value })
+})
 const placeholderText = computed(() => props.placeholder ?? t('apiSelect.placeholder'))
 
 const vals = computed<SelectId[]>(() => {
@@ -268,8 +308,16 @@ function clearDraft() {
 
 const options = computed(() => (only.value ? labeled(only.value) : [...A.pinned, ...A.rows]))
 
+/** The create row is the last stop in the arrow order, after the results. */
+const createIdx = computed(() => options.value.length)
+
 function onKey(e: KeyboardEvent) {
-  const n = options.value.length
+  const n = options.value.length + (canCreate.value ? 1 : 0)
+  if (e.key === 'Enter' && canCreate.value && A.hi === createIdx.value) {
+    e.preventDefault()
+    void startCreate()
+    return
+  }
   if (e.key === 'ArrowDown') {
     e.preventDefault()
     A.hi = Math.min(n - 1, A.hi + 1)
@@ -286,13 +334,61 @@ function onKey(e: KeyboardEvent) {
   // Escape is the open layer's own (reka): closing here first left the form behind on top, and it closed too
 }
 
-function create() {
+const trigger = ref<HTMLElement | null>(null)
+const focusField = () => nextTick(() => trigger.value?.focus())
+
+/**
+ * Opens the module's create form on top. Its save is announced `by` that form (app/dialogs/changes.ts): this picker
+ * alone picks the new record, added to the choices when there are several (ticks not yet saved kept). Closed without
+ * saving, or a create that waits for approval, leaves the field as it was.
+ */
+async function startCreate() {
   const q = A.q.trim()
+  const base = props.multiple ? [...current.value] : []
   close()
-  emit('create', q)
+  if (ownHandler.value) {
+    emit('create', q)
+    return
+  }
+  const f = createForm.value
+  if (!f) return
+  const opened = await openPickForm(f.id, { prefill: q ? { [f.nameField]: q } : {}, lock: { ...(props.createLock ?? {}) } })
+  if (!opened) return focusField()
+  const stop = onChange(f.module, (c) => {
+    if (c.change !== 'created' || c.by !== opened.by || c.id === null) return
+    stop()
+    void pick(c.id, base)
+  })
+  void opened.closed.then(() => {
+    // the save is told before the form closes; anything later is not this field's
+    setTimeout(stop, 0)
+    focusField()
+  })
 }
 
-const panelProps = computed(() => ({ state: only.value ? { ...A, pinned: [], hasMore: false } : A, options: options.value, values: current.value, multiple: props.multiple, noun: noun.value, canCreate: canCreate.value, createLabel: createLabel.value, setSearch, setList, setSentinel }))
+/** The new record as this picker lists it (its value and label), then chosen. */
+async function pick(id: string | number, base: SelectId[]) {
+  const r = await store.fetch(props.module, { ids: [id], per_page: 0 }).catch(() => null)
+  const o = r?.selected[0]
+  if (!o) return
+  store.remember(props.module, [o])
+  emit('update:modelValue', props.multiple ? [...base.filter((x) => !same(x, o.value)), o.value] : o.value)
+}
+
+/* a change to the module refreshes the picker quietly: its short cache goes, the chosen records' names are asked again
+   (one may have been renamed or archived), and an open picker loads again */
+onChange(changeKey.value, (c) => {
+  if (c.repeat) return
+  store.forget(props.module)
+  if (c.change !== 'created' && vals.value.length)
+    void store
+      .fetch(props.module, { ids: vals.value, per_page: 0 })
+      .then((r) => store.remember(props.module, r.selected))
+      .catch(() => undefined)
+  if (isOpen.value) load(false)
+})
+
+const panelProps = computed(() => ({ state: only.value ? { ...A, pinned: [], hasMore: false } : A, options: options.value, values: current.value, multiple: props.multiple, noun: noun.value, canCreate: canCreate.value, createLabel: createLabel.value, createActive: canCreate.value && A.hi === createIdx.value, setSearch, setList, setSentinel }))
 </script>
 
 <template>
@@ -300,7 +396,7 @@ const panelProps = computed(() => ({ state: only.value ? { ...A, pinned: [], has
     <span v-if="label" :id="uid" :class="cn('text-sm font-medium', required && 'after:ml-0.5 after:text-destructive after:content-[\'*\']')">{{ label }}</span>
     <PopoverRoot :open="popOpen" @update:open="onPopOpen">
       <PopoverTrigger as-child>
-        <button :id="field.id.value" type="button" :disabled="disabled" role="combobox" :aria-expanded="isOpen" :aria-labelledby="label ? uid : undefined" :aria-invalid="field.invalid.value" :aria-describedby="describedBy" :class="cn('flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', stale.length ? 'border-warning/60' : 'border-input')">
+        <button :id="field.id.value" ref="trigger" type="button" :disabled="disabled" role="combobox" :aria-expanded="isOpen" :aria-labelledby="label ? uid : undefined" :aria-invalid="field.invalid.value" :aria-describedby="describedBy" :class="cn('flex min-h-9 w-full items-center gap-1.5 rounded-md border bg-transparent py-1 pl-3 pr-2 text-left text-sm shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50', stale.length ? 'border-warning/60' : 'border-input')">
           <span v-if="!selected.length" class="flex-1 truncate text-muted-foreground">{{ placeholderText }}</span>
           <span v-else-if="!multiple" class="flex min-w-0 flex-1 items-center gap-1.5">
             <span v-if="selected[0].status === 'loading'" class="h-3.5 w-28 animate-pulse rounded bg-muted" :aria-label="t('apiSelect.loading')"></span>
@@ -328,7 +424,7 @@ const panelProps = computed(() => ({ state: only.value ? { ...A, pinned: [], has
       </PopoverTrigger>
       <PopoverPortal>
         <PopoverContent align="start" :side-offset="4" :collision-padding="8" role="dialog" :aria-label="t('apiSelect.choose', { noun })" class="pop z-[95] flex max-h-80 min-w-[18rem] flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md" style="min-width: max(18rem, var(--reka-popover-trigger-width)); max-width: calc(100vw - 16px)" @open-auto-focus="focusSearch">
-          <ApiSelectPanel v-bind="panelProps" :sheet="false" @query="setQuery" @key="onKey" @choose="choose" @hover="(i) => (A.hi = i)" @load="load" @create="create">
+          <ApiSelectPanel v-bind="panelProps" :sheet="false" @query="setQuery" @key="onKey" @choose="choose" @hover="(i) => (A.hi = i)" @load="load" @create="startCreate" @hover-create="A.hi = createIdx">
             <template v-if="$slots.option" #option="slotProps"><slot name="option" v-bind="slotProps" /></template>
           </ApiSelectPanel>
         </PopoverContent>
@@ -344,7 +440,7 @@ const panelProps = computed(() => ({ state: only.value ? { ...A, pinned: [], has
             <button v-else type="button" class="grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" :aria-label="t('common.close')" @click="close"><Icon name="X" :size="16" /></button>
           </div>
           <DialogDescription class="sr-only">{{ t('apiSelect.choose', { noun }) }}</DialogDescription>
-          <ApiSelectPanel v-bind="panelProps" :sheet="true" @query="setQuery" @key="onKey" @choose="choose" @hover="(i) => (A.hi = i)" @load="load" @create="create">
+          <ApiSelectPanel v-bind="panelProps" :sheet="true" @query="setQuery" @key="onKey" @choose="choose" @hover="(i) => (A.hi = i)" @load="load" @create="startCreate" @hover-create="A.hi = createIdx">
             <template v-if="$slots.option" #option="slotProps"><slot name="option" v-bind="slotProps" /></template>
           </ApiSelectPanel>
           <div v-if="asDialog" class="border-t">

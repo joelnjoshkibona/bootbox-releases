@@ -5,6 +5,7 @@
 #   - VITE_UPDATE_SOURCE = feed when APP_UPDATE_FEED is set or APP_DATA_MODE is phone (the download page), else server;
 #   - VITE_LOCATION_TRAIL = 1 when APP_LOCATION_TRAIL=true (it needs the location plugin in composer.product.json);
 #   - VITE_ERROR_REPORTS = APP_ERROR_REPORTS (manual, ask, automatic) and VITE_ERROR_REPORT_URL = APP_ERROR_REPORT_URL;
+#   - VITE_DEEPLINK_SCHEME and VITE_DEEPLINK_HOST = NATIVEPHP_DEEPLINK_SCHEME and _HOST: what a link the app makes opens with (linkTo);
 #   - SOURCE_MAPS=<folder> (release.sh sets it) keeps the build's source maps there, never in the app (npm run trace);
 #   - the build lands in public/spa (index.html and assets/); routes/web.php returns its index.html for every path.
 # The name is kept from when the app showed the website. Run it before `php artisan native:run` or a release build.
@@ -55,7 +56,10 @@ case "$ERROR_REPORTS" in manual|ask|automatic) ;; *) echo "APP_ERROR_REPORTS is 
 case "$ERROR_REPORT_URL" in ''|https://*|http://localhost*) ;; *) echo "APP_ERROR_REPORT_URL must be https (is $ERROR_REPORT_URL)." >&2; exit 1 ;; esac
 [ "$ERROR_REPORTS" = manual ] || [ -n "$ERROR_REPORT_URL" ] || [ "${DATA_MODE:-connected}" != phone ] || { echo "APP_ERROR_REPORTS=$ERROR_REPORTS needs APP_ERROR_REPORT_URL: this app's data stays on the phone, so it has no server to send reports to." >&2; exit 1; }
 echo "Error reports: $ERROR_REPORTS"
-(cd "$SPA" && npx vue-tsc --noEmit && VITE_API_URL="$BOOTBOX_API_URL" VITE_APP=1 VITE_APP_VERSION="$APP_VERSION" VITE_APP_BUILD="$APP_BUILD" VITE_DATA_MODE="${DATA_MODE:-connected}" VITE_APP_NAME="${APP_NAME:-Bootbox}" VITE_DEBUG="$VITE_DEBUG" VITE_UPDATE_SOURCE="$UPDATE_SOURCE" VITE_LOCATION_TRAIL="$VITE_LOCATION_TRAIL" VITE_ERROR_REPORTS="$ERROR_REPORTS" VITE_ERROR_REPORT_URL="$ERROR_REPORT_URL" npx vite build)
+# the links the app makes (linkTo) open the app: its verified host, else its scheme
+DEEPLINK_SCHEME="$(env_word NATIVEPHP_DEEPLINK_SCHEME)"
+DEEPLINK_HOST="$(env_word NATIVEPHP_DEEPLINK_HOST)"
+(cd "$SPA" && npx vue-tsc --noEmit && VITE_API_URL="$BOOTBOX_API_URL" VITE_APP=1 VITE_APP_VERSION="$APP_VERSION" VITE_APP_BUILD="$APP_BUILD" VITE_DATA_MODE="${DATA_MODE:-connected}" VITE_APP_NAME="${APP_NAME:-Bootbox}" VITE_DEBUG="$VITE_DEBUG" VITE_UPDATE_SOURCE="$UPDATE_SOURCE" VITE_LOCATION_TRAIL="$VITE_LOCATION_TRAIL" VITE_ERROR_REPORTS="$ERROR_REPORTS" VITE_ERROR_REPORT_URL="$ERROR_REPORT_URL" VITE_DEEPLINK_SCHEME="$DEEPLINK_SCHEME" VITE_DEEPLINK_HOST="$DEEPLINK_HOST" npx vite build)
 
 grep -q "$BOOTBOX_API_URL" "$PHONE/public/spa/assets/app.js" || { echo "The build doesn't carry $BOOTBOX_API_URL: stopping." >&2; exit 1; }
 [ -f "$PHONE/public/spa/index.html" ] || { echo "The build has no index.html: stopping." >&2; exit 1; }

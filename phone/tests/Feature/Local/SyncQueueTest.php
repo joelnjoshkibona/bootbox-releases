@@ -117,14 +117,31 @@ class SyncQueueTest extends TestCase
         $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [
             ['module' => 'Notes', 'id' => 'srv-1', 'op' => 'upsert', 'record' => $this->server('srv-1', 'From the server', 3), 'version' => 3],
             ['module' => 'Notes', 'id' => $mine['uuid'], 'op' => 'upsert', 'record' => $this->server($mine['uuid'], 'Theirs', 4), 'version' => 4],
-        ]])->assertOk()->assertJsonPath('data.applied', 1);
+        ]])->assertOk()->assertJsonPath('data.applied', 1)->assertJsonPath('data.heard', [['module' => 'Notes', 'id' => 'srv-1', 'change' => 'created']]);
         $this->assertSame('From the server', $this->local('srv-1')['name']);
         $this->assertSame('Mine, waiting', $this->local($mine['uuid'])['name']);
         $this->assertSame('c1', $this->getJson('/api/local/sync/outbox')->json('data.cursor'));
         $this->assertNotNull($this->state()['last_synced_at']);
 
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c2', 'changes' => [['module' => 'Notes', 'id' => 'srv-1', 'op' => 'delete', 'record' => null, 'version' => 3]]])->assertOk();
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c2', 'changes' => [['module' => 'Notes', 'id' => 'srv-1', 'op' => 'delete', 'record' => null, 'version' => 3]]])
+            ->assertOk()->assertJsonPath('data.heard', [['module' => 'Notes', 'id' => 'srv-1', 'change' => 'deleted']]); // the screens are told
         $this->assertNull($this->local('srv-1'));
+    }
+
+    public function test_a_record_made_from_a_pickers_create_row_is_sent_before_the_record_that_points_at_it(): void
+    {
+        // a delivery being made; its supplier picker makes the supplier, which the delivery then points at by its uuid
+        $supplier = $this->save(['name' => 'Mbeya traders']);
+        $delivery = $this->save(['name' => 'Twelve crates', 'parent_id' => $supplier['uuid']]);
+
+        $box = $this->outbox();
+        $this->assertSame([['create', $supplier['uuid']], ['create', $delivery['uuid']]], array_map(fn ($c) => [$c['op'], $c['id']], $box), 'the supplier goes first, in the same push');
+        $this->assertSame($supplier['uuid'], $box[1]['record']['parent_id'], 'the link is the uuid: the server turns it into the id');
+
+        // the server took the supplier (its id), then the delivery
+        $this->answer([['key' => $box[0]['key'], 'status' => 'done', 'record' => $this->server($supplier['uuid'], 'Mbeya traders', 1)]]);
+        $this->assertSame([[$delivery['uuid'], $supplier['uuid']]], array_map(fn ($c) => [$c['id'], $c['record']['parent_id']], $this->outbox()));
+        $this->assertSame(7, $this->local($supplier['uuid'])['id']);
     }
 
     public function test_a_conflict_waits_for_the_person_keep_mine_sends_it_on_their_version(): void

@@ -17,6 +17,7 @@ vi.mock('@/app/data/local', () => ({
 }))
 
 import { forgetAllDrafts, useDraft } from '@/app/draft/useDraft'
+import { PICK_FORM } from '@/app/dialogs/pickScope'
 
 const flushAll = async () => {
   for (let i = 0; i < 6; i++) {
@@ -27,7 +28,7 @@ const flushAll = async () => {
 }
 
 /** Mounts a tiny form so the composable runs inside a component (it registers listeners on mount). */
-function mountForm(initial: { name: string }, key = 'tasks.new') {
+function mountForm(initial: { name: string }, key = 'tasks.new', fromPicker = false) {
   const open = ref(false)
   const name = ref(initial.name)
   let draft!: ReturnType<typeof useDraft<{ name: string }>>
@@ -37,7 +38,9 @@ function mountForm(initial: { name: string }, key = 'tasks.new') {
       return () => h('div')
     },
   })
-  createApp(Form).mount(document.createElement('div'))
+  const app = createApp(Form)
+  if (fromPicker) app.provide(PICK_FORM, true)
+  app.mount(document.createElement('div'))
   return { open, name, draft: () => draft }
 }
 
@@ -157,5 +160,18 @@ describe('useDraft', () => {
     expect(store.rows.get('tasks.new')?.payload).toEqual({ name: 'Waiting' })
     await forgetAllDrafts()
     expect(store.rows.size).toBe(0)
+  })
+
+  it('a new form opened from the picker of a new form of the same module keeps its draft beside the first one', async () => {
+    store.rows.set('tasks.new', { payload: { name: 'The first form' }, saved_at: '2026-11-08T09:00:00+03:00' })
+    const over = mountForm({ name: '' }, 'tasks.new', true)
+    over.open.value = true
+    await flushAll()
+    expect(over.draft().found.value).toBeNull() // the first form's draft is not offered here
+    over.name.value = 'The one on top'
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(600)
+    await over.draft().done() // saved: its own draft goes, the first form's stays
+    expect([...store.rows].map(([k, v]) => [k, v.payload])).toEqual([['tasks.new', { name: 'The first form' }]])
   })
 })

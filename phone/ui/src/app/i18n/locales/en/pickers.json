@@ -23,5 +23,7 @@
   "file": "File",
   "atMost": "At most {amount}",
   "useAmount": "Use this amount",
-  "deleteDigit": "Delete"
+  "deleteDigit": "Delete",
+  "createNamed": "Create \"{text}\"",
+  "createWaits": "{name} can be picked once it is approved; the field stays as it was."
 }

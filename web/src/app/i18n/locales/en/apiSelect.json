@@ -28,6 +28,8 @@
   "done": "Done",
   "loading": "Loading",
   "createNew": "Create new",
+  "createNamed": "Create \"{text}\"",
+  "createWaits": "{name} can be picked once it is approved; the field stays as it was.",
   "modules": {
     "locations": {
       "noun": "@.lower:{'terms.locations'}",

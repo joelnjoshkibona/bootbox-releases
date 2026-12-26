@@ -5,7 +5,7 @@ import type { RouteLocationRaw, Router } from 'vue-router'
 import { openModal } from '@/app/composables/useModal'
 import { recordModule } from '@/app/recordModules'
 import { useAuthStore } from '@/app/stores/auth'
-import { openRecordTab } from '@/components/app/record-dialog/recordDialogs'
+import { openRecord } from '@/components/app/record-dialog/recordDialogs'
 import RecordSheet from '@/components/app/record-link/RecordSheet.vue'
 import { Icon } from '@/components/ui/icon'
 
@@ -72,7 +72,7 @@ function open(e: MouseEvent) {
   e.preventDefault()
   const id = props.value.uuid ?? props.value.id
   if (inDialog.value) {
-    openRecordTab(props.module, id, props.tab, { label: props.value.label, permission: props.permission })
+    openRecord(props.module, id, props.tab, { label: props.value.label, permission: props.permission })
     return
   }
   openModal(RecordSheet, { module: props.module, value: props.value, to: props.to })

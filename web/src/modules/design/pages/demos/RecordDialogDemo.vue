@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineComponent, h } from 'vue'
 import { addRecordModule } from '@/app/recordModules'
-import { openRecordTab } from '@/components/app/record-dialog'
+import { openRecord } from '@/components/app/record-dialog'
 import { RecordLink } from '@/components/app/record-link'
 import { Button } from '@/components/ui/button'
 
@@ -19,7 +19,7 @@ const SamplePage = defineComponent({
     return () =>
       h('div', { class: 'grid gap-3 text-sm' }, [
         h('p', { class: 'text-muted-foreground' }, `The ${p.embedTab} tab, exactly as on the details page.`),
-        p.embedId !== 'nth' ? h(Button, { variant: 'outline', size: 'sm', class: 'w-fit', onClick: () => openRecordTab('DesignSample', 'nth', 'users') }, () => 'Open Northern Zone · Users on top') : null,
+        p.embedId !== 'nth' ? h(Button, { variant: 'outline', size: 'sm', class: 'w-fit', onClick: () => openRecord('DesignSample', 'nth', 'users') }, () => 'Open Northern Zone · Users on top') : null,
         ...Array.from({ length: 14 }, () => h('div', { class: 'h-10 rounded-md bg-muted/60' })),
       ])
   },
@@ -29,7 +29,7 @@ addRecordModule({ key: 'DesignSample', path: 'design-sample', label: 'locations.
 
 <template>
   <div class="flex flex-wrap items-center gap-3 text-sm">
-    <Button variant="outline" size="sm" @click="openRecordTab('DesignSample', 'aru', 'users')">Open Arusha Branch · Users</Button>
+    <Button variant="outline" size="sm" @click="openRecord('DesignSample', 'aru', 'users')">Open Arusha Branch · Users</Button>
     <span>Parent: <RecordLink module="DesignSample" permission="" :value="{ id: 'aru', label: 'Arusha Branch', sub: 'ARU-01' }" /></span>
     <!-- a module with no details page keeps the side-sheet preview -->
     <span>Owner: <RecordLink module="DesignUser" permission="" :value="{ id: 'amina', label: 'Amina Juma', sub: 'Owner' }" /></span>

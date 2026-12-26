@@ -1,5 +1,6 @@
 import { ApiError } from '@/app/lib/apiError'
 import { isHeld, type Held } from '@/app/lib/held'
+import { announceWrite } from '@/app/dialogs/changes'
 
 /**
  * The web app's API client for the Bootbox API (FRONTEND_RULES → "Backend contract").
@@ -100,6 +101,10 @@ export async function api<T = unknown>(path: string, options: { method?: string;
   const failed = apiHooks.check?.(res.status, json)
   if (failed) throw failed
   const method = (options.method ?? 'GET').toUpperCase()
-  if (method !== 'GET') apiHooks.onWrite?.(path, method)
+  if (method !== 'GET') {
+    apiHooks.onWrite?.(path, method)
+    // what is open refreshes by itself (app/dialogs/changes.ts); a save that became a request changed nothing yet
+    announceWrite(path, method, json)
+  }
   return json as T
 }

@@ -1,4 +1,6 @@
 import { local } from '@/app/data/local'
+import { onChange } from '@/app/dialogs/changes'
+import { isPickForm } from '@/app/dialogs/pickScope'
 import { onAsked } from '@/app/lib/held'
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { appLog } from '@/app/device/log'
@@ -15,6 +17,10 @@ import { appLog } from '@/app/device/log'
  *
  * `get` returns what to keep (plain JSON, never secrets); `apply` puts a kept draft back. Nothing is saved until the user changes
  * something from how the form opened, and an emptied form forgets its draft.
+ *
+ * A form of a record (key `<module path>.<uuid>`) whose record the sync changes while it is open is never overwritten:
+ * `changedElsewhere` turns on and the banner says so, and the user's values stay. A form opened over another of the same
+ * key (a new task from the picker of a new task) keeps its own draft beside the first one's (`<key>.picked`).
  */
 export interface Draft<T> {
   /** An unfinished draft waiting for Continue or Discard. */
@@ -25,6 +31,8 @@ export interface Draft<T> {
   done: () => Promise<void>
   /** Save now (the app is going to the background). */
   flush: () => Promise<void>
+  /** The record this form edits was changed by someone else while it was open (the sync brought it): the banner says so. */
+  changedElsewhere: Ref<boolean>
 }
 
 export interface DraftOptions<T> {
@@ -38,6 +46,8 @@ export interface DraftOptions<T> {
   delay?: number
 }
 
+const pathOf = (module: string) => module.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+
 const blank = (v: unknown): boolean => (typeof v === 'string' && v.trim() === '') || v == null || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && v !== null && Object.values(v).every(blank))
 
 export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
@@ -47,6 +57,19 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
   let armed = false
   let asked: (() => void) | undefined
+  const changedElsewhere = ref(false)
+  // a form opened from a picker keeps its draft beside the one of the form underneath (the same module's new form)
+  const picked = isPickForm()
+  const key = () => (picked ? `${opts.key()}.picked` : opts.key())
+  let holding = false
+
+  /* the record it edits (`<module path>.<uuid>`), changed by someone else while the form is open: never overwritten, said */
+  onChange('*', (c) => {
+    if (!holding || !c.elsewhere || c.change === 'created' || c.id === null) return
+    const k = opts.key()
+    const dot = k.indexOf('.')
+    if (dot > 0 && k.slice(0, dot) === pathOf(c.module) && k.slice(dot + 1) === String(c.id)) changedElsewhere.value = true
+  })
 
   const snapshot = () => JSON.stringify(opts.get())
 
@@ -55,12 +78,12 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
     timer = undefined
     if (!armed || !opts.open() || found.value) return
     const payload = opts.get()
-    const key = opts.key()
+    const k = key()
     try {
-      if (isEmpty(payload) || snapshot() === initial) await local(`/drafts/${encodeURIComponent(key)}`, { method: 'DELETE' })
-      else await local(`/drafts/${encodeURIComponent(key)}`, { method: 'PUT', body: { payload } })
+      if (isEmpty(payload) || snapshot() === initial) await local(`/drafts/${encodeURIComponent(k)}`, { method: 'DELETE' })
+      else await local(`/drafts/${encodeURIComponent(k)}`, { method: 'PUT', body: { payload } })
     } catch (e) {
-      appLog.warn('draft', `could not keep ${key}: ${e instanceof Error ? e.message : 'unknown'}`)
+      appLog.warn('draft', `could not keep ${k}: ${e instanceof Error ? e.message : 'unknown'}`)
     }
   }
 
@@ -70,7 +93,7 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
     armed = false
     found.value = null
     try {
-      await local(`/drafts/${encodeURIComponent(opts.key())}`, { method: 'DELETE' })
+      await local(`/drafts/${encodeURIComponent(key())}`, { method: 'DELETE' })
     } catch {
       /* nothing was kept, or the phone's server is not there (a browser) */
     }
@@ -84,6 +107,8 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
       asked = open ? onAsked('draft', () => void forget()) : undefined // sent for approval: the request holds what was typed
       armed = false
       found.value = null
+      changedElsewhere.value = false
+      holding = open
       if (!open) return
       // the form resets itself when it opens; what it holds right after that is "untouched". Taken now, not after the
       // phone's server has answered below: a user who types while it is still answering must not make their own
@@ -98,7 +123,7 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
         }),
       )
       try {
-        const kept = await local<{ payload: T; saved_at: string } | null>(`/drafts/${encodeURIComponent(opts.key())}`)
+        const kept = await local<{ payload: T; saved_at: string } | null>(`/drafts/${encodeURIComponent(key())}`)
         if (kept && !isEmpty(kept.payload)) found.value = { payload: kept.payload, savedAt: kept.saved_at }
       } catch {
         /* no phone server (a browser): nothing to offer */
@@ -124,6 +149,7 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
   document.addEventListener('visibilitychange', onHide)
   onBeforeUnmount(() => {
     asked?.()
+    holding = false
     document.removeEventListener('visibilitychange', onHide)
     clearTimeout(timer)
   })
@@ -140,6 +166,7 @@ export function useDraft<T>(opts: DraftOptions<T>): Draft<T> {
     discard: forget,
     done: forget,
     flush: save,
+    changedElsewhere,
   }
 }
 

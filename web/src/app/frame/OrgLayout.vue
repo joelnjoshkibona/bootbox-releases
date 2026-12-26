@@ -10,6 +10,7 @@ import { toast } from '@/components/app/toast'
 import { ConnectionNotice } from '@/components/app/states'
 import { useRecordDialogLink } from '@/components/app/record-dialog'
 import { useFormDialogLink } from '@/app/forms'
+import { onChange, setChangeAudience } from '@/app/dialogs/changes'
 import { ViewAsDialog, type ViewAsLoaders, type ViewAsUser, type ViewAsStart } from '@/components/app/view-as'
 import { Button } from '@/components/ui/button'
 import type { MenuItem } from '@/components/ui/dropdown-menu'
@@ -67,6 +68,15 @@ const pageKey = computed(() => `${slug.value}:${auth.viewAs?.started_at ?? ''}`)
 useRecordDialogLink()
 // the open form (openForm) follows ?form= and writes it back.
 useFormDialogLink()
+// changes are heard by this user's other tabs in this organization only, and the sidebar's counts follow them
+setChangeAudience(() => ({ organization: slug.value, user: auth.user?.uuid ?? null }))
+let menuTimer: ReturnType<typeof setTimeout> | null = null
+onChange('*', (c) => {
+  if (c.repeat) return
+  if (menuTimer) clearTimeout(menuTimer)
+  menuTimer = setTimeout(() => void menus.load().catch(() => undefined), 800)
+})
+onBeforeUnmount(() => menuTimer && clearTimeout(menuTimer))
 
 const userName = computed(() => auth.user?.name ?? '')
 const initials = computed(() =>

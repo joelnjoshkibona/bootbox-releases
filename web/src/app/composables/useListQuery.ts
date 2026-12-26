@@ -1,3 +1,4 @@
+import { moduleOfPath, onChange } from '@/app/dialogs/changes'
 import type { ActiveFilter, FilterField, FilterOperator, Filters, FilterScalar, ListController, SortOption, SortOrder } from '@/components/app/list-toolbar/types'
 import { backend } from '@/app/backend'
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
@@ -220,6 +221,12 @@ export function useListQuery<T = Record<string, unknown>>(endpoint: string, opti
   }
   watch(() => JSON.stringify([state.value, scope.value]), load, { immediate: true })
   onBeforeUnmount(() => ctrl?.abort())
+  // a change to the module's records (a form on top saved, another tab) loads the same view again, rows kept meanwhile
+  const module = moduleOfPath(endpoint)
+  if (module)
+    onChange(module, (c) => {
+      if (!c.repeat) void load()
+    })
 
   function commit(patch: Partial<ListQueryState>) {
     const next = { ...state.value, ...patch }

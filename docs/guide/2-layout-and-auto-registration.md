@@ -106,7 +106,8 @@ export default defineModule({
   // rootRoutes,         // pages outside the frame (sign-in screens)
   // devOnly: true,      // only in development builds
   // A details page that a record dialog can draw (P101, P111): RecordLinks to a task, and
-  // openRecordTab('Tasks', uuid, 'comments') from any module, open it in a dialog on that tab.
+  // openRecord('Tasks', uuid, 'comments') from any module, open it in a dialog on that tab.
+  // refreshes: ['Projects'],          // the modules it belongs to: a change to a task refreshes the open project
   path: 'tasks',                       // its address: /:org/tasks/<uuid>, and ?open=tasks/<uuid>/<tab>
   label: 'tasks.record',               // i18n key of one record's kind ("Task")
   tabs,                                // [{ key, label, permission? }], Overview first, History last
@@ -145,7 +146,7 @@ export default defineModule({
 ```
 
 The tab sits after the page's own tabs and before History (Overview first, History last), lower `order` first; it is
-hidden without its `permission`, and opens from `?tab=tasks`, in a record dialog and from `openRecordTab('Locations', id,
+hidden without its `permission`, and opens from `?tab=tasks`, in a record dialog and from `openRecord('Locations', id,
 'tasks')` like the page's own. Its component gets `record-id` (the record's uuid) and `record` (what the page loaded).
 `'<Module>.<tab>'` must name a module with its own `tabs` (`RecordTabMap`), so a wrong page or tab fails the type check,
 and a page that does not exist or a key the page already has fails at start-up. A details page takes part by building
@@ -260,10 +261,24 @@ modules kept). The platform (`src/app`, `src/components`) imports a module's typ
 `tests/unit/replaceableModules.spec.ts`. Home's approval cards are Approvals' own `dashboardWidgets`, so replacing
 Approvals takes them too.
 
+**The open helpers.** The web app and the phone app use the same names, from `@/app/dialogs` (P169):
+
+| Helper | What it opens |
+| --- | --- |
+| `openForm('tasks.create', { prefill, lock, hide, disable, title, after })` | A module's form with settings, on top of whatever is open (below) |
+| `openRecord('Tasks', uuid, tab?)` | A record's details page in a record dialog, on top of whatever is open |
+| `linkTo({ form: 'tasks.create', lock, … })` | The same form as a link: `/{organization}/tasks?form=tasks.create&lock[location_id]=…` |
+| `linkTo({ record: 'Tasks', id, tab? })` | The same record as a link: `/{organization}/tasks?open=tasks/<uuid>/<tab>` |
+| `announceChange({ module, id, change })`, `onChange(module, handler)` | What is open refreshes after a save ("Changes refresh what is open", below) |
+
+`linkTo` builds no new shape: a form is the `?form=` link below, a record the `?open=` link of the record dialogs, over
+the module's list, so Close leaves the user on that list. A notification, an email or a button that points at a form
+or a record uses it, never a link built by hand.
+
 **A form opened with settings.** Any screen opens a module's form with settings, and so does a link:
 
 ```ts
-import { openForm } from '@/app/forms'
+import { openForm } from '@/app/dialogs'
 openForm('locations.create', { lock: { parent_id: arusha.uuid }, title: t('locations.new.titleUnder', { parent: arusha.name }) })
 ```
 
@@ -274,17 +289,18 @@ openForm('locations.create', { lock: { parent_id: arusha.uuid }, title: t('locat
 | `hide` | not shown, its value fixed | needs `form_context` |
 | `disable` | shown grayed out, with the reason under it | |
 | `title` | the dialog's title | |
-| `after` | what Save does next: `open` the new record, `stay` for another, `back` | |
+| `after` | what Save does next: `open` the new record, `stay` for another, `back`; `pick` is a picker's (below) | |
 
 The server is asked first (`GET /<module>/create/check`): a lock to a record the user can't see is refused, a toast
 says "That form's settings were refused", and the plain form opens. The save sends the context again, so editing the
 link changes nothing. The open form is in the link,
 `?form=locations.create&lock[parent_id]=<uuid>&ftitle=…&after=open`: a reload, a copied link, Back and Forward keep it.
 A third argument passes the form's own props (`openForm(id, settings, { onCreated })`), which take the place of `after`.
+Forms stack like every dialog: one opened while a form is open opens on top of it, and the link keeps the first.
 
 A form asks for its permission before it opens: `{Key}.create` for `create`, or the `permission` its entry in `forms`
 names (`''` for a form anyone may open). Without it the user gets "You can't open this form" and nothing opens, and no
-form opens while viewing as someone; a link to it loses the form and keeps the page. `openRecordTab()` and `?open=` do
+form opens while viewing as someone; a link to it loses the form and keeps the page. `openRecord()` and `?open=` do
 the same with the module's `permission`, in the same words whether or not the record exists. The server checks again.
 
 The form draws itself with `FormHost` (`@/components/app/forms`) and reads its settings with `useFormContext`:
@@ -306,6 +322,48 @@ await api.create({ ...form, ...fc.body() })                          // the cont
 form's draft, every close (Close, Esc, Back, a link without `form=`, Open full page) saves the draft at once and says
 **Kept as a draft**; when that fails the form stays open with Try again and Close without saving. A form changed back
 to how it started keeps nothing. `NewLocationDialog.vue` is the complete example.
+
+**Create from a picker.** Every `ApiSelect` ends with a fixed row above Clear and Save: **+ New location** with nothing
+typed, **+ Create "Southern Highlands"** with text typed (the last stop of the arrow keys). It opens the module's create
+form with `after: 'pick'` on top of the form the picker is in: the typed text in the form's name field (`nameField` in
+its `forms` entry, `name` when left out), out of the link, with no Open full page. The form underneath keeps every value;
+when the form on top saves, the new record is picked in the field that asked, and only there (added to the choices when
+there are several). Closed without saving, or a create that waits for approval ("Southern Highlands can be picked once
+it is approved; the field stays as it was."), the field stays as it was. A form tells its save through `onSaved(row)` or
+`onCreated(uuid)`, the props the module's own forms and the generated ones take.
+
+| The picker | The row |
+| --- | --- |
+| the user holds the create form's permission | shown (the server checks again on Save) |
+| without it, or viewing as someone | not shown |
+| `module="users"` | never: inviting needs an email, a role and a location |
+| inside a form opened from a picker | not shown (one level deep) |
+| `:create="false"` | not shown (the Filters dialog's pickers) |
+| `create="suppliers.create"` | opens that form instead of the module's own |
+| `@create="…"` | the form's own handler runs, nothing else opens |
+| `:filters` without `createLock` | not shown |
+
+A record made from a picker must be one the picker lists. A picker that filters states the fields the new record is
+fixed to, as P100 locks, never guessed from its filters: `:filters="{ location_type_id: zone.id }"` with
+`:create-lock="{ location_type_id: zone.id }"`. The fields must be in the module's `form_context`; the server checks them
+when the form opens and again on Save (a changed one is a 422). A filter that can't be a fixed field means no row: leave
+`createLock` out and the picker offers none.
+
+**Changes refresh what is open.** Every write through `api()` to a module's own path announces itself: `POST
+/tasks/create` is Tasks created, `PUT /tasks/<uuid>/edit` and an action Tasks updated, `DELETE /tasks/<uuid>/delete`
+Tasks deleted, a write under a record (`/tasks/<uuid>/notes/create`) that task updated. A restore from the trash and an
+approval carried out announce their record too. Open lists (`useListQuery`), record pages and the record dialogs that
+draw them (`CoreModulePage`) and pickers refresh quietly, keeping their scroll, selection, tab and filters; the sidebar's
+counts follow. A form is never overwritten: one whose record changed elsewhere says so ("Your changes are kept; saving
+checks the version.") and keeps the user's values. Other tabs of the same user in the same organization hear the
+change too. A module that belongs to another names it, `refreshes: ['Projects']` in `defineModule` (a child tab says it
+already), so a change to it refreshes the open parent. A save that reaches a record another way says it itself:
+
+```ts
+import { announceChange, onChange } from '@/app/dialogs'
+announceChange({ module: 'Tasks', id: task.uuid, change: 'updated' })
+onChange('Tasks', (c) => load())   // stops by itself when the component goes; returns stop()
+```
 
 **Every dialog** is an `AppDialog` with a `kind`: `confirm` (small, its Close says Cancel), `form`, `record` or
 `info`. It has no × and a click outside does nothing; the footer holds Close (and Open full page) on the left, the

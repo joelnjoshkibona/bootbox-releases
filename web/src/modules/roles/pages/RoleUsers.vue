@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/icon'
 import { useListQuery } from '@/app/composables/useListQuery'
 import { RECORD_DIALOG } from '@/app/composables/recordDialogContext'
 import { recordModule } from '@/app/recordModules'
-import { openRecordTab } from '@/components/app/record-dialog'
+import { openRecord } from '@/components/app/record-dialog'
 import { orgPath } from '@/app/lib/menus'
 import { useAuthStore } from '@/app/stores/auth'
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
@@ -97,7 +97,7 @@ function onSelect(h: RoleHolder, it: MenuItem) {
 const inDialog = !!inject(RECORD_DIALOG, null)
 function openLocation(uuid: string, tab: 'users' | 'overview' = 'users') {
   if (inDialog && recordModule('Locations')) {
-    openRecordTab('Locations', uuid, tab)
+    openRecord('Locations', uuid, tab)
     return
   }
   void router.push({ path: orgPath(slug.value, `/locations/${uuid}`), query: tab === 'users' ? { tab } : {} })

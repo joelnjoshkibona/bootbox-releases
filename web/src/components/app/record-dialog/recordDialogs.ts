@@ -12,7 +12,7 @@ import { toast } from '@/components/app/toast'
 
 /*
  * another record's tab, in a dialog, without leaving your page. Any module opens one with
- * openRecordTab('Locations', uuid, 'users'); a RecordLink does it on a plain click. The dialogs stack and close
+ * openRecord('Locations', uuid, 'users'); a RecordLink does it on a plain click. The dialogs stack and close
  * one by one (each is a modal-host entry, so Esc closes the top one only), and the open ones are in the link,
  * `?open=locations/<uuid>/users,roles/<uuid>/perms`, so a reload, a copied link, Back and Forward keep them.
  * A page with staged edits inside a dialog registers its leave guard; every way of closing that dialog (Close,
@@ -89,7 +89,7 @@ function mayOpen(key: string, permission: string): boolean {
  * page a dialog can draw (the caller keeps its own fallback, e.g. RecordLink's side sheet), and when the user may not
  * open the module's records (a toast has said so: a caller with a fallback asks recordModule() first).
  */
-export function openRecordTab<M extends RecordModuleKey>(module: M, id: string | number, tab?: RecordTabOf<M>, options: OpenRecordOptions = {}): RecordDialogEntry | null {
+export function openRecord<M extends RecordModuleKey>(module: M, id: string | number, tab?: RecordTabOf<M>, options: OpenRecordOptions = {}): RecordDialogEntry | null {
   const rm = recordModule(module)
   if (!rm || !mayOpen(rm.key, options.permission ?? rm.permission)) return null
   const entry = reactive<RecordDialogEntry>({
@@ -203,7 +203,7 @@ export function syncRecordDialogs(value: string): void {
     n++
   }
   for (let i = recordDialogs.length - 1; i >= n; i--) closeModal(recordDialogs[i].modalId)
-  for (let i = n; i < want.length; i++) openRecordTab(want[i].module, want[i].id, want[i].tab)
+  for (let i = n; i < want.length; i++) openRecord(want[i].module, want[i].id, want[i].tab)
 }
 
 /** Same dialogs, one record's id changed (a page that moved to another address after a save, e.g. a role's copy). */

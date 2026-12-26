@@ -7,5 +7,6 @@
   "denied": "Huwezi kufungua fomu hii",
   "deniedHelp": "Jukumu lako katika @.lower:{'terms.organization'} hili halijumuishi ruhusa hiyo.",
   "readOnly": "Ni kusoma tu unapotazama kama mtu mwingine",
-  "readOnlyHelp": "Toka kwenye Tazama kama ili ufungue fomu hii."
+  "readOnlyHelp": "Toka kwenye Tazama kama ili ufungue fomu hii.",
+  "changedElsewhere": "Mtu amebadilisha rekodi hii ulipokuwa ukihariri. Mabadiliko yako yanabaki; kuhifadhi kunakagua toleo."
 }

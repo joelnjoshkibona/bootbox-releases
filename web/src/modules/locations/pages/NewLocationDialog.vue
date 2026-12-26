@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { ApiError } from '@/app/lib/api'
 import { NotSavedYet } from '@/app/lib/held'
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { backend } from '@/app/backend'
 import { collectExtraFields, modules } from '@/app/modules'
@@ -42,6 +42,8 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const fc = useFormContext(() => props.context)
+// its own ids: a New location opened from this one's Parent picker stacks on top, and its button must submit its own form
+const formId = `nl-${useId()}`
 const parentLocked = computed(() => fc.locked('parent_id'))
 
 const auth = useAuthStore()
@@ -125,13 +127,13 @@ async function save() {
 
 <template>
   <FormHost :open="open" :page="page" :context="context" :draft="draft" :title="fc.title(t('locations.new.title'))" :description="t('locations.new.description')" @update:open="emit('update:open', $event)">
-    <form id="new-location-form" class="grid grid-cols-[minmax(0,1fr)] gap-3" @submit.prevent="save">
+    <form :id="formId" class="grid grid-cols-[minmax(0,1fr)] gap-3" @submit.prevent="save">
       <DraftBanner :draft="draft" />
       <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
-        <Field id="nl-n" :label="t('locations.fields.name')" required :error="errors.name || (tried && N.name.trim().length < 2) ? errors.name || t('locations.new.nameError') : ''">
+        <Field :id="`${formId}-n`" :label="t('locations.fields.name')" required :error="errors.name || (tried && N.name.trim().length < 2) ? errors.name || t('locations.new.nameError') : ''">
           <Input v-model="N.name" :placeholder="t('locations.new.namePlaceholder')" />
         </Field>
-        <Field id="nl-c" :label="t('locations.fields.code')" required :help="fc.disabled('code') || ''" :error="errors.code || (tried && !N.code.trim()) ? errors.code || t('locations.new.codeError') : ''">
+        <Field :id="`${formId}-c`" :label="t('locations.fields.code')" required :help="fc.disabled('code') || ''" :error="errors.code || (tried && !N.code.trim()) ? errors.code || t('locations.new.codeError') : ''">
           <Input v-model="N.code" placeholder="DOD-01" class="font-mono uppercase" :disabled="!!fc.disabled('code') || fc.fixed('code')" />
         </Field>
       </div>
@@ -147,7 +149,7 @@ async function save() {
     </form>
     <template #status><DraftStatus :draft="draft" /></template>
     <template #footer>
-      <Button type="submit" form="new-location-form" :disabled="saving"><Icon :name="saving ? 'LoaderCircle' : 'Plus'" :size="14" :class="saving && 'animate-spin'" />{{ t('locations.new.submit') }}</Button>
+      <Button type="submit" :form="formId" :disabled="saving"><Icon :name="saving ? 'LoaderCircle' : 'Plus'" :size="14" :class="saving && 'animate-spin'" />{{ t('locations.new.submit') }}</Button>
     </template>
   </FormHost>
 </template>

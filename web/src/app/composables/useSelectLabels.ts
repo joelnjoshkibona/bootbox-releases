@@ -157,7 +157,12 @@ export function createSelectLabels(options: { fetcher?: SelectFetcher; ttl?: num
     cache.set(cacheKey, { ...value, at: now() })
   }
 
-  return { labels, get, remember, resolve, fetch: fetcher, cacheGet, cacheSet }
+  /** A module's records changed: its cached result pages go. */
+  function forget(module: string) {
+    for (const k of [...cache.keys()]) if (k.startsWith(`${module}|`)) cache.delete(k)
+  }
+
+  return { labels, get, remember, resolve, forget, fetch: fetcher, cacheGet, cacheSet }
 }
 
 export type SelectLabelStore = ReturnType<typeof createSelectLabels>

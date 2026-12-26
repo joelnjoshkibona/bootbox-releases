@@ -4,6 +4,7 @@ import { defineAsyncComponent, type Component } from 'vue'
 import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import type { ModuleExtension, SlotFiller, SlotName } from '@/app/extensions'
 import { registerForms, type FormDefinition } from '@/app/forms'
+import { registerChangeModules } from '@/app/dialogs/changes'
 import { DATA_MODE, type DataMode } from '@/app/data'
 import type { Reminder } from '@/app/device/reminders'
 import type { HealthSource } from '@/app/device/health'
@@ -114,8 +115,16 @@ export interface ModuleDefinition {
   /**
    * Its forms any screen, or a link, may open with settings (openForm('tasks.create', { lock, prefill, … }), src/app/forms.ts),
    * by mode: `create: { component: () => import('./screens/TasksSheet.vue'), title: 'tasks.new', fixable: { location_id: 'Locations' } }`.
+   * A picker of the module's records offers `create` in its create row, its typed text in `nameField` (left out, the
+   * column the picker names records by).
    */
   forms?: Record<string, FormDefinition>
+  /**
+   * The modules this one belongs to, by key (`refreshes: ['Tasks']` for a task's notes): a change to one of its records is
+   * announced to them too, so an open task refreshes when a note is saved (app/dialogs/changes.ts). A child tab (`tabOn`)
+   * says it already.
+   */
+  refreshes?: string[]
 }
 
 /** one module's tab on a parent's record page. */
@@ -285,6 +294,7 @@ export function loadModules(found: Record<string, { default: ModuleDefinition }>
 
 export const modules = loadModules()
 registerForms(modules)
+registerChangeModules(modules)
 
 /** the module that owns the first screen, if any. */
 export const homeModule: ModuleDefinition | undefined = modules.find((m) => m.home === true)

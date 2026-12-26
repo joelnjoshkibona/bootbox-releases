@@ -7,5 +7,6 @@
   "denied": "You can't open this form",
   "deniedHelp": "Your role in this @.lower:{'terms.organization'} doesn't include it.",
   "readOnly": "Read-only while viewing as someone",
-  "readOnlyHelp": "Exit View as to open this form."
+  "readOnlyHelp": "Exit View as to open this form.",
+  "changedElsewhere": "Someone changed this record while you were editing. Your changes are kept; saving checks the version."
 }

@@ -5,9 +5,10 @@ namespace Tests\Support\SyncProbe;
 use App\Modules\Kernel\Organizations\Organizations\Traits\BelongsToOrganization;
 use App\Platform\Models\BaseModel;
 use App\Platform\Models\Concerns\HasVersion;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** A syncable module for the sync tests: notes with a name and an optional location. */
+/** A syncable module for the sync tests: notes with a name, an optional location and an optional note they point at. */
 class NotesModel extends BaseModel
 {
     use BelongsToOrganization, HasVersion, SoftDeletes;
@@ -15,4 +16,9 @@ class NotesModel extends BaseModel
     protected $table = 'probe_notes';
 
     protected static bool $locationBearing = true;
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
 }

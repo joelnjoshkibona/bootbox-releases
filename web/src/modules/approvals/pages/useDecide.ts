@@ -4,6 +4,16 @@ import { openModal, type ModalHandle } from '@/app/composables/useModal'
 import { ApiError } from '@/app/lib/api'
 import { useI18n } from 'vue-i18n'
 import { approvalsApi, toApprovalRequest, type RequestView } from '@/modules/approvals/pages/approvals'
+import { announceChange, moduleKeyOf, moduleOfPath } from '@/app/dialogs/changes'
+
+/** A request approved and carried out changed its record: what is open of that module refreshes. */
+function announceCarriedOut(before: RequestView, after: RequestView): void {
+  if (after.status !== 'approved' || after.not_run_reason) return
+  const s = after.subject
+  const module = (s.path ? moduleOfPath(s.path) : undefined) ?? (s.type ? moduleKeyOf(s.type) : undefined)
+  if (!module) return
+  announceChange({ module, id: s.id ?? null, change: after.creates || !before.subject.id ? 'created' : 'updated' })
+}
 
 /*
  * Approve or reject a request (prototype decide + ApproveDialog): the request is read first, so the dialog shows what is
@@ -38,6 +48,7 @@ export function useDecide() {
           const after = await approvalsApi.act(uuid, mode, comment)
           m.close()
           said(before, after, mode)
+          announceCarriedOut(before, after)
           done(after)
         } catch (e) {
           toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })

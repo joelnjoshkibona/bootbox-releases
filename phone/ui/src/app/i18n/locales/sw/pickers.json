@@ -23,5 +23,7 @@
   "file": "Faili",
   "atMost": "Isizidi {amount}",
   "useAmount": "Tumia kiasi hiki",
-  "deleteDigit": "Futa"
+  "deleteDigit": "Futa",
+  "createNamed": "Unda \"{text}\"",
+  "createWaits": "{name} kitaweza kuchaguliwa kikishaidhinishwa; sehemu hii inabaki ilivyokuwa."
 }

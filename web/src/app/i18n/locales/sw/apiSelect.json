@@ -28,6 +28,8 @@
   "done": "Imekamilika",
   "loading": "Inapakia",
   "createNew": "Unda mpya",
+  "createNamed": "Unda \"{text}\"",
+  "createWaits": "{name} kitaweza kuchaguliwa kikishaidhinishwa; sehemu hii inabaki ilivyokuwa.",
   "modules": {
     "locations": {
       "noun": "@.lower:{'terms.locations'}",

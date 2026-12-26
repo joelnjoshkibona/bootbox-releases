@@ -28,6 +28,8 @@ const props = defineProps<{
   creates?: boolean
   /** A batch's or a file's records. */
   rows?: CoveredRows
+  /** Said first in the toast once it is sent: a create from a picker says the field stays as it was. */
+  sentLine?: string
   send: (input: { action: string; subject: ApprovalSubject; note: string }) => Promise<ApprovalRequest | null>
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean]; requested: [request: ApprovalRequest] }>()
@@ -54,7 +56,8 @@ async function submit() {
     const req = await props.send({ action: props.action, subject: props.subject, note: note.value.trim() })
     emit('update:open', false)
     if (!req) return // it did not wait any more and was done at once: whoever asked says so
-    toast(t('approvals.gate.sentTitle'), t('approvals.gate.sentBody', { no: req.number, users: props.preview.steps[0]?.users.join(', ') ?? '' }), 'Send')
+    const body = t('approvals.gate.sentBody', { no: req.number, users: props.preview.steps[0]?.users.join(', ') ?? '' })
+    toast(t('approvals.gate.sentTitle'), props.sentLine ? `${props.sentLine} ${body}` : body, 'Send')
     emit('requested', req)
   } catch (e) {
     error.value = e instanceof ApiError && e.message ? e.message : t('approvals.gate.sendFailed')

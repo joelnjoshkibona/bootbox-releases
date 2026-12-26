@@ -4,6 +4,7 @@ import { reactive } from 'vue'
 import { DATA_MODE, dataHooks } from '@/app/data'
 import { local } from '@/app/data/local'
 import { connection } from '@/app/lib/connection'
+import { announceSynced, type ChangeKind } from '@/app/dialogs/changes'
 
 /**
  * Sync mode: the app sends the phone's queued changes and brings the server's back. The phone's store decides what
@@ -14,6 +15,10 @@ import { connection } from '@/app/lib/connection'
  *
  * It runs when the app opens, when the signal comes back, every 5 minutes while the app is open, soon after a change is
  * made, and on Sync now. One runs at a time; a run without signal stops quietly and the next one carries on.
+ *
+ * What the sync puts in the phone's copy is announced (app/dialogs/changes.ts), so open lists, record pages and pickers
+ * show it without a refresh: the server's copy of each change sent, and each record the pull brought (created, updated or
+ * deleted, as the phone's store took it).
  */
 export interface QueueItem {
   ulid: string
@@ -68,10 +73,13 @@ export function runSync(): Promise<void> {
       if (before && !before.first_sync_done) syncState.firstSync = 0
       // 1. push, in batches, until nothing more can go
       for (;;) {
-        const { changes } = await local<{ changes: unknown[] }>('/sync/outbox')
+        const { changes } = await local<{ changes: { key: string; module: string; op: string; id: string }[] }>('/sync/outbox')
         if (!changes.length) break
         const res = await backend().syncPush(changes)
         const counted = await local<{ done: number; conflict: number; refused: number }>('/sync/results', { method: 'POST', body: { results: res.results } })
+        // the server's copy of what was sent replaced the phone's (its id, its totals)
+        const done = new Set((res.results as { key?: string; status?: string }[]).filter((r) => r.status === 'done').map((r) => r.key))
+        announceSynced(changes.filter((c) => done.has(c.key) && c.op !== 'delete').map((c) => ({ module: c.module, id: c.id, change: 'updated' as ChangeKind })), false)
         did.sent += counted.done
         did.conflicts += counted.conflict
         did.refused += counted.refused
@@ -81,7 +89,8 @@ export function runSync(): Promise<void> {
       for (;;) {
         const { cursor } = await local<{ cursor: string | null }>('/sync/outbox')
         const res = await backend().syncChanges(cursor)
-        await local('/sync/changes', { method: 'POST', body: { changes: res.changes, cursor: res.cursor } })
+        const took = await local<{ heard?: { module: string; id: string; change: ChangeKind }[] }>('/sync/changes', { method: 'POST', body: { changes: res.changes, cursor: res.cursor } })
+        announceSynced(took?.heard ?? [])
         did.came += res.changes.length
         if (syncState.firstSync !== null) syncState.firstSync = did.came
         if (!res.has_more) break

@@ -3,7 +3,7 @@ export {
   closeRecordDialog,
   closeRecordDialogsAbove,
   closedBy,
-  openRecordTab,
+  openRecord,
   parseOpen,
   recordDialogs,
   serializeOpen,

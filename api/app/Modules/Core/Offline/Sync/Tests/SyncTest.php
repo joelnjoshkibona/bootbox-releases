@@ -194,6 +194,27 @@ class SyncTest extends TestCase
         $this->assertSame(['Three', 3], [NotesModel::query()->withoutGlobalScopes()->where('uuid', $id)->value('name'), (int) NotesModel::query()->withoutGlobalScopes()->where('uuid', $id)->value('version')]);
     }
 
+    public function test_a_record_made_on_the_phone_from_a_picker_arrives_before_the_one_that_points_at_it_by_its_uuid(): void
+    {
+        // the phone's queue, in the order the records were made: the supplier (from the delivery's picker), then the delivery
+        $supplier = (string) Str::ulid();
+        $delivery = (string) Str::ulid();
+        $results = $this->push([
+            ['key' => 'p-1', 'module' => 'Notes', 'op' => 'create', 'id' => $supplier, 'record' => ['name' => 'Mbeya traders']],
+            ['key' => 'p-2', 'module' => 'Notes', 'op' => 'create', 'id' => $delivery, 'record' => ['name' => 'Twelve crates', 'parent_id' => $supplier]],
+        ]);
+        $this->assertSame(['done', 'done'], array_column($results, 'status'));
+        $made = NotesModel::query()->withoutGlobalScopes()->where('uuid', $supplier)->value('id');
+        $this->assertSame($made, (int) NotesModel::query()->withoutGlobalScopes()->where('uuid', $delivery)->value('parent_id'), 'the uuid became the supplier\'s id');
+        $this->assertSame($made, (int) $results[1]['record']['parent_id'], 'and the phone gets it back with the id');
+
+        // the other way round the link has nothing to point at yet: refused with why, nothing half made
+        $late = (string) Str::ulid();
+        $refused = $this->push([['key' => 'p-3', 'module' => 'Notes', 'op' => 'create', 'id' => (string) Str::ulid(), 'record' => ['name' => 'Too early', 'parent_id' => $late]]]);
+        $this->assertSame('refused', $refused[0]['status']);
+        $this->assertArrayHasKey('parent_id', $refused[0]['errors']);
+    }
+
     public function test_keys_older_than_30_days_are_forgotten(): void
     {
         $this->push([['key' => 'old', 'module' => 'Notes', 'op' => 'create', 'id' => (string) Str::ulid(), 'record' => ['name' => 'Old']]]);

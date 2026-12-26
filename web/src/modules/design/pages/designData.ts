@@ -1559,7 +1559,7 @@ DS_COMPONENTS.push(
       ['Where', 'after the page\'s own tabs, before History (Overview first, History last)'],
       ['Who', 'hidden without its permission; ?tab= and a record dialog open it like the page\'s own tabs'],
       ['Content', 'the declaring module\'s component, given record-id (the uuid) and record (what the page loaded)'],
-      ['Typing', "'<Module>.<tab>' in RecordExtraTabMap: a wrong page or tab fails the type check, also in openRecordTab"],
+      ['Typing', "'<Module>.<tab>' in RecordExtraTabMap: a wrong page or tab fails the type check, also in openRecord"],
     ],
     variants: 'on the page, in a record dialog, hidden without permission',
     used: 'A product\'s module adding its own view of a core record, e.g. a location\'s tasks.',

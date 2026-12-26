@@ -1,5 +1,6 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
 import { ApiError } from '@/app/lib/apiError'
+import { useModalId } from '@/app/composables/modalScope'
 
 /**
  * A save that waits for approval. The server answers a create or an edit 409 with what it would do and who decides; api()
@@ -55,18 +56,30 @@ export class NotSavedYet extends ApiError {
 export const isHeld = (status: number, data: unknown): data is Held => status === 409 && !!data && typeof data === 'object' && (data as Held).approval === true && Array.isArray((data as Held).changes)
 
 type Asked = Pick<Held, 'action' | 'subject_id'>
-const listeners = new Set<(asked: Asked) => void>()
+const listeners = new Set<{ modal: number; matches: (asked: Asked) => boolean; fn: () => void }>()
 
-/** Calls `fn` when the save of this module's record (null: a new one) was sent for approval, while the component lives. */
-export function onAsked(module: string, uuid: () => string | null | undefined, fn: () => void): void {
-  const listener = (asked: Asked) => {
-    const id = uuid() ?? null
-    if (asked.action === `${module}.${id === null ? 'create' : 'edit'}` && asked.subject_id === id) fn()
+/**
+ * Calls `fn` when the save of this module's record (null: a new one) was sent for approval, while the component lives.
+ * Only the top-most dialog that matches is told: a New location opened from the Parent picker of another New location
+ * closes alone, and the form underneath keeps its values and its draft.
+ */
+export function onAsked(module: string, uuid: () => string | null | undefined, fn: () => void): () => void {
+  const listener = {
+    modal: useModalId(),
+    matches: (asked: Asked) => {
+      const id = uuid() ?? null
+      return asked.action === `${module}.${id === null ? 'create' : 'edit'}` && asked.subject_id === id
+    },
+    fn,
   }
   listeners.add(listener)
-  if (getCurrentScope()) onScopeDispose(() => listeners.delete(listener))
+  const stop = () => void listeners.delete(listener)
+  if (getCurrentScope()) onScopeDispose(stop)
+  return stop
 }
 
 export function tellAsked(asked: Asked): void {
-  for (const listener of [...listeners]) listener(asked)
+  const matching = [...listeners].filter((l) => l.matches(asked))
+  const top = Math.max(0, ...matching.map((l) => l.modal))
+  for (const l of matching) if (l.modal === top) l.fn()
 }

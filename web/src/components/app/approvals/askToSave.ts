@@ -5,6 +5,7 @@ import { NotSavedYet, tellAsked, type Held } from '@/app/lib/held'
 import ApprovalGate from '@/components/app/approvals/ApprovalGate.vue'
 import { REQUEST_STATUS, type ApprovalRequest } from '@/components/app/approvals/types'
 import { toast } from '@/components/app/toast'
+import { pickFormOnTop } from '@/app/forms'
 
 type Send = (note: string) => Promise<unknown>
 
@@ -28,6 +29,8 @@ export async function askToSave(held: Held, send: Send): Promise<unknown> {
     changes: held.changes,
     creates: held.creates,
     rows: held.rows,
+    // a new record made from a picker's create row: the field that asked stays as it was until it is approved
+    sentLine: held.creates && held.action === `${pickFormOnTop()}.create` ? t('apiSelect.createWaits', { name: held.label }) : undefined,
     send: async ({ note }: { note: string }) => {
       asking = send(note)
       return requestIn(await asking)

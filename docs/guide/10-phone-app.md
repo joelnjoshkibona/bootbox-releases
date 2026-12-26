@@ -351,6 +351,80 @@ Since contract 17 the sheet's buttons use `useWaits('Tasks', () => !!props.row)`
 record page gives `RecordPage` a `top` from its setup slot (`const top = undefined`, or for a document with a total
 `const top = computed(() => documentTop(t, rec.value))`, its total shown large). `--catch-up` adds both to an older module.
 
+### Create from a picker (P169)
+
+Every `RecordPick` sheet ends with a fixed row under its results: **+ New task** with nothing typed (the form's title),
+**+ Create "Count the shelves"** with text typed. Tapping it closes the picker's sheet and opens the module's create form
+as a sheet on top of the form the picker is in (`openForm(id, { after: 'pick' })`, `openPickForm` in
+`phone/ui/src/app/forms.ts`, drawn by `FormHost`). The typed text fills the module's name field and the picker's
+`createLock` fields are locked. Save closes that sheet and picks the new record in the field that asked, and only there:
+its save is announced with the form as `by`, and another picker of the module on the screen only sees the record in its
+list. The form underneath keeps every value. Back or Close closes the sheet on top alone and leaves the field as it was.
+A create that waits for approval says "Request to create", and once sent the toast says the record can be picked once it
+is approved and the field stays as it was. A refused save (a 422) keeps the sheet open with why.
+
+A module needs nothing for this beyond its `forms: { create }` (which `make:module` writes). The row shows when:
+
+| Case | The row |
+| --- | --- |
+| The user holds the form's permission (`{Module}.create`, or the form's `permission`) | shown; the server checks again on save |
+| Without it, or while viewing as someone | not shown |
+| `module="Users"` | never: inviting needs an email, a role and a location |
+| `:create="false"` / `create="suppliers.create"` | not shown / that form instead of the module's own |
+| The picker is inside a form opened from a picker | not shown (one level deep) |
+| The picker has `filters` and no `createLock` | not shown: the new record might not be one the picker lists |
+
+```vue
+<RecordPick v-model="client_id" module="Clients" :label="t('projects.client')" :filters="{ status: { operator: 'eq', value: 'active' } }" :create-lock="{ status: 'active' }" />
+```
+
+The typed text goes into the form's `nameField` (`forms: { create: { …, nameField: 'title' } }`), else into the column
+the picker names its records by (`label-column`, `name` by default). The sheet on top keeps its own draft (`<key>.picked`),
+so it never offers, or forgets, the draft of the form underneath (a new location from the Parent picker of a new one).
+
+**Offline.** On the phone and in sync, the create saves into the phone's copy (in sync, into the queue too) and the field
+picks it at once by its uuid (`linkOf`). The queue sends in the order the records were made, so the new record goes
+before the record that points at it, in the same push, and the server turns the uuid into its id (`SyncRecord::fromPhone`,
+through the model's `BelongsTo`). A `createLock` that points at a record must be one in the phone's copy, as any lock.
+
+### Changes refresh what is open (P169)
+
+The phone has the web's signal under the same names (`phone/ui/src/app/dialogs/`):
+
+```ts
+announceChange({ module: 'Tasks', id: uuid, change: 'created' | 'updated' | 'deleted' })
+const stop = onChange('Tasks', (c) => …) // stops by itself when the component goes
+```
+
+Every successful write through the data layer announces itself (`data.save`, `data.remove`, `data.action`, connected or
+on the phone), a request approved and carried out announces its record, and in sync mode so does every record the sync
+brings: the server's copy of what was sent, and what the pull put in the phone's copy (the phone's store says whether it
+was created, updated or deleted; many of one module at once are one change to the module). A save that became a request
+for approval announces nothing.
+
+What listens, with no code in the module: a list (`usePagedList`, by the module key or the API path it reads) reads the
+pages it had again without its skeleton, so the scroll, the quick tab and the filters stay; a record page (`useRecord`,
+whose `data.view` names the record) reads it again quietly; an open `RecordPick` sheet reloads; a parent hears its
+children: a module's `refreshes: ['Tasks']` in `defineModule`, and a module with a `tabOn` tab says it already. Tab
+counts come with the list. A form is never overwritten: a sheet with a draft of a record (`<module path>.<uuid>`) whose
+record the sync changes while it is open keeps the user's values and shows "Someone changed this record while you were
+editing. Your changes are kept, and saving puts them over that change." (`DraftBanner`).
+
+### Opening a record, and links (P169)
+
+`openRecord('Tasks', uuid, tab?)` opens the record's page, `/{org}/tasks/{uuid}`, with that tab chosen (`?tab=notes`; a
+tab the user has not is Details). `linkTo` builds the web's links, never a new shape, with the product's host or scheme in
+front so the link opens the app: `NATIVEPHP_DEEPLINK_HOST` gives `https://<host>/…`, else `NATIVEPHP_DEEPLINK_SCHEME`
+gives `<scheme>://…` (`scripts/build-web.sh` bakes both in):
+
+```ts
+linkTo({ form: 'tasks.create', lock: { location_id: uuid }, title, after: 'open' }) // …/kilima-retail/tasks?form=tasks.create&lock[location_id]=…&ftitle=…&after=open
+linkTo({ record: 'Tasks', id: uuid, tab: 'notes' })                             // …/kilima-retail/tasks?open=tasks/<uuid>/notes
+```
+
+A link with `?form=` opens the form (above); one with `?open=` (the web's record dialog) opens the record's page.
+`linkPath(target)` is the same without the host, for the app's own router. A link has no `after: 'pick'`.
+
 ### Steps that matter: press and hold, the amount pad, a swipe that decides (P154)
 
 Three controls in `src/components/ui/`, for a screen where a tap moves money or decides for someone:

@@ -18,6 +18,9 @@ class SyncQueue
 
     public const BATCH = 200;
 
+    /** @var list<array{module: string, id: string, change: string}> what the last changes() put in the phone's copy */
+    private array $heard = [];
+
     /**
      * A change made here, to be sent. Its key is its ULID: the server applies a key once (sync_keys). A create made in a
      * form opened with settings keeps them (`context`: lock, hide), so the server checks them when it arrives.
@@ -141,11 +144,12 @@ class SyncQueue
 
     /**
      * The server's changes since the cursor. A record with changes of its own still waiting is left as it is (they are
-     * sent on top of it, or meet a conflict); everything else takes the server's copy.
+     * sent on top of it, or meet a conflict); everything else takes the server's copy. What was taken is kept for heard().
      */
     public function changes(array $changes, ?string $cursor): int
     {
         $applied = 0;
+        $this->heard = [];
         Writes::transaction(function () use ($changes, $cursor, &$applied) {
             $readonly = $this->references();
             foreach ($changes as $c) {
@@ -155,7 +159,10 @@ class SyncQueue
                 if ($this->pending($c['module'], (string) $c['id'])) {
                     continue;
                 }
-                $this->tookServerCopy($c['module'], (string) $c['id'], ($c['op'] ?? 'upsert') === 'delete' ? null : ($c['record'] ?? null), true);
+                $gone = ($c['op'] ?? 'upsert') === 'delete';
+                $had = DB::table('local_records')->where('module', $c['module'])->where('id', (string) $c['id'])->exists();
+                $this->tookServerCopy($c['module'], (string) $c['id'], $gone ? null : ($c['record'] ?? null), true);
+                $this->heard[] = ['module' => (string) $c['module'], 'id' => (string) $c['id'], 'change' => $gone ? 'deleted' : ($had ? 'updated' : 'created')];
                 $applied++;
             }
             DB::table('sync_state')->updateOrInsert(['module' => '*'], ['cursor' => $cursor, 'last_synced_at' => now()]);
@@ -163,6 +170,17 @@ class SyncQueue
         });
 
         return $applied;
+    }
+
+    /**
+     * What the last changes() put in the phone's copy, record by record (created, updated or deleted): the interface tells
+     * the screens that show them.
+     *
+     * @return list<array{module: string, id: string, change: string}>
+     */
+    public function heard(): array
+    {
+        return $this->heard;
     }
 
     /**

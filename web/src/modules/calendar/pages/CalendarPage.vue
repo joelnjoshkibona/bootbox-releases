@@ -2,7 +2,7 @@
 import { intl } from '@/app/i18n'
 import { CalendarView, iso, rangeOf, step, type CalendarItem, type CalendarMode as View, type CalendarSource } from '@/components/app/calendar'
 import { recordModule } from '@/app/recordModules'
-import { openRecordTab } from '@/components/app/record-dialog/recordDialogs'
+import { openRecord } from '@/components/app/record-dialog/recordDialogs'
 import RecordSheet from '@/components/app/record-link/RecordSheet.vue'
 import { EmptyState, Skeleton } from '@/components/app/states'
 import { Button } from '@/components/ui/button'
@@ -87,7 +87,7 @@ const viewItems = computed(() => VIEWS.map((v) => ({ value: v, label: t(`calenda
 
 function open(item: CalendarItem) {
   if (recordModule(item.module)) {
-    openRecordTab(item.module, item.uuid, undefined, { label: item.title })
+    openRecord(item.module, item.uuid, undefined, { label: item.title })
     return
   }
   openModal(RecordSheet, { module: item.module, value: { id: item.uuid, uuid: item.uuid, label: item.title } })

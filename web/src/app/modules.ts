@@ -3,6 +3,7 @@ import type { NavigationGuardWithThis, RouteComponent, RouteRecordRaw } from 'vu
 import type { AuthUser } from '@/app/backend/types'
 import { registerRecordModules } from '@/app/recordModules'
 import { registerForms, type FormDefinition } from '@/app/forms'
+import { registerChangeModules } from '@/app/dialogs/changes'
 import type { ModuleExtension, SlotFiller, SlotName } from '@/app/extensions'
 
 /**
@@ -136,9 +137,16 @@ export interface ModuleDefinition {
    * the module's forms that open with settings from any screen or a link (openForm, app/forms.ts), by mode, e.g.
    * `forms: { create: { component: () => import('./pages/NewTaskDialog.vue'), title: 'tasks.new' } }` gives
    * openForm('tasks.create', { lock: { project_id } }) and `?form=tasks.create`. Needs `path`; the API module names the
-   * fields a form may fix (module.json form_context).
+   * fields a form may fix (module.json form_context). A picker's create row opens `create`, its typed text in
+   * `nameField` (default 'name'): `forms: { create: { component, title, nameField: 'title' } }`.
    */
   forms?: Record<string, FormDefinition>
+  /**
+   * The modules this one belongs to, by key (`refreshes: ['Tasks']` for a task's notes): a change to one of its records is
+   * announced to them too, so an open task refreshes when a note is saved (app/dialogs/changes.ts). A child tab
+   * (extraTabs `child`) says it already.
+   */
+  refreshes?: string[]
 }
 
 /** one declared action of a module's records (ModuleDefinition.actions). */
@@ -350,6 +358,7 @@ export const modules = loadModules()
 // the record dialog and RecordLink read the modules' pages from here, without importing every module.
 registerRecordModules(modules)
 registerForms(modules)
+registerChangeModules(modules)
 
 /** The sidebar's Recent for this user, in module order; a module that cannot answer is left out. */
 export async function collectRecent(can: (permission: string) => boolean, mods: ModuleDefinition[] = modules): Promise<RecentLink[]> {

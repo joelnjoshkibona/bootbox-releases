@@ -2,6 +2,7 @@ import { api } from '@/app/lib/api'
 import { backend } from '@/app/backend'
 import { payload } from '@/app/lib/payload'
 import { BASE as LOCAL_BASE, local } from './local'
+import { announceChange } from '@/app/dialogs/changes'
 
 /**
  * the phone's one data layer. Screens and modules call these five, never the API or the phone's store directly,
@@ -139,12 +140,50 @@ export function layerFor(mode: DataMode): DataLayer {
 
 const layer = layerFor(DATA_MODE)
 
+/* ---- which record a read is for: a record page (useRecord) asks, so it hears that record's changes */
+
+let reading: { module: string; id: string }[] | null = null
+
+/** Runs `read` and answers the records it asked data.view for (the call made before its first await). */
+export function readsOf<T>(read: () => T): { result: T; records: { module: string; id: string }[] } {
+  const before = reading
+  reading = []
+  try {
+    const result = read()
+    return { result, records: reading }
+  } finally {
+    reading = before
+  }
+}
+
+const uuidOf = (r: unknown): string | number | null => {
+  const x = r as { uuid?: unknown; id?: unknown } | null
+  return x && typeof x === 'object' ? ((x.uuid ?? x.id ?? null) as string | number | null) : null
+}
+
+/**
+ * What a successful write changed, told to whatever is open (app/dialogs/changes.ts): a save is its record created or
+ * updated, a delete deleted, an action updated. A save that became a request for approval (NotSavedYet) changed nothing
+ * and is never told. A child saved under its parent changes the parent too (its `refreshes`, or its tab).
+ */
+async function told<T>(module: string, change: 'created' | 'updated' | 'deleted', id: string | undefined, write: Promise<T>): Promise<T> {
+  const answer = await write
+  const own = change === 'created' ? uuidOf(answer) : (id ?? uuidOf(answer))
+  announceChange({ module, id: own, change, record: change === 'deleted' || !answer || typeof answer !== 'object' ? null : (answer as Record<string, unknown>) })
+  return answer
+}
+
 export const data: DataLayer = {
   ...layer,
+  view: (module, id, signal) => {
+    reading?.push({ module, id })
+    return layer.view(module, id, signal)
+  },
   // every save on the phone passes here too
-  save: <T>(...args: Parameters<DataLayer['save']>) => (dataHooks.save ? dataHooks.save<T>(args, () => layer.save<T>(...args)) : layer.save<T>(...args)),
+  save: <T>(...args: Parameters<DataLayer['save']>) => told(args[0], args[2] ? 'updated' : 'created', args[2], dataHooks.save ? dataHooks.save<T>(args, () => layer.save<T>(...args)) : layer.save<T>(...args)),
   // every delete on the phone passes here, whichever screen it comes from
-  remove: (module, id) => (dataHooks.remove ? dataHooks.remove(module, id, () => layer.remove(module, id)) : layer.remove(module, id)),
+  remove: (module, id) => told(module, 'deleted', id, dataHooks.remove ? dataHooks.remove(module, id, () => layer.remove(module, id)) : layer.remove(module, id)),
+  action: (module, name, id, input, changes) => told(module, 'updated', id, layer.action(module, name, id, input, changes)),
 }
 
 /** a file the user took or picked for a media column. */

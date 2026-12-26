@@ -3,7 +3,7 @@
 import { defineComponent, h, ref } from 'vue'
 import { addRecordModules } from '@/app/recordModules'
 import { CoreModulePage, useExtraTabs, type DetailsTab } from '@/components/app/module-page'
-import { openRecordTab } from '@/components/app/record-dialog'
+import { openRecord } from '@/components/app/record-dialog'
 import { Button } from '@/components/ui/button'
 
 /*
@@ -47,6 +47,6 @@ const active = ref('stock')
     <CoreModulePage v-model:active-tab="active" :tabs="tabs" record-module="DesignHost" uuid="aru" :record="{ name: 'Arusha Branch' }" title="Arusha Branch">
       <template #default="{ tab }"><p class="text-sm text-muted-foreground">The host's own {{ tab }} tab.</p></template>
     </CoreModulePage>
-    <Button variant="outline" size="sm" class="w-fit" @click="openRecordTab('DesignHost', 'aru', 'stock')">Open Arusha Branch · Stock in a dialog</Button>
+    <Button variant="outline" size="sm" class="w-fit" @click="openRecord('DesignHost', 'aru', 'stock')">Open Arusha Branch · Stock in a dialog</Button>
   </div>
 </template>

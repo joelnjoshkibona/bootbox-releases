@@ -11,6 +11,8 @@ import { onAsked } from '@/app/lib/held'
 import { useAuthStore } from '@/app/stores/auth'
 import { AskingFooter } from '@/components/app/forms/AskingFooter'
 import { openFormState, serializeForm, type FormContext } from '@/app/forms'
+import { onChange } from '@/app/dialogs/changes'
+import { isTopModal, useModalId } from '@/app/composables/modalScope'
 
 /*
  * Where a form is drawn: a form is written once, and its host is a dialog (AppDialog, kind form) or, after Open full
@@ -100,6 +102,17 @@ if (props.draft)
     if (props.page) router.back()
   })
 
+/* the record it edits changed elsewhere (another tab, a dialog on top): its values are never overwritten, a note says so
+   and Save still checks the version (a stale one is refused) */
+const changedElsewhere = ref(false)
+const modalId = useModalId()
+if (props.draft?.isEdit) {
+  const d = props.draft
+  onChange(d.module, (c) => {
+    if (c.change === 'updated' && c.id !== null && String(c.id) === String(d.key.value) && (c.elsewhere || !isTopModal(modalId))) changedElsewhere.value = true
+  })
+}
+
 /* as a page: Close (and Back) keep the draft, then return */
 async function leavePage() {
   if ((await askFirst()) === false) return
@@ -112,7 +125,7 @@ async function leavePage() {
   <div v-if="page" class="mx-auto grid max-w-[760px] grid-cols-[minmax(0,1fr)] gap-4 pb-28" data-testid="form-page">
     <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ title }}</h2>
     <p v-if="description" class="-mt-2 text-sm text-muted-foreground">{{ description }}</p>
-    <Card class="grid gap-4 p-4 sm:p-6"><slot /></Card>
+    <Card class="grid gap-4 p-4 sm:p-6"><p v-if="changedElsewhere" class="flex items-start gap-2 rounded-md bg-warning/10 px-3 py-2 text-sm" role="status" data-testid="form-changed-elsewhere"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning" />{{ t('forms.changedElsewhere') }}</p><slot /></Card>
     <div v-if="keep?.failed" class="flex flex-wrap items-center gap-2 rounded-md bg-destructive/10 px-4 py-2.5 text-sm" role="alert" data-testid="draft-failed">
       <Icon name="CloudOff" :size="15" class="text-destructive" /><span class="mr-auto">{{ t('appDialog.draftFailed') }}</span>
       <Button size="sm" variant="outline" @click="leavePage">{{ t('appDialog.tryAgain') }}</Button>
@@ -140,6 +153,7 @@ async function leavePage() {
     :close-failed="keep?.failed"
     @update:open="(v) => emit('update:open', v)"
   >
+    <p v-if="changedElsewhere" class="flex items-start gap-2 rounded-md bg-warning/10 px-3 py-2 text-sm" role="status" data-testid="form-changed-elsewhere"><Icon name="TriangleAlert" :size="15" class="mt-0.5 shrink-0 text-warning" />{{ t('forms.changedElsewhere') }}</p>
     <slot />
     <template v-if="$slots.status" #status><slot name="status" /></template>
     <template v-if="$slots.footer" #footer><AskingFooter :word="askWord"><slot name="footer" /></AskingFooter></template>

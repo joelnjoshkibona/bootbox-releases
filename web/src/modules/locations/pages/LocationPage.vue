@@ -19,7 +19,7 @@ import { locationsApi, typeIcon, typeLabel, type LocationView } from '@/modules/
 import LocationDetails from '@/modules/locations/pages/LocationDetails.vue'
 import LocationOverview from '@/modules/locations/pages/LocationOverview.vue'
 import LocationUsers from '@/modules/locations/pages/LocationUsers.vue'
-import { openRecordTab } from '@/components/app/record-dialog'
+import { openRecord } from '@/components/app/record-dialog'
 
 /*
  * /:org/locations/:uuid (prototype LocationPage): the core module details page. Tabs Overview, Details,
@@ -148,7 +148,7 @@ function addChild() {
   if (!l) return
   void openForm('locations.create', { lock: { parent_id: l.uuid }, title: t('locations.new.titleUnder', { parent: l.name }) }, {
     // From a record dialog the new location opens in a dialog on top, so the page underneath stays.
-    onCreated: (u: string) => (embedded.value && openRecordTab('Locations', u, 'details') ? load(true) : router.push({ path: pathOf(u), query: { tab: 'details' } })),
+    onCreated: (u: string) => (embedded.value && openRecord('Locations', u, 'details') ? load(true) : router.push({ path: pathOf(u), query: { tab: 'details' } })),
   })
 }
 
@@ -170,7 +170,7 @@ function navigate(to: RouteLocationRaw) {
 /** Another location: its page, or, from inside a record dialog, a dialog on top. */
 function openLocation(u: string, on?: 'users') {
   if (embedded.value) {
-    openRecordTab('Locations', u, on)
+    openRecord('Locations', u, on)
     return
   }
   navigate(on ? { path: pathOf(u), query: { tab: on } } : pathOf(u))

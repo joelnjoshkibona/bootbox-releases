@@ -3,6 +3,7 @@
     "title": "Unfinished draft",
     "from": "Saved {when}",
     "continue": "Continue",
-    "discard": "Discard"
+    "discard": "Discard",
+    "changedElsewhere": "Someone changed this record while you were editing. Your changes are kept, and saving puts them over that change."
   }
 }

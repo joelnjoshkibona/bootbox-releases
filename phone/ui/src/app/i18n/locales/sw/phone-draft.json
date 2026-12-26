@@ -3,6 +3,7 @@
     "title": "Rasimu isiyokamilika",
     "from": "Ilihifadhiwa {when}",
     "continue": "Endelea",
-    "discard": "Futa"
+    "discard": "Futa",
+    "changedElsewhere": "Mtu amebadilisha rekodi hii ulipokuwa ukihariri. Mabadiliko yako yanabaki, na kuhifadhi kunayaweka juu ya mabadiliko hayo."
   }
 }
