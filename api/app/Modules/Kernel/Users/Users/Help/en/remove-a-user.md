@@ -10,7 +10,7 @@ order: 5
 When someone stops working with you, take away their access. Their account stays, so they can still use any other organization they belong to, and what they did here stays in the history.
 
 ::: shot route=users phone=no
-> click main [role=link]:has-text("Rehema Mrema")
+> click main [role=link]:has-text("Rehema Mrema") >> text="Rehema Mrema"
 > click main button[aria-label="More actions"]
 1 = [role=menuitem]:has-text("Remove from the organization")  Take away their access here
 :::

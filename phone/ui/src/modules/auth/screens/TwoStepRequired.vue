@@ -117,7 +117,7 @@ const STEP = 'text-[11px] font-semibold uppercase tracking-wider text-muted-fore
       <div class="divide-y px-1 pb-2">
         <button v-for="o in orgs.orgs" :key="o.uuid" type="button" :disabled="!!opening" class="press flex w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-60" :data-org="o.slug" @click="open(o)">
           <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-sm font-bold text-muted-foreground">{{ o.initial }}</span>
-          <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ o.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ o.slug === slug ? t('account.required.here') : t('orgSwitcher.address', { slug: o.slug }) }}</span></span>
+          <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ o.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ o.slug === slug ? t('account.required.here') : t('orgSwitcher.address', { slug: o.slug }) }}</span></span>
           <Icon v-if="o.slug === slug" name="Check" :size="16" class="text-primary" />
           <Icon v-else :name="opening === o.slug ? 'LoaderCircle' : 'ChevronRight'" :size="16" :class="opening === o.slug ? 'animate-spin' : 'text-muted-foreground/60'" />
         </button>

@@ -136,7 +136,7 @@ const LEVEL_CLASS: Record<Level, string> = { E: 'text-destructive', W: 'text-war
           <li v-for="(l, i) in rows" :key="`${l.stamp}-${i}`" class="flex gap-2 px-3 py-1.5" data-testid="log-line">
             <span class="tnum shrink-0 text-muted-foreground">{{ l.clock }}</span>
             <span class="w-3 shrink-0 font-semibold" :class="LEVEL_CLASS[l.level]">{{ l.level }}</span>
-            <span class="w-12 shrink-0 truncate text-muted-foreground">{{ l.tag }}</span>
+            <span class="w-12 shrink-0 break-words text-muted-foreground">{{ l.tag }}</span>
             <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">{{ l.message }}</span>
           </li>
         </ul>

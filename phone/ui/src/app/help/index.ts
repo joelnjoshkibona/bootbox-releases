@@ -38,10 +38,25 @@ export function helpArticle(id: string, lang: string, all: PhoneHelp[] = ALL): P
   return helpArticles(lang, all).find((a) => a.id === id)
 }
 
-/** The html as the phone shows it: its pictures from the app, its links to articles it has, lines of what it lacks gone. */
+/**
+ * A picture not taken yet: the figure's own words ("The picture for this step is coming.", in the article's language)
+ * in its place, under the same theme class, so the legend stays and no broken picture shows.
+ */
+export function comingHtml(html: string, gone: (file: string) => boolean): string {
+  return html.replace(/<figure class="help-shot" data-coming="([^"]*)">[\s\S]*?<\/figure>/g, (fig, words: string) =>
+    fig.replace(/<picture class="(shot-\w+)">[\s\S]*?<\/picture>|<img class="(shot-\w+)"[^>]*>/g, (pic, a?: string, b?: string) =>
+      [...pic.matchAll(/@help\/shots\/([\w-]+\.png)/g)].some((m) => gone(m[1])) ? `<p class="help-coming ${a ?? b}">${words}</p>` : pic,
+    ),
+  )
+}
+
+/**
+ * The html as the phone shows it: its pictures from the app (the words in the place of one not taken yet), its links
+ * to articles it has, lines of what it lacks gone.
+ */
 export function helpHtml(a: PhoneHelp, lang: string, all: PhoneHelp[] = ALL, pics: Record<string, string> = pictures): string {
   const here = new Set(helpArticles(lang, all).map((x) => x.id))
-  return a.html
+  return comingHtml(a.html, (file) => !pics[`./shots/${file}`])
     .replace(/<li data-module="[^"]*"><a href="#\/help\/([\w-]+)"[^>]*>.*?<\/li>/g, (line, id: string) => (here.has(id) ? line : ''))
     .replace(/<h3>[^<]*<\/h3>\s*<ul><\/ul>/g, '')
     .replace(/(src|srcset)="@help\/shots\/([\w-]+\.png)"/g, (_, attr: string, file: string) => `${attr}="${pics[`./shots/${file}`] ?? ''}"`)

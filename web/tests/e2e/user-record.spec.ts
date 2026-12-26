@@ -18,7 +18,8 @@ test('a Users row opens the user’s record page: Overview, Locations, History',
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(`/${OWNER.org}/users`)
   await curtainOpen(page)
-  await page.getByRole('link', { name: 'Rehema Mrema' }).first().click()
+  // the name opens the row: the row's middle may be its location's link, which opens the location instead
+  await page.getByRole('link', { name: 'Rehema Mrema' }).first().getByText('Rehema Mrema', { exact: true }).click()
 
   await expect(page).toHaveURL(new RegExp(`/${OWNER.org}/users/${rehema.uuid}`))
   await expect(page.getByRole('heading', { name: 'Rehema Mrema' }).first()).toBeVisible()

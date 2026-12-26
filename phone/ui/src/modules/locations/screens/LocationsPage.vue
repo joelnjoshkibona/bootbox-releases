@@ -63,7 +63,7 @@ const line = (r: TreeRow) => [typeName(r.type, te, t), r.code, t('locations.user
           <RowsCard>
             <button v-for="p in shown" :key="p.row.uuid" type="button" class="press flex w-full items-center gap-3 py-2.5 pr-3.5 text-left" :style="{ paddingLeft: `${14 + Math.min(p.depth, 4) * 16}px` }" :data-location="p.row.code" @click="go(`/locations/${p.row.uuid}`)">
               <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-lg', p.row.is_root ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground']"><Icon :name="typeIcon(p.row.type, p.row.type_code)" :size="18" /></span>
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ p.row.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ line(p.row) }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ p.row.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ line(p.row) }}</span></span>
               <Pill v-if="p.row.status === 'inactive'">{{ t('locations.status.inactive') }}</Pill>
               <Icon name="ChevronRight" :size="16" class="shrink-0 text-muted-foreground/60" />
             </button>

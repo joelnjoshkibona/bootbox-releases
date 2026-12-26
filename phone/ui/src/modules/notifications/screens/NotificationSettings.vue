@@ -54,12 +54,12 @@ async function set(key: 'email' | 'sms' | 'push', on: boolean) {
           <div class="divide-y overflow-hidden rounded-xl border bg-card">
             <div class="flex min-h-[48px] items-center gap-3.5 px-4 py-2.5">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Bell" :size="18" class="text-muted-foreground" /></span>
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ t('notifications.channels.in_app') }}</span><span class="block truncate text-xs text-muted-foreground">{{ t('approvals.settings.inAppSub') }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ t('notifications.channels.in_app') }}</span><span class="block break-words text-xs text-muted-foreground">{{ t('approvals.settings.inAppSub') }}</span></span>
               <span class="flex items-center gap-1 text-xs text-muted-foreground"><Icon name="Lock" :size="14" />{{ t('approvals.settings.alwaysOn') }}</span>
             </div>
             <div v-for="r in rows" :key="r.key" class="flex min-h-[48px] items-center gap-3.5 px-4 py-2.5">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon :name="r.icon" :size="18" class="text-muted-foreground" /></span>
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ t(`notifications.channels.${r.key}`) }}</span><span class="block truncate text-xs text-muted-foreground">{{ r.sub }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ t(`notifications.channels.${r.key}`) }}</span><span class="block break-words text-xs text-muted-foreground">{{ r.sub }}</span></span>
               <Toggle :model-value="s[r.key] && !r.off" :label="t(`notifications.channels.${r.key}`)" :locked="r.off" @update:model-value="set(r.key, $event)" />
             </div>
           </div>

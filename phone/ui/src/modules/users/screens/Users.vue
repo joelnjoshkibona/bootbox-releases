@@ -65,7 +65,7 @@ onMounted(() => void L.load())
           <RowsCard>
             <button v-for="u in L.rows.value" :key="u.uuid" type="button" class="press flex w-full items-center gap-3 px-3.5 py-2.5 text-left" :data-user="u.uuid" @click="go(`/users/${u.uuid}`)">
               <Av :c="userLike(u)" :size="36" />
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ u.name }}</span><span v-if="u.reset_link_sent_at" class="flex items-center gap-1 truncate text-xs font-medium text-warning" data-testid="user-row-reset"><Icon name="KeyRound" :size="12" class="shrink-0" />{{ t('phone.usersAndApprovals.resetLink.status') }}</span><span v-else class="block truncate text-xs text-muted-foreground">{{ line(u) }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ u.name }}</span><span v-if="u.reset_link_sent_at" class="flex items-center gap-1 break-words text-xs font-medium text-warning" data-testid="user-row-reset"><Icon name="KeyRound" :size="12" class="shrink-0" />{{ t('phone.usersAndApprovals.resetLink.status') }}</span><span v-else class="block break-words text-xs text-muted-foreground">{{ line(u) }}</span></span>
               <span class="flex flex-col items-end gap-1"><Pill v-for="p in pills(u)" :key="p.key" :tone="p.tone" :data-column="p.key">{{ p.text }}</Pill></span>
               <Icon name="ChevronRight" :size="16" class="shrink-0 text-muted-foreground/60" />
             </button>

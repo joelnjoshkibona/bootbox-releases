@@ -14,7 +14,7 @@ Every user has exactly one main role for the whole organization: Owner, Admin, E
 :::
 
 ::: shot route=users
-> click main [data-list-row] >> nth=0
+> click main [data-list-row] >> nth=0 >> .font-medium >> nth=0
 > waitfor [data-testid=user-overview]
 1 = [data-section=access]  The main role, as shown on the user's page
 2 = main [role=tab]:has-text("Locations")  Their locations and the roles they hold there

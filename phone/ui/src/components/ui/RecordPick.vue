@@ -134,8 +134,8 @@ onChange(key.value, (c) => {
 </script>
 
 <template>
-  <button type="button" :class="[INPUT, 'press flex items-center justify-between text-left']" :aria-label="label" :data-testid="testid" @click="open = true">
-    <span :class="['truncate', !shown && 'text-muted-foreground']">{{ shown || placeholder || t('pickers.choose') }}</span>
+  <button type="button" :class="[INPUT, 'press flex !h-auto min-h-9 items-center justify-between gap-2 py-1.5 text-left']" :aria-label="label" :data-testid="testid" @click="open = true">
+    <span :class="['min-w-0 break-words', !shown && 'text-muted-foreground']">{{ shown || placeholder || t('pickers.choose') }}</span>
     <Icon name="ChevronDown" :size="16" class="shrink-0 text-muted-foreground" />
   </button>
   <Sheet :open="open" :title="label" tall @close="open = false">
@@ -143,7 +143,7 @@ onChange(key.value, (c) => {
       <input v-model="q" type="search" :class="INPUT" :placeholder="t('pickers.search')" :aria-label="t('pickers.search')" />
       <div class="mt-2 divide-y" role="listbox" :aria-label="label">
         <button v-for="r in rows" :key="String(r.uuid ?? r.id)" type="button" role="option" :aria-selected="String(linkOf(r)) === String(modelValue)" class="press flex w-full items-center justify-between py-3 text-left text-sm" @click="pick(r)">
-          <span class="truncate">{{ name(r) }}</span>
+          <span class="min-w-0 break-words">{{ name(r) }}</span>
           <Icon v-if="String(linkOf(r)) === String(modelValue)" name="Check" :size="16" class="text-primary" />
         </button>
       </div>

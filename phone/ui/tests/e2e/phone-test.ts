@@ -216,3 +216,36 @@ export async function shootPhoto(): Promise<void> {
   await nativeTap((n, s) => n.clickable && n.box.top > s.height * 0.75 && Math.abs((n.box.left + n.box.right) / 2 - s.width / 2) < s.width * 0.1)
 }
 
+
+/** What a screen's lists cut or push out of place: text ending in "…" or clamped, text out of its box, and sideways scroll. */
+export interface CutText {
+  cut: string[]
+  over: string[]
+  wide: string[]
+  sideways: string[]
+}
+
+/**
+ * Lists never cut text: everything on the screen but its one-line bars (the top bar, a sheet or dialog with its title)
+ * is checked. A chip strip (`overflow-x-auto`) may scroll sideways in its own row; nothing else may.
+ */
+export async function cutText(page: Page): Promise<CutText> {
+  return page.evaluate(() => {
+    const out = { cut: [] as string[], over: [] as string[], wide: [] as string[], sideways: [] as string[] }
+    const edge = document.documentElement.clientWidth
+    const say = (e: Element) => (e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 50)
+    for (const e of document.body.querySelectorAll<HTMLElement>('*')) {
+      if (e.closest('header, [role=dialog]')) continue
+      const cs = getComputedStyle(e)
+      const box = e.getBoundingClientRect()
+      if (cs.display === 'none' || cs.visibility === 'hidden' || box.width <= 1) continue // hidden, or only for a screen reader
+      if (/(auto|scroll)/.test(cs.overflowX) && !e.classList.contains('overflow-x-auto') && e.scrollWidth > e.clientWidth + 1) out.sideways.push(say(e))
+      if (![...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue
+      if (cs.textOverflow === 'ellipsis' || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) out.cut.push(say(e))
+      if (cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 1) out.over.push(say(e))
+      if (box.right > edge + 1 && !e.closest('.overflow-x-auto')) out.wide.push(`${say(e)} +${Math.round(box.right - edge)}px`)
+    }
+    if (document.documentElement.scrollWidth > edge + 1) out.sideways.push('the page')
+    return out
+  })
+}

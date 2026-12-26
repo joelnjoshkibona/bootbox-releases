@@ -106,8 +106,8 @@ async function remove() {
   <Sheet :open="open" :title="editing ? t('taskNotes.edit') : context?.title || t('taskNotes.new')" @close="emit('close')">
     <DraftBanner :draft="draft" />
     <div class="space-y-3 px-4 pb-4">
-      <FormField name="title" :label="t('taskNotes.title')" :context="context">
-        <input v-model="title" type="text" :class="INPUT" :aria-label="t('taskNotes.title')" data-testid="task-notes-title" />
+      <FormField name="title" :label="t('taskNotes.fields.title')" :context="context">
+        <input v-model="title" type="text" :class="INPUT" :aria-label="t('taskNotes.fields.title')" data-testid="task-notes-title" />
         <ErrorLine :show="!!errors.title">{{ errors.title }}</ErrorLine>
       </FormField>
       <FormField name="body" :label="t('taskNotes.body')" :context="context">

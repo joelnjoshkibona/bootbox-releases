@@ -22,6 +22,22 @@ phone/app/Local/Modules/Tasks.php   the phone's rules for a save (the way out, b
 
 `meta.tab: true` shows the bottom bar; `meta.perm` names the permission the screen needs; `menu` puts its link in the drawer (under **Work**, or its own `group`); `tabs` gives it a place in the bottom bar between Home and Alerts (at most three across modules; its route needs `meta.tab` and a `name` equal to the tab's `key`); `quickAdd` puts it in the round **+** in the middle of the bar (one entry goes straight to its page, several open the Add sheet; the page opens its form on `?new=1`, which the generator writes in). What the phone platform still adds, and in which order, is `docs/PHONE_PLATFORM.md`. A module that needs the server (Approvals, Users) says `modes: ['connected', 'sync']`, so an on-the-phone app leaves it out. The router finds the module by itself.
 
+### Lists never cut text (P170)
+
+A row in a phone list (an icon or avatar, a name, a sub line, badges, an amount) never ends in "…": the name, the sub
+line and the amount wrap, and a long word breaks where it must (`break-words`; the body says `overflow-wrap: break-word`
+for every screen in `phone/ui/src/app/styles/base.css`). A row has no `truncate` and no `line-clamp`, so a notification's body and a
+guide's summary show whole; a module that does not want a long text in its rows leaves it out of the row. The same holds
+for the rows of a picker (`RecordPick`, `OptionPick`, `AskColleagueSheet`), `SettingsRow`, `LockedField`, the value in a
+picker's or the amount's field (it grows past its 36px), the tabs of `Seg` and the cards on Home. A text in a flex row
+needs `min-w-0` beside `break-words`, or a long word pushes the row past the screen. Nothing scrolls sideways.
+
+Only the bars keep their line: the top bar (`Header`, a fixed 56px with its actions), a sheet's title and its
+sub line (`Sheet`) and a dialog's title. The notice strips above the page (`NetBar`, `CrashNotice`) wrap too. Pills, badges and
+buttons stay on one line (`whitespace-nowrap`): their words are short and they never cut. `phone/ui/tests/e2e/lists.spec.ts`
+gives a user, a location and a notification very long names and goes through the core lists at 390px; `sync.spec.ts`
+does the same for the waiting list.
+
 ## A product's own plugins, providers and imports
 
 A product never edits the shell's providers, `composer.json` or build files to add what is its own. A NativePHP plugin
@@ -386,6 +402,10 @@ so it never offers, or forgets, the draft of the form underneath (a new location
 picks it at once by its uuid (`linkOf`). The queue sends in the order the records were made, so the new record goes
 before the record that points at it, in the same push, and the server turns the uuid into its id (`SyncRecord::fromPhone`,
 through the model's `BelongsTo`). A `createLock` that points at a record must be one in the phone's copy, as any lock.
+
+`tools/examples/check.sh` tries the row on the emulator in each data mode (`tools/examples/task-notes/phone-example-create-from-picker.spec.ts`):
+a task made from a new task note's Task picker is picked in the note, which keeps its text; Back on the form on top
+leaves the field empty; in sync, both are made without signal and the server's note points at the server's task.
 
 ### Changes refresh what is open (P169)
 

@@ -33,6 +33,11 @@ class PermissionsListService
     protected static array $sortableFields = ['name', 'title', 'module', 'description', 'created_at', 'updated_at', 'id'];
 
     /**
+     * Columns the `search` filter matches (the top bar's search): the name, the title and the module.
+     */
+    protected static array $searchableFields = ['name', 'title', 'module'];
+
+    /**
      * List of relationships and their fields that can be filtered
      * Format: ['relationship' => ['field1', 'field2']]
      */

@@ -27,8 +27,8 @@ function use() {
 </script>
 
 <template>
-  <button type="button" :disabled="disabled" :class="[INPUT, 'press flex items-center gap-2 text-left disabled:bg-muted']" :aria-label="`${label}: ${formatAmount(modelValue ?? 0)}`" :data-testid="testid" @click="open = true">
-    <span :class="['min-w-0 flex-1 truncate tabular-nums', modelValue ? 'font-semibold' : 'text-muted-foreground']"><template v-if="currency">{{ currency }} </template>{{ formatAmount(modelValue ?? 0) }}</span>
+  <button type="button" :disabled="disabled" :class="[INPUT, 'press flex !h-auto min-h-9 items-center gap-2 py-1.5 text-left disabled:bg-muted']" :aria-label="`${label}: ${formatAmount(modelValue ?? 0)}`" :data-testid="testid" @click="open = true">
+    <span :class="['min-w-0 flex-1 break-words tabular-nums', modelValue ? 'font-semibold' : 'text-muted-foreground']"><template v-if="currency">{{ currency }} </template>{{ formatAmount(modelValue ?? 0) }}</span>
     <Icon :name="disabled ? 'Lock' : 'Calculator'" :size="16" class="shrink-0 text-muted-foreground" />
   </button>
   <Sheet :open="open" :title="label" @close="open = false">

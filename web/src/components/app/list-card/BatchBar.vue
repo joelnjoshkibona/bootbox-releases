@@ -45,7 +45,7 @@ const busy = computed(() => !props.b.count || props.b.running)
           <DropdownMenu v-if="phoneExtra.length" :items="items(phoneExtra)" align="end" @select="runKey">
             <template #trigger><Button variant="outline" size="sm" :disabled="busy">{{ t('batch.more') }}</Button></template>
           </DropdownMenu>
-          <Button v-if="b.actions[0]" size="sm" :variant="b.actions[0].danger ? 'outline' : 'default'" :class="['min-w-0 max-w-[13rem]', b.actions[0].danger && 'text-destructive']" :disabled="busy" @click="b.run(b.actions[0])"><span class="truncate">{{ b.actions[0].label }}</span></Button>
+          <Button v-if="b.actions[0]" size="sm" :variant="b.actions[0].danger ? 'outline' : 'default'" :class="['min-h-8 min-w-0 max-w-[13rem] !h-auto !whitespace-normal py-1', b.actions[0].danger && 'text-destructive']" :disabled="busy" @click="b.run(b.actions[0])"><span class="min-w-0 break-words">{{ b.actions[0].label }}</span></Button>
         </div>
       </div>
     </Teleport>

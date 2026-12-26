@@ -33,7 +33,7 @@ Options of `bootbox:module`:
 | `--section` | The sidebar section to sit under (`access`, `places`, `approvals`, `system`, `configuration`, or one a module declares in `menu_sections`, chapter 2); none = top level. |
 | `--sync` | The phone app may keep the module's records and change them offline (P102 sync mode). Adds `"sync"` to `module.json` and a sync test. |
 | `--keep-days` | With `--sync`: a phone keeps the records changed in the last N days. |
-| `--label-column` | The column a record is named by (P123), default `name`: a required string such as `title`, `reference` or `receipt_no`. The list's main column, the details title, the delete dialog and the tests use it. Pass the same to the web `make:module --label-column`. |
+| `--label-column` | The column a record is named by (P123), default `name`: a required string such as `title`, `reference` or `receipt_no`. The list's main column, the details title, the delete dialog and the tests use it. Pass the same to the web `make:module --label-column`. On the phone, a column named like one of the module's own words (`title`, `new`, `fields` and the rest) keeps its label under `<module>.fields.<column>`, so `<module>.title` stays the module's name. |
 | `--generated` | For a code generator (P123): every body region (columns, rules, list fields, form fields, …) is written between named slot markers, `// @generated:<slot> begin` … `end`. A generator rewrites only what is between them; everything outside belongs to users. Without it the files are the same less the marker lines. |
 | `--force` | Replace the folder. Never on a module that exists and that someone has changed: it deletes the whole folder. |
 
@@ -552,9 +552,10 @@ Since contract 16 the form's `Field` import is in its header (every form draws o
 Every task a user does on the module's screens gets an article in the module's own folder,
 `api/app/Modules/<tier>/<group>/<Module>/Help/en/<id>.md` (and `Help/sw/` when there is a Swahili one): front matter (`id`, `title`, `module`, `screens`, `who`, `related`), the
 steps in Markdown, and `::: shot` specs for the numbered pictures. `screens:` lists the **route names** whose How do I…
-offers the article. Run `node tools/help/build.js` (and with `--app … --state …` to take the pictures from the running
-app), commit the article and `docs/help/`, and the article is in Help and guides; `node tools/help/build.js --check` fails when it is out
-of date. The articles are the product's own text, so no permission hides them; say who may do the task in `who:`.
+offers the article. Run `node tools/help/build.js`, commit the article and `docs/help/`, and the article is in Help and guides;
+`node tools/help/build.js --check` fails when it is out of date. Its pictures are not part of the module's pull request
+(kit P171): they are listed as missing, the article shows "The picture for this step is coming." in their place, and a
+Help pictures pull request takes them (`docs/help/README.md`). The articles are the product's own text, so no permission hides them; say who may do the task in `who:`.
 
 ## 4. Checklist before the pull request
 

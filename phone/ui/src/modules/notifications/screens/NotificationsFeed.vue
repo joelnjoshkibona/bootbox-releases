@@ -85,8 +85,8 @@ async function readAll() {
           <button v-for="n in shown" :key="n.uuid" type="button" class="press rise flex w-full items-start gap-3 rounded-xl border bg-card p-4 text-left" :data-testid="`notification-${n.uuid}`" @click="open(n)">
             <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><Icon name="Bell" :size="19" /></span>
             <span class="min-w-0 flex-1">
-              <span class="flex items-start gap-2"><span :class="['flex-1 text-sm leading-snug', n.read_at ? 'font-medium' : 'font-bold']">{{ n.title }}</span><span v-if="!n.read_at" class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" :aria-label="t('notifications.unread')"></span></span>
-              <span v-if="n.body" class="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{{ n.body }}</span>
+              <span class="flex items-start gap-2"><span :class="['min-w-0 flex-1 break-words text-sm leading-snug', n.read_at ? 'font-medium' : 'font-bold']">{{ n.title }}</span><span v-if="!n.read_at" class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary" :aria-label="t('notifications.unread')"></span></span>
+              <span v-if="n.body" class="mt-0.5 block break-words text-sm text-muted-foreground">{{ n.body }}</span>
               <span class="mt-1 block text-xs text-muted-foreground/80">{{ whenText(t, n.created_at ?? '') }}</span>
             </span>
           </button>

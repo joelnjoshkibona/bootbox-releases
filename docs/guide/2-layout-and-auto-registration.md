@@ -349,6 +349,9 @@ fixed to, as P100 locks, never guessed from its filters: `:filters="{ location_t
 when the form opens and again on Save (a changed one is a 422). A filter that can't be a fixed field means no row: leave
 `createLock` out and the picker offers none.
 
+**A picker keeps the record's id.** A form whose API takes uuids (`to_uuid`) says `value-key="uuid"`, and its choices, its
+`exclude` and the value it starts with are uuids.
+
 **Changes refresh what is open.** Every write through `api()` to a module's own path announces itself: `POST
 /tasks/create` is Tasks created, `PUT /tasks/<uuid>/edit` and an action Tasks updated, `DELETE /tasks/<uuid>/delete`
 Tasks deleted, a write under a record (`/tasks/<uuid>/notes/create`) that task updated. A restore from the trash and an

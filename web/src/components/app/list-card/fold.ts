@@ -11,6 +11,10 @@ export const LR_CHEV = 16
 export const LR_MENU = 32
 /** Width the hero (and a folded status) keeps when the card is tight. */
 const TIGHT_SIDE = 110
+/** A column grows to its longest text (or header), up to this, when the identity has width to spare. */
+export const LR_WIDEST = 300
+/** A title is 14px, measured with the 12px meta measure. */
+const TITLE = (14 / 12) * 1.06
 /** On a tight row the actions sit level with the title only while the identity keeps this much (icon tile + a readable name). */
 const ACT_TOP_MIN_ID = 140
 /** below this much beside the hero / status, the identity stacks them under the title. */
@@ -45,6 +49,8 @@ export interface FoldLayout<T = unknown> {
   metaF: ListColumn<T>[]
   /** grid-template-columns for the header and every row. */
   tpl: string
+  /** Extra width (px) each column gets beyond its `min`, from what the identity can spare. */
+  grow: Record<string, number>
   /** Width (px) the meta line may fill: two lines of the identity cell, less the "+N more" chip. */
   cap: number
 }
@@ -60,17 +66,30 @@ export interface FoldOptions<T> {
   measure?: (text: string) => number
 }
 
-/** Folds columns for a card `w` px wide: the highest priority number goes first until everything fits. */
+/**
+ * Folds columns for a card `w` px wide: the highest priority number goes first until everything fits. Nothing is cut:
+ * measured once per page of rows (the first 60), the identity keeps the smaller of 40% of the card and its longest
+ * name, and what it can spare goes to the columns whose longest text or header is wider than their `min`, up to
+ * LR_WIDEST each, in proportion when there is not enough for all. Every column has a fixed width, so every row lines up
+ * with the header.
+ */
 export function foldColumns<T>(w: number, cols: ListColumn<T>[], o: FoldOptions<T> = {}): FoldLayout<T> {
   const live = new Set(cols.map((c) => c.key))
   const idc = cols.find((c) => c.identity) ?? cols[0]
-  const floor = Math.round(w * 0.4)
+  const m = o.measure
+  const rows = m ? (o.rows ?? []).slice(0, 60) : []
+  const widest = (c: ListColumn<T>, scale: number, extra: number) => Math.ceil(Math.max(0, ...rows.map((r) => m!(str(c.text(r))) * scale)) + extra)
+  // the identity keeps 40% of the card, or only its longest name (or its header) with the icon tile and a tree's
+  // indent when that is less: its `min` still decides folding, but what it can give away is measured
+  const named = rows.length ? Math.ceil(Math.max(m!(idc.label) + 20, ...rows.map((r) => m!(str(idc.text(r))) * TITLE + (idc.indent ? idc.indent(r) : 0))) + 8 + (o.icon ? 52 : 0)) : Infinity
+  const floor = Math.min(Math.round(w * 0.4), named)
   const actW = o.actions ? (o.actionsWidth ?? 40) + LR_GAP : 0
-  // a status that has folded with no hero beside it takes a right-hand column of its own: it counts too, or the row
-  // grows wider than the card and its last action spills over the edge (2026-11-25 review)
+  // a status that has folded with no hero beside it takes a right-hand column of its own, the widest pill on the page:
+  // it counts too, or the row grows wider than the card and its last action spills over the edge (2026-11-25 review)
   const statusCol = cols.find((c) => c.status)
   const heroCol = cols.find((c) => c.hero)
-  const statusRight = () => (statusCol && !live.has(statusCol.key) && !(heroCol && live.has(heroCol.key)) ? minOf(statusCol) + LR_GAP : 0)
+  const statusW = (c: ListColumn<T>) => (rows.length ? Math.max(48, widest(c, 1, 30)) : TIGHT_SIDE)
+  const statusRight = () => (statusCol && !live.has(statusCol.key) && !(heroCol && live.has(heroCol.key)) ? statusW(statusCol) + LR_GAP : 0)
   const need = () => LR_PADX + LR_CHEV + LR_GAP + actW + statusRight() + cols.filter((c) => live.has(c.key)).reduce((s, c) => s + (c.identity ? Math.max(minOf(c), floor) : minOf(c)), 0) + (live.size - 1) * LR_GAP
   while (need() > w) {
     const cand = cols.filter((c) => live.has(c.key) && !c.identity && !c.hero && c !== idc).sort((a, b) => b.priority - a.priority)[0]
@@ -87,27 +106,35 @@ export function foldColumns<T>(w: number, cols: ListColumn<T>[], o: FoldOptions<
   const idTop = w - LR_PADX - (o.actionsWidth ?? 40) - LR_GAP * 2 - (hero || statusF ? TIGHT_SIDE : 0) // identity width if the actions sat level with the title
   const actTop = !!o.actions && tight && idTop >= ACT_TOP_MIN_ID
   const actBelow = !!o.actions && tight && !actTop
+  // what the identity can spare goes to the columns whose longest text (or header) is wider than their min, each up to
+  // LR_WIDEST, in proportion when there is not enough for all; what still does not fit wraps, never cut
+  const grow: Record<string, number> = {}
+  if (!tight && rows.length) {
+    const wants = liveCols.filter((c) => c !== idc).map((c) => ({ c, more: Math.max(0, Math.min(LR_WIDEST, Math.max(widest(c, TITLE, c.status || c.fold === 'badge' ? 30 : 4), m!(c.label) + 20)) - minOf(c)) }))
+    const all = wants.reduce((s, x) => s + x.more, 0)
+    const spare = Math.max(0, w - others - floor)
+    for (const x of wants) grow[x.c.key] = all ? Math.floor(x.more * Math.min(1, spare / all)) : 0
+  }
+  const grown = Object.values(grow).reduce((s, x) => s + x, 0)
+  const idMin = Math.max(0, Math.min(Math.max(minOf(idc), floor), w - others - grown))
   // Every column has a fixed width: each row is its own grid, so a max-content column would size to each row's own
   // text and the cells would drift from the header and from each other (2026-11-25 review). A folded status and a
   // tight hero take the widest text on the page, measured once.
-  const widest = (c: ListColumn<T>, scale: number, extra: number) =>
-    o.rows?.length && o.measure ? Math.ceil(Math.max(0, ...o.rows.slice(0, 60).map((r) => o.measure!(str(c.text(r))) * scale)) + extra) : TIGHT_SIDE
-  const tpl = liveCols.map((c) => (c === idc ? (tight ? 'minmax(0,1fr)' : `minmax(${Math.max(minOf(c), floor)}px,1fr)`) : c.hero && tight ? `${Math.min(TIGHT_SIDE, widest(c, (14 / 12) * 1.06, 2))}px` : `${minOf(c)}px`))
-  if (statusF && !hero) tpl.push(`${Math.max(48, widest(statusF, 1, 30))}px`)
+  const tpl = liveCols.map((c) => (c === idc ? (tight ? 'minmax(0,1fr)' : `minmax(${Math.round(idMin)}px,1fr)`) : c.hero && tight ? `${rows.length ? Math.min(TIGHT_SIDE, widest(c, TITLE, 2)) : TIGHT_SIDE}px` : `${minOf(c) + (grow[c.key] ?? 0)}px`))
+  if (statusF && !hero) tpl.push(`${statusW(statusF)}px`)
   if (actCol) tpl.push(`${o.actionsWidth ?? 40}px`) // fixed: rows with and without actions line up (each row is its own grid)
   tpl.push(actTop ? `${o.actionsWidth ?? 40}px` : actBelow ? `${LR_MENU}px` : `${LR_CHEV}px`)
   const heroW = hero ? (tight ? TIGHT_SIDE : minOf(hero)) : 0
-  let identW = tight ? w - LR_PADX - (actTop ? (o.actionsWidth ?? 40) : LR_CHEV) - LR_GAP * 2 - (hero || statusF ? TIGHT_SIDE : 0) : w - (others - (hero ? minOf(hero) - heroW : 0))
+  // the meta line's cap: two lines of the identity cell as it is, less what it gave away
+  let identW = tight ? w - LR_PADX - (actTop ? (o.actionsWidth ?? 40) : LR_CHEV) - LR_GAP * 2 - (hero || statusF ? TIGHT_SIDE : 0) : w - (others - (hero ? minOf(hero) - heroW : 0)) - grown
   // on a tight card the hero (and a folded status) leave the right for a line under the title when the name would not fit
   let stack = tight && !!(hero || statusF) && identW < STACK_MIN_ID
-  if (tight && !stack && (hero || statusF) && o.rows?.length && o.measure) {
-    const m = o.measure
-    const k = (14 / 12) * 1.06
+  if (tight && !stack && (hero || statusF) && rows.length) {
     let nameW = 0
     let rightW = 0
-    for (const r of o.rows.slice(0, 60)) {
-      nameW = Math.max(nameW, m(str(idc.text(r))) * k)
-      rightW = Math.max(rightW, statusF ? m(str(statusF.text(r))) + 30 : 0, hero ? m(str(hero.text(r))) * k : 0)
+    for (const r of rows) {
+      nameW = Math.max(nameW, m!(str(idc.text(r))) * TITLE)
+      rightW = Math.max(rightW, statusF ? m!(str(statusF.text(r))) + 30 : 0, hero ? m!(str(hero.text(r))) * TITLE : 0)
     }
     const room = w - LR_PADX - (actTop ? (o.actionsWidth ?? 40) : LR_CHEV) - LR_GAP * 2 - rightW - (o.icon ? 52 : 0)
     stack = room < nameW
@@ -134,6 +161,7 @@ export function foldColumns<T>(w: number, cols: ListColumn<T>[], o: FoldOptions<
     statusF,
     badgeF: folded.filter((c) => c.fold === 'badge' && !c.status),
     metaF: folded.filter((c) => c.fold !== 'badge' && !c.status), // 'more' ones go straight to the strip (metaLine)
+    grow: stack ? {} : grow,
     tpl: tplOut.join(' '),
     cap: Math.max(80, (identW - 52) * 2 - 76),
   }
@@ -155,7 +183,7 @@ export function foldedText<T>(c: ListColumn<T>, row: T): string {
 
 /**
  * Greedy meta fill: folded meta columns join the line in priority order while two lines (`cap` px) hold them. The
- * first one joins an empty line whole, and a `wrap` column always joins whole; the line wraps.
+ * first one joins an empty line whole, and a `wrap` column joins whole wherever it falls in priority; the line wraps.
  */
 export function metaLine<T>(row: T, layout: Pick<FoldLayout<T>, 'metaF' | 'cap'>, base: string, measure: (text: string) => number): MetaLine<T> {
   const parts: string[] = base ? [base] : []

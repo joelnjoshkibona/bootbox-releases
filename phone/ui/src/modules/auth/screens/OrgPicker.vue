@@ -58,7 +58,7 @@ async function signOut() {
     <div v-else class="grid gap-2">
       <button v-for="o in orgs.orgs" :key="o.uuid" type="button" :disabled="!!opening" class="press flex w-full items-center gap-3 rounded-xl border bg-card px-3.5 py-3 text-left disabled:opacity-60" @click="pick(o)">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">{{ o.initial }}</span>
-        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ o.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ te(`auth.roles.${o.role}`) ? t(`auth.roles.${o.role}`) : (o.role_name ?? o.role) }} · {{ t('orgSwitcher.address', { slug: o.slug }) }}</span></span>
+        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-semibold">{{ o.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ te(`auth.roles.${o.role}`) ? t(`auth.roles.${o.role}`) : (o.role_name ?? o.role) }} · {{ t('orgSwitcher.address', { slug: o.slug }) }}</span></span>
         <Icon :name="opening === o.slug ? 'LoaderCircle' : 'ChevronRight'" :size="18" :class="opening === o.slug ? 'animate-spin' : 'text-muted-foreground'" />
       </button>
       <label class="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><input v-model="remember" type="checkbox" class="h-4 w-4 rounded border-input" />{{ t('auth.orgpick.rememberOrg') }}</label>

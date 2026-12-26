@@ -84,8 +84,8 @@ const chip = (on: boolean) => ['h-8 rounded-full border px-3 text-xs font-medium
   <FormHost :open="open" :page="page" :context="context" :draft="draft" :title="fc.title(t('delegations.form.title'))" :description="t('delegations.form.description')" @update:open="emit('update:open', $event)">
     <DraftBanner :draft="draft" />
     <form id="delegation-form" class="grid grid-cols-[minmax(0,1fr)] gap-3" @submit.prevent="save">
-      <ApiSelect v-if="admin" v-model="N.from" module="users" :label="t('delegations.form.of')" required />
-      <ApiSelect v-model="N.to" module="users" :label="t('delegations.form.to')" required :exclude="N.from ? [N.from] : []" :error="N.tried ? errs.to : ''" />
+      <ApiSelect v-if="admin" v-model="N.from" module="users" value-key="uuid" :label="t('delegations.form.of')" required />
+      <ApiSelect v-model="N.to" module="users" value-key="uuid" :label="t('delegations.form.to')" required :exclude="N.from ? [N.from] : []" :error="N.tried ? errs.to : ''" />
       <div class="grid gap-1.5">
         <span class="text-sm font-medium">{{ t('delegations.form.for') }}</span>
         <div class="flex flex-wrap gap-1.5">

@@ -1,5 +1,47 @@
 # Changelog
 
+## v1.5.0 - 2026-12-26
+
+Follows platform shell kit 2.36.0 (P170, P171) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Added**
+
+- **Lists never cut text** (#292 phone, #293 web, #294 new modules). Headers, names, badges, cells, filter chips and picture captions wrap, and a long word breaks. On the web, spare width goes to the columns with the longest text, up to 300 px each, measured once per page, so more columns stay in the row. Top bars, sheet titles and dialog titles keep one line.
+- **Help pictures have their own track** (#295). They never hold back a merge or a release: `node tools/help/build.js --check` fails on the text only and lists the pictures that are out of date, `--stale` prints that list, and `--shots --only-stale` retakes only those. A picture not taken yet shows "The picture for this step is coming."
+- A picker can keep uuids: `value-key="uuid"`, for a form whose API takes uuids (#297).
+
+**Changed**
+
+- `node tools/help/build.js` alone builds the help's text and takes no pictures; `--shots` takes them.
+- A generated phone module whose name column shares a word with the module's own texts (such as `title`) keeps that column's label under `fields`: `taskNotes.fields.title` (#291).
+- All 248 help pictures were retaken from fresh demo data (#296).
+
+**Fixed**
+
+- A new delegation could not be saved on the web: the user pickers sent numeric ids, and the Owner showed as "Deleted record" (#297).
+- The search on the Permissions page did nothing; it now searches the name, title and module (#293).
+- History no longer lists "Version", the sync's own counter, among the changed fields (#290).
+- The page of a list's export showed an empty breadcrumb step (#297).
+
+**For a product made before this release**
+
+- A product's own list cells and phone rows that use `truncate` still cut text: replace it with `break-words`, and add `min-w-0` to the box around it.
+- A product's own form that sends a picker's choice to an API that takes uuids needs `value-key="uuid"` on that picker.
+- A script that ran `node tools/help/build.js --app ...` to take pictures now adds `--shots`.
+- The generated-module check (`tools/examples/check.sh --generated`) needs generator engine v3.31.2.
+- No migrations and no new .env settings.
+
+**Not yet**
+
+- The phone's create row was tried on an emulator in all three data modes (#289), not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
+**Help pictures still out of date**
+
+204 pictures, by article; they never hold a release back and are retaken in a Help pictures pull request of their own (`node tools/help/build.js --stale` lists them).
+
+- Out of date: accept-or-decline-a-delegation (2), act-on-many-rows (6), add-a-location (8), approve-or-reject-a-request (4), ask-a-colleague-to-approve-for-you (4), build-a-chart (4), change-a-users-main-role (8), change-the-menu (8), change-your-organization-settings (8), check-that-scheduled-tasks-run (8), choose-how-notifications-reach-you (4), choose-who-approves-an-action (4), choose-your-notifications (4), create-a-role (8), export-a-list (8), find-records-in-a-list (4), follow-your-request (4), give-a-role-its-permissions (8), invite-a-user (4), keep-your-unfinished-work (4), make-a-key-for-another-program (8), open-another-records-tab (4), put-a-user-at-a-location (8), read-your-home-page (4), read-your-notifications (4), remove-a-user (2), restore-from-trash (4), see-and-retry-background-work (4), see-the-app-as-another-user-or-role (6), see-whats-coming-on-the-calendar (4), see-who-changed-what (8), see-who-holds-a-permission (4), see-who-sees-a-menu (4), send-a-reset-link (2), send-an-announcement (4), switch-a-notification-off (4), switch-organization-or-start-one (6), total-and-group-a-report (4), upload-a-file-and-find-it-again (8)
+
 ## v1.4.0 - 2026-12-26
 
 Follows platform shell kit 2.33.0 (P169) and generator contract 18 (unchanged). Nothing is owed to the kit.

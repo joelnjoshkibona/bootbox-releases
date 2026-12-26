@@ -74,6 +74,8 @@ abstract class BaseActivityListService
         'deleted_at',
         'created_by_id',
         'updated_by_id',
+        // the sync's own counter, raised by every save: not something the user changed
+        'version',
     ];
 
     /**

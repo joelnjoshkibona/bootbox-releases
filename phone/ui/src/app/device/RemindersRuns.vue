@@ -27,11 +27,11 @@ async function test(alarm: boolean) {
     <div class="overflow-hidden rounded-xl border bg-card">
       <div class="flex items-center gap-3 px-4 py-3">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="Bell" :size="18" /></span>
-        <div class="min-w-0"><p class="text-sm font-medium" data-testid="health-last">{{ state.last_fired ? t('phone.health.last', { time: clock(state.last_fired.fired_at) }) : t('phone.health.noneYet') }}</p><p v-if="state.last_fired" class="truncate text-xs text-muted-foreground">{{ state.last_fired.title }}</p></div>
+        <div class="min-w-0"><p class="text-sm font-medium" data-testid="health-last">{{ state.last_fired ? t('phone.health.last', { time: clock(state.last_fired.fired_at) }) : t('phone.health.noneYet') }}</p><p v-if="state.last_fired" class="break-words text-xs text-muted-foreground">{{ state.last_fired.title }}</p></div>
       </div>
       <div class="flex items-center gap-3 border-t px-4 py-3">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="AlarmClock" :size="18" /></span>
-        <div class="min-w-0"><p class="text-sm font-medium" data-testid="health-next">{{ state.pending.length ? t('phone.health.next', { time: clock(next().next) }) : t('phone.health.noneWaiting') }}</p><p v-if="state.pending.length" class="truncate text-xs text-muted-foreground">{{ next().title }}</p></div>
+        <div class="min-w-0"><p class="text-sm font-medium" data-testid="health-next">{{ state.pending.length ? t('phone.health.next', { time: clock(next().next) }) : t('phone.health.noneWaiting') }}</p><p v-if="state.pending.length" class="break-words text-xs text-muted-foreground">{{ next().title }}</p></div>
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2">

@@ -7,6 +7,9 @@
   "description": "Maelezo",
   "deleted": "Imefutwa",
   "deleteText": "{name} itafutwa.",
+  "fields": {
+    "title": "Kichwa"
+  },
   "body": "Maelezo",
   "task": "Kazi"
 }

@@ -59,6 +59,14 @@ describe('make:module --generated (phone)', () => {
     expect(mod('screens/SlotProbesPage.vue')).toContain('{{ row.title }}')
   })
 
+  it("keeps the module's name when its label column is one of the module's own words", () => {
+    const words = (lang: string) => JSON.parse(readFileSync(join(root, `ui/src/modules/slot-probes/locales/${lang}/slotProbes.json`), 'utf8'))
+    expect(words('en').title).toBe('Slot probes')
+    expect(words('en').fields.title).toBe('Title')
+    expect(mod('screens/SlotProbesSheet.vue')).toContain("t('slotProbes.fields.title')")
+    expect(mod('screens/SlotProbesPage.vue')).toContain("t('slotProbes.title')")
+  })
+
   it('writes no markers without --generated', () => {
     const plain = make()
     for (const f of ['screens/types.ts', 'screens/SlotProbesPage.vue', 'screens/SlotProbesSheet.vue', 'module.ts']) {

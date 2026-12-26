@@ -12,6 +12,8 @@
 
 html,body{background:hsl(var(--canvas));color:hsl(var(--foreground))}
 body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+/* lists never cut text: a word longer than its line breaks where it must, on every screen (a flex item that holds text also needs min-w-0) */
+body{overflow-wrap:break-word}
 *{border-color:hsl(var(--border))}
 [v-cloak]{display:none}
 .tnum{font-variant-numeric:tabular-nums}

@@ -45,8 +45,10 @@ const props = withDefaults(
     create?: boolean | string
     /** The fields a record made from this picker is fixed to, so it is one the picker lists (its filters). */
     createLock?: Record<string, string | number> | null
+    /** What a choice is kept as: the record's id, or its uuid for a form whose API takes uuids. */
+    valueKey?: 'id' | 'uuid'
   }>(),
-  { multiple: false, selectedOptions: () => [], exclude: () => [], filters: () => ({}), perPage: 20, create: true, createLock: null },
+  { multiple: false, selectedOptions: () => [], exclude: () => [], filters: () => ({}), perPage: 20, create: true, createLock: null, valueKey: 'id' },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: SelectId | SelectId[]]; create: [query: string] }>()
 defineSlots<{ option?: (props: { option: SelectOption; selected: boolean; query: string }) => unknown }>()
@@ -150,7 +152,10 @@ let timer: ReturnType<typeof setTimeout> | null = null
 let io: IntersectionObserver | null = null
 let ctrl: AbortController | null = null
 
-const cacheKey = () => `${props.module}|${JSON.stringify(props.filters)}|${props.exclude.join(',')}|${A.q.trim().toLowerCase()}`
+/** The server's options, each valued by what this picker keeps. */
+const keyed = (list: SelectOption[]) => (props.valueKey === 'uuid' ? list.map((o) => ({ ...o, value: o.uuid ?? o.value })) : list)
+
+const cacheKey = () => `${props.module}|${props.valueKey}|${JSON.stringify(props.filters)}|${props.exclude.join(',')}|${A.q.trim().toLowerCase()}`
 
 function query(next: boolean): SelectQuery {
   const s = A.q.trim()
@@ -177,12 +182,12 @@ function load(next: boolean) {
       store.remember(props.module, r.data)
       store.remember(props.module, r.selected)
       if (next) {
-        A.rows.push(...r.data)
+        A.rows.push(...keyed(r.data))
         A.page++
       } else {
-        A.rows = r.data
+        A.rows = keyed(r.data)
         A.page = 1
-        A.pinned = A.q.trim() ? [] : r.selected
+        A.pinned = A.q.trim() ? [] : keyed(r.selected)
         A.hi = 0
       }
       A.cursorMode = r.meta.next_cursor !== undefined
@@ -369,7 +374,7 @@ async function startCreate() {
 /** The new record as this picker lists it (its value and label), then chosen. */
 async function pick(id: string | number, base: SelectId[]) {
   const r = await store.fetch(props.module, { ids: [id], per_page: 0 }).catch(() => null)
-  const o = r?.selected[0]
+  const o = keyed(r?.selected ?? [])[0]
   if (!o) return
   store.remember(props.module, [o])
   emit('update:modelValue', props.multiple ? [...base.filter((x) => !same(x, o.value)), o.value] : o.value)

@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from release import PUBLIC_LEAVES_OUT, problems, publish_problems  # noqa: E402
+from release import PUBLIC_LEAVES_OUT, pictures_section, problems, publish_problems  # noqa: E402
 
 LOG = '# Changelog\n\n## v{v} - 2026-12-24\n\n{body}\n\n## v1.0.0 - 2026-12-20\n\n- The first release.\n'
 
@@ -51,6 +51,22 @@ class ReleaseRules(unittest.TestCase):
     def test_the_first_release_needs_only_its_section(self):
         self.assertEqual(problems(kit={'version': '1.0.0', 'generator_contract': 17},
                                   text='# Changelog\n\n## v1.0.0 - 2026-12-24\n\n- The first release.\n'), [])
+
+
+    def test_the_notes_list_the_help_pictures_still_out_of_date_and_never_hold_the_release(self):
+        listing = '\n'.join([
+            'Help pictures to retake (not a failure): 3 out of date, 1 missing, 0 unused',
+            '  stale    invite-a-user-1__desktop-light.png  (users, web) its screen changed since e49f121',
+            '  stale    invite-a-user-1__desktop-dark.png  (users, web) its screen changed since e49f121',
+            '  stale    sw-restore-from-trash-2__app-dark.png  (trash, phone) not in the manifest',
+            '  missing  export-a-list-3__phone-light.png  (reports, web) no picture yet',
+            '  Retake them in their own pull request: node tools/help/build.js --shots --only-stale'])
+        notes = '\n'.join(pictures_section(listing))
+        self.assertIn('**Help pictures still out of date**', notes)
+        self.assertIn('- Out of date: invite-a-user (2), sw-restore-from-trash (1)', notes)
+        self.assertIn('- Missing: export-a-list (1)', notes)
+        self.assertEqual(pictures_section('\u2713 Every help picture is up to date'), [])
+        self.assertEqual(problems(kit={'version': '1.0.0'}, text='# Changelog\n\n## v1.0.0 - 2026-12-24\n\n' + notes + '\n'), [])
 
 
 if __name__ == '__main__':

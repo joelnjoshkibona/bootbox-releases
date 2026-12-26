@@ -1,0 +1,3971 @@
+{
+  "format": 1,
+  "shots": {
+    "accept-or-decline-a-delegation-1__desktop-dark.png": {
+      "article": "accept-or-decline-a-delegation",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "accept-or-decline-a-delegation-1__desktop-light.png": {
+      "article": "accept-or-decline-a-delegation",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "accept-or-decline-a-delegation-2__app-dark.png": {
+      "article": "accept-or-decline-a-delegation",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "delegations",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "accept-or-decline-a-delegation-2__app-light.png": {
+      "article": "accept-or-decline-a-delegation",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "delegations",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-1__desktop-dark.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-1__desktop-light.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-1__phone-dark.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-1__phone-light.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-2__desktop-dark.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "act-on-many-rows-2__desktop-light.png": {
+      "article": "act-on-many-rows",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-1__desktop-dark.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-1__desktop-light.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-1__phone-dark.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-1__phone-light.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-2__desktop-dark.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-2__desktop-light.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-2__phone-dark.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "add-a-location-2__phone-light.png": {
+      "article": "add-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-1__desktop-dark.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-1__desktop-light.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-1__phone-dark.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-1__phone-light.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-2__app-dark.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "approvals",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "approve-or-reject-a-request-2__app-light.png": {
+      "article": "approve-or-reject-a-request",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "approvals",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-1__desktop-dark.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-1__desktop-light.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-1__phone-dark.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-1__phone-light.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "delegations",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-2__app-dark.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "delegations",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-a-colleague-to-approve-for-you-2__app-light.png": {
+      "article": "ask-a-colleague-to-approve-for-you",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "delegations",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-for-approval-to-delete-1__app-dark.png": {
+      "article": "ask-for-approval-to-delete",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "locations",
+      "sources": [
+        "phone/ui/src/modules/locations",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5d342c4be79bf4e617c3cca253b614610e798952c78704c72e040edceeca8e6",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-for-approval-to-delete-1__app-light.png": {
+      "article": "ask-for-approval-to-delete",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "locations",
+      "sources": [
+        "phone/ui/src/modules/locations",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5d342c4be79bf4e617c3cca253b614610e798952c78704c72e040edceeca8e6",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-for-approval-to-save-1__app-dark.png": {
+      "article": "ask-for-approval-to-save",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "locations",
+      "sources": [
+        "phone/ui/src/modules/locations",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5d342c4be79bf4e617c3cca253b614610e798952c78704c72e040edceeca8e6",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "ask-for-approval-to-save-1__app-light.png": {
+      "article": "ask-for-approval-to-save",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "locations",
+      "sources": [
+        "phone/ui/src/modules/locations",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5d342c4be79bf4e617c3cca253b614610e798952c78704c72e040edceeca8e6",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "build-a-chart-1__desktop-dark.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "build-a-chart-1__desktop-light.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "build-a-chart-1__phone-dark.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "build-a-chart-1__phone-light.png": {
+      "article": "build-a-chart",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-1__desktop-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-1__desktop-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-1__phone-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-1__phone-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-2__desktop-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-2__desktop-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-2__phone-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-2__phone-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-3__app-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 3,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-3__app-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 3,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-4__app-dark.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 4,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-a-users-main-role-4__app-light.png": {
+      "article": "change-a-users-main-role",
+      "lang": "en",
+      "shot": 4,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-1__desktop-dark.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-1__desktop-light.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-1__phone-dark.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-1__phone-light.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-2__desktop-dark.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-2__desktop-light.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-2__phone-dark.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-the-menu-2__phone-light.png": {
+      "article": "change-the-menu",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-language-1__app-dark.png": {
+      "article": "change-your-language",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-language-1__app-light.png": {
+      "article": "change-your-language",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-1__desktop-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-1__desktop-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-1__phone-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "settings",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-1__phone-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "settings",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-2__desktop-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings?tab=security",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-2__desktop-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings?tab=security",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-2__phone-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "settings?tab=security",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-2__phone-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "settings?tab=security",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-3__app-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 3,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-3__app-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 3,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-4__app-dark.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 4,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-organization-settings-4__app-light.png": {
+      "article": "change-your-organization-settings",
+      "lang": "en",
+      "shot": 4,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-password-1__app-dark.png": {
+      "article": "change-your-password",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "change-your-password-1__app-light.png": {
+      "article": "change-your-password",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-1__desktop-dark.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-1__desktop-light.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-1__phone-dark.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-1__phone-light.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-2__desktop-dark.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-2__desktop-light.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-2__phone-dark.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "check-that-scheduled-tasks-run-2__phone-light.png": {
+      "article": "check-that-scheduled-tasks-run",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "scheduled-tasks",
+      "sources": [
+        "web/src/modules/scheduled-tasks",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:27fbf1f0411b458581129a538b4aa0712e34b594fcdf4630294f19c448ba7508",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-1__desktop-dark.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=settings",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-1__desktop-light.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=settings",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-1__phone-dark.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=settings",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-1__phone-light.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=settings",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-2__app-dark.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "notification-settings",
+      "sources": [
+        "phone/ui/src/modules/notifications",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:0be3904aa520bfb296c9c6a1792d5013d8cd50dbf023cc68a8a979015ee41804",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-how-notifications-reach-you-2__app-light.png": {
+      "article": "choose-how-notifications-reach-you",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "notification-settings",
+      "sources": [
+        "phone/ui/src/modules/notifications",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:0be3904aa520bfb296c9c6a1792d5013d8cd50dbf023cc68a8a979015ee41804",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-who-approves-an-action-1__desktop-dark.png": {
+      "article": "choose-who-approves-an-action",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approval-workflows",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-who-approves-an-action-1__desktop-light.png": {
+      "article": "choose-who-approves-an-action",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approval-workflows",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-who-approves-an-action-1__phone-dark.png": {
+      "article": "choose-who-approves-an-action",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approval-workflows",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-who-approves-an-action-1__phone-light.png": {
+      "article": "choose-who-approves-an-action",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approval-workflows",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-1__desktop-dark.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings?tab=notifications",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-1__desktop-light.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "settings?tab=notifications",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-1__phone-dark.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "settings?tab=notifications",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-1__phone-light.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "settings?tab=notifications",
+      "sources": [
+        "web/src/modules/settings",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:05f984eaec6199e96d69bc8b5cad6c5b202baa98368b8314b9f44fa69b79a63a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-2__app-dark.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "choose-your-notifications-2__app-light.png": {
+      "article": "choose-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-1__desktop-dark.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-1__desktop-light.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-1__phone-dark.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-1__phone-light.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-2__desktop-dark.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-2__desktop-light.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-2__phone-dark.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "create-a-role-2__phone-light.png": {
+      "article": "create-a-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-1__desktop-dark.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-1__desktop-light.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-1__phone-dark.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-1__phone-light.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-2__desktop-dark.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "my-jobs",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-2__desktop-light.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "my-jobs",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-2__phone-dark.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "my-jobs",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "export-a-list-2__phone-light.png": {
+      "article": "export-a-list",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "my-jobs",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "find-records-in-a-list-1__desktop-dark.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "find-records-in-a-list-1__desktop-light.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "find-records-in-a-list-1__phone-dark.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "find-records-in-a-list-1__phone-light.png": {
+      "article": "find-records-in-a-list",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-1__desktop-dark.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-1__desktop-light.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-1__phone-dark.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-1__phone-light.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "approvals",
+      "sources": [
+        "web/src/modules/approvals",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:e61f0f15780d13055515ef9bfffff061add8a149b6a43b932a8eea7efe9b952c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-2__app-dark.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "approvals?tab=mine",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "follow-your-request-2__app-light.png": {
+      "article": "follow-your-request",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "approvals?tab=mine",
+      "sources": [
+        "phone/ui/src/modules/approvals",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:7b74157597ec12009715133b2a8da13cd55ee2e7ce22899db1180b97fc63b667",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-1__desktop-dark.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-1__desktop-light.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-1__phone-dark.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-1__phone-light.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-2__desktop-dark.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-2__desktop-light.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-2__phone-dark.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "give-a-role-its-permissions-2__phone-light.png": {
+      "article": "give-a-role-its-permissions",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "roles",
+      "sources": [
+        "web/src/modules/roles",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:c64989785f8dc9506048112a7c1f96ea26e32f5bce61cb9d64aee9e10324cf3c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-1__desktop-dark.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-1__desktop-light.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-1__phone-dark.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-1__phone-light.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-2__app-dark.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "invite-a-user-2__app-light.png": {
+      "article": "invite-a-user",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-account-safe-1__app-dark.png": {
+      "article": "keep-your-account-safe",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-account-safe-1__app-light.png": {
+      "article": "keep-your-account-safe",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-account-safe-2__app-dark.png": {
+      "article": "keep-your-account-safe",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile/two-step",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-account-safe-2__app-light.png": {
+      "article": "keep-your-account-safe",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "profile/two-step",
+      "sources": [
+        "phone/ui/src/modules/auth",
+        "phone/ui/src/modules/profile",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:1e9410d4e6ce0def4445cb849ded8affc6a42baf936e91816a3c0e3c53ad4fc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-unfinished-work-1__desktop-dark.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-unfinished-work-1__desktop-light.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-unfinished-work-1__phone-dark.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "keep-your-unfinished-work-1__phone-light.png": {
+      "article": "keep-your-unfinished-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-1__desktop-dark.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-1__desktop-light.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-1__phone-dark.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-1__phone-light.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-2__desktop-dark.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-2__desktop-light.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-2__phone-dark.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "make-a-key-for-another-program-2__phone-light.png": {
+      "article": "make-a-key-for-another-program",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "api-keys",
+      "sources": [
+        "web/src/modules/api-keys",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d6698d8f03b02e362e8de6418834c9575bbf46168e694d26985d7b7c181d05a",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "open-another-records-tab-1__desktop-dark.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "open-another-records-tab-1__desktop-light.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "open-another-records-tab-2__desktop-dark.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "open-another-records-tab-2__desktop-light.png": {
+      "article": "open-another-records-tab",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-1__desktop-dark.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-1__desktop-light.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-1__phone-dark.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-1__phone-light.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-2__desktop-dark.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-2__desktop-light.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-2__phone-dark.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "put-a-user-at-a-location-2__phone-light.png": {
+      "article": "put-a-user-at-a-location",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "locations",
+      "sources": [
+        "web/src/modules/locations",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:d57c034eacfc244ef6d5c87d84469aead46c89318ca3a3ee8a475a6139c82d51",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-home-page-1__desktop-dark.png": {
+      "article": "read-your-home-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-home-page-1__desktop-light.png": {
+      "article": "read-your-home-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-home-page-1__phone-dark.png": {
+      "article": "read-your-home-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-home-page-1__phone-light.png": {
+      "article": "read-your-home-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-1__desktop-dark.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-1__desktop-light.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-1__phone-dark.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-1__phone-light.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-2__app-dark.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "notifications",
+      "sources": [
+        "phone/ui/src/modules/notifications",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:0be3904aa520bfb296c9c6a1792d5013d8cd50dbf023cc68a8a979015ee41804",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "read-your-notifications-2__app-light.png": {
+      "article": "read-your-notifications",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "notifications",
+      "sources": [
+        "phone/ui/src/modules/notifications",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:0be3904aa520bfb296c9c6a1792d5013d8cd50dbf023cc68a8a979015ee41804",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "remove-a-user-1__desktop-dark.png": {
+      "article": "remove-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "remove-a-user-1__desktop-light.png": {
+      "article": "remove-a-user",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "remove-a-user-2__app-dark.png": {
+      "article": "remove-a-user",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "remove-a-user-2__app-light.png": {
+      "article": "remove-a-user",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "restore-from-trash-1__desktop-dark.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "web/src/modules/trash",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:2e574a49b6f57c6cec3ec28de1bb9d92c27a0d4d8558d7297105b7f26319abc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "restore-from-trash-1__desktop-light.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "web/src/modules/trash",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:2e574a49b6f57c6cec3ec28de1bb9d92c27a0d4d8558d7297105b7f26319abc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "restore-from-trash-1__phone-dark.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "web/src/modules/trash",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:2e574a49b6f57c6cec3ec28de1bb9d92c27a0d4d8558d7297105b7f26319abc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "restore-from-trash-1__phone-light.png": {
+      "article": "restore-from-trash",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "trash",
+      "sources": [
+        "web/src/modules/trash",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:2e574a49b6f57c6cec3ec28de1bb9d92c27a0d4d8558d7297105b7f26319abc2",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-a-users-page-1__app-dark.png": {
+      "article": "see-a-users-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-a-users-page-1__app-light.png": {
+      "article": "see-a-users-page",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-and-retry-background-work-1__desktop-dark.png": {
+      "article": "see-and-retry-background-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "queue?f[status][operator]=in&f[status][value][]=FAILED",
+      "sources": [
+        "web/src/modules/queue",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:cea561bb0033ebef781b0a3e61546de1bee0f99ff96306d8f08851981503f758",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-and-retry-background-work-1__desktop-light.png": {
+      "article": "see-and-retry-background-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "queue?f[status][operator]=in&f[status][value][]=FAILED",
+      "sources": [
+        "web/src/modules/queue",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:cea561bb0033ebef781b0a3e61546de1bee0f99ff96306d8f08851981503f758",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-and-retry-background-work-1__phone-dark.png": {
+      "article": "see-and-retry-background-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "queue?f[status][operator]=in&f[status][value][]=FAILED",
+      "sources": [
+        "web/src/modules/queue",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:cea561bb0033ebef781b0a3e61546de1bee0f99ff96306d8f08851981503f758",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-and-retry-background-work-1__phone-light.png": {
+      "article": "see-and-retry-background-work",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "queue?f[status][operator]=in&f[status][value][]=FAILED",
+      "sources": [
+        "web/src/modules/queue",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:cea561bb0033ebef781b0a3e61546de1bee0f99ff96306d8f08851981503f758",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-1__desktop-dark.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-1__desktop-light.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-1__phone-dark.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-1__phone-light.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-2__desktop-dark.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-the-app-as-another-user-or-role-2__desktop-light.png": {
+      "article": "see-the-app-as-another-user-or-role",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-whats-coming-on-the-calendar-1__desktop-dark.png": {
+      "article": "see-whats-coming-on-the-calendar",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "calendar",
+      "sources": [
+        "web/src/modules/calendar",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d49103eeba807827fcdd6407493984af5f30812299e21f505d22e09b16a23b0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-whats-coming-on-the-calendar-1__desktop-light.png": {
+      "article": "see-whats-coming-on-the-calendar",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "calendar",
+      "sources": [
+        "web/src/modules/calendar",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d49103eeba807827fcdd6407493984af5f30812299e21f505d22e09b16a23b0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-whats-coming-on-the-calendar-1__phone-dark.png": {
+      "article": "see-whats-coming-on-the-calendar",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "calendar",
+      "sources": [
+        "web/src/modules/calendar",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d49103eeba807827fcdd6407493984af5f30812299e21f505d22e09b16a23b0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-whats-coming-on-the-calendar-1__phone-light.png": {
+      "article": "see-whats-coming-on-the-calendar",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "calendar",
+      "sources": [
+        "web/src/modules/calendar",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:3d49103eeba807827fcdd6407493984af5f30812299e21f505d22e09b16a23b0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-1__desktop-dark.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-1__desktop-light.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-1__phone-dark.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-1__phone-light.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-2__desktop-dark.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-2__desktop-light.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-2__phone-dark.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-changed-what-2__phone-light.png": {
+      "article": "see-who-changed-what",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "activity",
+      "sources": [
+        "web/src/modules/activity",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:0d8fc135213bfd1e1415f481b5e86aa2599de3e43834e6f971193b76779af5af",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-holds-a-permission-1__desktop-dark.png": {
+      "article": "see-who-holds-a-permission",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "permissions",
+      "sources": [
+        "web/src/modules/permissions",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:729a7f620ebb2935608e65596517b476749375aabe1d9078c4be220c03130af0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-holds-a-permission-1__desktop-light.png": {
+      "article": "see-who-holds-a-permission",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "permissions",
+      "sources": [
+        "web/src/modules/permissions",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:729a7f620ebb2935608e65596517b476749375aabe1d9078c4be220c03130af0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-holds-a-permission-1__phone-dark.png": {
+      "article": "see-who-holds-a-permission",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "permissions",
+      "sources": [
+        "web/src/modules/permissions",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:729a7f620ebb2935608e65596517b476749375aabe1d9078c4be220c03130af0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-holds-a-permission-1__phone-light.png": {
+      "article": "see-who-holds-a-permission",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "permissions",
+      "sources": [
+        "web/src/modules/permissions",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:729a7f620ebb2935608e65596517b476749375aabe1d9078c4be220c03130af0",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-sees-a-menu-1__desktop-dark.png": {
+      "article": "see-who-sees-a-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-sees-a-menu-1__desktop-light.png": {
+      "article": "see-who-sees-a-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-sees-a-menu-1__phone-dark.png": {
+      "article": "see-who-sees-a-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "see-who-sees-a-menu-1__phone-light.png": {
+      "article": "see-who-sees-a-menu",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "menus",
+      "sources": [
+        "web/src/modules/menus",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:f26b19476055331e09b9d1d4ae2bbe183ef710818805d73414243bc39750e7ee",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-a-reset-link-1__desktop-dark.png": {
+      "article": "send-a-reset-link",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-a-reset-link-1__desktop-light.png": {
+      "article": "send-a-reset-link",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "users",
+      "sources": [
+        "web/src/modules/users",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:a5e0a924f78d14b6f3ca2c952a31f0cf20380a51d141b8ad544619488b81691c",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-a-reset-link-2__app-dark.png": {
+      "article": "send-a-reset-link",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-a-reset-link-2__app-light.png": {
+      "article": "send-a-reset-link",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "users",
+      "sources": [
+        "phone/ui/src/modules/users",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:81adf63d81683b4f39bafb78052dc0d2ae1736c4f5fa064596c4c1449ee06662",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-an-announcement-1__desktop-dark.png": {
+      "article": "send-an-announcement",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=announcements",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-an-announcement-1__desktop-light.png": {
+      "article": "send-an-announcement",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=announcements",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-an-announcement-1__phone-dark.png": {
+      "article": "send-an-announcement",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=announcements",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "send-an-announcement-1__phone-light.png": {
+      "article": "send-an-announcement",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=announcements",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-1__desktop-dark.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=rules",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-1__desktop-light.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "notifications?tab=rules",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-1__phone-dark.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=rules",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-1__phone-light.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "notifications?tab=rules",
+      "sources": [
+        "web/src/modules/notifications",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b1e488732241cbb1b26965fe17f9f524e40704605fa4bd720f48bff682983864",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-2__app-dark.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings/notification-rules",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-a-notification-off-2__app-light.png": {
+      "article": "switch-a-notification-off",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "phone",
+      "route": "settings/notification-rules",
+      "sources": [
+        "phone/ui/src/modules/settings",
+        "phone/ui/src/components",
+        "phone/ui/src/app/layout",
+        "phone/ui/src/app/styles"
+      ],
+      "fingerprint": "sha256:e018c3396cd596ef5bd4e4d47fdbc8e571c6b218b4a8debfa3be721f74a7c98b",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-1__desktop-dark.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-1__desktop-light.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-2__phone-dark.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-2__phone-light.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-3__desktop-dark.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 3,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "switch-organization-or-start-one-3__desktop-light.png": {
+      "article": "switch-organization-or-start-one",
+      "lang": "en",
+      "shot": 3,
+      "view": "desktop",
+      "app": "web",
+      "route": "#/",
+      "sources": [
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:6cf931f9f514d999f2127d7ba0e3349b38cf1dc1505eb2dcb192da489a8a77a4",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "total-and-group-a-report-1__desktop-dark.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "total-and-group-a-report-1__desktop-light.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "total-and-group-a-report-1__phone-dark.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "total-and-group-a-report-1__phone-light.png": {
+      "article": "total-and-group-a-report",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "reports",
+      "sources": [
+        "web/src/modules/reports",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:b8478d94141722827d656dc4e69afd12260354b7bb4fa3b9b58def170c1e3cd5",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-1__desktop-dark.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-1__desktop-light.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 1,
+      "view": "desktop",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-1__phone-dark.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-1__phone-light.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 1,
+      "view": "phone",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-2__desktop-dark.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-2__desktop-light.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 2,
+      "view": "desktop",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-2__phone-dark.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    },
+    "upload-a-file-and-find-it-again-2__phone-light.png": {
+      "article": "upload-a-file-and-find-it-again",
+      "lang": "en",
+      "shot": 2,
+      "view": "phone",
+      "app": "web",
+      "route": "media",
+      "sources": [
+        "web/src/modules/media",
+        "web/src/components",
+        "web/src/app/frame",
+        "web/src/app/styles"
+      ],
+      "fingerprint": "sha256:9cc8010673976d7746ff65151c8f8745b4308c135a18f79449fed1970862917f",
+      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+    }
+  }
+}

@@ -47,8 +47,8 @@ function pick(value: string | null) {
 </script>
 
 <template>
-  <button type="button" :class="[INPUT, 'press flex items-center justify-between text-left']" :aria-label="label" :data-testid="testid" @click="open = true">
-    <span :class="['truncate', !shown && 'text-muted-foreground']">{{ shown || placeholder || t('pickers.choose') }}</span>
+  <button type="button" :class="[INPUT, 'press flex !h-auto min-h-9 items-center justify-between gap-2 py-1.5 text-left']" :aria-label="label" :data-testid="testid" @click="open = true">
+    <span :class="['min-w-0 break-words', !shown && 'text-muted-foreground']">{{ shown || placeholder || t('pickers.choose') }}</span>
     <Icon name="Calendar" :size="16" class="shrink-0 text-muted-foreground" />
   </button>
   <Sheet :open="open" :title="label" @close="open = false">

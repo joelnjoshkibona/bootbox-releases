@@ -50,7 +50,7 @@ onMounted(() => {
         <ListState :loading="L.loading.value" :failed="L.failed.value" :empty="!L.rows.value.length" empty-icon="ListChecks" :empty-title="t('products.empty')" :failed-text="t('products.loadFailed')" @retry="L.refresh">
           <RowsCard v-if="!gallery">
             <button v-for="row in L.rows.value" :key="row.uuid" type="button" class="press flex w-full items-center gap-3 px-3.5 py-2.5 text-left" @click="openRow(row)">
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ row.name }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ row.name }}</span></span>
             </button>
           </RowsCard>
           <div class="mt-3"><LoadMore :show="L.hasMore()" :loading="L.loadingMore.value" @more="L.more" /></div>

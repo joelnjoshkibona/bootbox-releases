@@ -16,8 +16,8 @@ const stripTop = useTopStrip(0, () => connection.lost && DATA_MODE !== 'phone')
 <template>
   <div v-if="connection.lost && DATA_MODE !== 'phone'" class="relative z-20 flex shrink-0 items-center gap-2 bg-warning/15 px-3 py-2 text-sm text-warning" :style="{ paddingTop: stripTop }" role="status">
     <Icon name="WifiOff" :size="16" class="shrink-0" />
-    <!-- the whole message, on two lines if it needs them (cut, it lost its point) -->
-    <span class="line-clamp-2 min-w-0 flex-1 font-medium">{{ DATA_MODE === 'sync' ? t('phone.sync.noSignal') : t('phone.net.lost') }}</span>
+    <!-- the whole message, on as many lines as it needs (cut, it lost its point) -->
+    <span class="min-w-0 flex-1 break-words font-medium">{{ DATA_MODE === 'sync' ? t('phone.sync.noSignal') : t('phone.net.lost') }}</span>
     <button type="button" class="press shrink-0 rounded-md px-2 py-1 text-xs font-semibold underline" :disabled="connection.checking" @click="check()">{{ t('phone.net.retry') }}</button>
   </div>
 </template>

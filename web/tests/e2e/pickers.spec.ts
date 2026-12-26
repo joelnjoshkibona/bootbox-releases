@@ -52,4 +52,25 @@ test.describe('A picker in a form', () => {
     await page.waitForTimeout(400)
     await expect(form.getByRole('textbox').first()).toHaveValue('Neema Kimaro')
   })
+
+  test('an Owner hands on their approvals: the form names them, and the colleague picked is the one asked', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`/${OWNER.org}/delegations`)
+    await page.getByRole('button', { name: 'New delegation' }).first().click()
+    const form = page.getByRole('dialog').first()
+    await expect(form.getByRole('combobox').first()).toContainText('Amina') // the Owner, not "Deleted record"
+    await form.getByRole('combobox').nth(1).click()
+    const picker = page.getByTestId('api-select-dialog')
+    await picker.locator('input').first().fill('Rehema')
+    await expect(picker.getByRole('option')).toHaveCount(1)
+    await picker.getByRole('option').click()
+    await expect(form.getByRole('combobox').nth(1)).toContainText('Rehema')
+    await form.locator('#dg-r').fill('Annual leave, picked by name')
+    const sent = page.waitForResponse((r) => r.url().includes('/approval-delegations/create'))
+    await form.locator('button[aria-haspopup="dialog"]:not([role="combobox"])').last().click() // Until
+    await page.getByRole('button', { name: 'Today', exact: true }).click()
+    await form.getByRole('button', { name: 'Save delegation' }).click()
+    expect((await sent).status()).toBeLessThan(300)
+    await expect(page.getByText(/Rehema.*Amina/).first()).toBeVisible()
+  })
 })

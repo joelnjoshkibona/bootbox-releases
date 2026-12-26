@@ -91,8 +91,8 @@ async function run(work: () => Promise<void>) {
             <div v-for="d in rows" :key="d.id" class="flex items-center gap-3 px-4 py-3" :data-device="d.id" :data-mine="d.mine ? '1' : undefined">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted"><Icon :name="/android|iphone|phone/i.test(d.device_name ?? '') ? 'Smartphone' : 'Monitor'" :size="18" class="text-muted-foreground" /></span>
               <span class="min-w-0 flex-1">
-                <span class="flex items-center gap-2"><span class="truncate text-sm font-medium">{{ nameOf(d) }}</span><Pill v-if="d.mine" tone="primary">{{ t('account.devices.thisPhone') }}</Pill></span>
-                <span class="block truncate text-xs text-muted-foreground">{{ d.mine ? t('account.devices.inUse') : t('account.devices.lastUsed', { when: usedWhen(d.last_used_at, t) }) }}</span>
+                <span class="flex items-center gap-2"><span class="min-w-0 break-words text-sm font-medium">{{ nameOf(d) }}</span><Pill v-if="d.mine" tone="primary">{{ t('account.devices.thisPhone') }}</Pill></span>
+                <span class="block break-words text-xs text-muted-foreground">{{ d.mine ? t('account.devices.inUse') : t('account.devices.lastUsed', { when: usedWhen(d.last_used_at, t) }) }}</span>
                 <span v-if="d.ip" class="block font-mono text-[11px] text-muted-foreground">{{ d.ip }}</span>
               </span>
               <Btn v="ghost" size="md" class="text-destructive" :disabled="busy" @click="forget(d)">{{ t('account.devices.forget') }}</Btn>

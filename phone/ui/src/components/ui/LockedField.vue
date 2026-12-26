@@ -8,7 +8,7 @@ const { t } = useI18n()
 
 <template>
   <div class="flex items-center gap-3 rounded-xl border bg-muted/50 p-3" :aria-label="`${label}: ${value}, ${t('phone.forms.fixed')}`" data-locked-field>
-    <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ value }}</span>
+    <span class="min-w-0 flex-1 break-words text-sm font-medium">{{ value }}</span>
     <span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground"><Icon name="Lock" :size="13" />{{ t('phone.forms.fixed') }}</span>
   </div>
 </template>

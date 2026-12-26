@@ -37,7 +37,7 @@ const adding = shallowRef(false)
     <ListState :loading="L.loading.value" :failed="L.failed.value" :empty="!L.rows.value.length" empty-icon="ListChecks" :empty-title="t('phone.record.noChildren')" :failed-text="t('phone.common.loadFailed')" @retry="L.refresh">
       <RowsCard>
         <button v-for="r in L.rows.value" :key="r.uuid" type="button" class="press flex w-full items-center gap-3 px-3.5 py-2.5 text-left" @click="open(r)">
-          <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ name(r) }}</span>
+          <span class="min-w-0 flex-1 break-words text-sm font-medium">{{ name(r) }}</span>
           <Icon name="ChevronRight" :size="16" class="shrink-0 text-muted-foreground" />
         </button>
       </RowsCard>

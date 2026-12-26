@@ -77,7 +77,7 @@ const openPreview = (item: MediaItem) => openModal(MediaPreviewDialog, { item, d
       <CardGrid :rows="items" :loading="list.loading.value" :columns="5" :row-label="(m: MediaItem) => m.name" @open="openPreview">
         <template #card="{ row }">
           <MediaThumb :m="row" />
-          <span class="min-w-0 px-0.5"><span class="block truncate text-sm font-medium">{{ row.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ fmtSize(row.size) }} · {{ fmtDay(row.at) }}</span></span>
+          <span class="min-w-0 px-0.5"><span class="block break-words text-sm font-medium">{{ row.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ fmtSize(row.size) }} · {{ fmtDay(row.at) }}</span></span>
         </template>
         <template #empty><EmptyState variant="list" icon="FolderSearch" :title="t(list.search.value || list.activeCount.value ? 'mediaPage.noMatch' : 'mediaPage.none')" class="h-32 !p-0" /></template>
       </CardGrid>

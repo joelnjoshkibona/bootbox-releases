@@ -29,7 +29,7 @@ const open = (id: string) => void router.push(`/${String(route.params.org)}/help
           <p class="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ g.area }}</p>
           <div class="divide-y overflow-hidden rounded-xl border bg-card">
             <button v-for="a in g.items" :key="a.id" type="button" class="press flex min-h-[56px] w-full items-center gap-3 px-4 py-2.5 text-left" :data-help="a.id" @click="open(a.id)">
-              <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ a.title }}</span><span class="line-clamp-2 block text-xs text-muted-foreground">{{ a.summary }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block text-sm font-medium">{{ a.title }}</span><span class="block break-words text-xs text-muted-foreground">{{ a.summary }}</span></span>
               <Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground/60" />
             </button>
           </div>

@@ -9,6 +9,7 @@ products.
 | `tasks/api/` | `api/app/Modules/Custom/Work/Tasks/` |
 | `tasks/web/` | `web/src/modules/tasks/` |
 | `tasks/example-tasks.spec.ts` | `web/tests/e2e/` |
+| `task-notes/phone-example-create-from-picker.spec.ts` | `phone/ui/tests/e2e/`, once per data mode (`example-`, `phone-example-`, `sync-example-create-from-picker.spec.ts`): a task made from a task note's Task picker, on the emulator |
 
 What it shows: a location-scoped module (`--scope=location`) with a P47 workflow status (`task_statuses`, the status
 pill, quick tabs with their counts), a due date, an assignee who must work in the organization, the record page with

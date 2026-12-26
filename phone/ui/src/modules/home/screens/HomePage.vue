@@ -112,7 +112,7 @@ const cards = computed(() => collectHomeCards().filter((c) => !c.perm || can(c.p
             <div class="overflow-hidden rounded-xl border bg-card" data-testid="home-waiting">
               <button v-for="(w, i) in items.slice(0, 3)" :key="w.key" type="button" :class="['press flex w-full items-center gap-3 px-4 py-3 text-left', i ? 'border-t' : '']" @click="go(`/approvals/${w.key}`)">
                 <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-lg', approver ? 'bg-warning/15 text-warning' : 'bg-muted text-muted-foreground']"><Icon :name="w.icon" :size="18" /></span>
-                <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium leading-snug">{{ w.label }}</span><span class="block truncate text-xs text-muted-foreground">{{ w.sub }}</span></span>
+                <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium leading-snug">{{ w.label }}</span><span class="block break-words text-xs text-muted-foreground">{{ w.sub }}</span></span>
                 <Icon name="ChevronRight" :size="18" class="shrink-0 text-muted-foreground" />
               </button>
             </div>

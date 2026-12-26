@@ -3,21 +3,33 @@
  * The user guide: articles in Markdown → marked screenshots of the running app → help.json (GET /api/help) and an
  * HTML page to share or print.
  *
- *   node tools/help/build.js                       text outputs only: help.json and index.html (no browser); the
- *                                                  pictures already in api/resources/help/shots are kept
- *   node tools/help/build.js --app URL [opts]      also take the pictures from the running web app (Playwright from
- *                                                  web/node_modules): the numbered markers are drawn on the elements
- *   node tools/help/build.js --check               fail if an output is out of date or a picture is missing; with
- *                                                  --app, also if a marker's element is missing or off screen.
- *                                                  Writes nothing. Run in CI.
- *   node tools/help/build.js --phone URL [opts]    also take the pictures of the phone sections from the running phone app
- *                                                  (its interface served in a browser, connected): --phone-state FILE
- *                                                  is its signed-in storage state
- *   --only a,b                                     pictures of these articles only (text outputs are always rebuilt)
+ *   node tools/help/build.js                       the text outputs only: help.json, index.html and the phone app's copy
+ *                                                  (no browser, no pictures: a feature's change carries its articles'
+ *                                                  words, never their pictures)
+ *   node tools/help/build.js --check               fail if an article cannot be read or an output is out of date; with
+ *                                                  --app (and --phone), also if a marker's element is missing or off
+ *                                                  screen. Then list the pictures out of date, missing or unused,
+ *                                                  without failing. Writes nothing. Run in CI.
+ *   node tools/help/build.js --stale               only that list, one picture a line with why; exits 0 unless an
+ *                                                  article cannot be read. No browser. The release notes include it.
+ *   node tools/help/build.js --shots --app URL     retake every picture from the running web app (Playwright from
+ *                                                  web/node_modules: the numbered markers are drawn on the elements),
+ *                                                  write the manifest (shots/index.json) and remove the pictures no shot
+ *                                                  uses any more
+ *     --only-stale                                 only the pictures --stale lists (and remove the unused ones)
+ *     --only a,b                                   only these articles' pictures (implies --shots); removes nothing
+ *   --phone URL --phone-state FILE                 with --shots, also the pictures of the phone sections, from the
+ *                                                  running phone app (its interface served in a browser, connected)
  *   --org SLUG                                     the organization the routes open in (default: demo)
  *   --state FILE                                   a Playwright storage state of a signed-in user (web/tests/e2e
  *                                                  keeps one after auth.setup.ts): the app's pages need a session
  *   --articles DIR --out DIR                       other folders (the tool's own test uses these)
+ *   --src-root DIR                                 read the screens' sources from another repository (the test's)
+ *
+ * The manifest, <out>/shots/index.json, says for each picture what it was taken from: the route, the app (web or
+ * phone), the source folders that draw the screen, their fingerprint and the commit. A picture is out of date when the
+ * fingerprint of its screen's sources today is not the one it was taken with. The platform shell kit defines it
+ * in its decisions, and its own help builder computes the same: see sourcesFor() and fingerprint() below.
  *
  * A route is a route of the app inside the organization ("users", "reports") or a link ("#/locations/<uuid>?tab=users"
  * becomes /<org>/locations/<uuid>?tab=users).
@@ -52,9 +64,14 @@
  *   Marker lines are "N = <Playwright selector><two or more spaces><what it is>". Options on the ::: line:
  *   phone=no (desktop only), desktop=no (phone only), phone-route=… (another route on a phone).
  *   A selector may differ on a phone: "1 = <desktop selector> || <phone selector>  Text".
+ *
+ *   Until a picture exists the article shows "The picture for this step is coming." in its language: the figure
+ *   carries the words (data-coming) and the reader shows them where a picture does not load.
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const L = { ROOT: path.resolve(__dirname, '../..') };
 // the api's folder: api/, or the root in a product that is the api alone
@@ -81,13 +98,16 @@ const PHONE = opt('phone', ''), PHONE_STATE = opt('phone-state', '');
 const PHONE_UI = has('out') ? null : [path.join(L.ROOT, 'phone/ui'), path.join(L.ROOT, 'ui')].find(d => fs.existsSync(path.join(d, 'src/app')));
 const PHONE_HELP = PHONE_UI && path.join(PHONE_UI, 'src/app/help');
 const ONLY = (opt('only', '') || '').split(',').filter(Boolean);
-const CHECK = has('check'), TEXT = !APP && !PHONE;
+const CHECK = has('check'), STALE = has('stale'), ONLY_STALE = has('only-stale');
+const SHOTS = !CHECK && !STALE && (has('shots') || ONLY_STALE || ONLY.length > 0);
 const COMBOS = { desktop: { viewport: { width: 1280, height: 900 }, minH: 420 }, phone: { viewport: { width: 390, height: 844 }, minH: 560 }, app: { viewport: { width: 390, height: 844 }, minH: 560 } };
 const PHONE_HEADING = /^## On the phone[ \t]*$/m;
 // every picture in both themes: the reader sees the one in the theme they read in (2026-11-25 review: a dark picture in a
 // light article, a light one glaring in a dark one)
 const THEMES = ['light', 'dark'];
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨';
+// what an article shows where a picture is not taken yet, in the article's language (English when there is none)
+const COMING = { en: 'The picture for this step is coming.', sw: 'Picha ya hatua hii inakuja.' };
 
 /* ------------------------------------------------------------------ reading articles */
 function readArticles() {
@@ -197,7 +217,7 @@ function figure(a, s) {
   const src = (c, th) => '@help/' + shotFile(a, s, c, th);
   // one picture per theme; the page shows the one in its theme (.shot-light / .shot-dark)
   const pic = th => s.combos.length === 2 ? `<picture class="shot-${th}"><source media="(max-width: 640px)" srcset="${src('phone', th)}"><img src="${src('desktop', th)}" alt="${alt}" loading="lazy"></picture>` : `<img class="shot-${th}" src="${src(s.combos[0], th)}" alt="${alt}" loading="lazy">`;
-  return `<figure class="help-shot">${THEMES.map(pic).join('')}<ol class="help-marks">${s.marks.map(m => `<li>${mk(m.n)}<span>${inline(m.text)}</span></li>`).join('')}</ol></figure>`;
+  return `<figure class="help-shot" data-coming="${esc(COMING[a.lang] || COMING.en)}">${THEMES.map(pic).join('')}<ol class="help-marks">${s.marks.map(m => `<li>${mk(m.n)}<span>${inline(m.text)}</span></li>`).join('')}</ol></figure>`;
 }
 function render(a) {
   const html = [], para = [];
@@ -266,6 +286,7 @@ a{color:var(--accent)}.related{font-size:14px;color:var(--muted)}
 .mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--mk);color:#fff;font-size:12px;font-weight:700;vertical-align:1px;margin:0 2px}
 .help-shot{margin:16px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
 .help-shot img{display:block;width:100%;height:auto}
+.help-coming{margin:0;padding:32px 16px;text-align:center;color:var(--muted);font-size:14px}
 .help-shot .shot-dark{display:none}@media (prefers-color-scheme:dark){.help-shot .shot-light{display:none}.help-shot .shot-dark{display:block}}
 .help-marks{list-style:none;margin:0;padding:10px 14px;display:grid;gap:6px;border-top:1px solid var(--border);font-size:14px}.help-marks li{display:flex;gap:8px;align-items:flex-start}
 .empty{color:var(--muted)}
@@ -273,6 +294,9 @@ a{color:var(--accent)}.related{font-size:14px;color:var(--muted)}
 <header><div class="in"><h1>Help and guides</h1><input type="search" placeholder="Search the guides" aria-label="Search the guides"></div></header>
 <div class="wrap">${toc}<main>${arts}<p class="empty" hidden>No guide matches. Try fewer words.</p></main></div>
 <script>
+const coming=i=>{const f=i.closest('.help-shot');if(!f)return;const el=i.closest('picture')||i,p=document.createElement('p');p.className='help-coming '+(el.getAttribute('class')||'');p.textContent=f.dataset.coming;el.replaceWith(p)};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')coming(e.target)},true);
+document.querySelectorAll('.help-shot img').forEach(i=>{if(i.complete&&!i.naturalWidth)coming(i)});
 const q=document.querySelector('input[type=search]');
 q.addEventListener('input',()=>{const w=q.value.toLowerCase().split(/\\s+/).filter(Boolean);let n=0;
 document.querySelectorAll('article').forEach(a=>{const on=w.every(x=>a.dataset.text.includes(x));a.hidden=!on;n+=on;document.querySelectorAll('.toc li[data-art="'+a.dataset.art+'"]').forEach(l=>l.hidden=!on)});
@@ -281,14 +305,119 @@ document.querySelector('.empty').hidden=n>0});
 `;
 }
 
+/* ------------------------------------------------------------------ what each picture was taken from */
+const MANIFEST = path.join(OUT, 'shots/index.json');
+const SRC_ROOT = path.resolve(opt('src-root', L.ROOT));   // the repository the sources are read from (the tool's test points it elsewhere)
+const posix = p => p.split(path.sep).join('/');
+/** The size a picture is taken at (desktop, or phone for the web at 390px and for the phone app), and the app it is of. */
+const viewOf = c => c === 'desktop' ? 'desktop' : 'phone';
+const appOf = c => c === 'app' ? 'phone' : 'web';
+/** The route a picture opens: the phone route for the web at a phone's width. */
+const routeOf = (s, c) => c === 'phone' ? s.phoneRoute : s.route;
+/** The routes a picture shows: its route and every "> hash" step's, by their first segment. */
+function routesOf(s, c) {
+  const first = r => r.replace(/^#?\/?/, '').split(/[/?#]/)[0];
+  return [...new Set([first(routeOf(s, c)), ...s.steps.filter(st => st.act === 'hash').map(st => first(st.arg))].filter(Boolean))];
+}
+/**
+ * The folders that draw a screen, relative to the repository: every module folder whose routes.ts declares a path whose
+ * first segment is one of the picture's routes, and the shared folders below that exist. The app's root is web/src (or
+ * src, in a repository that is the web app alone) for the web, phone/ui/src (or ui/src) for the phone app; an app with
+ * no module folders is its whole source folder.
+ */
+const SHARED = { web: ['components', 'app/frame', 'app/styles'], phone: ['components', 'app/layout', 'app/styles'] };
+function sourcesFor(routes, app) {
+  const roots = app === 'phone' ? ['phone/ui/src', 'ui/src'] : ['web/src', 'src'];
+  const root = roots.find(d => fs.existsSync(path.join(SRC_ROOT, d, 'modules')));
+  if (!root) return roots.filter(d => fs.existsSync(path.join(SRC_ROOT, d))).slice(0, 1);
+  const mods = fs.readdirSync(path.join(SRC_ROOT, root, 'modules')).sort().filter(m => {
+    const f = path.join(SRC_ROOT, root, 'modules', m, 'routes.ts');
+    if (!fs.existsSync(f)) return false;
+    const src = fs.readFileSync(f, 'utf8');
+    return routes.some(r => new RegExp(`path:\\s*['"\`]/?${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(['"\`/])`).test(src));
+  });
+  return [...mods.map(m => `${root}/modules/${m}`), ...SHARED[app].map(d => `${root}/${d}`).filter(d => fs.existsSync(path.join(SRC_ROOT, d)))];
+}
+/** Left out of a fingerprint: tests, dotfiles, node_modules, and the files the kit's own builder writes or versions. */
+const skipped = f => /(^|\/)(tests|__tests__|node_modules)\//.test(f) || /(^|\/)\./.test(f) || /\.(test|spec)\./.test(path.posix.basename(f)) || ['parts_help_data.js', 'kit.json'].includes(path.posix.basename(f));
+function filesUnder(rel) {
+  const abs = path.join(SRC_ROOT, rel);
+  if (!fs.existsSync(abs)) return [];
+  if (fs.statSync(abs).isFile()) return [rel];
+  return fs.readdirSync(abs).flatMap(n => filesUnder(rel + '/' + n));
+}
+/**
+ * sha256 over one line per file, "<sha256 of the file, CRLF read as LF>  <path>\n", the files sorted by the bytes of
+ * their UTF-8 path (LC_ALL=C sort): the same files give the same fingerprint on any machine and in the kit's tool.
+ */
+const fpCache = new Map();
+function fingerprint(sources) {
+  const key = sources.join('\n');
+  if (fpCache.has(key)) return fpCache.get(key);
+  const files = [...new Set(sources.flatMap(filesUnder))].filter(f => !skipped(f)).sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));
+  const lines = files.map(f => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC_ROOT, f), 'latin1').replace(/\r(\n|$)/g, '$1'), 'latin1').digest('hex') + '  ' + f + '\n').join('');
+  const fp = 'sha256:' + crypto.createHash('sha256').update(lines, 'utf8').digest('hex');
+  fpCache.set(key, fp); return fp;
+}
+function commitNow() {
+  try { return execFileSync('git', ['-C', L.ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
+}
+const readManifest = () => fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : { format: 1, shots: {} };
+function writeManifest(m) {
+  const shots = Object.fromEntries(Object.keys(m.shots).sort().map(k => [k, m.shots[k]]));
+  fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
+  fs.writeFileSync(MANIFEST, JSON.stringify({ format: 1, shots }, null, 2) + '\n');
+}
+/** Every picture the articles ask for (each size and theme is its own file), with what it would be taken from today. */
+function wanted(arts) {
+  const out = [];
+  for (const a of arts) for (const s of a.shots) for (const c of s.combos) {
+    const app = appOf(c), sources = sourcesFor(routesOf(s, c), app);
+    for (const th of THEMES) out.push({ file: shotFile(a, s, c, th).slice('shots/'.length), c, entry: { article: a.id, lang: a.lang, shot: s.k, view: viewOf(c), app, route: routeOf(s, c), sources, fingerprint: fingerprint(sources) } });
+  }
+  return out;
+}
+const pngs = d => d && fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.png')) : [];
+const same = (x, y) => fs.existsSync(x) && fs.existsSync(y) && fs.readFileSync(x).equals(fs.readFileSync(y));
+/** stale: taken from sources that changed since (or never recorded); missing: no picture yet; unused: no shot uses it. */
+function staleList(arts) {
+  const m = readManifest(), want = wanted(arts), names = new Set(want.map(w => w.file)), list = [];
+  for (const w of want) {
+    const e = m.shots[w.file], file = path.join(OUT, 'shots', w.file);
+    if (!fs.existsSync(file)) list.push({ ...w, kind: 'missing', why: 'no picture yet' });
+    else if (!e) list.push({ ...w, kind: 'stale', why: 'not in the manifest' });
+    else if (e.route !== w.entry.route || e.app !== w.entry.app) list.push({ ...w, kind: 'stale', why: `the shot now shows ${w.entry.route}` });
+    else if (e.fingerprint !== w.entry.fingerprint) list.push({ ...w, kind: 'stale', why: `its screen changed since ${String(e.commit).slice(0, 7)}` });
+    else if (w.c === 'app' && PHONE_HELP && !same(file, path.join(PHONE_HELP, 'shots', w.file))) list.push({ ...w, kind: 'stale', why: "the phone app's copy is missing or old: node tools/help/build.js copies it" });
+  }
+  for (const f of [...new Set([...pngs(path.join(OUT, 'shots')), ...pngs(PHONE_HELP && path.join(PHONE_HELP, 'shots')), ...Object.keys(m.shots)])].sort()) if (!names.has(f)) list.push({ file: f, kind: 'unused', why: 'no shot uses it' });
+  return list;
+}
+function report(list) {
+  if (!list.length) { console.log('✓ Every help picture is up to date'); return; }
+  const n = k => list.filter(x => x.kind === k).length;
+  console.log(`Help pictures to retake (not a failure): ${n('stale')} out of date, ${n('missing')} missing, ${n('unused')} unused`);
+  for (const x of list) console.log(`  ${x.kind.padEnd(8)} ${x.file}  ${x.entry ? `(${x.entry.route}, ${x.entry.app}) ` : ''}${x.why}`);
+  console.log('  Retake them in their own pull request: node tools/help/build.js --shots --only-stale --app <url> --state <file> (and --phone <url> --phone-state <file>)');
+}
+/** The phone app takes its pictures from its own folder: the text build copies each phone-app picture there. */
+function copyPhonePictures(arts) {
+  if (!PHONE_HELP) return;
+  for (const w of wanted(arts).filter(w => w.c === 'app')) {
+    const from = path.join(OUT, 'shots', w.file), to = path.join(PHONE_HELP, 'shots', w.file);
+    if (fs.existsSync(from) && !same(from, to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); }
+  }
+}
+
 /* ------------------------------------------------------------------ screenshots with numbered markers */
 // an app that polls (notifications, a running job) is never network-idle: wait a little for it, then go on
 const settle = p => p.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-async function shoot(arts) {
+async function shoot(arts, want = () => true, taken = []) {
   const { chromium } = require(path.join(L.ROOT, 'web/node_modules/playwright'));
   const b = await chromium.launch(); const errors = [];
   const url = (r, c) => (c === 'app' ? PHONE : APP).replace(/\/$/, '') + '/' + ORG + '/' + r.replace(/^#?\/?/, '');
   for (const a of arts) for (const s of a.shots) for (const c of s.combos.filter(c => c === 'app' ? PHONE : APP)) for (const th of THEMES) {
+    if (!want(shotFile(a, s, c, th).slice('shots/'.length))) continue;
     const where = `${rel(a.file)} shot ${s.k} (${c}, ${th})`;
     const ctx = await b.newContext({ viewport: COMBOS[c].viewport, colorScheme: th, reducedMotion: 'reduce', ...((c === 'app' ? PHONE_STATE : STATE) ? { storageState: c === 'app' ? PHONE_STATE : STATE } : {}) });
     const p = await ctx.newPage(); const pageErrs = [];
@@ -340,6 +469,7 @@ async function shoot(arts) {
       await p.screenshot({ path: file, clip: { x: 0, y: Math.round(y0), width: vp.width, height: Math.round(y1 - y0) } });
       if (c === 'app' && PHONE_HELP) { const inApp = path.join(PHONE_HELP, shotFile(a, s, c, th)); fs.mkdirSync(path.dirname(inApp), { recursive: true }); fs.copyFileSync(file, inApp); }
       console.log('shot', path.relative(OUT, file));
+      taken.push(path.basename(file));
     }
     await ctx.close();
   }
@@ -351,6 +481,8 @@ async function shoot(arts) {
 (async () => {
   let arts;
   try { arts = readArticles(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
+  if (STALE) { report(staleList(arts)); return; }
+  if (SHOTS && !APP && !PHONE) { console.error('✗ --shots takes the pictures from the running app: give --app <url> --state <file> (and --phone <url> --phone-state <file>)'); process.exit(1); }
   const outs = outputs(arts);
   const errors = [];
   if (CHECK) {
@@ -358,13 +490,27 @@ async function shoot(arts) {
       const f = path.isAbsolute(name) ? name : path.join(OUT, name);
       if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== body) errors.push(`${rel(f)} is out of date: run node tools/help/build.js`);
     }
-    for (const a of arts) for (const s of a.shots) for (const c of s.combos) for (const th of THEMES) if (c === 'app' && PHONE_HELP && fs.existsSync(path.join(OUT, shotFile(a, s, c, th))) && !(fs.existsSync(path.join(PHONE_HELP, shotFile(a, s, c, th))) && fs.readFileSync(path.join(PHONE_HELP, shotFile(a, s, c, th))).equals(fs.readFileSync(path.join(OUT, shotFile(a, s, c, th)))))) errors.push(`${rel(a.file)} shot ${s.k} (${c}, ${th}): the phone app's copy is missing or old: run node tools/help/build.js --phone <url> --phone-state <file> --only ${a.id}`);
-    for (const a of arts) for (const s of a.shots) for (const c of s.combos) for (const th of THEMES) if (!fs.existsSync(path.join(OUT, shotFile(a, s, c, th)))) errors.push(`${rel(a.file)} shot ${s.k} (${c}, ${th}): no screenshot yet: run node tools/help/build.js --app <url> --state <file> --only ${a.id}`);
+    if (APP || PHONE) errors.push(...await shoot(arts));   // finds every marker; takes no picture
   } else {
     fs.mkdirSync(OUT, { recursive: true });
     for (const [name, body] of Object.entries(outs)) { const f = path.isAbsolute(name) ? name : path.join(OUT, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); }
+    copyPhonePictures(arts);
   }
-  if (!TEXT) errors.push(...await shoot(arts.filter(a => !ONLY.length || ONLY.includes(a.id))));
+  if (SHOTS) {
+    const before = staleList(arts), redo = new Set(before.filter(x => x.kind !== 'unused').map(x => x.file));
+    const articleOf = new Map(wanted(arts).map(w => [w.file, w.entry.article]));
+    const pick = ONLY_STALE ? f => redo.has(f) : f => !ONLY.length || ONLY.includes(articleOf.get(f));
+    const taken = [];
+    errors.push(...await shoot(arts, pick, taken));
+    const m = readManifest(), now = commitNow(), byFile = new Map(wanted(arts).map(w => [w.file, w.entry]));
+    for (const f of taken) m.shots[f] = { ...byFile.get(f), commit: now };
+    if (!ONLY.length) for (const x of before.filter(x => x.kind === 'unused')) {   // a picture no shot uses any more goes
+      delete m.shots[x.file];
+      for (const d of [path.join(OUT, 'shots'), PHONE_HELP && path.join(PHONE_HELP, 'shots')].filter(Boolean)) if (fs.existsSync(path.join(d, x.file))) fs.unlinkSync(path.join(d, x.file));
+    }
+    writeManifest(m);
+  }
+  if (CHECK || SHOTS) report(staleList(arts));
   if (errors.length) { errors.forEach(e => console.error('✗ ' + e)); process.exit(1); }
-  console.log(`✓ ${arts.length} help articles, ${arts.reduce((n, a) => n + a.shots.length, 0)} marked shots${CHECK ? (TEXT ? ': pictures present, outputs up to date (markers not checked without --app)' : ': every marker found, outputs up to date') : ''}`);
+  console.log(`✓ ${arts.length} help articles, ${arts.reduce((n, a) => n + a.shots.length, 0)} marked shots${CHECK ? (APP || PHONE ? ': every marker found, outputs up to date' : ': outputs up to date (markers not checked without --app)') : ''}`);
 })();

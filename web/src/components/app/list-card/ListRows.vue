@@ -19,12 +19,15 @@ import { Collapse, useListMotion } from '@/components/app/motion'
  * content and the row actions take the chevron's place, level with the title, while the name keeps 140px, else a line
  * under the meta line. When the widest title on the page does not fit beside the widest status or
  * hero (or the identity would keep less than 170px), every row stacks them on a line under the title and the right-hand
- * column goes. Nothing ever scrolls sideways.
+ * column goes. Nothing is cut: every text wraps (a long word breaks where it must), and the width the identity can
+ * spare goes to the columns whose words need it (fold.ts), so a column is as wide as its longest text where the card
+ * has the room. Nothing ever scrolls sideways.
  * while the list's batch mode is on (useBatch), every row has a tick box and is announced as a checkbox; a tap or
  * Space ticks it instead of opening the record, and the row actions are hidden. On a touch screen a long press on a row
  * starts batch mode with that row ticked.
  * The first folded meta value joins an empty meta line whole and the "+N more" strip wraps; per column, `wrap`
- * shows a value whole, `foldText` is its text where it folds, `foldSlot` draws its cell slot there (a related link).
+ * joins the meta line whole wherever it falls, `foldText` is its text where it folds, `foldSlot` draws its cell slot
+ * there (a related link).
  */
 const props = withDefaults(
   defineProps<{
@@ -88,8 +91,8 @@ const L = computed(() => {
 })
 const idCol = computed(() => props.columns.find((c) => c.identity) ?? props.columns[0])
 
-/** The chip rides on the last meta part, unless that part is the base meta cut to one line with … (the chip would be cut with it). */
-const chipIn = (v: { r: T; parts: string[]; rest: unknown[] }, i: number) => !!v.rest.length && i === v.parts.length - 1 && !(i === 0 && props.baseMeta(v.r))
+/** The chip rides on the last meta part. */
+const chipIn = (v: { r: T; parts: string[]; rest: unknown[] }, i: number) => !!v.rest.length && i === v.parts.length - 1
 const chip = "relative z-10 ml-1.5 inline-flex min-h-6 items-center whitespace-nowrap rounded-full border bg-card px-2.5 align-middle text-[11px] font-medium text-foreground before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] hover:bg-accent"
 /** Which rows have their "+N more" strip open: page state, never in the URL. */
 const open = reactive<Record<string, boolean>>({})
@@ -167,14 +170,14 @@ defineExpose({ layout: L, width })
 
 <template>
   <div ref="root" class="min-w-0" :class="L.tight && 'lr-tight'" data-list-rows>
-    <div class="grid h-9 items-center gap-x-4 border-b px-4 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: L.tpl }">
+    <div class="grid min-h-9 items-center gap-x-4 border-b px-4 py-1.5 text-xs font-medium text-muted-foreground" :style="{ gridTemplateColumns: L.tpl }" data-list-head>
       <template v-for="c in L.gridCols" :key="c.key">
-        <button v-if="c.sort && list" type="button" :class="['flex h-full min-w-0 items-center gap-1 self-stretch truncate hover:text-foreground', (c.hero || c.right) && 'justify-end']" :aria-label="t('listCard.sortBy', { label: c.label })" @click="sortBy(c)">
-          <span class="truncate">{{ head(c) }}</span><Icon v-if="list.sort.value === c.sort" :name="list.order.value === 'asc' ? 'ChevronUp' : 'ChevronDown'" :size="12" />
+        <button v-if="c.sort && list" type="button" :class="['flex min-w-0 items-center gap-1 text-left hover:text-foreground', (c.hero || c.right) && 'justify-end text-right']" :aria-label="t('listCard.sortBy', { label: c.label })" @click="sortBy(c)">
+          <span class="min-w-0 break-words">{{ head(c) }}</span><Icon v-if="list.sort.value === c.sort" :name="list.order.value === 'asc' ? 'ChevronUp' : 'ChevronDown'" :size="12" />
         </button>
-        <span v-else :class="['truncate', (c.hero || c.right) && 'text-right']">{{ head(c) }}</span>
+        <span v-else :class="['min-w-0 break-words', (c.hero || c.right) && 'text-right']">{{ head(c) }}</span>
       </template>
-      <span v-if="L.statusF && !L.hero && !L.stack" class="truncate text-right">{{ head(L.statusF) }}</span><span v-if="L.actCol"></span><span></span>
+      <span v-if="L.statusF && !L.hero && !L.stack" class="min-w-0 break-words text-right">{{ head(L.statusF) }}</span><span v-if="L.actCol"></span><span></span>
     </div>
     <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || t('listCard.empty') }}</p>
     <TransitionGroup :css="false" @leave="motion.leave">
@@ -202,29 +205,29 @@ defineExpose({ layout: L, width })
               <div v-if="$slots.icon" class="mt-px shrink-0"><slot name="icon" :row="v.r" /></div>
               <div class="min-w-0 flex-1">
                 <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-                  <span :class="['min-w-0 font-medium', L.tight || c.wrap ? 'break-words' : 'truncate', c.mono && 'font-mono text-[13px]']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></span>
-                  <template v-for="b in L.badgeF" :key="b.key"><template v-if="foldedText(b, v.r)"><slot v-if="b.foldSlot" :name="`cell-${b.key}`" :row="v.r" :folded="true" /><Badge v-else :variant="b.variant ? b.variant(v.r) : 'outline'" :class="b.mono && 'font-mono font-medium'">{{ foldedText(b, v.r) }}</Badge></template></template>
+                  <span :class="['min-w-0 break-words font-medium', c.mono && 'font-mono text-[13px]']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></span>
+                  <template v-for="b in L.badgeF" :key="b.key"><template v-if="foldedText(b, v.r)"><slot v-if="b.foldSlot" :name="`cell-${b.key}`" :row="v.r" :folded="true" /><Badge v-else :variant="b.variant ? b.variant(v.r) : 'outline'" :class="['max-w-full !whitespace-normal break-words', b.mono && 'font-mono font-medium']">{{ foldedText(b, v.r) }}</Badge></template></template>
                 </div>
                 <div v-if="L.stack && ((L.statusF && txt(L.statusF, v.r)) || L.hero)" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-list-stack>
-                  <slot v-if="L.statusF && txt(L.statusF, v.r)" :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'">{{ txt(L.statusF, v.r) }}</Badge></slot>
-                  <span v-if="L.hero" class="tnum text-sm font-semibold"><slot :name="`cell-${L.hero.key}`" :row="v.r">{{ txt(L.hero, v.r) }}</slot></span>
+                  <slot v-if="L.statusF && txt(L.statusF, v.r)" :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ txt(L.statusF, v.r) }}</Badge></slot>
+                  <span v-if="L.hero" class="tnum break-words text-sm font-semibold"><slot :name="`cell-${L.hero.key}`" :row="v.r">{{ txt(L.hero, v.r) }}</slot></span>
                 </div>
                 <p v-if="v.parts.length || v.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]">
                   <!-- the last part and the "+N more" chip wrap together: the chip never drops onto a line of its own (2026-11-25 review), unless the part is longer than a line and wraps itself -->
-                  <span v-for="(p, i) in v.parts" :key="i" :class="[i === 0 && baseMeta(v.r) && 'inline-block max-w-full truncate align-bottom', chipIn(v, i) && measureMeta(p) <= L.cap / 2 && 'whitespace-nowrap']" :title="i === 0 && baseMeta(v.r) ? p : undefined"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="v.cols[i]?.foldSlot" :name="`cell-${v.cols[i]!.key}`" :row="v.r" :folded="true" /><template v-else>{{ p }}</template><button v-if="chipIn(v, i)" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button></span>
+                  <span v-for="(p, i) in v.parts" :key="i" :class="chipIn(v, i) && measureMeta(p) <= L.cap / 2 && 'whitespace-nowrap'"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="v.cols[i]?.foldSlot" :name="`cell-${v.cols[i]!.key}`" :row="v.r" :folded="true" /><template v-else>{{ p }}</template><button v-if="chipIn(v, i)" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button></span>
                   <button v-if="v.rest.length && !v.parts.some((_, i) => chipIn(v, i))" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button>
                 </p>
               </div>
             </div>
             <div v-else-if="c.hero" class="min-w-0 text-right">
-              <div v-if="L.statusF && txt(L.statusF, v.r)" class="mb-1"><slot :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'">{{ txt(L.statusF, v.r) }}</Badge></slot></div>
-              <p class="tnum truncate text-sm font-semibold"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></p>
-              <p v-if="c.sub && !L.tight && !L.statusF" class="truncate text-[11px] text-muted-foreground">{{ c.sub }}</p>
+              <div v-if="L.statusF && txt(L.statusF, v.r)" class="mb-1"><slot :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ txt(L.statusF, v.r) }}</Badge></slot></div>
+              <p class="tnum break-words text-sm font-semibold"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></p>
+              <p v-if="c.sub && !L.tight && !L.statusF" class="break-words text-[11px] text-muted-foreground">{{ c.sub }}</p>
             </div>
-            <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="`cell-${c.key}`" :row="v.r"><Badge v-if="txt(c, v.r)" :variant="c.variant ? c.variant(v.r) : c.status ? 'secondary' : 'outline'" :class="['max-w-full', c.mono && 'font-mono font-medium']" :title="txt(c, v.r)"><span class="min-w-0 truncate">{{ txt(c, v.r) }}</span></Badge></slot></div>
-            <div v-else :class="['min-w-0 text-sm', c.wrap ? 'break-words' : 'truncate', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></div>
+            <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="`cell-${c.key}`" :row="v.r"><Badge v-if="txt(c, v.r)" :variant="c.variant ? c.variant(v.r) : c.status ? 'secondary' : 'outline'" :class="['max-w-full !whitespace-normal break-words', c.mono && 'font-mono font-medium']">{{ txt(c, v.r) }}</Badge></slot></div>
+            <div v-else :class="['min-w-0 break-words text-sm', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></div>
           </template>
-          <div v-if="L.statusF && !L.hero && !L.stack" class="text-right"><slot :name="`cell-${L.statusF.key}`" :row="v.r"><Badge v-if="txt(L.statusF, v.r)" :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'">{{ txt(L.statusF, v.r) }}</Badge></slot></div>
+          <div v-if="L.statusF && !L.hero && !L.stack" class="min-w-0 text-right"><slot :name="`cell-${L.statusF.key}`" :row="v.r"><Badge v-if="txt(L.statusF, v.r)" :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ txt(L.statusF, v.r) }}</Badge></slot></div>
           <div v-if="L.actCol" class="relative z-10 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="v.r" /></div>
           <div v-if="L.actTop" class="relative z-10 -mr-2 -mt-1 flex items-center justify-end gap-1" data-stop><slot v-if="!bOn" name="actions" :row="v.r" /></div>
           <PopoverRoot v-else-if="L.actBelow && !bOn">

@@ -53,7 +53,7 @@ const vite = {
 
 export default defineConfig({
   testDir: '.',
-  testMatch: { connected: ['core.spec.ts', 'lock.spec.ts', 'start.spec.ts', 'help.spec.ts', 'account.spec.ts', 'two-step-required.spec.ts', 'users-approvals.spec.ts', 'organization.spec.ts', 'example-*.spec.ts'], sync: ['sync.spec.ts', 'sync-example-*.spec.ts'], phone: ['phone.spec.ts', 'help.spec.ts', 'phone-example-*.spec.ts'] }[MODE],
+  testMatch: { connected: ['core.spec.ts', 'lock.spec.ts', 'start.spec.ts', 'help.spec.ts', 'lists.spec.ts', 'account.spec.ts', 'two-step-required.spec.ts', 'users-approvals.spec.ts', 'organization.spec.ts', 'example-*.spec.ts'], sync: ['sync.spec.ts', 'sync-example-*.spec.ts'], phone: ['phone.spec.ts', 'help.spec.ts', 'phone-example-*.spec.ts'] }[MODE],
   outputDir: `../../test-results/e2e-${MODE}`,
   workers: 1,
   timeout: 180_000,

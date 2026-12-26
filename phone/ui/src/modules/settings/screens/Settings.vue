@@ -218,7 +218,7 @@ const SECTION = 'mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider 
                 <ErrorLine :show="!!errors.slug">{{ errors.slug }}</ErrorLine>
               </div>
               <div>
-                <button type="button" class="press flex w-full items-center justify-between gap-3 text-left text-sm" :disabled="!canEdit" @click="zoneSheet = true"><span class="text-muted-foreground">{{ t('settingsPage.timezone') }}</span><span class="flex min-w-0 items-center gap-1 font-medium"><span class="truncate">{{ server.timezone }}</span><Icon v-if="canEdit" name="ChevronRight" :size="16" class="shrink-0 text-muted-foreground/60" /></span></button>
+                <button type="button" class="press flex w-full items-center justify-between gap-3 text-left text-sm" :disabled="!canEdit" @click="zoneSheet = true"><span class="text-muted-foreground">{{ t('settingsPage.timezone') }}</span><span class="flex min-w-0 items-center gap-1 font-medium"><span class="min-w-0 break-words">{{ server.timezone }}</span><Icon v-if="canEdit" name="ChevronRight" :size="16" class="shrink-0 text-muted-foreground/60" /></span></button>
                 <ErrorLine :show="!!errors.timezone">{{ errors.timezone }}</ErrorLine>
               </div>
             </div>

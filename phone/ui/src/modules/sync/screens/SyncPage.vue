@@ -150,7 +150,7 @@ onMounted(() => void refreshState().catch(() => undefined))
         <template v-if="p.conflicts.length">
           <h2 class="mb-2 mt-6 px-1 text-base font-semibold text-warning">{{ t('phone.sync.conflictsTitle', { n: p.conflicts.length }) }}</h2>
           <ul class="divide-y rounded-xl border border-warning/40 bg-card" data-testid="sync-conflicts">
-            <li v-for="q in p.conflicts" :key="q.ulid"><button type="button" class="press flex w-full items-center gap-3 px-4 py-3 text-left" @click="go(`/sync/conflict/${q.ulid}`)"><Icon name="GitCompare" :size="17" class="shrink-0 text-warning" /><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ opLabel(q) }}</span><Icon name="ChevronRight" :size="18" class="text-muted-foreground" /></button></li>
+            <li v-for="q in p.conflicts" :key="q.ulid"><button type="button" class="press flex w-full items-center gap-3 px-4 py-3 text-left" @click="go(`/sync/conflict/${q.ulid}`)"><Icon name="GitCompare" :size="17" class="shrink-0 text-warning" /><span class="min-w-0 flex-1 break-words text-sm font-medium">{{ opLabel(q) }}</span><Icon name="ChevronRight" :size="18" class="text-muted-foreground" /></button></li>
           </ul>
         </template>
 
@@ -159,12 +159,12 @@ onMounted(() => void refreshState().catch(() => undefined))
         <div v-else class="divide-y rounded-xl border bg-card" data-testid="sync-waiting">
           <section v-for="g in groups" :key="g.module" :data-testid="`waiting-${g.module}`">
             <button type="button" class="press flex w-full items-center gap-3 px-4 py-3 text-left" :aria-expanded="!closed.has(g.module)" @click="toggle(g.module)">
-              <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ moduleTitle(g.module, t) }}</span>
+              <span class="min-w-0 flex-1 break-words text-sm font-semibold">{{ moduleTitle(g.module, t) }}</span>
               <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tnum" data-testid="waiting-count">{{ g.items.length }}</span>
               <Icon :name="closed.has(g.module) ? 'ChevronDown' : 'ChevronUp'" :size="17" class="text-muted-foreground" />
             </button>
             <ul v-if="!closed.has(g.module)" class="border-t">
-              <li v-for="q in g.items" :key="q.ulid" class="flex items-center gap-3 px-4 py-2.5 pl-8"><Icon :name="{ delete: 'Trash2', create: 'Plus', edit: 'Pencil', action: 'Zap', attach: 'Paperclip' }[q.op]" :size="16" class="shrink-0 text-muted-foreground" /><span class="min-w-0 flex-1 line-clamp-2 text-sm">{{ opLabel(q) }}</span><span class="text-xs text-muted-foreground tnum">{{ timeOf(q.created_at) }}</span></li>
+              <li v-for="q in g.items" :key="q.ulid" class="flex items-center gap-3 px-4 py-2.5 pl-8"><Icon :name="{ delete: 'Trash2', create: 'Plus', edit: 'Pencil', action: 'Zap', attach: 'Paperclip' }[q.op]" :size="16" class="shrink-0 text-muted-foreground" /><span class="min-w-0 flex-1 break-words text-sm">{{ opLabel(q) }}</span><span class="text-xs text-muted-foreground tnum">{{ timeOf(q.created_at) }}</span></li>
             </ul>
           </section>
         </div>
@@ -173,7 +173,7 @@ onMounted(() => void refreshState().catch(() => undefined))
           <h2 class="mb-2 mt-6 px-1 text-base font-semibold text-destructive">{{ t('phone.sync.refusedTitle', { n: p.refused.length }) }}</h2>
           <ul class="divide-y rounded-xl border border-destructive/30 bg-card" data-testid="sync-failed">
             <li v-for="q in p.refused" :key="q.ulid" class="px-4 py-3">
-              <div class="flex items-center gap-3"><Icon name="CircleAlert" :size="17" class="shrink-0 text-destructive" /><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ opLabel(q) }}</span></div>
+              <div class="flex items-center gap-3"><Icon name="CircleAlert" :size="17" class="shrink-0 text-destructive" /><span class="min-w-0 flex-1 break-words text-sm font-medium">{{ opLabel(q) }}</span></div>
               <p class="mt-1 pl-8 text-xs text-muted-foreground">{{ q.reason }}</p>
               <div class="mt-2 flex gap-2 pl-8"><Btn size="md" v="outline" @click="retry(q)">{{ t('phone.sync.sendAgain') }}</Btn><Btn size="md" v="ghost" @click="drop(q)">{{ t('phone.sync.drop') }}</Btn></div>
             </li>

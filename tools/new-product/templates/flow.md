@@ -28,4 +28,6 @@ You plan, code, fix and merge. Four agents in `.claude/agents/` (on Sonnet) writ
 Tests run only what a change can affect: none for whitespace, comments or docs; while working, the tests of what changed
 (a module's own, `npx vitest related <files> --run`, a changed screen's end-to-end specs); before merging, once,
 `python3 tools/ci/run.py --changed`. `bash tools/guide/check.sh` checks that the plan, the tracker, the guide and the help
-moved with the code; a commit line `Guide: no change` or `Help: no change` says why one did not.
+moved with the code; a commit line `Guide: no change` or `Help: no change` says why one did not. A step carries its help
+articles' text, never their pictures: the help writer retakes the ones `node tools/help/build.js --stale` lists in a Help
+pictures pull request of its own (kit P171).

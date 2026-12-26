@@ -1,5 +1,5 @@
 {
-  "title": "Title",
+  "title": "Task notes",
   "empty": "No task notes yet",
   "loadFailed": "The task notes could not be loaded.",
   "new": "New task note",
@@ -12,6 +12,9 @@
   "deleteTitle": "Delete this task note?",
   "deleteText": "{name} will be deleted.",
   "deleted": "Deleted",
+  "fields": {
+    "title": "Title"
+  },
   "body": "Body",
   "task": "Task"
 }

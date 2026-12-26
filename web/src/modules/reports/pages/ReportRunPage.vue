@@ -84,6 +84,8 @@ onBeforeUnmount(() => {
 })
 usePageTitle(() => run.value?.title ?? null)
 
+/** The report it ran, for the breadcrumb. A list's export, a batch and an import have none. */
+const reportName = computed(() => (bulk.value ? '' : String(run.value?.params.report_name ?? run.value?.report ?? '')))
 const reportPath = computed(() => (run.value?.report ? orgPath(slug.value, `/reports/${run.value.report}`) : orgPath(slug.value, '/reports')))
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–')
 /* A field in words: the report's own label for it, else its code read as words (a list's export knows no labels). */
@@ -209,8 +211,8 @@ async function cancel() {
       <BackButton :fallback="reportPath" :label="t('reports.title')" />
       <button type="button" class="hover:text-foreground" @click="router.push(orgPath(slug, '/reports'))">{{ t('reports.title') }}</button>
       <Icon name="ChevronRight" :size="12" />
-      <button v-if="!bulk" type="button" class="hover:text-foreground" @click="router.push(reportPath)">{{ run.params.report_name ?? run.report }}</button>
-      <Icon v-if="!bulk" name="ChevronRight" :size="12" />
+      <button v-if="reportName" type="button" class="hover:text-foreground" @click="router.push(reportPath)">{{ reportName }}</button>
+      <Icon v-if="reportName" name="ChevronRight" :size="12" />
       <span class="font-medium text-foreground" aria-current="page">{{ bulk ? bw('crumb') : t('reports.run.crumb') }}</span>
     </nav>
     <div class="flex flex-wrap items-start gap-3">

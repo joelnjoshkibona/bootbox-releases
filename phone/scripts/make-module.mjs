@@ -27,6 +27,10 @@ const label = Label.toLowerCase()
 const Labels = flag('labels') ?? `${Label}s` // --labels for a plural that is not +s
 const lc = flag('label-column') ?? 'name' // the column a record is named by
 const lcLabel = lc === 'name' ? 'Name' : lc.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+// The module's own words (its name is `title`): a label column named like one of them keeps its label under `fields`
+const OWN_WORDS = ['title', 'empty', 'loadFailed', 'new', 'edit', 'save', 'saved', 'delete', 'keep', 'deleteTitle', 'deleteText', 'deleted', 'lines', 'values', 'tabs', 'sections', 'fields']
+const lcClash = OWN_WORDS.includes(lc)
+const lcKey = lcClash ? `fields.${lc}` : lc
 const scope = (flag('scope') ?? 'organization').replace('organis', 'organiz') // the British spelling, which older definitions pass, means the same; recorded for the generator; the phone reads through the data client either way
 if (!['organization', 'location', 'global'].includes(scope)) {
   console.error(`--scope must be organization, location or global (got ${scope})`)
@@ -157,7 +161,7 @@ onMounted(() => {
           <RowsCard v-if="!gallery">
             <button v-for="row in L.rows.value" :key="row.uuid" type="button" class="press flex w-full items-center gap-3 px-3.5 py-2.5 text-left" @click="openRow(row)">
               <!-- @generated:cells begin -->
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ row.${lc} }}</span><span v-if="row.description" class="block truncate text-xs text-muted-foreground">{{ row.description }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ row.${lc} }}</span><span v-if="row.description" class="block break-words text-xs text-muted-foreground">{{ row.description }}</span></span>
               <!-- @generated:cells end -->
             </button>
           </RowsCard>
@@ -350,8 +354,8 @@ async function remove() {
     <DraftBanner :draft="draft" />
     <div class="space-y-3 px-4 pb-4">
       <!-- @generated:fields begin -->
-      <FormField name="${lc}" :label="t('${ns}.${lc}')" :context="context">
-        <input v-model="${lc}" type="text" :class="INPUT" :aria-label="t('${ns}.${lc}')" data-testid="${name}-${lc}" />
+      <FormField name="${lc}" :label="t('${ns}.${lcKey}')" :context="context">
+        <input v-model="${lc}" type="text" :class="INPUT" :aria-label="t('${ns}.${lcKey}')" data-testid="${name}-${lc}" />
         <ErrorLine :show="!!errors.${lc}">{{ errors.${lc} }}</ErrorLine>
       </FormField>
       <FormField name="description" :label="t('${ns}.description')" :context="context">
@@ -382,8 +386,8 @@ export interface ${key}Row {
 // @generated:types begin
 // @generated:types end
 `,
-  [`locales/en/${ns}.json`]: JSON.stringify({ title: Labels, empty: `No ${Labels.toLowerCase()} yet`, loadFailed: `The ${Labels.toLowerCase()} could not be loaded.`, new: `New ${label}`, edit: `Change ${label}`, [lc]: lcLabel, description: 'Description', save: 'Save', saved: 'Saved', delete: 'Delete', keep: 'Keep it', deleteTitle: `Delete this ${label}?`, deleteText: '{name} will be deleted.', deleted: 'Deleted' }, null, 2) + '\n',
-  [`locales/sw/${ns}.json`]: JSON.stringify({ save: 'Hifadhi', saved: 'Imehifadhiwa', delete: 'Futa', keep: 'Ibaki', [lc]: lc === 'name' ? 'Jina' : lcLabel, description: 'Maelezo', deleted: 'Imefutwa', deleteText: '{name} itafutwa.' }, null, 2) + '\n',
+  [`locales/en/${ns}.json`]: JSON.stringify({ title: Labels, empty: `No ${Labels.toLowerCase()} yet`, loadFailed: `The ${Labels.toLowerCase()} could not be loaded.`, new: `New ${label}`, edit: `Change ${label}`, ...(lcClash ? {} : { [lc]: lcLabel }), description: 'Description', save: 'Save', saved: 'Saved', delete: 'Delete', keep: 'Keep it', deleteTitle: `Delete this ${label}?`, deleteText: '{name} will be deleted.', deleted: 'Deleted', ...(lcClash ? { fields: { [lc]: lcLabel } } : {}) }, null, 2) + '\n',
+  [`locales/sw/${ns}.json`]: JSON.stringify({ save: 'Hifadhi', saved: 'Imehifadhiwa', delete: 'Futa', keep: 'Ibaki', ...(lcClash ? {} : { [lc]: lc === 'name' ? 'Jina' : lcLabel }), description: 'Maelezo', deleted: 'Imefutwa', deleteText: '{name} itafutwa.', ...(lcClash ? { fields: { [lc]: lc === 'title' ? 'Kichwa' : lcLabel } } : {}) }, null, 2) + '\n',
 }
 // Swahili only when the phone has it: another of the product's languages shows the English until it is translated
 if (!existsSync(path.join(SPA, 'src', 'app', 'i18n', 'locales', 'sw')) && existsSync(path.join(SPA, 'src', 'app', 'i18n', 'locales'))) delete files[`locales/sw/${ns}.json`]

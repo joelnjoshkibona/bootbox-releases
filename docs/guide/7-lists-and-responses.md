@@ -91,11 +91,31 @@ On a narrow card the columns fold onto the meta line under the name (P40). A num
 (`fold: 'more'`). A datetime keeps its time: `when()` from `app/lib/dates`. Quick tabs show only the tabs that fit whole,
 and always the open one; More lists them all.
 
-Long values are never cut short where it matters (P148). The first value folded to an empty meta line is shown whole,
-and the "+N more" strip wraps. Three settings on a column do the rest:
+Nothing in a list is cut (P170). Header labels, the title, badges, the meta line, the status, the hero and its sub,
+every cell, the "+N more" strip, the filter chips and the batch bar's action wrap instead of ending in "…", and a long
+word breaks where it must. `ListCard` and `ListRows` have no `truncate`, ellipsis or line clamp (a unit test reads their
+source), and a cell slot a module draws should not add one either: let it wrap. Long free text (a description, notes)
+belongs on the record's page; put it in a column or the base meta only when the list needs it.
 
-- `wrap: true` shows the value whole everywhere: the name wraps on a wide card too. Set it where names are long and
-  differ only at the end.
+The width is shared where the words are, measured once per page of rows (the first 60) in `fold.ts`, so every row uses
+one grid template and lines up with the header:
+
+- The identity keeps the smaller of 40% of the card and its longest name on the page (or its header), plus the icon
+  tile and a tree's indent. Its `min` still decides when columns fold; what it can give away is measured.
+- The spare width goes to the columns whose longest text or header is wider than their `min`, each up to 300px, in
+  proportion to what each wants when there is not enough for all. The identity takes what is left. A column never needs
+  to declare more than its `min` to show its words.
+- Every column has a fixed width on the page: a folded status the widest pill, a tight hero the widest number, the
+  actions their `actionsWidth`. Nothing is `max-content`, which would size each row on its own.
+- The meta line's cap is two lines of the identity as it is after the sharing.
+
+Folding is unchanged: columns that do not fit at their `min` fold, highest priority number first, and are moved, never
+cut. On a phone (390px) the card is tight, nothing is shared, and the rest folds and wraps.
+
+The first value folded to an empty meta line is shown whole (P148). Three settings on a column do the rest:
+
+- `wrap: true` means the column joins the meta line whole wherever it falls in priority, instead of waiting in
+  "+N more" once the line is full. Its cell and the title wrap anyway.
 - `foldText: (row) => …` is the text where the column folds, with no header beside it ("Pending 3"); its own cell keeps
   `text`.
 - `foldSlot: true` draws the column's `#cell-<key>` slot where it folds, with `folded` true, instead of its text. A

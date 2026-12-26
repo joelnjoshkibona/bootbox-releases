@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -57,6 +59,63 @@ describe('foldColumns', () => {
     expect(m.parts).toEqual(['base', 'aaaa']) // "base · aaaa" = 11 chars = 110 ≤ 150; adding b overflows
     expect(keys(m.rest)).toEqual(['b', 'd']) // empty values are skipped; once one overflows the rest go to the strip
     expect(metaLine(ROWS[0], { metaF: metaCols, cap: 1000 }, '', len).parts).toEqual(['aaaa', 'bbbbbbbbbbbbbbbb', 'dd'])
+  })
+})
+
+describe('foldColumns: nothing is cut, the width goes where the words are', () => {
+  interface Perm {
+    id: string
+    name: string
+    group: string
+    note: string
+    code: string
+    state: string
+  }
+  const LONG = 'Stock counts, adjustments and write-offs at every warehouse and branch'
+  const PERMS: Perm[] = [
+    { id: '1', name: 'Edit', group: LONG, note: 'Asks for a second pair of eyes before it saves', code: 'stock.edit', state: 'Active' },
+    { id: '2', name: 'View', group: 'Stock transfers between branches', note: 'Read only', code: 'stock.view', state: 'Waiting for review' },
+  ]
+  const per = (s: string) => s.length * 6 // the meta measure: 6px a character at 12px
+  const name: ListColumn<Perm> = { key: 'name', label: 'Name', identity: true, priority: 1, min: 200, text: (r) => r.name }
+  const group: ListColumn<Perm> = { key: 'group', label: 'Module', priority: 2, min: 140, text: (r) => r.group }
+  const note: ListColumn<Perm> = { key: 'note', label: 'Note', priority: 3, min: 100, text: (r) => r.note }
+  const code: ListColumn<Perm> = { key: 'code', label: 'Code', priority: 4, min: 120, fold: 'more', mono: true, text: (r) => r.code }
+  const state: ListColumn<Perm> = { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => r.state }
+  const fold = (w: number, cs: ListColumn<Perm>[]) => foldColumns(w, cs, { rows: PERMS, measure: per })
+
+  it("short names give the identity's 40% away: a column that folded before keeps its cell", () => {
+    // at 560px 40% is 224px; the names (here the header, "Name") take 52px, so the identity's own min (200) decides
+    expect(keys(foldColumns(560, [name, group, code]).folded)).toEqual(['code']) // unmeasured, the 40% floor still holds
+    expect(keys(fold(560, [name, group, code]).folded)).toEqual([])
+  })
+
+  it("a long group takes the spare width up to 300px; the identity keeps the rest, never below its min where there is room", () => {
+    const L = fold(1200, [name, group, code])
+    expect(L.grow).toEqual({ group: 160, code: 0 }) // the group wants 300px (its min is 140); the code fits its min
+    expect(L.tpl).toBe('minmax(200px,1fr) 300px 120px 16px')
+    // the meta line's cap is two lines of the identity as it now is: 1200 less the others (356) and what it gave (160)
+    expect(L.cap).toBe((1200 - 356 - 160 - 52) * 2 - 76)
+  })
+
+  it('not enough for all: each column gets its share in proportion, and the identity gives away its min down to its names', () => {
+    // the group wants 160 more, the note 200 more; 568px leaves 180 beyond the others and the names' 52px
+    const L = fold(568, [name, group, note])
+    expect(L.grow).toEqual({ group: 80, note: 100 })
+    expect(L.tpl).toBe('minmax(52px,1fr) 220px 200px 16px')
+    const px = L.tpl.match(/\d+(?=px(?!,))/g)!.map(Number).reduce((s, x) => s + x, 0)
+    expect(px + 52 + 32 + 3 * 16).toBe(568) // header and rows fill the card exactly: nothing past its edge
+  })
+
+  it('a folded status takes the widest pill on the page, the same on every row, never max-content', () => {
+    const L = fold(360, [name, state])
+    expect(L.statusF?.key).toBe('state')
+    expect(L.tpl).toBe(`minmax(0,1fr) ${'Waiting for review'.length * 6 + 30}px 16px`)
+    expect(fold(1200, [name, group, state]).tpl).not.toContain('max-content')
+  })
+
+  it('ListCard and ListRows have no truncate, ellipsis or line clamp in their source', () => {
+    for (const f of ['ListCard.vue', 'ListRows.vue']) expect(readFileSync(resolve(__dirname, '../../src/components/app/list-card', f), 'utf8')).not.toMatch(/\btruncate\b|line-clamp|text-ellipsis/)
   })
 })
 

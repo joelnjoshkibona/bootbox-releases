@@ -39,6 +39,23 @@ class PermissionsListServiceTest extends PermissionsTestCase
         $this->assertEquals(['Permissions.list'], $names->all());
     }
 
+    public function test_the_search_lists_only_what_it_was_asked_for(): void
+    {
+        // the top bar's search travels as the `search` filter; it matched nothing and listed every permission before
+        $response = $this->getJson('/api/permissions/list?'.http_build_query([
+            'filters' => ['search' => ['operator' => 'contains', 'value' => 'Permissions']],
+            'params' => ['per_page' => 100],
+        ]));
+
+        $response->assertStatus(200);
+        $found = collect($response->json('data.data'));
+        $this->assertContains('Permissions.list', $found->pluck('name'));
+        $this->assertNotContains('Users.list', $found->pluck('name'));
+        foreach ($found as $p) { // each one says what was searched for, in its name, title or module
+            $this->assertStringContainsStringIgnoringCase('Permissions', $p['name'].' '.$p['title'].' '.$p['module']);
+        }
+    }
+
     public function test_cannot_list_permissions_without_permission(): void
     {
         $this->actingAsUserWithoutPermission();

@@ -240,6 +240,10 @@ cp "$EXAMPLE/phone-example-tasks.spec.ts" "$WT/phone/ui/tests/e2e/example-tasks.
 cp "$EXAMPLE/phone-sync-example-tasks.spec.ts" "$WT/phone/ui/tests/e2e/sync-example-tasks.spec.ts"
 cp "$EXAMPLE/phone-mode-example-tasks.spec.ts" "$WT/phone/ui/tests/e2e/phone-example-tasks.spec.ts"
 cp "$EXAMPLE/phone-mode-example-lines.spec.ts" "$WT/phone/ui/tests/e2e/phone-example-lines.spec.ts"
+# create from a picker (a task note's Task picker), one copy per data mode: the emulator config picks a mode's specs by name
+for prefix in example phone-example sync-example; do
+  cp "$ROOT/tools/examples/task-notes/phone-example-create-from-picker.spec.ts" "$WT/phone/ui/tests/e2e/$prefix-create-from-picker.spec.ts"
+done
 cp "$EXAMPLE/example-tasks.spec.ts" "$WT/web/tests/e2e/example-tasks.spec.ts"
 cp "$ROOT/tools/examples/quotes/example-quotes.spec.ts" "$WT/web/tests/e2e/example-quotes.spec.ts"
 
@@ -262,9 +266,9 @@ step 'phone types'; npm run typecheck
 step 'phone unit';  npx vitest run tests/unit/makeModuleSlots.spec.ts tests/unit/pickers.spec.ts tests/unit/conventions.spec.ts tests/unit/backend.spec.ts tests/unit/recordActions.spec.ts tests/unit/appQuery.spec.ts tests/unit/example-scenarios.spec.ts tests/unit/productWords.spec.ts
 if [[ $E2E == 1 ]]; then
   # the real app on an emulator (an APK per data mode, scripts/emulator-build.sh), not a browser
-  step 'phone on the emulator (connected)'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-tasks
+  step 'phone on the emulator (connected)'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-tasks example-create-from-picker
   step 'phone on the emulator (on the phone)'; E2E_DATA_MODE=phone npx playwright test -c tests/e2e/playwright.emulator.config.ts
-  step 'phone on the emulator (sync)'; E2E_DATA_MODE=sync npx playwright test -c tests/e2e/playwright.emulator.config.ts sync-example-tasks
+  step 'phone on the emulator (sync)'; E2E_DATA_MODE=sync npx playwright test -c tests/e2e/playwright.emulator.config.ts sync-example-tasks sync-example-create-from-picker
 fi
 printf '\nThe example Tasks module is green%s.\n' "$([[ $GENERATED == 1 ]] && echo ' (generated)' || true)"
 if [[ $GENERATED == 0 && $FIXTURE == 0 && $E2E == 1 && $EXAMPLE_CLEAN == 1 ]]; then

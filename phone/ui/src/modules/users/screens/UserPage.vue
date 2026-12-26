@@ -266,7 +266,7 @@ async function remove() {
             <p v-else-if="!places.length" class="py-2 text-sm text-muted-foreground">{{ t('phone.usersAndApprovals.user.noLocations') }}</p>
             <template v-else>
               <component :is="hasPage(`/locations/${l.uuid}`) ? 'button' : 'div'" v-for="l in places" :key="l.uuid" :type="hasPage(`/locations/${l.uuid}`) ? 'button' : undefined" :class="['flex w-full items-center gap-3 border-b py-2.5 text-left last:border-0', hasPage(`/locations/${l.uuid}`) && 'press']" data-testid="user-location" @click="hasPage(`/locations/${l.uuid}`) && go(`/locations/${l.uuid}`)">
-                <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ l.name }}</span><span class="block text-xs text-muted-foreground">{{ [l.role, l.primary ? t('phone.usersAndApprovals.user.primary') : ''].filter(Boolean).join(' · ') || '–' }}</span></span>
+                <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ l.name }}</span><span class="block text-xs text-muted-foreground">{{ [l.role, l.primary ? t('phone.usersAndApprovals.user.primary') : ''].filter(Boolean).join(' · ') || '–' }}</span></span>
                 <Icon v-if="hasPage(`/locations/${l.uuid}`)" name="ChevronRight" :size="16" class="text-muted-foreground/60" />
               </component>
             </template>

@@ -57,7 +57,7 @@ function tap(i: CatalogItem) {
     <slot />
     <div class="grid flex-1 content-start gap-2 px-3 pb-3 pt-1">
       <button v-for="i in list" :key="i.id" type="button" data-testid="catalog-item" :class="['press flex min-h-[64px] w-full items-center gap-3 rounded-xl border bg-card p-3 text-left', out(i) && !allowOut && 'opacity-60']" @click="tap(i)">
-        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ i.name }}</span><span class="block truncate text-xs text-muted-foreground"><template v-if="priced && i.price !== undefined">{{ formatNumber(i.price) }} · </template><template v-if="i.stock !== undefined">{{ out(i) ? t('phone.lines.out') : t('phone.lines.stock', { n: formatNumber(i.stock) }) }}</template></span></span>
+        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-semibold">{{ i.name }}</span><span class="block break-words text-xs text-muted-foreground"><template v-if="priced && i.price !== undefined">{{ formatNumber(i.price) }} · </template><template v-if="i.stock !== undefined">{{ out(i) ? t('phone.lines.out') : t('phone.lines.stock', { n: formatNumber(i.stock) }) }}</template></span></span>
         <span v-if="lines.qty(i.id)" class="grid h-8 min-w-8 place-items-center rounded-full bg-primary px-2 text-sm font-bold text-primary-foreground tabular-nums">{{ formatNumber(lines.qty(i.id)) }}</span>
         <Icon v-else name="Plus" :size="20" class="text-primary" />
       </button>

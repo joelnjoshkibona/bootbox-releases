@@ -88,7 +88,7 @@ const canAsk = computed(() => can('ApprovalDelegations.create') && !auth.viewAs)
               <DelegationAsk v-if="d.can_answer" :d="d" @answered="load" />
               <div v-else class="flex items-center gap-3 rounded-xl border bg-card px-4 py-3" :data-delegation="d.uuid">
                 <Av :c="avatarOf(d.from)" :size="36" />
-                <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ d.from.name }}</span><span class="block text-xs text-muted-foreground">{{ t('phone.usersAndApprovals.delegations.youFor', { from: day(d.starts), to: day(d.ends) }) }}<template v-if="d.reason"> · {{ d.reason }}</template></span></span>
+                <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ d.from.name }}</span><span class="block text-xs text-muted-foreground">{{ t('phone.usersAndApprovals.delegations.youFor', { from: day(d.starts), to: day(d.ends) }) }}<template v-if="d.reason"> · {{ d.reason }}</template></span></span>
                 <span class="flex flex-col items-end gap-1"><Pill :tone="DELEGATION_TONE[delegationWord(d.state)]">{{ t(`phone.usersAndApprovals.delegations.state.${delegationWord(d.state)}`) }}</Pill><button v-if="d.can_end && !auth.viewAs" type="button" class="press text-xs font-medium text-destructive" @click="end(d)">{{ t('phone.usersAndApprovals.delegations.end') }}</button></span>
               </div>
             </template>
@@ -98,7 +98,7 @@ const canAsk = computed(() => can('ApprovalDelegations.create') && !auth.viewAs)
           <div v-else class="divide-y overflow-hidden rounded-xl border bg-card">
             <div v-for="d in parts.mine" :key="d.uuid" class="flex items-center gap-3 px-4 py-3" :data-delegation="d.uuid">
               <Av :c="avatarOf(d.to)" :size="36" />
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ d.to.name }}</span><span class="block text-xs text-muted-foreground">{{ t('phone.usersAndApprovals.delegations.forYou', { from: day(d.starts), to: day(d.ends) }) }}<template v-if="d.reason"> · {{ d.reason }}</template></span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ d.to.name }}</span><span class="block text-xs text-muted-foreground">{{ t('phone.usersAndApprovals.delegations.forYou', { from: day(d.starts), to: day(d.ends) }) }}<template v-if="d.reason"> · {{ d.reason }}</template></span></span>
               <span class="flex flex-col items-end gap-1"><Pill :tone="DELEGATION_TONE[delegationWord(d.state)]">{{ t(`phone.usersAndApprovals.delegations.state.${delegationWord(d.state)}`) }}</Pill><button v-if="d.can_end && !auth.viewAs" type="button" class="press text-xs font-medium text-destructive" @click="end(d)">{{ t('phone.usersAndApprovals.delegations.end') }}</button></span>
             </div>
           </div>

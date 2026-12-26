@@ -8,7 +8,7 @@ export type ListBadgeVariant = 'default' | 'secondary' | 'outline' | 'destructiv
 /**
  * One column of a ListRows list (components_api.json "List rows"). The module declares its columns once; the
  * card folds them by its own width, so the same declaration gives the table, the partly folded row and the phone row.
- * - exactly one `identity` (name or number; never folds, keeps 40% of the card) and at most one `hero` (a number;
+ * - exactly one `identity` (name or number; never folds, keeps the smaller of 40% of the card and its longest name) and at most one `hero` (a number;
  *   never folds, right-aligned, tabular);
  * - every other column has a `priority` (2 and up: the highest number folds first) and a `fold` target:
  *   'badge' joins the title line, 'meta' (default) the meta line, then the "+N more" strip, 'more' straight to the
@@ -35,7 +35,7 @@ export interface ListColumn<T = any> { // eslint-disable-line @typescript-eslint
   sort?: string
   /** The column's plain text: the cell, the folded badge / meta text and the "+N more" strip. */
   text: (row: T) => string | number | null | undefined
-  /** Shown whole: the identity's title wraps on a wide card, its own cell wraps, folded it always joins the meta line. */
+  /** Folded to the meta line, it joins the line whole wherever it falls in priority (every text in a list wraps, so nothing else is needed for it to show whole). */
   wrap?: boolean
   /** Its text where it folds to the title line or the meta line, with no header beside it ("Pending 3"); the cell and the strip keep `text`. */
   foldText?: (row: T) => string | number | null | undefined

@@ -67,7 +67,7 @@ onMounted(() => {
         <ListState :loading="L.loading.value" :failed="L.failed.value" :empty="!L.rows.value.length" empty-icon="ListChecks" :empty-title="t('tasks.empty')" :failed-text="t('tasks.loadFailed')" @retry="L.refresh">
           <RowsCard v-if="!gallery">
             <button v-for="row in L.rows.value" :key="row.uuid" type="button" class="press flex w-full items-center gap-3 px-3.5 py-2.5 text-left" @click="openRow(row)">
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ row.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ [day(row.due_date), row.assignee?.name].filter(Boolean).join(' · ') }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ row.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ [day(row.due_date), row.assignee?.name].filter(Boolean).join(' · ') }}</span></span>
               <span v-if="statuses.byId(row.task_status_id)" :class="['shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium', TONES[statuses.byId(row.task_status_id)!.tone].cls]">{{ statuses.label(statuses.byId(row.task_status_id)!, locale) }}</span>
             </button>
           </RowsCard>

@@ -14,7 +14,7 @@ const emit = defineEmits<{ open: [row: R] }>()
     <li v-for="row in rows" :key="row.uuid" class="grid min-w-0 gap-1">
       <MediaView v-if="photo(row)" :value="photo(row)" :size="104" :title="caption(row)" class="!h-auto !w-full aspect-square" />
       <button v-else type="button" class="press grid aspect-square w-full place-items-center rounded-lg border border-dashed text-muted-foreground" :aria-label="caption(row)" @click="emit('open', row)">–</button>
-      <button type="button" class="press truncate text-left text-xs font-medium" data-testid="photo-grid-caption" @click="emit('open', row)">{{ caption(row) }}</button>
+      <button type="button" class="press min-w-0 break-words text-left text-xs font-medium" data-testid="photo-grid-caption" @click="emit('open', row)">{{ caption(row) }}</button>
     </li>
   </ul>
 </template>

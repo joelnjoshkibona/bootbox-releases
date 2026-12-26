@@ -1,4 +1,4 @@
-import { closeKeyboard, expect, noSignal, type Page, signal, syncNow, test } from './phone-test'
+import { closeKeyboard, cutText, expect, noSignal, type Page, signal, syncNow, test } from './phone-test'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,11 +8,12 @@ import { totp } from '../../../../web/tests/e2e/totp'
 /*
  * Sync mode, end to end: the phone app with its own store against the real API. A task made without signal waits on
  * the phone and arrives when the signal is back; a task changed on the server and on the phone shows mine and theirs, and
- * Keep mine wins. Needs a Tasks module on both sides (CI makes them: bootbox:module Tasks --sync, npm run make:module tasks).
+ * Keep mine wins. The waiting list cuts no long name. Needs a Tasks module on both sides (CI makes them: bootbox:module Tasks --sync, npm run make:module tasks).
  */
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const API = API_ORIGIN.replace(String(API_PORT), String(API_PORT + 10))
 const ORG = 'kilima-retail'
+const LONG = 'Count the Wauzajiwavifaavyaujenziwamsokonimkuu shelves and the boxes behind the counter before the shop opens'
 test.skip(!existsSync(path.resolve(HERE, '../../src/modules/tasks/module.ts')), 'needs the generated Tasks phone module (npm run make:module -- tasks)')
 
 async function signInOwner(page: Page) {
@@ -78,8 +79,17 @@ test('changes made without signal wait on the phone, arrive with Sync now, and a
   await closeKeyboard(page)
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByTestId('tasks-list').getByText('Count the shelves')).toBeVisible()
+  // and one with a long name: the waiting list shows it whole, on a 390px phone, and cuts nothing
+  await page.getByRole('button', { name: 'New task' }).click()
+  await page.getByTestId('tasks-name').fill(LONG)
+  await closeKeyboard(page)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByTestId('tasks-list').getByText(LONG)).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`/${ORG}/sync`)
   await expect(page.getByTestId('sync-waiting')).toContainText('New in Tasks: Count the shelves')
+  await expect(page.getByTestId('sync-waiting')).toContainText(`New in Tasks: ${LONG}`)
+  expect(await cutText(page)).toEqual({ cut: [], over: [], wide: [], sideways: [] })
 
   // the signal is back: it arrives on the server
   await signal(page)

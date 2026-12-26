@@ -137,13 +137,13 @@ async function remove() {
             <p v-if="!users.length" class="py-3 text-sm text-muted-foreground">{{ t('locations.nobodyHere') }}</p>
             <button v-for="u in users" :key="u.uuid ?? u.user.uuid" type="button" class="press flex w-full items-center gap-3 border-b py-2.5 text-left last:border-0" data-testid="location-user" @click="openUser(u)">
               <Av :c="avatarOf(u.user)" :size="32" />
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ u.user.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ [u.main_role?.name, u.is_primary ? t('locations.primary') : ''].filter(Boolean).join(' · ') }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ u.user.name }}</span><span class="block break-words text-xs text-muted-foreground">{{ [u.main_role?.name, u.is_primary ? t('locations.primary') : ''].filter(Boolean).join(' · ') }}</span></span>
               <Icon v-if="hasPage(`/users/${u.user.uuid}`)" name="ChevronRight" :size="16" class="text-muted-foreground/60" />
             </button>
           </Card>
           <Card v-if="loc.children.length" :title="t('locations.insideIt')" icon="Network">
             <button v-for="k in loc.children" :key="k.uuid" type="button" class="press flex w-full items-center gap-3 border-b py-2.5 text-left last:border-0" @click="go(`/locations/${k.uuid}`)">
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ k.name }}</span><span class="block text-xs text-muted-foreground">{{ k.code }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ k.name }}</span><span class="block text-xs text-muted-foreground">{{ k.code }}</span></span>
               <Pill v-if="k.status === 'inactive'">{{ t('locations.status.inactive') }}</Pill>
               <Icon name="ChevronRight" :size="16" class="text-muted-foreground/60" />
             </button>

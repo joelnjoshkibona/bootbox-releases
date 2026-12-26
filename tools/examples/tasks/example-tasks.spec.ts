@@ -63,7 +63,7 @@ test.describe('the example Tasks module', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByText('In progress').first()).toBeVisible()
     await page.getByRole('tab', { name: 'History' }).click()
-    await expect(page.getByText(/changed task status/).first()).toBeVisible()
+    await expect(page.getByText(/changed Status$/).first()).toBeVisible()
 
     // the Notes tab is the notes module's own list, this task's notes only; a note made there has the task locked
     await page.getByRole('tab', { name: 'Notes' }).click()

@@ -8,22 +8,24 @@ import { articleHtml, loadShot, shotFiles, type HelpArticleData } from './help'
 /*
  * Help and guides · One article: its module, title, who can do it, the body (pictures with numbered markers ①②③ and a legend under
  * each; the phone picture on a phone, the desktop one on wider screens) and "See also". The pictures are fetched with
- * the session. A link to another article emits `open` instead of leaving the page.
+ * the session; one not taken yet shows "The picture for this step is coming." in its place. A link to another article emits `open` instead of leaving the page.
  */
 const props = defineProps<{ article: HelpArticleData; related?: { id: string; title: string }[]; helpPath: (id: string) => string }>()
 const emit = defineEmits<{ open: [id: string] }>()
 const { t } = useI18n()
 
 const urls = reactive<Record<string, string>>({})
+// a picture the server does not have (not taken yet) shows the figure's words instead
+const missing = reactive<Record<string, boolean>>({})
 async function loadAll() {
   for (const file of shotFiles(props.article.html)) {
     if (urls[file]) continue
-    loadShot(file).then((u) => (urls[file] = u)).catch(() => {})
+    loadShot(file).then((u) => (urls[file] = u)).catch(() => (missing[file] = true))
   }
 }
 onMounted(loadAll)
 watch(() => props.article.id, loadAll)
-const html = computed(() => articleHtml(props.article.html, urls, props.helpPath))
+const html = computed(() => articleHtml(props.article.html, urls, props.helpPath, missing))
 
 function onClick(e: MouseEvent) {
   const link = (e.target as HTMLElement).closest<HTMLElement>('[data-help]')
@@ -66,6 +68,7 @@ function onClick(e: MouseEvent) {
 .help-body :deep(.help-shot) { margin: 1rem 0; border: 1px solid hsl(var(--border)); border-radius: 12px; overflow: hidden; background: hsl(var(--muted) / 0.4); }
 .help-body :deep(.help-shot img) { display: block; width: 100%; height: auto; min-height: 120px; background: hsl(var(--muted)); }
 /* each picture comes in both themes: the one in the app's theme shows (the theme menu, else the system's) */
+.help-body :deep(.help-coming) { margin: 0; max-width: none; padding: 2rem 1rem; text-align: center; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
 .help-body :deep(.help-shot .shot-dark) { display: none; }
 :root[data-theme='dark'] .help-body :deep(.help-shot .shot-light) { display: none; }
 :root[data-theme='dark'] .help-body :deep(.help-shot .shot-dark) { display: block; }

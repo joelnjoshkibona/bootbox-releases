@@ -10,7 +10,7 @@ order: 4
 When someone else may know a user's password, or a phone was left signed in somewhere, send the user a link to set a new password. They are signed out everywhere until they set it.
 
 ::: shot route=users phone=no
-> click main [role=link]:has-text("Rehema Mrema")
+> click main [role=link]:has-text("Rehema Mrema") >> text="Rehema Mrema"
 > click main button[aria-label="More actions"]
 1 = [role=menuitem]:has-text("Send a reset link")  Send them a link to set a new password
 :::

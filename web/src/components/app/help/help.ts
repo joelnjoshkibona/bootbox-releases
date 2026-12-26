@@ -53,9 +53,24 @@ export function shotFiles(html: string): string[] {
   return [...new Set([...html.matchAll(/@help\/shots\/([\w-]+\.png)/g)].map((m) => m[1]))]
 }
 
-/** The html with each picture pointing at a loaded object URL (or nothing yet) and help links made into app links. */
-export function articleHtml(html: string, urls: Record<string, string>, helpPath: (id: string) => string): string {
-  return html
+/**
+ * A picture not taken yet: the figure's own words ("The picture for this step is coming.", in the article's language)
+ * in its place, under the same theme class, so the legend stays and no broken picture shows.
+ */
+export function comingHtml(html: string, gone: (file: string) => boolean): string {
+  return html.replace(/<figure class="help-shot" data-coming="([^"]*)">[\s\S]*?<\/figure>/g, (fig, words: string) =>
+    fig.replace(/<picture class="(shot-\w+)">[\s\S]*?<\/picture>|<img class="(shot-\w+)"[^>]*>/g, (pic, a?: string, b?: string) =>
+      [...pic.matchAll(/@help\/shots\/([\w-]+\.png)/g)].some((m) => gone(m[1])) ? `<p class="help-coming ${a ?? b}">${words}</p>` : pic,
+    ),
+  )
+}
+
+/**
+ * The html with each picture pointing at a loaded object URL (or nothing yet), the words in the place of a picture that
+ * is not there (`missing`), and help links made into app links.
+ */
+export function articleHtml(html: string, urls: Record<string, string>, helpPath: (id: string) => string, missing: Record<string, boolean> = {}): string {
+  return comingHtml(html, (file) => !!missing[file])
     .replace(/(src|srcset)="@help\/shots\/([\w-]+\.png)"/g, (_, attr: string, file: string) => (urls[file] ? `${attr}="${urls[file]}"` : `data-help-shot="${file}"`))
     .replace(/href="#\/help\/([\w-]+)"/g, (_, id: string) => `href="${helpPath(id)}"`)
 }

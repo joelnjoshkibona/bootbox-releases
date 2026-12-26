@@ -3,7 +3,9 @@
 Bootbox's numbered releases: a version in kit.json, its section in CHANGELOG.md, and an annotated tag vMAJOR.MINOR.PATCH.
 
     python3 tools/release/release.py prepare 1.1.0   on a branch: sets kit.json's version and starts the changelog's
-                                                     section with the changes merged since the last release, to edit
+                                                     section with the changes merged since the last release, to edit,
+                                                     and the help pictures still out of date (they never hold a release
+                                                     back, and none is retaken for it)
     python3 tools/release/release.py check           says whether main, as it is, can be released (no checks run)
     python3 tools/release/release.py tag             on main, after the prepare change is merged: checks, runs every check
                                                      group, and makes the tag here (it pushes nothing)
@@ -104,6 +106,36 @@ def problems(version=None, kit=None, text=None, last=None, last_kit=None, tags=N
     return out
 
 
+def stale_pictures():
+    """The help pictures still out of date, missing or unused, as the help builder lists them (one line each)."""
+    tool = os.path.join(ROOT, 'tools/help/build.js')
+    if not os.path.exists(tool):
+        return []
+    run = subprocess.run(['node', tool, '--stale'], cwd=ROOT, capture_output=True, text=True)
+    return pictures_section(run.stdout) if run.returncode == 0 else []
+
+
+def pictures_section(listing):
+    """The changelog's lines for the builder's list: by kind, each article with how many of its pictures (none when every
+    picture is current)."""
+    rows = [line.split()[:2] for line in listing.splitlines() if re.match(r'^  (stale|missing|unused) ', line)]
+    if not rows:
+        return []
+    kinds = {'stale': 'Out of date', 'missing': 'Missing', 'unused': 'Unused'}
+    lines = []
+    for kind, words in kinds.items():
+        articles = {}
+        for k, file in rows:
+            if k == kind:
+                name = re.sub(r'-\d+__.*$', '', file)
+                articles[name] = articles.get(name, 0) + 1
+        if articles:
+            lines.append(f'- {words}: ' + ', '.join(f'{n} ({c})' for n, c in sorted(articles.items())))
+    return ['**Help pictures still out of date**', '',
+            f'{len(rows)} pictures, by article; they never hold a release back and are retaken in a Help pictures pull request '
+            'of their own (`node tools/help/build.js --stale` lists them).', '', *lines, '']
+
+
 def prepare(v):
     parse(v)
     if git('rev-parse', '--abbrev-ref', 'HEAD') == 'main':
@@ -120,7 +152,8 @@ def prepare(v):
         merged = git('log', '--first-parent', '--format=- %s', f'v{last}..HEAD' if last else 'HEAD', '--', '.').splitlines()
         draft = '\n'.join([f'## v{v} - {date.today().isoformat()}', '',
                            '<!-- Write what changes for a product: Added, Changed, Fixed, Migrations and .env settings, Contract. '
-                           'The lines below are the changes merged since the last release, to rewrite. -->', '', *merged[:80], ''])
+                           'The lines below are the changes merged since the last release, to rewrite. -->', '', *merged[:80], '',
+                           *stale_pictures()])
         head = '# Changelog\n\n'
         rest = text[len(head):] if text.startswith(head) else text
         open(os.path.join(ROOT, 'CHANGELOG.md'), 'w', encoding='utf-8').write(head + draft + '\n' + rest.lstrip('\n'))
@@ -155,6 +188,9 @@ def tag():
     v = check(run_checks=True)
     _, when, body = newest_section(changelog())
     git('tag', '-a', f'v{v}', '-m', f'Bootbox v{v} ({when})\n\n{body.strip()}\n')
+    pictures = stale_pictures()
+    if pictures:  # said, never a reason to hold the release back
+        print('\n'.join(['Help pictures still out of date at this release (not a failure):', *pictures[4:-1]]))
     print(f'Tagged v{v} on {git("rev-parse", "--short", "HEAD")}. Publish it with: git push origin v{v}')
 
 

@@ -22,7 +22,7 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString(intl(locale.value)
       <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon name="MapPin" :size="18" /></span>
       <span class="min-w-0 flex-1">
         <span class="block text-sm font-medium">{{ s.recording ? (s.last_fix_at ? t('trail.lastFix', { time: clock(s.last_fix_at) }) : t('trail.noFixYet')) : t('trail.health.stopped') }}</span>
-        <span v-if="s.last_run" class="block truncate text-xs text-muted-foreground">{{ t('trail.health.lastRun', { time: clock(s.last_run.at), kept: s.last_run.kept, read: s.last_run.read }) }}</span>
+        <span v-if="s.last_run" class="block break-words text-xs text-muted-foreground">{{ t('trail.health.lastRun', { time: clock(s.last_run.at), kept: s.last_run.kept, read: s.last_run.read }) }}</span>
       </span>
       <Icon name="ChevronRight" :size="18" class="text-muted-foreground" />
     </button>

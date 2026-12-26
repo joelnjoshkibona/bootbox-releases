@@ -60,6 +60,7 @@ function onClick(e: MouseEvent) {
 .help-body :deep(.help-shot) { margin: 0.9rem 0; border: 1px solid hsl(var(--border)); border-radius: 12px; overflow: hidden; background: hsl(var(--muted) / 0.4); }
 .help-body :deep(.help-shot img) { display: block; width: 100%; height: auto; background: hsl(var(--muted)); }
 /* each picture comes in both themes: the one in the app's theme shows */
+.help-body :deep(.help-coming) { margin: 0; padding: 2rem 1rem; text-align: center; font-size: 0.875rem; color: hsl(var(--muted-foreground)); }
 .help-body :deep(.help-shot .shot-dark) { display: none; }
 :root[data-theme='dark'] .help-body :deep(.help-shot .shot-light) { display: none; }
 :root[data-theme='dark'] .help-body :deep(.help-shot .shot-dark) { display: block; }

@@ -21,6 +21,16 @@ describe('help on the phone', () => {
     expect(helpHtml(helpArticle('invite', 'en', ALL)!, 'en', ALL, { './shots/invite-1__app-light.png': '/assets/invite-1.png' })).toContain('src="/assets/invite-1.png"')
   })
 
+  it('shows "The picture for this step is coming." where a picture is not taken yet, with the legend, never a broken picture', () => {
+    const fig = (f: string) => `<figure class="help-shot" data-coming="Picha ya hatua hii inakuja."><img class="shot-light" src="@help/shots/${f}-light.png" alt="x"><img class="shot-dark" src="@help/shots/${f}-dark.png" alt="x"><ol class="help-marks"><li>Who</li></ol></figure>`
+    const a = art('away', 'ApprovalDelegations', { lang: 'sw', html: fig('sw-away-1__app') })
+    const html = helpHtml(a, 'sw', [art('away', 'ApprovalDelegations'), a], { './shots/sw-away-1__app-light.png': '/assets/away-light.png' })
+    expect(html).toContain('src="/assets/away-light.png"')
+    expect(html).toContain('<p class="help-coming shot-dark">Picha ya hatua hii inakuja.</p>')
+    expect(html).not.toContain('src=""')
+    expect(html).toContain('<ol class="help-marks">')
+  })
+
   it('leaves out the guides of what this app has not got, in the list, in Everything you can do and in See also', () => {
     setBackend(defineBackend({ capabilities: { approvals: false } }))
     expect(helpArticles('en', ALL).map((a) => a.id)).toEqual(['everything-you-can-do', 'invite'])

@@ -28,7 +28,7 @@ onMounted(() => void refreshState().catch(() => undefined))
 <template>
   <button v-if="DATA_MODE !== 'connected'" type="button" class="press rise mt-3 flex w-full items-center gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-left" data-testid="sync-line" @click="go('/sync')">
     <span :class="['grid h-8 w-8 shrink-0 place-items-center rounded-md', warn ? 'bg-warning/15 text-warning' : 'bg-primary/10 text-primary']"><Icon :name="DATA_MODE === 'phone' ? 'Smartphone' : syncState.running ? 'RefreshCw' : 'Cloud'" :size="17" :class="syncState.running && 'animate-spin'" /></span>
-    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ title }}</span><span class="block truncate text-xs text-muted-foreground">{{ sub }}</span></span>
+    <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ title }}</span><span class="block break-words text-xs text-muted-foreground">{{ sub }}</span></span>
     <Icon name="ChevronRight" :size="18" class="text-muted-foreground" />
   </button>
 </template>

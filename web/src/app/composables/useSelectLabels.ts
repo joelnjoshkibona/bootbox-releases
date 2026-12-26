@@ -21,6 +21,8 @@ export type SelectStatus = 'active' | 'archived' | 'restricted' | 'missing' | 'l
 
 export interface SelectOption {
   value: SelectId
+  /** The record's uuid, when the server sent one beside its id: the value of a picker with value-key="uuid". */
+  uuid?: string
   label: string
   sub?: string
   status?: SelectStatus
@@ -59,7 +61,7 @@ export interface CachedSelectResult {
   at: number
 }
 
-type RawOption = { value?: SelectId; id?: SelectId; label?: string; name?: string; sub?: string | null; status?: string | null }
+type RawOption = { value?: SelectId; id?: SelectId; uuid?: string | null; label?: string; name?: string; sub?: string | null; status?: string | null }
 
 const STATUSES: SelectStatus[] = ['active', 'archived', 'restricted', 'missing', 'loading', 'unknown']
 
@@ -68,7 +70,7 @@ export function normalizeOption(raw: RawOption): SelectOption | null {
   const value = raw.value ?? raw.id
   if (value === undefined || value === null) return null
   const status = (STATUSES as string[]).includes(raw.status ?? '') ? (raw.status as SelectStatus) : 'active'
-  return { value, label: raw.label ?? raw.name ?? '', sub: raw.sub ?? undefined, status }
+  return { value, uuid: raw.uuid ?? undefined, label: raw.label ?? raw.name ?? '', sub: raw.sub ?? undefined, status }
 }
 
 /** Unwraps the API's `{ status, data: {...} }` envelope when present and normalizes the rows. */
@@ -110,7 +112,10 @@ export function createSelectLabels(options: { fetcher?: SelectFetcher; ttl?: num
   function remember(module: string, list: Array<SelectOption | RawOption> | null | undefined) {
     for (const raw of list ?? []) {
       const o = raw && normalizeOption(raw as RawOption)
-      if (o) labels[key(module, o.value)] = { label: o.label, sub: o.sub, status: o.status ?? 'active' }
+      if (!o) continue
+      const entry: LabelEntry = { label: o.label, sub: o.sub, status: o.status ?? 'active' }
+      labels[key(module, o.value)] = entry
+      if (o.uuid) labels[key(module, o.uuid)] = entry // a form that keeps uuids finds it too
     }
   }
 

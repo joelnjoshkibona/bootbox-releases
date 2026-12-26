@@ -189,7 +189,7 @@ function onSelect(a: UserRow, it: MenuItem) {
       <template #icon="{ row: a }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ a.user.initials }}</span></template>
       <template #cell-user="{ row: a }"><span class="inline-flex items-center gap-1">{{ a.user.name }}<Tooltip v-if="a.is_primary && !a.source" :content="t('locations.users.primary')"><Icon name="Star" :size="12" class="text-warning" fill="currentColor" /></Tooltip></span></template>
       <template #cell-roles="{ row: a }">
-        <div class="flex min-w-0 flex-wrap gap-1"><Badge v-for="r in a.roles_here" :key="r.uuid" variant="outline" class="max-w-full" :title="r.name"><Icon name="ShieldPlus" :size="11" class="shrink-0" /><span class="min-w-0 truncate">{{ r.name }}</span></Badge><span v-if="!a.roles_here.length" class="text-xs text-muted-foreground">{{ t('locations.users.none') }}</span></div>
+        <div class="flex min-w-0 flex-wrap gap-1"><Badge v-for="r in a.roles_here" :key="r.uuid" variant="outline" class="max-w-full !whitespace-normal break-words"><Icon name="ShieldPlus" :size="11" class="shrink-0" /><span class="min-w-0">{{ r.name }}</span></Badge><span v-if="!a.roles_here.length" class="text-xs text-muted-foreground">{{ t('locations.users.none') }}</span></div>
       </template>
       <template #cell-ov="{ row: a }">
         <span v-if="a.granted.length" class="mr-1 inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary" :title="a.granted.join(', ')">{{ t('locations.users.granted', { n: a.granted.length }) }}</span>

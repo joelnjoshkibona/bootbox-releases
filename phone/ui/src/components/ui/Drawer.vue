@@ -79,7 +79,7 @@ const open = (path: string) => root(path)
               <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{{ t(`phone.drawer.groups.${g.key}`) }}</p>
               <button v-for="it in g.items" :key="it.key" type="button" :aria-current="current(it.path) ? 'page' : undefined" :class="['press flex h-9 w-full items-center gap-3 rounded-md px-3 text-left text-sm', current(it.path) ? 'bg-primary/10 font-semibold text-primary' : '']" @click="open(it.path)">
                 <Icon :name="it.icon" :size="16" :class="current(it.path) ? '' : 'text-muted-foreground'" />
-                <span class="flex-1 truncate">{{ it.title ? t(it.title) : it.key === 'sync' && DATA_MODE === 'phone' ? t('phone.sync.backupsTitle') : t(`phone.drawer.items.${it.key}`) }}</span>
+                <span class="min-w-0 flex-1 break-words">{{ it.title ? t(it.title) : it.key === 'sync' && DATA_MODE === 'phone' ? t('phone.sync.backupsTitle') : t(`phone.drawer.items.${it.key}`) }}</span>
                 <span v-if="it.badge === 'waiting' && waiting" class="grid h-6 min-w-6 place-items-center rounded-full bg-warning/20 px-1.5 text-xs font-bold text-warning">{{ waiting }}</span>
                 <span v-else-if="it.badge === 'unread' && notifs.unread" class="grid h-6 min-w-6 place-items-center rounded-full bg-destructive px-1.5 text-xs font-bold text-white">{{ notifs.unread }}</span>
                 <span v-else-if="it.num?.()" class="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground" data-testid="drawer-link-badge">{{ it.num() }}</span>

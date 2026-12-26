@@ -125,7 +125,7 @@ async function rejectWith(comment: string) {
           <div v-if="tab === 'mine' && items.length" class="mb-3 divide-y overflow-hidden rounded-xl border bg-card">
             <button v-for="i in items" :key="i.key" type="button" class="press flex w-full items-center gap-3 px-4 py-3 text-left" :data-request="i.request?.number" :data-testid="`waiting-${i.key}`" @click="open(i)">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-muted"><Icon :name="i.icon" :size="18" class="text-muted-foreground" /></span>
-              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ i.label }}</span><span class="block truncate text-xs text-muted-foreground">{{ i.request ? stepLine(i.request) : i.sub }}</span></span>
+              <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ i.label }}</span><span class="block break-words text-xs text-muted-foreground">{{ i.request ? stepLine(i.request) : i.sub }}</span></span>
               <Pill v-if="i.request" :tone="STATUS_TONE[i.request.status] ?? 'muted'">{{ t(`approvals.status.${i.request.status}`) }}</Pill>
             </button>
           </div>
