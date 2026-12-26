@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import { VIEWER_STATE, OWNER, OWNER_STATE } from './env'
+import { moduleOn, VIEWER_STATE, OWNER, OWNER_STATE } from './env'
 
 /*
  * Bootbox's core, end to end on the real app and the real API: every core screen opens for the owner with no error
- * and no "Coming soon"; the viewer at the branch reaches only what is hers.
+ * and no "Coming soon"; the viewer at the branch reaches only what is hers. A screen of a module that is switched off is
+ * left out.
  */
 const ORG = OWNER.org
 
@@ -20,7 +21,7 @@ test.describe('the owner', () => {
   test.use({ storageState: OWNER_STATE })
 
   const SCREENS: [string, RegExp][] = [
-    ['', /Good (morning|afternoon|evening)/],
+    ...(moduleOn('dashboard') ? ([['', /Good (morning|afternoon|evening)/]] as [string, RegExp][]) : []),
     ['users', /Users/],
     ['roles', /Roles/],
     ['locations', /Locations/],
@@ -30,7 +31,7 @@ test.describe('the owner', () => {
     ['notifications', /Notifications/],
     ['settings', /Settings/],
     ['media', /Media/],
-    ['reports', /Reports/],
+    ...(moduleOn('reports') ? ([['reports', /Reports/]] as [string, RegExp][]) : []),
     ['logs', /Logs/],
     ['activity', /Activity/],
     ['queue', /Queue/],
@@ -49,10 +50,9 @@ test.describe('the owner', () => {
 
   test('the sidebar lists the core sections', async ({ page }) => {
     await page.goto(`/${ORG}`)
-    await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible({ timeout: 20_000 })
     const sidebar = page.getByRole('complementary', { name: 'Main navigation' })
-    for (const name of ['Dashboard', 'Users and access', 'Locations', 'Approvals', 'Reports', 'System', 'Configuration']) {
-      await expect(sidebar.getByText(name, { exact: true }).first()).toBeVisible()
+    for (const name of [...(moduleOn('dashboard') ? ['Dashboard'] : []), 'Users and access', 'Locations', 'Approvals', ...(moduleOn('reports') ? ['Reports'] : []), 'System', 'Configuration']) {
+      await expect(sidebar.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 20_000 })
     }
   })
 })

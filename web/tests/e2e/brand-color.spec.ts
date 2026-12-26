@@ -35,6 +35,13 @@ test('the owner picks any color: adjusted for readability, saved with its tokens
   await expect(picker(page)).toBeVisible({ timeout: 20_000 })
   await curtainOpen(page)
 
+  // an organization that starts on a custom color (a product's own) goes to a preset first: only then does opening Custom save
+  if ((await picker(page).getByRole('radio', { name: 'Custom color' }).getAttribute('aria-checked')) === 'true') {
+    await picker(page).getByRole('radio', { name: 'Blue' }).click()
+    await expect.poll(() => branding().accent, { timeout: 15_000 }).toBe('blue')
+    await expect(page.getByText('Saved', { exact: false })).toHaveCount(0, { timeout: 15_000 }) // its toast is gone: the ones below are the color's
+  }
+
   // a slow server: opening Custom saves its first color, which answers while the owner's own is in the field
   let saves = 0
   await page.route('**/organization/settings', async (route) => {

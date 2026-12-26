@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { testPorts } from '../ports'
+import { existsSync, readFileSync } from 'node:fs'
 import type { Half } from './halves'
 
 /*
@@ -71,3 +72,17 @@ export const VIEWER = { username: 'rehema.m', password: 'password', code: '12345
 export const OWNER_STATE = path.join(RUN_DIR, 'owner.json')
 export const ADMIN_STATE = path.join(RUN_DIR, 'admin.json')
 export const VIEWER_STATE = path.join(RUN_DIR, 'viewer.json')
+
+/**
+ * A Tasks module just made by Bootbox's own generators (or the hand-written example) is there to test: whoever made it says
+ * so with E2E_GENERATED_TASKS=1. Never told from its folder: a product may have a Tasks module of its own, with other fields.
+ */
+export const GENERATED_TASKS = process.env.E2E_GENERATED_TASKS === '1'
+
+/** Whether an optional module is on in the API under test: its switch as set above, or in api/.env, or on. */
+export function moduleOn(name: string): boolean {
+  const key = `MODULE_${name.toUpperCase()}`
+  const file = path.join(API_DIR, '.env')
+  const own = existsSync(file) ? new RegExp(`^${key}=["']?(\\w+)`, 'm').exec(readFileSync(file, 'utf8'))?.[1] : undefined
+  return !['false', '0', 'off', 'no'].includes((apiEnv[key] ?? process.env[key] ?? own ?? 'true').toLowerCase())
+}

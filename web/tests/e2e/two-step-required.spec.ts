@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { clearRateLimits } from './db'
 import { curtainOpen } from './curtain'
-import { API_ORIGIN, OWNER, VIEWER } from './env'
+import { API_ORIGIN, OWNER, VIEWER, moduleOn } from './env'
 import { onServer } from './server'
 import { signInWithCode } from './signIn'
 import { totp } from './totp'
@@ -114,7 +114,8 @@ test('a user without an authenticator app sets one up before the organization op
 
   // her app is gone while she works (an Owner reset it): the next request is refused and the step is back
   removeRehemasApp()
-  await page.getByRole('complementary', { name: 'Main navigation' }).getByRole('button', { name: 'Dashboard' }).click()
+  if (moduleOn('dashboard')) await page.getByRole('complementary', { name: 'Main navigation' }).getByRole('button', { name: 'Dashboard' }).click()
+  else await page.goto(`/${ORG.slug}/notifications`)
   await expect(page.getByRole('heading', { name: 'Set up two-step verification' })).toBeVisible({ timeout: 30_000 })
   await expect(page).toHaveURL(new RegExp(`/${ORG.slug}/two-step`))
 

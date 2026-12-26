@@ -1,19 +1,13 @@
-import { existsSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { OWNER, OWNER_STATE } from './env'
+import { GENERATED_TASKS, OWNER, OWNER_STATE } from './env'
 
 /*
  * The module generators, proven in the browser. CI makes a Tasks module with `php artisan bootbox:module Tasks` and
  * `npm run make:module -- tasks`, then runs this: the module shows in the sidebar, lists, creates through its form
- * (with a draft), opens its details page and deletes. Skipped when no Tasks module was generated.
+ * (with a draft), opens its details page and deletes. Skipped unless E2E_GENERATED_TASKS=1 says so.
  */
-const HERE = path.dirname(fileURLToPath(import.meta.url))
-const generated = existsSync(path.join(HERE, '../../src/modules/tasks/module.ts'))
-
 test.describe('a generated module', () => {
-  test.skip(!generated, 'no generated Tasks module (CI makes one)')
+  test.skip(!GENERATED_TASKS, 'no generated Tasks module (CI makes one and sets E2E_GENERATED_TASKS=1)')
   test.use({ storageState: OWNER_STATE })
 
   test('shows in the sidebar, creates, lists and deletes', async ({ page }) => {

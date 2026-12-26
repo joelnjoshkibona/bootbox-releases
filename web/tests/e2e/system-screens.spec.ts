@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { OWNER, OWNER_STATE } from './env'
+import { moduleOn, OWNER, OWNER_STATE } from './env'
 
 /*
  * The system screens an organization's Owner runs: Permissions says which roles grant a permission and who holds it;
@@ -17,12 +17,12 @@ test.describe('System screens', () => {
     const problems: string[] = []
     page.on('pageerror', (e) => problems.push(e.message))
     await page.goto(`/${OWNER.org}/permissions`)
-    await page.getByRole('combobox', { name: 'Search permissions…' }).fill('ApiKeys.list')
-    const row = page.getByRole('link', { name: 'Can list ApiKeys' })
+    await page.getByRole('combobox', { name: 'Search permissions…' }).fill('Roles.list')
+    const row = page.getByRole('link', { name: 'Can list Roles' })
     await expect(row).toBeVisible()
     await row.click()
     const sheet = page.getByTestId('permission-sheet')
-    await expect(sheet).toContainText('ApiKeys.list')
+    await expect(sheet).toContainText('Roles.list')
     await expect(sheet.getByRole('link').first()).toBeVisible()
     expect(problems).toEqual([])
   })
@@ -46,6 +46,7 @@ test.describe('System screens', () => {
   })
 
   test('an announcement to everyone is sent', async ({ page }) => {
+    test.skip(!moduleOn('announcements'), 'Announcements is switched off (MODULE_ANNOUNCEMENTS)')
     await page.goto(`/${OWNER.org}/notifications?tab=announcements`)
     await page.getByRole('button', { name: 'Send an announcement' }).click()
     const dialog = page.getByRole('dialog')

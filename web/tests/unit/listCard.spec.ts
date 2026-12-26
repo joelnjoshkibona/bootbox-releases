@@ -203,7 +203,7 @@ describe('useQuickFilter', () => {
 describe('ListShare and export', () => {
   beforeEach(() => toastSpy.mockReset())
 
-  it('Import only for users who hold the module\'s import permission, never while viewing as someone', async () => {
+  it('Import only for users who hold the module\'s import permission, never while viewing as someone or with Reports switched off', async () => {
     const pinia = createPinia()
     const { useAuthStore } = await import('@/app/stores/auth')
     const g = { plugins: [i18n, pinia] }
@@ -212,6 +212,9 @@ describe('ListShare and export', () => {
     expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
     auth.permissions = ['Tasks.import']
     expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(true)
+    auth.user = { features: { reports: false } } as unknown as typeof auth.user
+    expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
+    auth.user = { features: { reports: true } } as unknown as typeof auth.user
     auth.viewAs = { mode: 'role' } as unknown as typeof auth.viewAs
     expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
   })

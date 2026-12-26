@@ -10,14 +10,15 @@ import { useAuthStore } from '@/app/stores/auth'
 /*
  * ListShare (prototype ListShare): Import, Export CSV and Copy link, first in a ListCard's #actions. Icon-only below
  * extra-wide screens. No `exportFn` → no Export button (only when the list can export). `importOf` (the module whose
- * API declares an import block) shows Import to users who hold its {Module}.import, never while viewing as someone.
+ * API declares an import block) shows Import to users who hold its {Module}.import, never while viewing as someone, nor
+ * where Reports is switched off: an import is one of its runs, so the API then has none.
  * `link` overrides the address.
  */
 const props = defineProps<{ exportFn?: () => unknown; importOf?: ImportOptions; link?: string }>()
 const { t } = useI18n()
 const auth = useAuthStore()
 const copy = () => copyLink(props.link)
-const canImport = computed(() => !!props.importOf && auth.can(`${props.importOf.module}.import`) && !auth.viewAs)
+const canImport = computed(() => !!props.importOf && auth.can(`${props.importOf.module}.import`) && !auth.viewAs && auth.feature('reports'))
 </script>
 
 <template>

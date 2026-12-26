@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { OWNER, OWNER_STATE } from './env'
+import { moduleOn, OWNER, OWNER_STATE } from './env'
 
 /*
  * Import on the Users list, on the real app and the real API: the file's columns are matched by their labels, the
  * check finds a row with no way to sign in, the owner skips it, and the run invites the other user at the branch
  * named by its code. The run's page gives the wrong row back.
  */
+test.skip(!moduleOn('reports'), 'an import is a run of Reports, which is switched off (MODULE_REPORTS)')
 test.use({ storageState: OWNER_STATE })
 
 test('the owner imports users from a file: one invited at the branch, the wrong row given back', async ({ page }) => {

@@ -97,7 +97,7 @@ jobs:
       run: npm run typecheck && npx eslint src/modules/tasks && npx vitest run tests/unit/modules.spec.ts tests/unit/translationRules.spec.ts
     - name: Run, in two halves at once (one after the other when memory is short, or with E2E_ONE_BY_ONE=1)
       working-directory: web
-      run: npm run test:e2e:halves
+      run: E2E_GENERATED_TASKS=1 npm run test:e2e:halves
   phone-e2e:
     name: Phone app end to end (against the API)
     paths: [phone]
@@ -116,7 +116,7 @@ jobs:
         (cd phone && npm run make:module -- tasks --label Task && npm run typecheck)
     - name: End to end, sync (the phone's own store and queue against the API)
       working-directory: phone/ui
-      run: E2E_DATA_MODE=sync npm run test:e2e
+      run: E2E_GENERATED_TASKS=1 E2E_DATA_MODE=sync npm run test:e2e
     - name: End to end, on the phone (no server; backup and restore)
       working-directory: phone/ui
-      run: E2E_DATA_MODE=phone npm run test:e2e
+      run: E2E_GENERATED_TASKS=1 E2E_DATA_MODE=phone npm run test:e2e

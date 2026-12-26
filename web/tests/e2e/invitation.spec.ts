@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { one } from './db'
-import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
+import { API_ORIGIN, moduleOn, OWNER, OWNER_STATE } from './env'
 import { submitSignIn } from './signIn'
 
 /*
@@ -8,6 +8,7 @@ import { submitSignIn } from './signIn'
  * sender the API hands back the link, as the admin would copy it. Opening that link signed out shows the
  * invitation, not the sign-in page; the user chooses a password and can then sign in with their phone number.
  */
+test.skip(!moduleOn('invitations'), 'Invitations is switched off (MODULE_INVITATIONS)')
 test.use({ storageState: OWNER_STATE })
 
 test('a user invited by phone opens the link, sets a password and signs in', async ({ page, browser }) => {

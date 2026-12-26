@@ -1,9 +1,6 @@
-import { existsSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { one } from './db'
-import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
+import { API_ORIGIN, GENERATED_TASKS, OWNER, OWNER_STATE } from './env'
 
 /*
  * Lists never cut text. The owner reads the core lists at a desk (1200px) and on a phone (390px): nothing in a list
@@ -14,17 +11,15 @@ import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
  * that list too.
  */
 const ORG = OWNER.org
-const HERE = path.dirname(fileURLToPath(import.meta.url))
 const GROUP = 'NotificationSubscriptions'
 
-const TASKS = existsSync(path.join(HERE, '../../src/modules/tasks/module.ts'))
 const TASK = 'Count every shelf in the back store before the Monday morning delivery arrives at the branch'
 const LISTS: [string, RegExp][] = [
   [`permissions?search=${GROUP}`, /Permissions/],
   ['users', /Users/],
   ['locations', /Locations/],
   ['roles', /Roles/],
-  ...(TASKS ? ([['tasks', /Tasks/]] as [string, RegExp][]) : []),
+  ...(GENERATED_TASKS ? ([['tasks', /Tasks/]] as [string, RegExp][]) : []),
 ]
 
 /** The example Tasks list starts empty: the owner adds a task with a long name, once. */
@@ -112,7 +107,7 @@ test.describe('lists never cut text', () => {
 
   // the generated module's own journey starts from an empty list
   test.afterAll(async ({ browser }) => {
-    const task = TASKS && one<{ uuid: string }>(`select uuid from tasks where name = '${TASK}' and deleted_at is null`)
+    const task = GENERATED_TASKS && one<{ uuid: string }>(`select uuid from tasks where name = '${TASK}' and deleted_at is null`)
     if (!task) return
     const page = await browser.newPage({ storageState: OWNER_STATE })
     await page.goto(`/${ORG}`)
@@ -127,7 +122,7 @@ test.describe('lists never cut text', () => {
       const problems: string[] = []
       page.on('pageerror', (e) => problems.push(e.message))
       await page.setViewportSize({ width: w, height: 900 })
-      if (TASKS) await addLongTask(page)
+      if (GENERATED_TASKS) await addLongTask(page)
       for (const [list, heading] of LISTS) {
         const o = await read(page, list, heading)
         const where = `${w}px ${list}`

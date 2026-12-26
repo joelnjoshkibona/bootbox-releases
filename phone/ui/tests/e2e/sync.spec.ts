@@ -1,20 +1,16 @@
 import { closeKeyboard, cutText, expect, noSignal, type Page, signal, syncNow, test } from './phone-test'
 import { OWNER, openAs } from './signIn'
-import { existsSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
+import { API_ORIGIN, API_PORT, GENERATED_TASKS } from '../../../../web/tests/e2e/env'
 
 /*
  * Sync mode, end to end: the phone app with its own store against the real API. A task made without signal waits on
  * the phone and arrives when the signal is back; a task changed on the server and on the phone shows mine and theirs, and
  * Keep mine wins. The waiting list cuts no long name. Needs a Tasks module on both sides (CI makes them: bootbox:module Tasks --sync, npm run make:module tasks).
  */
-const HERE = path.dirname(fileURLToPath(import.meta.url))
 const API = API_ORIGIN.replace(String(API_PORT), String(API_PORT + 10))
 const ORG = 'kilima-retail'
 const LONG = 'Count the Wauzajiwavifaavyaujenziwamsokonimkuu shelves and the boxes behind the counter before the shop opens'
-test.skip(!existsSync(path.resolve(HERE, '../../src/modules/tasks/module.ts')), 'needs the generated Tasks phone module (npm run make:module -- tasks)')
+test.skip(!GENERATED_TASKS, 'needs the generated Tasks phone module (npm run make:module -- tasks) and E2E_GENERATED_TASKS=1')
 
 const asOwner = async (page: Page) => ({ Authorization: `Bearer ${await page.evaluate(() => localStorage.getItem('bootbox.token') ?? sessionStorage.getItem('bootbox.token'))}`, 'X-Organization': ORG, Accept: 'application/json' })
 

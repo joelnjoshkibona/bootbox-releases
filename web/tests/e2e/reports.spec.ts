@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { OWNER, OWNER_STATE } from './env'
+import { moduleOn, OWNER, OWNER_STATE } from './env'
 import { one } from './db'
 
 /*
@@ -24,6 +24,7 @@ function watch(page: Page): string[] {
   return problems
 }
 
+test.skip(!moduleOn('reports'), 'Reports is switched off (MODULE_REPORTS)')
 test.use({ storageState: OWNER_STATE })
 
 test('files uploaded on Media are in the Files report: narrowed to PDFs it lists the PDF, with the right totals', async ({ page }) => {

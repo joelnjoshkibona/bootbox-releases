@@ -267,7 +267,7 @@ step 'phone unit';  npx vitest run tests/unit/makeModuleSlots.spec.ts tests/unit
 if [[ $E2E == 1 ]]; then
   # the real app on an emulator (an APK per data mode, scripts/emulator-build.sh), not a browser
   step 'phone on the emulator (connected)'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-tasks example-create-from-picker
-  step 'phone on the emulator (on the phone)'; E2E_DATA_MODE=phone npx playwright test -c tests/e2e/playwright.emulator.config.ts
+  step 'phone on the emulator (on the phone)'; E2E_GENERATED_TASKS=1 E2E_DATA_MODE=phone npx playwright test -c tests/e2e/playwright.emulator.config.ts
   step 'phone on the emulator (sync)'; E2E_DATA_MODE=sync npx playwright test -c tests/e2e/playwright.emulator.config.ts sync-example-tasks sync-example-create-from-picker
 fi
 printf '\nThe example Tasks module is green%s.\n' "$([[ $GENERATED == 1 ]] && echo ' (generated)' || true)"

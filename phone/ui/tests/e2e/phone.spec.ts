@@ -1,14 +1,13 @@
 import { closeKeyboard, expect, nativeText, ON_EMULATOR, pressBack, test } from './phone-test'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { GENERATED_TASKS } from '../../../../web/tests/e2e/env'
 
 /*
  * On-the-phone mode, end to end: no server and no sign-in. The app opens on "this phone"; a task is kept on the
  * phone; a backup goes to a file and brings the task back after it was deleted. Needs the generated Tasks phone module.
  */
-const HERE = path.dirname(fileURLToPath(import.meta.url))
-test.skip(!existsSync(path.resolve(HERE, '../../src/modules/tasks/module.ts')), 'needs the generated Tasks phone module (npm run make:module -- tasks)')
+test.skip(!GENERATED_TASKS, 'needs the generated Tasks phone module (npm run make:module -- tasks) and E2E_GENERATED_TASKS=1')
 
 test('the phone keeps its own data, backs it up to a file and restores it', async ({ page }) => {
   const problems: string[] = []

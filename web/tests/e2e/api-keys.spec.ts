@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
+import { API_ORIGIN, moduleOn, OWNER, OWNER_STATE } from './env'
 
 /*
  * API keys, in the browser: the avatar menu opens the page; a new key is shown once, with Copy; another program
@@ -7,6 +7,7 @@ import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
  * refuses it; once revoked it is refused.
  */
 test.describe('API keys', () => {
+  test.skip(!moduleOn('api_keys'), 'API keys is switched off (MODULE_API_KEYS)')
   test.use({ storageState: OWNER_STATE })
 
   test('a key is made, shown once, used by another program and revoked', async ({ page, request }) => {

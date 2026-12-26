@@ -43,6 +43,16 @@ Ports: free ones on this machine, chosen by `tests/ports.ts` (other projects run
 `~/.cache/test-ports` while the run lasts, and one in use moves up by 100. To choose them: `E2E_API_PORT=… E2E_WEB_PORT=… npm run test:e2e`. A failing step shows the locator and the call log;
 add `--trace on` and open it with `npx playwright show-trace` for every step's DOM and network.
 
+**In a product.** The specs come with Bootbox and test Bootbox's own modules, so they pass whatever the product chose:
+
+- a test of an optional module skips itself when that module is switched off (`moduleOn` in `env.ts` reads the switch the
+  API under test has, `api/.env` included);
+- a test of the module the generators make runs only with `E2E_GENERATED_TASKS=1`, which `ci.yml` sets after making it. A
+  Tasks module of the product's own is never taken for it.
+
+A product's own spec that reads a file the API writes (its log, an upload) finds it in the run's own `RUN_DIR/storage`, not in
+`api/storage`. One that opens a row clicks the record's name: the middle of a row may be a link to another record.
+
 ## What belongs here
 
 A journey a user takes through the real app, or a rule that only shows with the web and the API together (an approval that
@@ -62,9 +72,9 @@ faster and say more precisely what broke. A test takes no screenshot unless it r
 | `reports.spec.ts` | The owner uploads a picture, a PDF and a CSV on Media, then opens the Files report: it lists the three with the right totals, and narrowed to PDFs it lists the PDF with its own; then group by kind, the chart builder, a saved default view that reopens, and a CSV export made in the background. |
 | `help.spec.ts` | The owner opens Help and guides from the sidebar's foot, searches for a task, opens its article, sees its picture (fetched with the session) and follows a related guide; How do I… on Users opens that screen's guide. On a phone in the dark, an article shows its picture and doesn't scroll sideways; the viewer reads the guide too. |
 | `two-step-required.spec.ts` | Kilima Retail asks every user to use an authenticator app: the viewer, who has none, meets the setup step outside the shell before any page (the page she asked for waits, the server refuses the organization's data), sets the app up with its key, saves her recovery codes and lands on that page, where stopping the app is not offered; her app gone while she works, the next request brings the step back. |
-| `lists-never-cut-text.spec.ts` | The owner reads Permissions (searched for its longest group, one long word), Users, Locations, Roles and the example Tasks (when generated, after adding a task with a long name) at 1200px and 390px: nothing in a list card ends in "…" or is clamped, no text runs out of its box, every header cell starts where its column's cells start, nothing scrolls sideways; at 1200px the group's column takes the spare width and shows it on one line, at 390px it is whole on the meta line or in "+N more". |
+| `lists-never-cut-text.spec.ts` | The owner reads Permissions (searched for its longest group, one long word), Users, Locations, Roles and the example Tasks (with `E2E_GENERATED_TASKS=1`, after adding a task with a long name) at 1200px and 390px: nothing in a list card ends in "…" or is clamped, no text runs out of its box, every header cell starts where its column's cells start, nothing scrolls sideways; at 1200px the group's column takes the spare width and shows it on one line, at 390px it is whole on the meta line or in "+N more". |
 | `invitation.spec.ts` | A user invited by phone opens the link, sets a password and signs in with their phone number. |
 | `new-password.spec.ts` | The owner sends an admin a reset: his account waits for a new password; he opens the emailed link signed out, a password that breaks a rule is refused on the screen, a good one is set and signs him in; the link then says it was used. |
-| `generated-module.spec.ts` | The local CI's `e2e` job makes a Tasks module with `bootbox:module` and `make:module` first: it shows in the sidebar, lists, creates through its form (with a draft), opens its details page and deletes. Skipped when no Tasks module was generated. |
+| `generated-module.spec.ts` | The local CI's `e2e` job makes a Tasks module with `bootbox:module` and `make:module` first: it shows in the sidebar, lists, creates through its form (with a draft), opens its details page and deletes. Skipped unless `E2E_GENERATED_TASKS=1` says so. |
 
 Each journey fails on any console error or warning, and on any uncaught page error, in either user's browser.

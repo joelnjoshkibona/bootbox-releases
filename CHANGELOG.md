@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.5.2 - 2026-12-26
+
+Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Fixed**
+
+- With Reports switched off (`MODULE_REPORTS=false`), lists still offered Import, whose API is off too, and the wizard ended in "The route could not be found." The button is gone there. Export was right: it sends the file at once (#306).
+- Bootbox's own browser tests failed in a product that differs from it: one with a Tasks module of its own, a custom starting color or an optional module switched off (#306).
+
+**Changed**
+
+- A browser test of an optional module skips itself when that module is switched off; `moduleOn` in `web/tests/e2e/env.ts` reads the switch, `api/.env` included (#306).
+- The browser tests of the generated Tasks module, web and phone, run only with `E2E_GENERATED_TASKS=1`. Bootbox's `ci.yml` sets it after making the module (#306).
+
+**For a product made before this release**
+
+- A product whose `ci.yml` still makes the Tasks module adds `E2E_GENERATED_TASKS=1` to the steps that run the browser tests after it, as Bootbox's does. Without it those tests are skipped.
+- A product's own browser test that reads a file the API writes (its log, an upload) finds it in the run's `RUN_DIR/storage`, not in `api/storage`, since v1.5.1.
+- A product's own test that opens a list row clicks the record's name: since v1.5.0's wider columns, the middle of a row may be a link to another record.
+- No migrations and no new .env settings.
+
+**Not yet**
+
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.1 - 2026-12-26
 
 Follows platform shell kit 2.37.0 (P171, amended) and generator contract 18 (unchanged). Nothing is owed to the kit.
