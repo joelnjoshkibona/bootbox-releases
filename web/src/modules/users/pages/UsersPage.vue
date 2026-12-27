@@ -2,7 +2,7 @@
 import { useMainRoles, usersClient } from '@/modules/users/pages/client'
 import { backend } from '@/app/backend'
 import { Avatar } from '@/components/app/avatar'
-import { declaredSorts, ListCard, ListRows, ListShare, RowActions, useBatch, useDeclaredList, type ListColumn } from '@/components/app/list-card'
+import { declaredSorts, ListCard, ListRows, ListShare, measureMeta, RowActions, useBatch, useDeclaredList, type ListColumn } from '@/components/app/list-card'
 import type { DeclaredRowAction } from '@/app/extensions'
 import { AccessGate } from '@/components/app/module-page'
 import { RecordLink } from '@/components/app/record-link'
@@ -21,7 +21,7 @@ import { whenParts } from '@/app/lib/relativeTime'
 import { useAuthStore } from '@/app/stores/auth'
 import { useOrgStore } from '@/app/stores/org'
 import { useViewAsStore } from '@/app/stores/viewAs'
-import { computed, reactive } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import InviteUserDialog from '@/modules/users/pages/InviteUserDialog.vue'
@@ -102,6 +102,15 @@ const when = (u: UserRow) => {
 }
 const canViewAsRow = (u: UserRow) => canViewAs.value && u.uuid !== auth.user?.uuid && (!twoFactor || u.two_factor !== 'pending')
 
+/* The role is a select, whose text can't wrap: its column is as wide as the longest role from the start (its padding and
+ * arrow are 52px), so other columns fold before a role's name is cut. Measured again once the web fonts are in. */
+const fontsIn = ref(0)
+onMounted(() => void document.fonts?.ready.then(() => fontsIn.value++))
+const roleWidth = computed(() => {
+  void fontsIn.value
+  return Math.max(130, ...roles.value.map((r) => Math.ceil(measureMeta(r.label)) + 52))
+})
+
 /* Priority columns (prototype `cols`): the user is the identity, the main role folds right as the status, the two-step
  * state and Waiting for a new password fold to title badges, the rest into the meta line. */
 const activeText = (u: UserRow) => (u.last_active_at ? t('users.activeAgo', { when: when(u).toLowerCase() }) : '')
@@ -113,7 +122,7 @@ const columns = computed<ListColumn<UserRow>[]>(() => ([
   { key: 'active', label: t('users.columns.lastActive'), priority: 5, min: 120, fold: 'meta', sort: 'last_logged_in_at', text: activeText },
   // a user who waits for a new password: a badge by the name
   { key: 'reset', label: t('users.columns.status'), priority: 7, min: 220, fold: 'badge', foldSlot: true, text: (u) => (u.reset_link_sent_at ? t('users.resetLink.waiting') : '') },
-  { key: 'role', label: t('users.columns.mainRole'), status: true, priority: 2, min: 130, sort: 'main_role', text: (u) => roleLabel(roleOf(u)), variant: () => 'secondary' },
+  { key: 'role', label: t('users.columns.mainRole'), status: true, priority: 2, min: roleWidth.value, sort: 'main_role', text: (u) => roleLabel(roleOf(u)), variant: () => 'secondary' },
 ] satisfies ListColumn<UserRow>[]).filter((c) => twoFactor || c.key !== 'twofa'))
 /* the list's own row action, by key, beside the ones other modules add */
 const viewAsAction: DeclaredRowAction<UserRow> = { key: 'viewAs', label: 'users.viewAs', named: 'users.viewAsLabel', icon: 'Eye', shown: (u) => canViewAsRow(u), run: (u) => startViewAs(u) }
@@ -184,7 +193,7 @@ async function startViewAs(u: UserRow) {
                 <button type="button" class="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground hover:bg-accent" :aria-label="t('users.roleOf', { name: row.name })" data-role-chip>{{ roleLabel(roleOf(row)) }}<Icon name="ChevronDown" :size="12" /></button>
               </template>
             </DropdownMenu>
-            <Select v-else size="sm" trigger-class="w-28" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" @update:model-value="changeRole(row, $event)" />
+            <Select v-else size="sm" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" @update:model-value="changeRole(row, $event)" />
           </template>
           <template #actions="{ row }"><RowActions :actions="declared.actions" :row="row" :name="row.name" :list="list" /></template>
         </ListRows>

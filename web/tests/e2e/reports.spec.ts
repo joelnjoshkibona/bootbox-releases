@@ -5,9 +5,11 @@ import { one } from './db'
 /*
  * The report viewer on the real app and API. The owner uploads three files on Media, then opens the Files report the Media
  * module declares: it lists them, narrowing it to PDFs leaves the PDF, and the totals are those of the rows it lists. Then
- * the same report grouped, charted, saved as a view and exported.
+ * the same report grouped, charted, saved as a view and exported. Other tests, and a product's own, upload files too: the
+ * report is searched for the word only these files' names hold.
  */
 const ORG = OWNER.org
+const OURS = 'stocktake'
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n')
 const CSV = Buffer.from('item,qty\nWater,2\n')
@@ -33,11 +35,11 @@ test('files uploaded on Media are in the Files report: narrowed to PDFs it lists
   await page.goto(`/${ORG}/media`)
   await page.getByRole('button', { name: 'Upload', exact: true }).click()
   await page.getByRole('dialog').locator('input[type=file]').first().setInputFiles([
-    { name: 'site photo.png', mimeType: 'image/png', buffer: PNG },
-    { name: 'report.pdf', mimeType: 'application/pdf', buffer: PDF },
-    { name: 'tasks.csv', mimeType: 'text/csv', buffer: CSV },
+    { name: `${OURS} photo.png`, mimeType: 'image/png', buffer: PNG },
+    { name: `${OURS} report.pdf`, mimeType: 'application/pdf', buffer: PDF },
+    { name: `${OURS} items.csv`, mimeType: 'text/csv', buffer: CSV },
   ])
-  await expect(page.getByText('tasks.csv').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(`${OURS} items.csv`).first()).toBeVisible({ timeout: 20_000 })
   await page.waitForResponse((r) => r.url().includes('/api/media') && r.request().method() === 'POST').catch(() => null)
   await page.getByRole('button', { name: 'Done' }).click()
 
@@ -47,7 +49,8 @@ test('files uploaded on Media are in the Files report: narrowed to PDFs it lists
   const report = page.getByTestId('report-page')
   await expect(report.getByRole('heading', { name: 'Files' })).toBeVisible({ timeout: 20_000 })
 
-  // every file uploaded, and what they add up to
+  // the files uploaded here, and what they add up to
+  await page.goto(`/${ORG}/reports/files?q=${OURS}`)
   await expect(page.locator('tbody tr')).toHaveCount(3)
   await page.getByRole('switch', { name: 'Totals of every row the filters match' }).click()
   const totals = page.getByTestId('agg-strip')
@@ -57,7 +60,7 @@ test('files uploaded on Media are in the Files report: narrowed to PDFs it lists
   // narrowed to PDFs: that file, and its totals alone
   await report.getByRole('tab', { name: /PDF/ }).click()
   await expect(page.locator('tbody tr')).toHaveCount(1)
-  await expect(page.locator('tbody')).toContainText(/report\.pdf/)
+  await expect(page.locator('tbody')).toContainText(/stocktake.report\.pdf/)
   await expect(totals).toContainText('Rows matching1')
   await expect(totals).toContainText(`size (bytes)${PDF.length}`)
 
@@ -66,7 +69,7 @@ test('files uploaded on Media are in the Files report: narrowed to PDFs it lists
 
 test('the Files report: group, chart, a saved view and an export made in the background', async ({ page }) => {
   const problems = watch(page)
-  await page.goto(`/${ORG}/reports/files`)
+  await page.goto(`/${ORG}/reports/files?q=${OURS}`)
   const report = page.getByTestId('report-page')
   await expect(report.getByRole('heading', { name: 'Files' })).toBeVisible({ timeout: 20_000 })
 

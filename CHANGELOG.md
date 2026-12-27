@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.5.4 - 2026-12-27
+
+Small fixes. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Fixed**
+
+- Users list: a long main role, such as "Project manager", is shown whole. Its column holds a select, whose text can't wrap, and the name ended in "..." when several columns wanted the spare width; the column now has the width of the longest role, and other columns fold first (#311).
+- The web's dev server no longer reloads the page when an end-to-end run writes a `tsconfig.json` or an `.html` file into its own folder (`web/tests/e2e/.run*`), which made a waiting test time out (#310).
+- The Files report's browser tests search for their own files, so files that a product's own tests upload no longer change their counts (#311).
+
+**For a product made before this release**
+
+- Nothing to do: no migrations and no new .env settings. A test that blocked the dev server's reload, or left out the report tests, no longer needs to.
+- A product older than v1.5.3 should also read that release's notes: it is a security fix.
+
+**Not yet**
+
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.3 - 2026-12-27
 
 A security fix: take it if a product keeps HTML that users write. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.

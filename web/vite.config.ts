@@ -119,7 +119,9 @@ export default defineConfig({
   // in dev every icon comes from the one pre-bundled lucide-vue-next (build/lucideIcons.ts); only the build splits them.
   optimizeDeps: { include: ['lucide-vue-next'] },
   // The Design page reads ../kit.json at build time, when it is there.
-  server: { port: 5173, fs: { allow: [HERE, ...KIT_JSON] } },
+  // What the API writes during an end-to-end run (tests/e2e/.run*: its databases, uploads, logs) is not the app's code: a
+  // tsconfig.json or a page among it would reload the browser in the middle of a test.
+  server: { port: 5173, fs: { allow: [HERE, ...KIT_JSON] }, watch: { ignored: ['**/tests/e2e/.run*/**'] } },
   test: {
     environment: 'jsdom',
     include: ['tests/unit/**/*.spec.ts', 'src/modules/*/tests/**/*.spec.ts'], // the shell's own, then each module's
