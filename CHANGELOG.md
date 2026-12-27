@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.5.5 - 2026-12-27
+
+A fix for lost text: take it if users write formatted text. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Fixed**
+
+- Formatted text with one closing `</div>` too many, as pasted text can have, lost everything after it on save, without an error (#313). It covers every field of a request whose name ends in `_html`, a location's directions and the email footer. The text after a stray closing tag is kept now, and cleaned like the rest.
+
+**For a product made before this release**
+
+- No migrations and no new .env settings.
+- Text that was cut on an earlier save can't be brought back by the update: a user enters the missing part again.
+- A product older than v1.5.3 should also read that release's notes: it is a security fix.
+
+**Not yet**
+
+- Text nested more than about 250 tags deep is stored empty: the parser's own limit, kept because it protects the server.
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.4 - 2026-12-27
 
 Small fixes. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.

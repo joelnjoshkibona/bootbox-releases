@@ -51,4 +51,22 @@ class HtmlFieldsKeepNoScriptTest extends TestCase
         $this->assertSame($text, $this->stored($text));
         $this->assertSame($text, $this->stored("<section><article>{$text}</article></section>"));
     }
+
+    /** One closing tag too many, as pasted text often has: everything after it is kept, and cleaned like the rest. */
+    public function test_text_after_a_stray_closing_tag_is_kept_and_cleaned(): void
+    {
+        foreach (['</div>', '</div></div>', '</section>', '</p>', '</body></html>', '<section></div></section>'] as $stray) {
+            $stored = $this->stored("<p>Moja é</p>{$stray}<p>Mbili</p>{$stray}<p>Tatu</p>");
+            foreach (['<p>Moja é</p>', '<p>Mbili</p>', '<p>Tatu</p>'] as $kept) {
+                $this->assertStringContainsString($kept, $stored, $stray);
+            }
+
+            foreach (self::hostile() as $name => [$html]) {
+                $stored = $this->stored("<p>Karibu</p>{$stray}{$html}<section>{$html}</section><p>Mwisho</p>");
+                $this->assertStringContainsString('<p>Mwisho</p>', $stored, "{$stray} {$name}");
+                $this->assertStringNotContainsString('alert(1)', $stored, "{$stray} {$name}");
+            }
+        }
+        $this->assertSame('<p>a</p><p>b</p>', $this->stored('<p>a</p></div><p>b</p>'));
+    }
 }

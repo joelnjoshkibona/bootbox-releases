@@ -63,22 +63,24 @@ class HtmlSanitizerService
         $dom = new \DOMDocument('1.0', 'UTF-8');
 
         libxml_use_internal_errors(true);
-        $dom->loadHTML(
-            '<?xml encoding="utf-8" ?><div id="__sanitizer_root__">'.$html.'</div>',
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
-        );
+        $dom->loadHTML('<?xml encoding="utf-8" ?><html><body><div>'.$html.'</div></body></html>', LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
 
-        // Start from our wrapper div so we skip the html/body wrap
-        $root = $dom->getElementById('__sanitizer_root__');
-        if ($root) {
-            $this->processNode($root);
-        }
+        // the wrapper keeps the parser from putting a <p> around text that has no tag of its own
+        $wrapper = $dom->getElementsByTagName('body')->item(0)?->firstChild;
 
-        // Serialize back only the inner content of our wrapper
+        // Everything the parser read, not only the wrapper: a stray </div> in the text closes it and what follows lands
+        // after it, and what follows a stray </html> lands in a second <html>
         $output = '';
-        if ($root) {
-            foreach ($root->childNodes as $child) {
+        foreach (iterator_to_array($dom->childNodes, false) as $page) {
+            if (! $page instanceof \DOMElement) {
+                continue;
+            }
+            $this->processNode($page);
+            if ($wrapper && $page->isSameNode($dom->documentElement)) {
+                $this->unwrap($wrapper);
+            }
+            foreach ($page->childNodes as $child) {
                 $output .= $dom->saveHTML($child);
             }
         }
@@ -113,11 +115,17 @@ class HtmlSanitizerService
                 continue;
             }
 
-            while ($child->firstChild) {
-                $node->insertBefore($child->firstChild, $child);
-            }
-            $node->removeChild($child);
+            $this->unwrap($child);
         }
+    }
+
+    /** Puts a tag's contents in its place. */
+    private function unwrap(\DOMNode $element): void
+    {
+        while ($element->firstChild) {
+            $element->parentNode->insertBefore($element->firstChild, $element);
+        }
+        $element->parentNode->removeChild($element);
     }
 
     /**
