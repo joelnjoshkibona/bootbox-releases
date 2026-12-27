@@ -26,6 +26,11 @@ class HtmlSanitizerService
     ];
 
     /**
+     * Tags dropped with everything in them; any other tag that is not allowed leaves its contents.
+     */
+    private const DROPPED_TAGS = ['script', 'style', 'link', 'meta', 'noscript', 'head', 'iframe', 'object', 'embed', 'template', 'svg', 'math'];
+
+    /**
      * Allowed attributes: global ones plus tag-specific ones.
      */
     private const ALLOWED_ATTRIBUTES = [
@@ -67,7 +72,7 @@ class HtmlSanitizerService
         // Start from our wrapper div so we skip the html/body wrap
         $root = $dom->getElementById('__sanitizer_root__');
         if ($root) {
-            $this->processNode($root, $dom);
+            $this->processNode($root);
         }
 
         // Serialize back only the inner content of our wrapper
@@ -82,60 +87,36 @@ class HtmlSanitizerService
     }
 
     /**
-     * Recursively walk the DOM, removing/cleaning unsafe nodes.
+     * Cleans everything under a node. A tag that is not allowed gives way to its contents, cleaned first: once moved up they
+     * would never be looked at again.
      */
-    private function processNode(\DOMNode $node, \DOMDocument $dom): void
+    private function processNode(\DOMNode $node): void
     {
-        $toRemove = [];
-        $toUnwrap = [];
-
-        foreach ($node->childNodes as $child) {
-            if ($child->nodeType !== XML_ELEMENT_NODE) {
-                // Text nodes, comments, etc. — keep text, remove comments
-                if ($child->nodeType === XML_COMMENT_NODE) {
-                    $toRemove[] = $child;
-                }
-
+        foreach (iterator_to_array($node->childNodes, false) as $child) {
+            if ($child->nodeType === XML_TEXT_NODE || $child->nodeType === XML_ENTITY_REF_NODE) {
                 continue;
             }
 
             $tag = strtolower($child->nodeName);
-
-            if (! in_array($tag, self::ALLOWED_TAGS, true)) {
-                // For disallowed tags, preserve their text children (unwrap) rather than
-                // silently dropping content — but for script/style drop entirely.
-                if (in_array($tag, ['script', 'style', 'link', 'meta', 'noscript', 'head'], true)) {
-                    $toRemove[] = $child;
-                } else {
-                    $toUnwrap[] = $child;
-                }
+            // a comment, server code (a processing instruction), or a tag whose contents are not words
+            if (! $child instanceof \DOMElement || in_array($tag, self::DROPPED_TAGS, true)) {
+                $node->removeChild($child);
 
                 continue;
             }
 
-            // Clean the element's attributes
-            $this->cleanAttributes($child, $tag);
+            $this->processNode($child);
 
-            // Recurse
-            $this->processNode($child, $dom);
-        }
+            if (in_array($tag, self::ALLOWED_TAGS, true)) {
+                $this->cleanAttributes($child, $tag);
 
-        // Remove dangerous nodes
-        foreach ($toRemove as $el) {
-            if ($el->parentNode === $node) {
-                $node->removeChild($el);
-            }
-        }
-
-        // Unwrap nodes: replace with their children
-        foreach ($toUnwrap as $el) {
-            if ($el->parentNode !== $node) {
                 continue;
             }
-            while ($el->firstChild) {
-                $node->insertBefore($el->firstChild, $el);
+
+            while ($child->firstChild) {
+                $node->insertBefore($child->firstChild, $child);
             }
-            $node->removeChild($el);
+            $node->removeChild($child);
         }
     }
 
@@ -193,7 +174,8 @@ class HtmlSanitizerService
      */
     private function isSafeUrl(string $url): bool
     {
-        $url = trim($url);
+        // a browser ignores tabs, line breaks and control characters in an address: "java\tscript:" runs
+        $url = preg_replace('/[\x00-\x20\x7F]+/', '', $url);
 
         // Allow relative URLs (no colon before the first slash)
         if (! preg_match('/^[a-z][a-z0-9+\-.]*:/i', $url)) {

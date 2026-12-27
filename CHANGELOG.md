@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.5.3 - 2026-12-27
+
+A security fix: take it if a product keeps HTML that users write. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Security**
+
+- The HTML sanitizer (`HtmlSanitizerService`) stored what was inside a tag it does not allow without cleaning it: a script, an event handler or a `javascript:` link wrapped in `<section>` got through (#308). It cleans every field of a request whose name ends in `_html`, a location's directions and the email footer. The contents are now cleaned at any depth.
+- Server code (`<?php ... ?>`) is removed, and a link whose scheme is broken by a tab, a line break or a control character is refused (#308).
+
+Bootbox's own screens did not show the uncleaned text: the web cleans directions and the email footer again before showing them, and no email, PDF or phone screen prints them.
+
+**Changed**
+
+- `iframe`, `object`, `embed`, `template`, `svg` and `math` are dropped with their contents when HTML is saved, as the web's own cleaning does; before, their contents stayed (#308).
+
+**For a product made before this release**
+
+- Look for a field of the product's own that ends in `_html` (or goes through `HtmlSanitizerService`) and is shown without another cleaning: `v-html` without `sanitizeHtml`, `{!! !!}` in a Blade view, an email or a PDF. That is where a stored script could have run.
+- Text saved before this release is not cleaned by it. For such a field, clean the stored text once, in a migration of the product's own: `app(HtmlSanitizerService::class)->sanitize($text)` on each row.
+- No migrations and no new .env settings from Bootbox.
+
+**Not yet**
+
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.2 - 2026-12-26
 
 Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.
