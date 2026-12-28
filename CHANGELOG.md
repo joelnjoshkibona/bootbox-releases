@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.5.6 - 2026-12-28
+
+Clearer lists on the web, above all on phones. Follows platform shell kit 2.39.0 (was 2.37.0) and generator contract 18 (unchanged). Nothing is owed to the kit.
+
+**Changed**
+
+- No list row ends with an arrow, at any width: the whole row opens the record, as before (#316).
+- On a phone (a card under 480px), and on any tight card, a row gives its title the full width. The status sits under it at the left and the list's main number (`hero`) at the card's right edge, so the numbers line up down the list; with no status, the number sits at the right of the details line (#316).
+- A name keeps up to half of the card (was 40%), or its longest text when that is less (#316).
+- Help pictures of the users list and of the pages around it are retaken (#315).
+
+**Fixed**
+
+- A very large number, such as 100,000,000,000, could lose its last digit to a second line on wider cards, where it reads as another amount. A `hero` or `right` column is now at least as wide as its longest number on the page, and other columns fold first (#317).
+- On a phone row with an action and no status, the number was partly under the button (#317).
+- A name could wrap though there was free space beside it: names were measured smaller than they are drawn (#316).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and nothing to declare: every list that uses `ListRows` changes by itself.
+- A product with its own copy of `list-card/fold.ts` or `ListRows.vue` takes the changes into it by hand.
+- A product's own test that looks for the arrow, or for the number beside the title on a phone, needs an update.
+- A product older than v1.5.3 should also read that release's notes: it is a security fix.
+
+**Not yet**
+
+- Help pictures that show a list still have the arrow; they are retaken one by one.
+- The phone app's own lists are not changed.
+- The phone's create row was tried on an emulator in all three data modes, not yet on a real phone.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.5 - 2026-12-27
 
 A fix for lost text: take it if users write formatted text. Follows platform shell kit 2.37.0 (unchanged) and generator contract 18 (unchanged). Nothing is owed to the kit.

@@ -8,7 +8,7 @@ export type ListBadgeVariant = 'default' | 'secondary' | 'outline' | 'destructiv
 /**
  * One column of a ListRows list (components_api.json "List rows"). The module declares its columns once; the
  * card folds them by its own width, so the same declaration gives the table, the partly folded row and the phone row.
- * - exactly one `identity` (name or number; never folds, keeps the smaller of 40% of the card and its longest name) and at most one `hero` (a number;
+ * - exactly one `identity` (name or number; never folds, keeps the smaller of half of the card and its longest name) and at most one `hero` (a number;
  *   never folds, right-aligned, tabular);
  * - every other column has a `priority` (2 and up: the highest number folds first) and a `fold` target:
  *   'badge' joins the title line, 'meta' (default) the meta line, then the "+N more" strip, 'more' straight to the

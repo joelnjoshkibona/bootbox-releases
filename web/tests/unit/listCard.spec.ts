@@ -35,10 +35,10 @@ const keys = (cs: { key: string }[]) => cs.map((c) => c.key)
 
 describe('foldColumns', () => {
   it('folds the highest priority number first; identity and hero never fold', () => {
-    // need with all five at 700: 32+16+16 + 280 (40%) + 90+160+100+90 + 4*16 = 848 > 700 → note (4) folds → 672 fits
-    expect(keys(foldColumns(700, cols).folded)).toEqual(['note'])
+    // need with all five at 720: 32 + 360 (half) + 90+160+100+90 + 4*16 = 896 > 720 → note (4) folds → 720 fits
+    expect(keys(foldColumns(720, cols).folded)).toEqual(['note'])
     // narrower: then kind (3)
-    expect(keys(foldColumns(600, cols).folded)).toEqual(['k', 'note'])
+    expect(keys(foldColumns(620, cols).folded)).toEqual(['k', 'note'])
     const narrow = foldColumns(360, cols)
     expect(keys(narrow.liveCols)).toEqual(['n', 'v'])
     expect(keys(narrow.folded)).toEqual(['state', 'k', 'note']) // lowest priority number first
@@ -84,34 +84,68 @@ describe('foldColumns: nothing is cut, the width goes where the words are', () =
   const state: ListColumn<Perm> = { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => r.state }
   const fold = (w: number, cs: ListColumn<Perm>[]) => foldColumns(w, cs, { rows: PERMS, measure: per })
 
-  it("short names give the identity's 40% away: a column that folded before keeps its cell", () => {
-    // at 560px 40% is 224px; the names (here the header, "Name") take 52px, so the identity's own min (200) decides
-    expect(keys(foldColumns(560, [name, group, code]).folded)).toEqual(['code']) // unmeasured, the 40% floor still holds
+  it("short names give the identity's half away: a column that folded before keeps its cell", () => {
+    // at 560px half is 280px; the names (here the header, "Name") take 52px, so the identity's own min (200) decides
+    expect(keys(foldColumns(560, [name, group, code]).folded)).toEqual(['code']) // unmeasured, the half still holds
     expect(keys(fold(560, [name, group, code]).folded)).toEqual([])
   })
 
   it("a long group takes the spare width up to 300px; the identity keeps the rest, never below its min where there is room", () => {
     const L = fold(1200, [name, group, code])
     expect(L.grow).toEqual({ group: 160, code: 0 }) // the group wants 300px (its min is 140); the code fits its min
-    expect(L.tpl).toBe('minmax(200px,1fr) 300px 120px 16px')
-    // the meta line's cap is two lines of the identity as it now is: 1200 less the others (356) and what it gave (160)
-    expect(L.cap).toBe((1200 - 356 - 160 - 52) * 2 - 76)
+    expect(L.tpl).toBe('minmax(200px,1fr) 300px 120px')
+    // the meta line's cap is two lines of the identity as it now is: 1200 less the others (324) and what it gave (160)
+    expect(L.cap).toBe((1200 - 324 - 160 - 52) * 2 - 76)
   })
 
   it('not enough for all: each column gets its share in proportion, and the identity gives away its min down to its names', () => {
-    // the group wants 160 more, the note 200 more; 568px leaves 180 beyond the others and the names' 52px
-    const L = fold(568, [name, group, note])
+    // the group wants 160 more, the note 200 more; 536px leaves 180 beyond the others and the names' 52px
+    const L = fold(536, [name, group, note])
     expect(L.grow).toEqual({ group: 80, note: 100 })
-    expect(L.tpl).toBe('minmax(52px,1fr) 220px 200px 16px')
+    expect(L.tpl).toBe('minmax(52px,1fr) 220px 200px')
     const px = L.tpl.match(/\d+(?=px(?!,))/g)!.map(Number).reduce((s, x) => s + x, 0)
-    expect(px + 52 + 32 + 3 * 16).toBe(568) // header and rows fill the card exactly: nothing past its edge
+    expect(px + 52 + 32 + 2 * 16).toBe(536) // header and rows fill the card exactly: nothing past its edge
   })
 
   it('a folded status takes the widest pill on the page, the same on every row, never max-content', () => {
-    const L = fold(360, [name, state])
+    const L = fold(340, [name, state])
     expect(L.statusF?.key).toBe('state')
-    expect(L.tpl).toBe(`minmax(0,1fr) ${'Waiting for review'.length * 6 + 30}px 16px`)
+    expect(L.tpl).toBe(`minmax(0,1fr) ${'Waiting for review'.length * 6 + 30}px`)
     expect(fold(1200, [name, group, state]).tpl).not.toContain('max-content')
+  })
+
+  it('on a phone the number sits under the title at the right edge, whatever the list has beside it', () => {
+    const total: ListColumn<Perm> = { key: 'total', label: 'Total', hero: true, priority: 1, min: 90, text: (r) => (r === PERMS[0] ? '100,000,000,000' : '7') }
+    const phone = (cs: ListColumn<Perm>[], actions = false) => foldColumns(360, cs, { rows: PERMS, measure: per, actions, actionsWidth: 40 })
+    // beside the status; the title's own cell is the only one, though a name of four letters would fit beside the number
+    expect(phone([name, state, total])).toMatchObject({ stack: true, tpl: 'minmax(0,1fr)', under: { on: true, share: false, reach: 0 } })
+    // with actions, the lines under the title go on under them to the card's edge
+    expect(phone([name, state, total], true)).toMatchObject({ actTop: true, tpl: 'minmax(0,1fr) 40px', under: { on: true, reach: 56 } })
+    // no status: beside the meta line, where one very large number costs only its own row
+    const L = phone([name, note, total])
+    expect(L.under).toMatchObject({ share: true })
+    const short = { ...L, cap: 0 }
+    expect(metaLine(PERMS[0], short, 'base', per).rest).toHaveLength(1)
+    expect(metaLine(PERMS[1], short, 'base', per).rest).toHaveLength(0)
+    // a wide card keeps its columns
+    expect(foldColumns(1200, [name, state, total], { rows: PERMS, measure: per })).toMatchObject({ stack: false, under: { on: false } })
+  })
+
+  it('a number is never broken over two lines: its column holds the longest one, and other columns fold for it', () => {
+    const total: ListColumn<Perm> = { key: 'total', label: 'Total', hero: true, priority: 1, min: 90, text: (r) => (r === PERMS[0] ? 'TZS 100,000,000,000' : '7') }
+    const paid: ListColumn<Perm> = { ...total, key: 'paid', label: 'Paid', hero: undefined, right: true, priority: 2 }
+    const longest = '100,000,000,000'.length * 6 * (14 / 12) // as drawn at 14px
+    let wide = 0
+    for (let w = 320; w <= 1200; w += 10) {
+      const L = fold(w, [name, note, code, paid, total])
+      const cells = L.tpl.split(' ').slice(1)
+      L.gridCols.slice(1).forEach((c, i) => {
+        if (!c.hero && !c.right) return
+        wide++
+        expect(parseInt(cells[i]!), `${c.key} at ${w}px`).toBeGreaterThanOrEqual(longest)
+      })
+    }
+    expect(wide).toBeGreaterThan(50)
   })
 
   it('ListCard and ListRows have no truncate, ellipsis or line clamp in their source', () => {
@@ -129,23 +163,23 @@ describe('ListRows', () => {
     expect([list.sort.value, list.order.value]).toEqual(['v', 'asc'])
   })
 
-  it('folds by its own width: folded badge on the title line, status above the hero, "+N more" opens the strip', async () => {
+  it('folds by its own width: folded badge on the title line, status and number under the title on a phone, "+N more" opens the strip', async () => {
     const w = mount(ListRows<Row>, { props: { columns: cols, rows: ROWS, baseMeta: (r: Row) => `Sample ${r.id}` }, global })
-    ;(w.vm as unknown as { width: number }).width = 360
+    ;(w.vm as unknown as { width: number }).width = 480
     await nextTick()
     const row = w.find('[data-list-row]')
-    expect(row.attributes('style')).toContain('grid-template-columns: minmax(180px,1fr) 90px 16px')
+    expect(row.attributes('style')).toContain('grid-template-columns: minmax(180px,1fr) 100px 90px')
     expect(row.text()).toContain('Kind A')
     expect(row.text()).toContain('Normal')
     expect(row.text()).toContain('Sample 1 · Within range') // two lines hold the base meta and the note
     ;(w.vm as unknown as { width: number }).width = 330
     await nextTick()
-    // tight with under 170px beside the hero: status and hero go on a line under the title, no right-hand column
-    expect(w.find('[data-list-row]').attributes('style')).toContain('grid-template-columns: minmax(0,1fr) 16px')
+    // a phone: the title has the row, the status and the number sit under it, the number at the right
+    expect(w.find('[data-list-row]').attributes('style')).toContain('grid-template-columns: minmax(0,1fr);')
     expect(w.find('[data-list-stack]').text()).toContain('Normal')
     expect(w.find('[data-list-stack]').text()).toContain('12')
     expect(w.find('[data-list-row]').text()).toContain('Within range') // the name keeps the width, so the note still fits
-    ;(w.vm as unknown as { width: number }).width = 200
+    ;(w.vm as unknown as { width: number }).width = 160
     await nextTick()
     // narrower still: the note no longer fits, so "+1 more" opens the strip, not the row
     expect(w.find('[data-list-row]').text()).not.toContain('Within range')

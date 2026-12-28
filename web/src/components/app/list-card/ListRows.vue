@@ -15,11 +15,11 @@ import { Collapse, useListMotion } from '@/components/app/motion'
  * module's columns. The card measures its own width (ResizeObserver, never the viewport) and folds columns instead of
  * switching layouts: the highest priority number folds first; identity and hero never fold; a status column folds
  * right (above the hero); badge columns fold to the title line; meta columns to a meta line of at most two measured
- * lines, then a "+N more" chip opens a label/value strip. Tight: identity takes what is left, the hero shrinks to its
- * content and the row actions take the chevron's place, level with the title, while the name keeps 140px, else a line
- * under the meta line. When the widest title on the page does not fit beside the widest status or
- * hero (or the identity would keep less than 170px), every row stacks them on a line under the title and the right-hand
- * column goes. Nothing is cut: every text wraps (a long word breaks where it must), and the width the identity can
+ * lines, then a "+N more" chip opens a label/value strip. The whole row opens the record; no arrow says so. On a phone
+ * (a card under 480px), and on any tight card, the title has the full width and the hero sits under it at the card's right
+ * edge, so the numbers line up: beside the status, or beside the meta line when the list has none. A status with no hero
+ * stays beside the title while the widest title fits next to the widest pill, else it goes under it too. A tight row's
+ * actions sit level with the title while the name keeps 140px, else behind a "⋮" there. Nothing is cut: every text wraps (a long word breaks where it must), and the width the identity can
  * spare goes to the columns whose words need it (fold.ts), so a column is as wide as its longest text where the card
  * has the room. Nothing ever scrolls sideways.
  * while the list's batch mode is on (useBatch), every row has a tick box and is announced as a checkbox; a tap or
@@ -42,7 +42,7 @@ const props = withDefaults(
     actionsWidth?: number
     /** Empty-state line when the default empty text does not fit. */
     empty?: string
-    /** false for lists with no record page: no link role, no chevron. */
+    /** false for lists with no record page: no link role. */
     clickable?: boolean
     rowClass?: (row: T) => string | string[] | Record<string, boolean> | undefined
   }>(),
@@ -156,6 +156,8 @@ function sortBy(c: ListColumn<T>) {
   if (l.sort.value === c.sort) l.setSort(c.sort, l.order.value === 'asc' ? 'desc' : 'asc')
   else l.setSort(c.sort, 'asc')
 }
+/** The lines under a tight row's title go on under its actions, to the card's edge. */
+const reach = computed(() => (L.value.under.reach ? { marginRight: `${-L.value.under.reach}px` } : undefined))
 const head = (c: ListColumn<T>) => (L.value.tight && c.short ? c.short : c.label)
 
 /* the first load rises in; on the same query a new row highlights, a changed row flashes, a removed row collapses */
@@ -177,7 +179,7 @@ defineExpose({ layout: L, width })
         </button>
         <span v-else :class="['min-w-0 break-words', (c.hero || c.right) && 'text-right']">{{ head(c) }}</span>
       </template>
-      <span v-if="L.statusF && !L.hero && !L.stack" class="min-w-0 break-words text-right">{{ head(L.statusF) }}</span><span v-if="L.actCol"></span><span></span>
+      <span v-if="L.statusF && !L.hero && !L.stack" class="min-w-0 break-words text-right">{{ head(L.statusF) }}</span><span v-if="L.actCol || L.actTop || L.actBelow"></span>
     </div>
     <p v-if="!rows.length" class="grid h-32 place-items-center px-4 text-center text-sm text-muted-foreground">{{ empty || t('listCard.empty') }}</p>
     <TransitionGroup :css="false" @leave="motion.leave">
@@ -208,21 +210,24 @@ defineExpose({ layout: L, width })
                   <span :class="['min-w-0 break-words font-medium', c.mono && 'font-mono text-[13px]']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></span>
                   <template v-for="b in L.badgeF" :key="b.key"><template v-if="foldedText(b, v.r)"><slot v-if="b.foldSlot" :name="`cell-${b.key}`" :row="v.r" :folded="true" /><Badge v-else :variant="b.variant ? b.variant(v.r) : 'outline'" :class="['max-w-full !whitespace-normal break-words', b.mono && 'font-mono font-medium']">{{ foldedText(b, v.r) }}</Badge></template></template>
                 </div>
-                <div v-if="L.stack && ((L.statusF && txt(L.statusF, v.r)) || L.hero)" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-list-stack>
+                <div v-if="L.stack && ((L.statusF && txt(L.statusF, v.r)) || (L.hero && !L.under.share))" class="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :style="reach" data-list-stack>
                   <slot v-if="L.statusF && txt(L.statusF, v.r)" :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ txt(L.statusF, v.r) }}</Badge></slot>
-                  <span v-if="L.hero" class="tnum break-words text-sm font-semibold"><slot :name="`cell-${L.hero.key}`" :row="v.r">{{ txt(L.hero, v.r) }}</slot></span>
+                  <span v-if="L.hero" class="tnum ml-auto min-w-0 break-words text-right text-sm font-semibold" data-list-figure><slot :name="`cell-${L.hero.key}`" :row="v.r">{{ txt(L.hero, v.r) }}</slot></span>
                 </div>
-                <p v-if="v.parts.length || v.rest.length" class="lr-meta mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]">
-                  <!-- the last part and the "+N more" chip wrap together: the chip never drops onto a line of its own (2026-11-25 review), unless the part is longer than a line and wraps itself -->
-                  <span v-for="(p, i) in v.parts" :key="i" :class="chipIn(v, i) && measureMeta(p) <= L.cap / 2 && 'whitespace-nowrap'"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="v.cols[i]?.foldSlot" :name="`cell-${v.cols[i]!.key}`" :row="v.r" :folded="true" /><template v-else>{{ p }}</template><button v-if="chipIn(v, i)" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button></span>
-                  <button v-if="v.rest.length && !v.parts.some((_, i) => chipIn(v, i))" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button>
-                </p>
+                <div v-if="v.parts.length || v.rest.length || L.under.share" :class="L.under.share && ['flex items-end justify-between gap-4', reach && 'mt-1']" :style="reach">
+                  <p v-if="v.parts.length || v.rest.length" class="lr-meta min-w-0 mt-0.5 text-xs leading-[1.5] text-muted-foreground [overflow-wrap:anywhere]">
+                    <!-- the last part and the "+N more" chip wrap together: the chip never drops onto a line of its own (2026-11-25 review), unless the part is longer than a line and wraps itself -->
+                    <span v-for="(p, i) in v.parts" :key="i" :class="chipIn(v, i) && measureMeta(p) <= L.cap / 2 && 'whitespace-nowrap'"><span v-if="i" class="text-muted-foreground/60"> · </span><slot v-if="v.cols[i]?.foldSlot" :name="`cell-${v.cols[i]!.key}`" :row="v.r" :folded="true" /><template v-else>{{ p }}</template><button v-if="chipIn(v, i)" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button></span>
+                    <button v-if="v.rest.length && !v.parts.some((_, i) => chipIn(v, i))" type="button" :class="chip" :aria-expanded="v.isOpen" @click.stop="open[v.k] = !open[v.k]">{{ v.isOpen ? t('listCard.showLess') : t('listCard.more', { n: v.rest.length }) }}</button>
+                  </p>
+                  <span v-if="L.under.share && L.hero" class="tnum ml-auto max-w-[60%] shrink-0 break-words text-right text-sm font-semibold" data-list-figure><slot :name="`cell-${L.hero.key}`" :row="v.r">{{ txt(L.hero, v.r) }}</slot></span>
+                </div>
               </div>
             </div>
             <div v-else-if="c.hero" class="min-w-0 text-right">
               <div v-if="L.statusF && txt(L.statusF, v.r)" class="mb-1"><slot :name="`cell-${L.statusF.key}`" :row="v.r" :folded="true"><Badge :variant="L.statusF.variant ? L.statusF.variant(v.r) : 'secondary'" class="max-w-full !whitespace-normal break-words">{{ txt(L.statusF, v.r) }}</Badge></slot></div>
               <p class="tnum break-words text-sm font-semibold"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></p>
-              <p v-if="c.sub && !L.tight && !L.statusF" class="break-words text-[11px] text-muted-foreground">{{ c.sub }}</p>
+              <p v-if="c.sub && !L.statusF" class="break-words text-[11px] text-muted-foreground">{{ c.sub }}</p>
             </div>
             <div v-else-if="c.status || c.fold === 'badge'" class="min-w-0"><slot :name="`cell-${c.key}`" :row="v.r"><Badge v-if="txt(c, v.r)" :variant="c.variant ? c.variant(v.r) : c.status ? 'secondary' : 'outline'" :class="['max-w-full !whitespace-normal break-words', c.mono && 'font-mono font-medium']">{{ txt(c, v.r) }}</Badge></slot></div>
             <div v-else :class="['min-w-0 break-words text-sm', c.right && 'tnum text-right', c.mono && 'font-mono text-xs', c.muted && 'text-muted-foreground']"><slot :name="`cell-${c.key}`" :row="v.r">{{ txt(c, v.r) }}</slot></div>
@@ -242,7 +247,6 @@ defineExpose({ layout: L, width })
               </PopoverContent>
             </PopoverPortal>
           </PopoverRoot>
-          <Icon v-else-if="clickable" name="ChevronRight" :size="16" :class="['justify-self-end text-muted-foreground/70', L.tight && 'mt-3']" /><span v-else></span>
         </div>
         <Collapse>
           <div v-if="v.isOpen" :class="['grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-6 border-b bg-accent/60 px-4 pb-3 pt-1 text-xs', !L.tight && $slots.icon && 'pl-[68px]']" data-list-more>

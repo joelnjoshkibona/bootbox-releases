@@ -100,17 +100,24 @@ belongs on the record's page; put it in a column or the base meta only when the 
 The width is shared where the words are, measured once per page of rows (the first 60) in `fold.ts`, so every row uses
 one grid template and lines up with the header:
 
-- The identity keeps the smaller of 40% of the card and its longest name on the page (or its header), plus the icon
+- The identity keeps the smaller of half of the card and its longest name on the page (or its header), plus the icon
   tile and a tree's indent. Its `min` still decides when columns fold; what it can give away is measured.
 - The spare width goes to the columns whose longest text or header is wider than their `min`, each up to 300px, in
   proportion to what each wants when there is not enough for all. The identity takes what is left. A column never needs
   to declare more than its `min` to show its words.
-- Every column has a fixed width on the page: a folded status the widest pill, a tight hero the widest number, the
+- Every column has a fixed width on the page: a folded status the widest pill, the
   actions their `actionsWidth`. Nothing is `max-content`, which would size each row on its own.
 - The meta line's cap is two lines of the identity as it is after the sharing.
 
 Folding is unchanged: columns that do not fit at their `min` fold, highest priority number first, and are moved, never
 cut. On a phone (390px) the card is tight, nothing is shared, and the rest folds and wraps.
+
+A row ends with no arrow: the whole row opens the record, and only its actions, if it has any, sit at the right (P172). On
+a phone (a card under 480px) and on any tight card, a list with a `hero` draws every row the same way: the title at full
+width, then the status at the left and the number at the card's right edge, then the meta line; with no status, the number
+sits at the right of the meta line. The numbers line up down the list. A number is never cut or shortened, and a very
+large one takes room only from its own row. At any width a number is never broken over two lines: a `hero` or `right` column
+is at least as wide as its longest number on the page, so another column folds first. A module declares nothing for this.
 
 The first value folded to an empty meta line is shown whole (P148). Three settings on a column do the rest:
 
