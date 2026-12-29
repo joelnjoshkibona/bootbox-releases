@@ -2,6 +2,7 @@
 import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { mayOpenForm, parseForm, parseFormSettings, registeredForm, resolveContext, type FormContext } from '@/app/forms'
+import { connection } from '@/app/lib/connection'
 import { findLeafBySegment, orgPath } from '@/app/lib/menus'
 import { useMenusStore } from '@/app/stores/menus'
 import { formPageFrame } from '@/components/app/forms/pageFrame'
@@ -43,6 +44,8 @@ watch(
     // refused settings open the plain form, but an edit is still of its record
     const record = w.input.prefill?.id
     context.value = { ...resolved, prefill: record === undefined ? resolved.prefill : { ...resolved.prefill, id: record }, draft }
+    // a new record's form may have asked the API nothing: a save or a search that finds no connection must not take it, and what is typed, off the screen
+    if (record === undefined) connection.pageLoaded = true
   },
   { immediate: true },
 )

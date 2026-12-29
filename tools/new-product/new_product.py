@@ -252,10 +252,11 @@ def place(rel, parts):
     if rel == 'start.sh':
         return rel
     # the checks run on this machine, never on a hosted CI service: each part carries its jobs (its ci.yml) and its own
-    # copy of the runner (scripts/ci.py), so it comes with the part. The root's jobs (ci.yml) need all three parts and
-    # Bootbox's tools; the root's runner (tools/ci/run.py) runs them and every part's, wherever there is more than one part.
+    # copy of the runner (scripts/ci.py), so it comes with the part. The root's jobs (ci.yml) need more than one part: all
+    # three keep them all, the api and the web keep the end-to-end job (laid_out). The root's runner (tools/ci/run.py)
+    # runs them and every part's, wherever there is more than one part.
     if rel == 'ci.yml':
-        return rel if parts == PARTS else None
+        return rel if parts == PARTS or parts == ('api', 'web') else None
     if rel == 'tools/ci/run.py':
         return None if single else rel
     # the guide check comes with every product: with all three parts the root's ci.yml runs it; with fewer, its own job
@@ -285,6 +286,10 @@ def laid_out(text, rel, parts):
     which is the root of a product that is the api alone."""
     if rel == 'docs/help/index.html' and tuple(parts) == ('api',):
         return text.replace('../../api/resources/help/', '../../resources/help/')
+    # the root's jobs, for the api and the web without a phone app: the end-to-end job alone (its guide check is docs/ci.yml)
+    if rel == 'ci.yml' and tuple(parts) == ('api', 'web'):
+        head, jobs = text.split('\njobs:\n', 1)
+        return head + '\njobs:\n' + ''.join(j for j in re.split(r'(?m)^(?=  [\w-]+:$)', jobs) if j.startswith('  e2e:'))
     return text
 
 
@@ -300,6 +305,25 @@ def unrenamed(rel):
 TAKE_SKIP = re.compile(r'(\.lock|package-lock\.json)$|^phone/public/|^phone/resources/animations/|/components/app/brand/(mark|loader)\.ts$|^(api|web|phone)/brand/(?!README\.md$)[^/]+$|(^|/)brand/(mark\.svg|start\.json|loader-[a-z]+\.svg)$|(^|/)composer\.product\.json$|^(api|web|phone)/README\.md$|^docs/|^(README|CLAUDE)\.md$|^kit\.json$')
 
 
+def laid_out_patch(rel, dst, since, upto, parts, there):
+    """The change of a file whose text the product's layout alters, between its two laid-out forms; the whole file when the
+    product has none yet (it was made before products with these parts had one)."""
+    def at(commit):
+        shown = subprocess.run(['git', 'show', f'{commit}:{rel}'], cwd=ROOT, capture_output=True, text=True)
+        return laid_out(shown.stdout, rel, parts) if shown.returncode == 0 else None
+    old, new = at(since) if there else None, at(upto)
+    if old == new:
+        return ''
+    with tempfile.TemporaryDirectory() as tmp:
+        for side, text in (('a', old), ('b', new)):
+            if text is not None:
+                os.makedirs(os.path.dirname(os.path.join(tmp, side, dst)), exist_ok=True)
+                open(os.path.join(tmp, side, dst), 'w', encoding='utf-8').write(text)
+        names = [f'{side}/{dst}' if text is not None else '/dev/null' for side, text in (('a', old), ('b', new))]
+        patch = subprocess.run(['git', 'diff', '--no-index', '--no-prefix', '--', *names], cwd=tmp, capture_output=True, text=True).stdout
+    return re.sub(r'(?m)^diff --git .*$', f'diff --git a/{dst} b/{dst}', patch, count=1)
+
+
 def take(product_file, upto):
     """The patch of Bootbox's changes since the product's bootbox_commit, at the product's own paths and in its words."""
     product = json.load(open(product_file))
@@ -310,6 +334,10 @@ def take(product_file, upto):
     for rel in changed:
         dst = place(rel, parts)
         if dst is None or TAKE_SKIP.search(rel):
+            continue
+        if rel == 'ci.yml' and tuple(parts) != PARTS:
+            there = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(product_file)), dst))
+            out.append(rename(laid_out_patch(rel, dst, since, upto, parts, there), product['name'], product['slug']))
             continue
         # --binary: a picture (the api's help shots) travels whole; its encoded bytes are never renamed
         patch = subprocess.check_output(['git', 'diff', '--no-renames', '--binary', since, upto, '--', rel], cwd=ROOT, text=True)

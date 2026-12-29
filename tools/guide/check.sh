@@ -9,7 +9,8 @@ cd "$(dirname "$0")/../.."
 # the remote's main branch, whatever it is called (origin/HEAD, else origin/main or origin/master)
 main_branch() { local b; b="$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)" || b=; for b in $b origin/main origin/master; do git rev-parse -q --verify "$b^{commit}" >/dev/null && { echo "$b"; return; }; done; echo origin/main; }
 BASE="${1:-$(main_branch)}"
-CHANGED="$(git diff --name-only "$BASE"...HEAD; git diff --name-only; git diff --name-only --cached; git ls-files --others --exclude-standard)"
+# --relative: paths from this folder, so a product kept in a folder of a larger repository is checked too
+CHANGED="$(git diff --name-only --relative "$BASE"...HEAD; git diff --name-only --relative; git diff --name-only --relative --cached; git ls-files --others --exclude-standard)"
 SAID="$(git log --format=%B "$BASE"..HEAD 2>/dev/null || true)"
 changed() { printf '%s\n' "$CHANGED" | grep -qE "$1"; }
 said() { printf '%s\n' "$SAID" | grep -qi "^$1: no change"; }

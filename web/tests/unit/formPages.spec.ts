@@ -17,6 +17,8 @@ const { useAuthStore } = await import('@/app/stores/auth')
 const { formPageRoutes, openForm, openFormState, registerForms, useFormDialogLink } = await import('@/app/forms')
 const { linkTo } = await import('@/app/dialogs/linkTo')
 const { FormHost } = await import('@/components/app/forms')
+const { connection, installConnection } = await import('@/app/lib/connection')
+const { apiHooks } = await import('@/app/lib/api')
 const FormPage = (await import('@/app/pages/FormPage.vue')).default
 
 const state = ref<'idle' | 'dirty' | 'saved' | 'error'>('idle')
@@ -100,6 +102,21 @@ describe('a form that opens as a page', () => {
     await w.find('[data-testid=draft-failed] button:last-child').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/kilima/invoices')
+  })
+
+  it('a new record being typed stays when a save finds no connection; an edit whose record never came shows No connection', async () => {
+    const reach = async (at: string) => {
+      const { router } = await app('/kilima/home')
+      installConnection(router)
+      await router.push(at)
+      await flushPromises()
+      apiHooks.onNetwork!(false) // its request got no answer
+      const failed = connection.pageFailed
+      apiHooks.onNetwork!(true)
+      return failed
+    }
+    expect(await reach('/kilima/invoices/create')).toBe(false)
+    expect(await reach('/kilima/invoices/u-1/edit')).toBe(true)
   })
 
   it('from a picker it is still a dialog, and a form over the page leaves the page as it is', async () => {

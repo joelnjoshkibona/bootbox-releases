@@ -161,15 +161,18 @@ class AnyActionCanWaitTest extends TestCase
         $row = $this->assign($rehema, $this->branch);
         $this->switchOn('Users.removeFromLocation');
         Route::middleware(['api', 'auth:sanctum', 'apikey', 'permission:Users.manageRoles'])->delete('api/key-probe/user-locations/{uuid}', [LocationsController::class, 'removeAssignment']);
-        $secret = $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Users.manageRoles']], $this->as($this->omari))->assertCreated()->json('data.secret');
+        $keys = ModuleRegistry::isEnabled('ApiKeys'); // a product may leave API keys out
+        $secret = $keys ? $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Users.manageRoles']], $this->as($this->omari))->assertCreated()->json('data.secret') : null;
 
         $this->deleteJson("/api/user-locations/{$row->uuid}", [], $this->as($this->omari))->assertStatus(409)
             ->assertJsonPath('data', ['approval' => true, 'action' => 'Users.removeFromLocation', 'subject_type' => 'UserLocations', 'subject_id' => $row->uuid]);
         $this->deleteJson("/api/user-locations/{$row->uuid}/delete", [], $this->as($this->omari))->assertStatus(409);
         $this->deleteJson("/api/locations/{$this->branch->uuid}/user-locations/{$row->uuid}/delete", [], $this->as($this->omari))->assertStatus(409);
         $this->postJson("/api/users/{$rehema->uuid}/manage-locations", ['operation' => 'unassign', 'location_id' => $this->branch->id], $this->as($this->omari))->assertStatus(409);
-        $this->app['auth']->forgetGuards();
-        $this->deleteJson("/api/key-probe/user-locations/{$row->uuid}", [], ['Authorization' => "Bearer {$secret}", 'Accept' => 'application/json'])->assertStatus(409);
+        if ($keys) {
+            $this->app['auth']->forgetGuards();
+            $this->deleteJson("/api/key-probe/user-locations/{$row->uuid}", [], ['Authorization' => "Bearer {$secret}", 'Accept' => 'application/json'])->assertStatus(409);
+        }
         $this->assertNull($row->fresh()->deleted_at);
 
         $ask = fn (UserLocationsModel $r) => $this->postJson('/api/approvals/gate/requests', ['action' => 'Users.removeFromLocation', 'subject_type' => 'UserLocations', 'subject_id' => $r->uuid], $this->as($this->omari))->assertCreated();
@@ -312,6 +315,7 @@ class AnyActionCanWaitTest extends TestCase
 
     public function test_an_api_key_does_not_get_round_it(): void
     {
+        $this->needsModule('ApiKeys');
         // a route a product opens to other programs
         Route::middleware(['api', 'auth:sanctum', 'apikey', 'permission:Locations.delete'])->delete('api/key-probe/locations/{uuid}', [LocationsController::class, 'deleteLocations']);
         $this->switchOn('Locations.delete');

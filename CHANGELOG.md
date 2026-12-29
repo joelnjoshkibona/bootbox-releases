@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.6.1 - 2026-12-29
+
+Security updates of six packages, and fixes for products made from v1.6.0. Follows platform shell kit 2.43.0 and **generator contract 19** (both unchanged). Take this release soon: two of the package notices are rated high.
+
+**Security**
+
+- Six packages with published security notices take their fixed versions: `egulias/email-validator` 4.0.7, `nesbot/carbon` 3.17.0, `league/commonmark` 2.12.0 and `nette/utils` 4.1.7 in the API and the phone app, `masterminds/html5` 2.15.1 and `spomky-labs/pki-framework` 1.7.0 in the API. `composer audit` and `npm audit` report nothing (#329).
+
+**Fixed**
+
+- While a user was held at the two-step setup page, the phone app's update check and its error reports were refused. A route that needs no sign-in now answers there too (#328).
+- A new record's form that opens as a page stays on screen when the connection is lost. Pressing Save without a connection could replace it with the No connection screen; the draft was kept (#331).
+- With API keys switched off, three approval tests failed (#330).
+- In a product that sits in a folder of a larger repository, the guide check, the phone tracker check and `run.py --changed` compared paths from the repository's top, so they found no changes and passed. They now read paths from the product's own folder (#330).
+- A product with the API and the web but no phone app gets the end-to-end tests' job (#330).
+
+**For a product made before this release**
+
+- No migrations and no new .env settings. Run `composer install` in `api/` and `phone/`, and build the phone app again.
+- A product with its own versions in `composer.lock` updates the packages itself: `composer update egulias/email-validator nesbot/carbon league/commonmark nette/utils` in `api/` and `phone/`, with `masterminds/html5 spomky-labs/pki-framework` added in `api/`, then `composer audit` in both.
+- A product in a folder of a larger repository: the guide check may now name chapters or articles that were missed before.
+- A product with the API and the web alone gets a `ci.yml` at its root with the end-to-end job.
+
 ## v1.6.0 - 2026-12-29
 
 Lists in three views, pages that use the whole screen, forms that open as a page, and document lines picked from a product's own list. Follows platform shell kit 2.43.0 (was 2.39.0) and **generator contract 19** (was 18): a product's list pages need a small change, see below. Nothing is owed to the kit.

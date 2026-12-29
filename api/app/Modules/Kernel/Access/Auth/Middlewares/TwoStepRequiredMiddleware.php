@@ -10,7 +10,9 @@ use Illuminate\Http\Request;
 /**
  * An organization that requires two-step verification refuses its data to a user who still owes it an authenticator
  * app, so no app can skip the setup step. Signing in and out, the profile with its two-step setup, and the
- * organization picker stay open: they are how the step is done or left. An API key is never stopped.
+ * organization picker stay open: they are how the step is done or left. A route that needs no sign-in stays open too: it
+ * gives anyone the same answer, and the phone app asks for its updates and reports its errors there. An API key is
+ * never stopped.
  */
 class TwoStepRequiredMiddleware
 {
@@ -22,7 +24,7 @@ class TwoStepRequiredMiddleware
     public function handle(Request $request, Closure $next)
     {
         $user = auth('sanctum')->user();
-        if (! $user || $request->attributes->get(ResolveOrganizationMiddleware::BOUND_ORGANIZATION) !== null || $request->is(...self::OPEN)) {
+        if (! $user || $request->attributes->get(ResolveOrganizationMiddleware::BOUND_ORGANIZATION) !== null || $request->is(...self::OPEN) || $this->needsNoSignIn($request)) {
             return $next($request);
         }
         if (app(TwoStepOwed::class)->for($user, $user->currentAccessToken())) {
@@ -30,5 +32,12 @@ class TwoStepRequiredMiddleware
         }
 
         return $next($request);
+    }
+
+    private function needsNoSignIn(Request $request): bool
+    {
+        $route = $request->route();
+
+        return $route !== null && ! collect($route->gatherMiddleware())->contains(fn ($name) => ! is_string($name) || preg_match('/auth|permission|apikey/i', $name));
     }
 }

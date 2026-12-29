@@ -50,6 +50,7 @@ step 'make each set of parts'
 make api "$TMP/p-api" "${SWITCHES[@]}"
 make web "$TMP/p-web" "${SERVER[@]}"
 make phone "$TMP/p-phone" "${SERVER[@]}" --app-id com.example.field --data-mode connected
+make api,web "$TMP/p-api-web" "${SWITCHES[@]}"
 make api,phone "$TMP/p-api-phone" "${SWITCHES[@]}" --app-id com.example.field --data-mode connected
 python3 "$WT/tools/new-product/new_product.py" --name 'Example Full' --slug example-full --to "$TMP/p-full" --accent blue \
   --app-id com.example.full --data-mode connected --location 'Depot, Depots, a depot' "${SWITCHES[@]}" < /dev/null >/dev/null
@@ -67,6 +68,10 @@ has p-phone artisan brand/mark.svg brand/start.json brand/brand.json scripts/bra
 hasnt p-phone api web phone mobile shared resources/spa deploy.sh scripts/emulator-build.sh tools/ci
 has p-api-phone api/artisan phone/artisan phone/ui/src/app/lib/api.ts api/scripts/deploy.sh phone/.env.release.example api/ci.yml api/scripts/ci.py phone/ci.yml phone/scripts/ci.py tools/ci/run.py tools/product-names.json
 hasnt p-api-phone deploy.sh deploy web packages shared tools/examples phone/ui/src/backend ci.yml
+# the api and the web keep the end-to-end job of the root's, and no other of its jobs
+has p-api-web api/artisan web/package.json web/tests/e2e api/ci.yml web/ci.yml docs/ci.yml ci.yml tools/ci/run.py
+hasnt p-api-web phone tools/examples
+python3 -c "import sys, yaml; jobs = list(yaml.safe_load(open(sys.argv[1]))['jobs']); assert jobs == ['e2e'], jobs" "$TMP/p-api-web/ci.yml" || fail "p-api-web's ci.yml is not the end-to-end job alone."
 has p-full api/artisan web/package.json phone/artisan ci.yml api/ci.yml web/ci.yml phone/ci.yml tools/ci/run.py tools/examples
 has p-old artisan ui/src/backend/index.ts
 # a product's name for a term is written once for each of its parts; one that keeps the platform's words gets no file
@@ -101,7 +106,7 @@ for f in p-web/src p-phone/ui/src p-api-phone/phone/ui/src; do
 done
 python3 - "$TMP" <<'PY'
 import json, sys
-want = {'p-api': (['api'], None), 'p-web': (['web'], None), 'p-phone': (['phone'], 'phone'), 'p-api-phone': (['api', 'phone'], None),
+want = {'p-api': (['api'], None), 'p-web': (['web'], None), 'p-phone': (['phone'], 'phone'), 'p-api-phone': (['api', 'phone'], None), 'p-api-web': (['api', 'web'], None),
         'p-full': (['api', 'web', 'phone'], 'full'), 'p-old': (['phone'], 'phone')}
 for p, (parts, shape) in want.items():
     product = json.load(open(f'{sys.argv[1]}/{p}/product.json'))
@@ -118,7 +123,7 @@ sys.path.insert(0, os.path.join(wt, 'tools/new-product'))
 import new_product as np
 OWN = ('kit.json', 'accent-swatches/accents.ts', 'Organizations/OrganizationSettings.php', 'product-names.json')
 files = subprocess.check_output(['git', 'ls-files'], cwd=wt, text=True).split()
-for p in ('p-api', 'p-web', 'p-phone', 'p-api-phone', 'p-full'):
+for p in ('p-api', 'p-web', 'p-phone', 'p-api-web', 'p-api-phone', 'p-full'):
     product = json.load(open(os.path.join(tmp, p, 'product.json')))
     parts = np.parts_of(product)
     edited = []
@@ -127,7 +132,7 @@ for p in ('p-api', 'p-web', 'p-phone', 'p-api-phone', 'p-full'):
         # a part's brand/ is the product's own (its accent, what its brand step draws), as --take and --migrate leave it
         if dst is None or dst.endswith(OWN) or re.match(r'((api|web|phone)/)?brand/', dst) or os.path.basename(dst).startswith('.env') or dst.startswith('docs/') or np.unrenamed(rel) or not rel.endswith(np.TEXT):
             continue
-        text = open(os.path.join(wt, rel), encoding='utf-8').read()
+        text = np.laid_out(open(os.path.join(wt, rel), encoding='utf-8').read(), rel, parts)
         want = text if rel == 'api/composer.json' else np.rename(text, product['name'], product['slug'])
         if open(os.path.join(tmp, p, dst), encoding='utf-8').read() != want:
             edited.append(dst)

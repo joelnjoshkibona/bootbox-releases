@@ -174,6 +174,7 @@ class SavesCanWaitTest extends TestCase
 
     public function test_an_api_key_does_not_get_round_it(): void
     {
+        $this->needsModule('ApiKeys');
         $this->switchOn('Locations.edit');
         Route::middleware(['api', 'auth:sanctum', 'apikey', 'permission:Locations.edit'])->put('api/key-probe/locations/{uuid}', [LocationsController::class, 'editLocations']);
         $secret = $this->postJson('/api/api-keys', ['name' => 'Sync', 'scopes' => ['Locations.edit']], $this->as($this->omari))->assertCreated()->json('data.secret');

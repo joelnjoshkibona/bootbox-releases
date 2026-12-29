@@ -34,6 +34,7 @@ class TwoStepRequiredTest extends TestCase
         $this->getJson('/api/profile/locations', $headers)->assertForbidden()->assertJsonPath('reason', 'two_step_required');
         $this->getJson('/api/profile', $headers)->assertOk()->assertJsonPath('data.two_step_owed', true);
         $this->getJson('/api/organizations/mine', $headers)->assertOk(); // another organization can still be opened
+        $this->getJson('/api/settings/public', $headers)->assertOk(); // open to anyone, like the phone app's update check and its error reports: never refused
 
         // the step: start, then the app's code
         $secret = $this->postJson('/api/profile/two-factor', [], $headers)->assertOk()->json('data.secret');

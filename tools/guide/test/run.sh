@@ -42,4 +42,11 @@ git checkout -q main && git branch -q -m main master && git update-ref refs/remo
 git checkout -qb no-base-named && echo x >> src/modules/tasks/pages/TasksPage.vue && git commit -qam x
 out="$(bash tools/guide/check.sh 2>&1)" && fail "no-base-named: should fail against origin/master" "$out"
 grep -qF 'Code changed but not the guide' <<<"$out" || fail "no-base-named: does not name the guide" "$out"
-echo "✓ code without its guide, screens without their help and a product's plan or tracker left behind fail and are named, in a product of one part too and against a main branch of another name"
+# a product kept in a folder of a larger repository: its paths are read from its own folder
+big="$tmp/big" && mkdir -p "$big/system/tools/guide" "$big/system/docs/guide" "$big/system/api/app" "$big/old" && cd "$big" && git init -q -b main && git config user.email t@example.test && git config user.name Test
+cp "$here/../check.sh" system/tools/guide/check.sh; echo a > system/docs/guide/1.md; echo a > system/api/app/A.php; echo a > old/a.txt
+git add -A && git commit -qm main && cd system
+msg=x want=fail says='Code changed but not the guide' case_ in-a-folder-code-alone api/app/A.php
+msg=x want=pass case_ in-a-folder-with-guide api/app/A.php docs/guide/1.md
+msg=x want=pass case_ in-a-folder-other-work ../old/a.txt
+echo "✓ code without its guide, screens without their help and a product's plan or tracker left behind fail and are named, in a product of one part too against a main branch of another name and inside a larger repository"

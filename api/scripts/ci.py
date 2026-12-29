@@ -10,7 +10,7 @@
 
 The jobs are in the nearest ci.yml above this file (the part's, or the repository root's), and in each ci.yml one
 folder below it (each part's, read from the root). A job's working-directory is relative to the folder of its ci.yml. A job's `paths` say which files
---changed runs it for: folders or files from its ci.yml's folder, or from the repository's root with a leading /. Without
+--changed runs it for: folders or files from its ci.yml's folder, or from the product's root with a leading /. Without
 `paths`, every file of its ci.yml's folder (a root job: every file).
 This file is the same in every part and at the root: a part taken alone keeps its own.
 
@@ -32,12 +32,24 @@ ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=HERE
 
 
 def home():
-    """The nearest folder above this file with a ci.yml, else the repository's root."""
+    """The folder whose jobs this runs. The root's runner (tools/ci/run.py): the folder that holds tools/, with or without a
+    ci.yml of its own. A part's (scripts/ci.py): the nearest folder above it with a ci.yml. Neither has to be the top of the
+    repository: a product may be a folder of a larger one."""
+    if HERE.endswith(os.path.join(os.sep, 'tools', 'ci')):
+        return os.path.dirname(os.path.dirname(HERE))
     at = HERE
     while True:
         if os.path.isfile(os.path.join(at, 'ci.yml')) or os.path.samefile(at, ROOT):
             return at
         at = os.path.dirname(at)
+
+
+def product_root():
+    """The folder a leading / in a job's `paths` means: Bootbox's or the product's own root, relative to the repository's."""
+    at = home()
+    if os.path.isfile(os.path.join(os.path.dirname(at), 'tools', 'ci', 'run.py')):  # a part beside the root's runner
+        at = os.path.dirname(at)
+    return os.path.relpath(at, ROOT)
 
 
 def in_use(port):
@@ -136,7 +148,7 @@ def touches(folder, job, files):
     if any(f in own for f in files):
         return True
     for path in job.get('paths') or ['.']:
-        at = path.strip('/') if path.startswith('/') else os.path.normpath(os.path.join(folder, path))
+        at = os.path.normpath(os.path.join(product_root(), path.strip('/')) if path.startswith('/') else os.path.join(folder, path))
         if at in ('', '.') and files or any(f == at or f.startswith(at + '/') for f in files):
             return True
     return False
@@ -170,7 +182,7 @@ COMPARED = ('php', 'ts', 'tsx', 'js', 'mjs', 'cjs', 'vue', 'py', 'sh', 'yml', 'y
 def typescript():
     """The TypeScript package of the web or the phone interface, when it is installed here."""
     for part in ['web', 'phone/ui', 'ui', '.']:
-        found = os.path.join(ROOT, part, 'node_modules', 'typescript')
+        found = os.path.join(home(), part, 'node_modules', 'typescript')
         if os.path.isdir(found):
             return found
     return None
