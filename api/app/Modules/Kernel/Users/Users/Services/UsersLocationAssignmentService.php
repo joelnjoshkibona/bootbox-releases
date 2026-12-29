@@ -88,7 +88,7 @@ class UsersLocationAssignmentService
         DB::beginTransaction();
         try {
             // UUID-based user lookup (standard CRUD pattern)
-            $user = UsersModel::where('uuid', $validParams['user_uuid'])
+            $user = UsersInOrganization::reachable()->where('uuid', $validParams['user_uuid'])
                 ->firstOrFail();
 
             // Check for existing assignment
@@ -158,7 +158,7 @@ class UsersLocationAssignmentService
         DB::beginTransaction();
         try {
             // UUID-based user lookup (standard CRUD pattern)
-            $user = UsersModel::where('uuid', $validParams['user_uuid'])
+            $user = UsersInOrganization::reachable()->where('uuid', $validParams['user_uuid'])
                 ->firstOrFail();
 
             $assignment = UserLocationsModel::where('user_id', $user->id)
@@ -204,7 +204,7 @@ class UsersLocationAssignmentService
         DB::beginTransaction();
         try {
             // UUID-based user lookup (standard CRUD pattern)
-            $user = UsersModel::where('uuid', $validParams['user_uuid'])
+            $user = UsersInOrganization::reachable()->where('uuid', $validParams['user_uuid'])
                 ->firstOrFail();
 
             $assignment = UserLocationsModel::where('user_id', $user->id)
@@ -260,7 +260,7 @@ class UsersLocationAssignmentService
     {
         try {
             // UUID-based user lookup (standard CRUD pattern)
-            $user = UsersModel::where('uuid', $validParams['user_uuid'])
+            $user = UsersInOrganization::reachable()->where('uuid', $validParams['user_uuid'])
                 ->firstOrFail();
 
             // Eager load relationships to prevent N+1 queries

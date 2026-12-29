@@ -108,7 +108,7 @@ own there. A module's own rare action belongs on the record or in batch mode, no
 A module declares its columns once, for all three views:
 
 - `identity` (the name, exactly one) and `hero` (a number at the right, at most one) always show.
-- `priority`: the highest number goes behind "+N more" first, and the lowest ones are a card's first lines. Once a user
+- `priority`: the highest number goes behind "+N more" first (of equal ones, the last), and the lowest ones are a card's first lines. Once a user
   has ordered the columns, their order decides instead.
 - `status`: a badge, on a card at the left across from the number.
 - `flag: true`: a notice few rows have ("Waiting for a new password"). It is never a column and never hidden: a badge

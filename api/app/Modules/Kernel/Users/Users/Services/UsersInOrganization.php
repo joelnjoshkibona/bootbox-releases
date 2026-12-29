@@ -20,6 +20,23 @@ class UsersInOrganization
             ->whereIn('location_id', Organizations::locationIdsIn((int) CurrentOrganization::instance()->id()));
     }
 
+    /** Nobody signed in (a command, a seeder) or the platform's developer: the organization's limits are not theirs. */
+    public static function actorIsPlatform(): bool
+    {
+        return auth()->id() === null || (string) auth()->id() === (string) UsersModel::DEVELOPER;
+    }
+
+    /**
+     * The users the acting user may open or change: those of the current organization, inside their own locations. Every
+     * service that finds a user by the address's uuid starts here, so a user of another organization is not found.
+     *
+     * @return Builder<UsersModel>
+     */
+    public static function reachable(): Builder
+    {
+        return self::actorIsPlatform() ? UsersModel::query() : UsersModel::applyRecordScope(UsersModel::query());
+    }
+
     public static function primaryRow(int $userId): ?UserLocationsModel
     {
         return self::rows($userId)->where('is_primary', true)->first();

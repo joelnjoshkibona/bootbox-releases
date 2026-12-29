@@ -64,7 +64,7 @@ class UsersDirectGrantsService
     private function primaryRow(string $userUuid): UserLocationsModel
     {
         $organizationId = (int) CurrentOrganization::instance()->id();
-        $user = UsersModel::query()->where('uuid', $userUuid)->firstOrFail();
+        $user = UsersInOrganization::reachable()->where('uuid', $userUuid)->firstOrFail();
 
         return Organizations::assignments($user, $organizationId)->orderByDesc('is_primary')->orderBy('created_at')->firstOrFail();
     }

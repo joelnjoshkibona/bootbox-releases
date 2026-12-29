@@ -36,6 +36,14 @@ class UserLocationsModel extends BaseModel
             }
             $row->role_id = MainRoles::resolveForLocation((int) $row->role_id, (int) $row->location_id);
         });
+        // One row per user and location, a removed one included: adding the user there again takes the removed row's place,
+        // so none of the rights they had then come back.
+        static::saving(function (self $row) {
+            if ($row->isDirty(['user_id', 'location_id']) && $row->deleted_at === null) {
+                self::withoutGlobalScopes()->whereNotNull('deleted_at')->where('user_id', $row->user_id)->where('location_id', $row->location_id)
+                    ->when($row->exists, fn ($q) => $q->whereKeyNot($row->getKey()))->forceDelete();
+            }
+        });
     }
 
     public const MODULE = 'UserLocations';

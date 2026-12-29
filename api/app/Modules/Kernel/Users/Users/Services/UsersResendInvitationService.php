@@ -4,7 +4,6 @@ namespace App\Modules\Kernel\Users\Users\Services;
 
 use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Modules\Kernel\Users\Users\Contracts\Invitations;
-use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
 
@@ -28,7 +27,7 @@ class UsersResendInvitationService
      */
     protected function process(array $data, string $uuid, array $params = []): array
     {
-        $user = UsersModel::where('uuid', $uuid)->firstOrFail();
+        $user = UsersInOrganization::reachable()->where('uuid', $uuid)->firstOrFail();
         if (app(UsersResetLink::class)->open([(int) $user->id])->isNotEmpty()) {
             return Helpers::error(__('messages.waiting_for_password'), 422);
         }

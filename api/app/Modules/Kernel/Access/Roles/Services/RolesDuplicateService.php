@@ -7,6 +7,7 @@ use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Platform\Actions\ActionGate;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 
 /**
  * POST /roles/{uuid}/duplicate: a custom role "X (copy)" (then "X (copy 2)" …) with the same permissions.
@@ -36,11 +37,11 @@ class RolesDuplicateService
             return $held;
         }
 
-        $copy = RolesModel::create($values + [
+        $copy = DB::transaction(fn () => RolesModel::create($values + [
             'role_type' => 'custom',
             'status_id' => StatusesModel::ACTIVE,
             'created_by_id' => auth()->id(),
-        ]);
+        ]));
 
         return Helpers::success($copy->fresh()->toArray(), 'Record created successfully', 201);
     }

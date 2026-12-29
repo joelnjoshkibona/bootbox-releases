@@ -199,11 +199,11 @@ class OrganizationIsolationTest extends TestCase
         $inA = $this->assign($user, $this->orgA, primary: true);
         $branchInB = $this->inB(fn () => LocationsModel::factory()->create(['parent_id' => $this->orgB->id]));
 
-        $this->signedInTo($this->orgB)->postJson('/api/user-locations/create', [
-            'user_id' => $user->id,
-            'location_id' => $branchInB->id,
-            'role_id' => MainRoles::idFor(RolesModel::ADMIN),
-            'is_primary' => true,
+        // a user of another organization is invited, never added by their number
+        $this->signedInTo($this->orgB)->postJson('/api/users/invite', [
+            'contact' => $user->email,
+            'main_role' => RolesModel::ADMIN,
+            'locations' => [$branchInB->uuid],
         ])->assertStatus(201);
 
         $this->assertTrue((bool) $inA->fresh()->is_primary, 'a primary in org B must not unset the primary in org A');

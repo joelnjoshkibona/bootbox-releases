@@ -3,7 +3,6 @@
 namespace App\Modules\Kernel\Users\Users\Services;
 
 use App\Modules\Kernel\System\Logs\Services\RequestLogsListService;
-use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\Helpers;
 
 /**
@@ -18,7 +17,7 @@ class UsersRequestLogsService
     public function execute(array $data, array $params = []): array
     {
         try {
-            $user = UsersModel::where('uuid', $params['uuid'])->first();
+            $user = UsersInOrganization::reachable()->where('uuid', $params['uuid'])->first();
 
             if (! $user) {
                 return Helpers::error(__('messages.not_found', ['resource' => 'User']), 404);

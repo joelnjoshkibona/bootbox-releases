@@ -68,6 +68,7 @@ class UsersImportService
                 throw ValidationException::withMessages(['phone' => [__('users.importPhoneTaken', ['phone' => $data['phone']])]]);
             }
         }
+        app(SignInDetailsGuard::class)->check($user, $changes);
         $user->update($changes);
 
         return Helpers::success(['uuid' => $user->uuid], 'Updated');

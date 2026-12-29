@@ -4,6 +4,7 @@ namespace App\Modules\Kernel\Users\Users\Services;
 
 use App\Modules\Kernel\Access\Auth\Services\Profile\SignInDetailsChanges;
 use App\Modules\Kernel\Access\Roles\Rules\AssignableRole;
+use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\Operations\ChangeMainRole;
 use App\Modules\Kernel\Users\Users\UsersModel;
@@ -30,7 +31,7 @@ class UsersEditService
         DB::beginTransaction();
         try {
             $validParams = $this->validateParams($params);
-            $model = ($query ?? UsersModel::query())->where(['uuid' => $validParams['uuid']])->first();
+            $model = ($query ?? UsersInOrganization::reachable())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 abort(404, 'Record not found');
             }
@@ -112,16 +113,20 @@ class UsersEditService
 
         ChangeMainRole::refuseElsewhere((int) $model->id, $roleId);
 
+        app(SignInDetailsGuard::class)->check($model, $data);
+
         $before = $model->only(['email', 'phone', 'username']);
         $model->update($data);
         // The user is told at the address they had, so an administrator's change is never silent.
         app(SignInDetailsChanges::class)->tell($model, $before, true);
 
-        // Keep the user's primary location's role in sync with edits made on the Users form
+        // The main role is one for the whole organization, and only for this one: another organization's stays as it is.
         if (! empty($roleId)) {
-            UserLocationsModel::where('user_id', $model->id)
-                ->where('is_primary', true)
-                ->update(['role_id' => $roleId, 'updated_by_id' => Auth::id()]);
+            $rows = CurrentOrganization::instance()->id() !== null
+                ? UsersInOrganization::rows((int) $model->id)
+                : UserLocationsModel::query()->where('user_id', $model->id)->where('is_primary', true);
+            // each row saved, not a mass update: the cached rights are dropped and the history written by the model's events
+            $rows->get()->each->update(['role_id' => $roleId, 'updated_by_id' => Auth::id()]);
         }
 
         $data = $this->afterUpdate($data, $validParams, $model->fresh());

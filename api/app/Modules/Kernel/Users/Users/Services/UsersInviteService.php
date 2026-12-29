@@ -74,7 +74,8 @@ class UsersInviteService
             $ordered[] = $location;
         }
 
-        $existing = UsersModel::query()->where($isEmail ? 'email' : 'phone', $contact)->first();
+        // a deleted user keeps their address, so an invitation to it brings them back
+        $existing = UsersModel::withTrashed()->where($isEmail ? 'email' : 'phone', $contact)->first();
         // The system and developer accounts are the platform's, never a user of an organization: an address they hold (DEVELOPER_EMAIL
         // can be a real user's) is refused rather than handing that account to the organization.
         if ($existing && in_array((string) $existing->id, [UsersModel::SYSTEM, UsersModel::DEVELOPER], true)) {
@@ -96,6 +97,9 @@ class UsersInviteService
                 'status_id' => $invites ? StatusesModel::PENDING : StatusesModel::ACTIVE,
                 'created_by_id' => auth()->id(),
             ]);
+            if ($user->trashed()) {
+                $user->forceFill(['password' => Hash::make(Str::random(32)), 'status_id' => $invites ? StatusesModel::PENDING : StatusesModel::ACTIVE])->restore();
+            }
             if ($declared !== []) {
                 $user->update($declared);
             }

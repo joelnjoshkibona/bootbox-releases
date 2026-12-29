@@ -47,6 +47,12 @@ describe('the columns that fit', () => {
     expect(keys(at(120).live)).toEqual(['n', 'v'])
   })
 
+  it('of columns with the same priority the last goes first, so a status before the dates stays', () => {
+    const even = cols.map((c) => ({ ...c, priority: 2 }))
+    expect(keys(fitColumns(even, widths, 639).live)).toEqual(['n', 'k', 'note', 'v'])
+    expect(keys(fitColumns(even, widths, 530).live)).toEqual(['n', 'k', 'v'])
+  })
+
   it("the row's buttons, the ticks and the arrow of compact rows take their room", () => {
     expect(keys(at(660, { fixed: 40 }).folded)).toEqual(['note'])
     // once one column folds the arrow needs 32px as well, which costs the next column

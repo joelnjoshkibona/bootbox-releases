@@ -4,7 +4,6 @@ namespace App\Modules\Kernel\Users\Users\Services;
 
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
-use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -24,7 +23,7 @@ class UsersLocationRolesDataService
         try {
             $validParams = $this->validateParams($params);
 
-            $user = UsersModel::where('uuid', $validParams['user_uuid'])->firstOrFail();
+            $user = UsersInOrganization::reachable()->where('uuid', $validParams['user_uuid'])->firstOrFail();
 
             // Get all user locations with location relationship (unpaginated)
             $userLocations = UserLocationsModel::where('user_id', $user->id)

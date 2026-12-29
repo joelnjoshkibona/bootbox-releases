@@ -12,4 +12,10 @@ class UsersObserver
             $user->tokens()->delete();
         }
     }
+
+    /** A deleted user's sessions end with them, and do not come back when they are restored. */
+    public function deleted(UsersModel $user): void
+    {
+        $user->tokens()->delete();
+    }
 }

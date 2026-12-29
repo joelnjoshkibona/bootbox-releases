@@ -4,6 +4,7 @@ namespace App\Modules\Kernel\Access\Auth\Services\Auth;
 
 use App\Modules\Kernel\Access\Auth\OTPModel;
 use App\Modules\Kernel\Access\Auth\Services\TwoFactor\TwoFactorService;
+use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,8 @@ class ConfirmOtpService
         $cached = Cache::get("login_attempt:{$data['login_token']}");
         $user = UsersModel::query()->find($cached['user_id'] ?? null);
 
-        if (! $user) {
+        // switched off since the password was typed: the sign-in they started is over
+        if (! $user || (int) $user->status_id !== (int) StatusesModel::ACTIVE) {
             throw ValidationException::withMessages([
                 'login_token' => ['Invalid or expired login session. Please start over.'],
             ]);

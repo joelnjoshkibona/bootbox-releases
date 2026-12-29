@@ -75,9 +75,9 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         if ($roleId === null || $roleId === '') {
             return;
         }
-        $row = UsersInOrganization::primaryRow($userId);
+        $row = UsersInOrganization::primaryRow($userId) ?? UsersInOrganization::rows($userId)->first();
         if ($row === null) {
-            $why = self::refusalForNew($roleId);
+            $why = UsersInOrganization::actorIsPlatform() ? self::refusalForNew($roleId) : "This user doesn't belong to the organization. Invite them first.";
             if ($why !== null) {
                 throw new ApplicationException($why, ['role_id' => $why]);
             }
@@ -86,6 +86,9 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         }
         if ((int) $row->role_id === (int) $roleId) {
             return;
+        }
+        if (($why = self::ownerRefusal($roleId, $row->role_id)) !== null) {
+            throw new ApplicationException($why, ['role_id' => $why]);
         }
         $user = UsersModel::query()->whereKey($userId)->first();
         if ($user !== null && ActionGate::holds('Users', self::KEY, $user)) {
@@ -97,10 +100,33 @@ class ChangeMainRole implements KeepsValues, RecordOperation
     /** Why a new user may not start with this main role: an Admin straight away would get round the approval. Or null. */
     public static function refusalForNew(int|string|null $roleId): ?string
     {
+        if (($why = self::ownerRefusal($roleId, null)) !== null) {
+            return $why;
+        }
         // whether it waits at all, wherever they would work: there is no user yet to ask it about
         $refused = Auth::id() !== null && (int) $roleId === (int) MainRoles::idFor(RolesModel::ADMIN)
             && in_array('Users.'.self::KEY, app(ActionApprovals::class)->waiting(), true);
 
         return $refused ? 'Making someone an Admin needs approval. Add them as an Editor, then change their main role in the Users list to send it for approval.' : null;
+    }
+
+    /** The Owner's rules, as the main role form has them: only an Owner makes or changes one, and the last one stays. */
+    private static function ownerRefusal(int|string|null $to, int|string|null $from): ?string
+    {
+        $makes = self::isOwnerRole($to);
+        $changes = self::isOwnerRole($from);
+        if ($makes === $changes || UsersInOrganization::actorIsPlatform()) {
+            return null;
+        }
+        if (! UsersInOrganization::isOwner((int) Auth::id())) {
+            return 'Only an owner can change an owner\'s role or make someone an owner.';
+        }
+
+        return $changes && UsersInOrganization::ownerCount() <= 1 ? 'The last owner cannot be demoted.' : null;
+    }
+
+    private static function isOwnerRole(int|string|null $roleId): bool
+    {
+        return $roleId !== null && (bool) RolesModel::withoutGlobalScopes()->whereKey($roleId)->first()?->isOwner();
     }
 }

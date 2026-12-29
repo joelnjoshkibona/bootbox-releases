@@ -131,7 +131,7 @@ export interface FitResult<T> {
 
 /**
  * Which columns fit whole. `widths` holds each column's natural width as the page drew it. The highest priority
- * number goes first; the name and the number always stay. A very long name wraps before it takes the others' room; with
+ * number goes first, and of equal ones the last; the name and the number always stay. A very long name wraps before it takes the others' room; with
  * `nameFirst` (a phone; the px beside the name's text, its icon) a column goes before the name would need a third line.
  */
 export function fitColumns<T>(cols: ListColumn<T>[], widths: Record<string, number>, room: number, extra: { fixed?: number; whenFolded?: number; nameFirst?: number } = {}): FitResult<T> {
@@ -141,7 +141,7 @@ export function fitColumns<T>(cols: ListColumn<T>[], widths: Record<string, numb
   const nameW = name ? Math.min(w(name), Math.max(NAME_MIN, room * NAME_SHARE)) : 0
   const sum = () => (extra.fixed ?? 0) + (live.size < cols.length ? (extra.whenFolded ?? 0) : 0) + cols.filter((c) => live.has(c.key)).reduce((s, c) => s + (c === name ? nameW : w(c)), 0)
   const drop = () => {
-    const next = cols.filter((c) => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority)[0]
+    const next = cols.filter((c) => live.has(c.key) && !c.identity && !c.hero).sort((a, b) => b.priority - a.priority || cols.indexOf(b) - cols.indexOf(a))[0]
     if (next) live.delete(next.key)
     return !!next
   }

@@ -6,6 +6,7 @@ use App\Modules\Kernel\Access\Auth\FixedOtp;
 use App\Modules\Kernel\Access\Auth\OTPModel;
 use App\Modules\Kernel\Access\Auth\TrustedDeviceModel;
 use App\Modules\Kernel\Access\Roles\RolesModel;
+use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Modules\Kernel\Organizations\Organizations\Organizations;
 use App\Modules\Kernel\System\Settings\SettingsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
@@ -451,5 +452,15 @@ class LoginOtpTest extends TestCase
         $this->assertStringNotContainsString('abcd-ef01', $raw->two_factor_recovery_codes);
         $this->assertArrayNotHasKey('two_factor_secret', $user->fresh()->toArray());
         $this->assertArrayNotHasKey('two_factor_recovery_codes', $user->fresh()->toArray());
+    }
+
+    public function test_a_user_switched_off_after_the_password_gets_no_session_from_the_code(): void
+    {
+        $user = $this->makeUser();
+        $token = $this->login()->assertOk()->json('data.login_token');
+        $user->update(['status_id' => StatusesModel::INACTIVE]);
+
+        $this->postJson('/api/auth/otp/confirm', ['login_token' => $token, 'code' => '123456'])->assertStatus(422);
+        $this->assertSame(0, $user->tokens()->count());
     }
 }

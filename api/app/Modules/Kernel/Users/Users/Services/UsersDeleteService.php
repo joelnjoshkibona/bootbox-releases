@@ -28,7 +28,7 @@ class UsersDeleteService
         DB::beginTransaction();
         try {
             $validParams = $this->validateParams($params);
-            $model = ($query ?? UsersModel::query())->where(['uuid' => $validParams['uuid']])->first();
+            $model = ($query ?? UsersInOrganization::reachable())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 abort(404, 'Record not found');
             }

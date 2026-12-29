@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.7.1 - 2026-12-29
+
+**A security release: every product should take it now.** An administrator of one organization could reach some users outside it, and could give the Owner role, through server addresses that the screens do not use that way. Follows platform shell kit 2.45.2 (was 2.45.0). **Generator contract 19** is unchanged.
+
+**Security**
+
+- An administrator finds and changes only the users of their own organization, inside their own locations. Users of another organization and the platform's own accounts are out of reach (#336).
+- Only an Owner makes or changes an Owner, whichever form carries the role, and the last Owner stays (#336).
+- The password, sign-in ID or status of a user is not changed by someone whose main role is below theirs, nor by an administrator when the user is in another organization too (#336).
+- A user switched off between the password and the emailed code gets no session, and a deleted user's sessions end (#336).
+- A main role changed in the user form counts at once, not within the hour, and only in this organization (#336).
+
+**Fixed**
+
+- A user who was removed or deleted can be added again; it answered with an error. They come back without their old rights (#336).
+- In a narrow list, of columns with the same priority the last one goes behind "+N more" first, so a status before the dates stays (#337).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Generated pages need no change. Build the web app again.
+- A service of the product's own that finds a user by the address's uuid should start from `UsersInOrganization::reachable()`, not `UsersModel::query()`; one that changes a password, sign-in ID or status calls `SignInDetailsGuard`; one that sets a main role calls `ChangeMainRole::refuseElsewhere()` or `refusalForNew()` (guide chapter 14, Users).
+- Tests that add a user of another organization by number now get 422: invite them instead (`/api/users/invite`).
+
 ## v1.7.0 - 2026-12-29
 
 A tidier line of buttons on every list, and numbers typed the way users write them. Follows platform shell kit 2.45.0 (was 2.43.0). **Generator contract 19** is unchanged: generated pages need no change.

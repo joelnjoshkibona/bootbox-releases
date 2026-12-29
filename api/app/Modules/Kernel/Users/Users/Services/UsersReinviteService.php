@@ -3,7 +3,6 @@
 namespace App\Modules\Kernel\Users\Users\Services;
 
 use App\Modules\Kernel\Content\Statuses\StatusesModel;
-use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\ApplicationException;
 
 /**
@@ -14,7 +13,7 @@ class UsersReinviteService
 {
     public function execute(array $data, array $params): array
     {
-        $user = UsersModel::where('uuid', $params['uuid'] ?? '')->first();
+        $user = UsersInOrganization::reachable()->where('uuid', $params['uuid'] ?? '')->first();
         if (! $user) {
             throw new ApplicationException(__('messages.not_found', ['resource' => 'User']));
         }
