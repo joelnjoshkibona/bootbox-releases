@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { i18n } from '@/app/i18n'
+import { i18n, knownLanguages, offered, productLanguages } from '@/app/i18n'
 import { currentLanguage, setLanguage, startingLanguage } from '@/app/i18n/language'
 import { apiHeaders } from '@/app/lib/api'
 
@@ -33,5 +33,21 @@ describe('the web app speaks the user language', () => {
 
     setLanguage('fr') // not the product's: nothing changes
     expect(currentLanguage()).toBe('sw')
+  })
+})
+
+describe('the languages a product offers', () => {
+  const known = ['en', 'fr', 'sw'].map((code) => ({ code, name: code, intl: code }))
+  const codes = (list?: string[] | null) => offered(known, list).map((l) => l.code)
+
+  it('are those it lists, its main one first; without a list, every language with words', () => {
+    expect(codes(['en'])).toEqual(['en'])
+    expect(codes(['sw', 'en', 'sw'])).toEqual(['sw', 'en'])
+    expect(codes(null)).toEqual(['en', 'fr', 'sw'])
+    expect(codes(['de'])).toEqual(['en', 'fr', 'sw']) // a list that names none never leaves the app without a language
+  })
+
+  it("all have words: this product's list names no language that is missing", () => {
+    expect((productLanguages ?? []).filter((code) => !knownLanguages.some((l) => l.code === code))).toEqual([])
   })
 })

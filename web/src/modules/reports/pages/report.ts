@@ -271,7 +271,7 @@ export function totalOf(rows: Record<string, unknown>[], key: string, agg: Aggre
   return agg === 'min' ? Math.min(...values) : Math.max(...values)
 }
 
-/** A cell as text: money in whole numbers with separators, numbers to two places at most, dates as the day. */
+/** A cell as text: money to the cent when it is not whole, numbers to two places at most, dates as the day. */
 export function formatCell(f: ReportField, v: unknown, locale = 'en'): string {
   if (v === null || v === undefined || v === '') return '–'
   if (f.type === 'money') return money(Number(v))

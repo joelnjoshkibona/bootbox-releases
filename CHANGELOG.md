@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.8.0 - 2026-12-29
+
+A product chooses the languages it offers, and money on lines and reports shows its cents. Follows platform shell kit 2.47.0 (was 2.45.2). **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- **A product lists the languages it offers**, its main one first, such as `["en"]`. The language menu, the language an app starts in, the organization's Language setting, the names of statuses, and everything the API accepts, answers in, mails and exports follow the list. With one language the menu is gone. A user whose language is taken off the list sees the main one with no error, and has their choice back when the language returns (#345).
+- `new_product.py --languages en` gives a new product its list (#345).
+
+**Changed**
+
+- **Amounts on a document's lines and in reports show two decimals**, on the page and in a report's PDF, so they add up to the total under them. They were rounded to whole amounts before (#344).
+
+**Fixed**
+
+- On a narrow screen a long item name on a document's line wraps instead of being cut (#344).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web and the phone app again.
+- Without a list, every language with words is offered, as before. To offer only some, write the same list in `web/src/product/languages.json`, `phone/ui/src/product/languages.json` and `api/lang/product/languages.json` (docs/guide/4-translations.md, "Offering only some languages").
+- An organization that already exists keeps its Language setting; one that is no longer offered counts as the main language.
+- Tests that read a line's or a report's amount expect the decimals: `1,234.00`, not `1,234`.
+
+**Help pictures still out of date**
+
+20 pictures, by article; they never hold a release back and are retaken in a Help pictures pull request of their own (`node tools/help/build.js --stale` lists them).
+
+- Out of date: build-a-chart (4), change-your-language (2), change-your-password (2), export-a-list (4), keep-your-account-safe (4), total-and-group-a-report (4)
+
 ## v1.7.2 - 2026-12-29
 
 Fixes only, most of them reported by a product. Follows platform shell kit 2.45.2. **Generator contract 19** is unchanged.

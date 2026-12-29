@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { curtainOpen } from './curtain'
 import { one } from './db'
@@ -28,6 +29,11 @@ async function choose(page: Page, account: string, item: string) {
 test.afterEach(async ({ request }) => {
   await request.put(`${API_ORIGIN}/api/profile/language`, { headers: { Authorization: `Bearer ${token()}`, Accept: 'application/json' }, data: { language: null } })
 })
+
+// a product may offer only some languages (src/product/languages.json); this journey needs both of these
+const list = fileURLToPath(new URL('../../src/product/languages.json', import.meta.url))
+const offered: string[] = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : ['en', 'sw']
+test.skip(!['en', 'sw'].every((code) => offered.includes(code)), 'this product does not offer both English and Swahili')
 
 test('the owner switches to Kiswahili from the avatar menu: kept on her profile, spoken by the API, then English again', async ({ page, request }) => {
   const problems: string[] = []

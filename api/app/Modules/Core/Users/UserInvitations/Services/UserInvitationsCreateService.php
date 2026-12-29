@@ -72,7 +72,7 @@ class UserInvitationsCreateService
         try {
             if ($user->email) {
                 $organization = $organizationId ? Organizations::find($organizationId) : null;
-                $locale = Languages::pick((string) SettingsModel::getSetting('language', 'en'));
+                $locale = Languages::pick((string) SettingsModel::getSetting('language', Languages::main()));
                 Mail::to($user->email)->queue(
                     (new UserInvitationMail($invitation_url, $organization?->name ?? (string) config('app.name'), Auth::user()?->name))->locale($locale)
                 );

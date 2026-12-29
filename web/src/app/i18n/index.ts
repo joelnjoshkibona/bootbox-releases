@@ -52,17 +52,32 @@ export interface Language {
   intl: string
 }
 
-/** The product's languages: English first, then the others by code. */
-export const languages: Language[] = Object.keys(messages)
+/** Every language with words, offered or not: English first, then the others by code. */
+export const knownLanguages: Language[] = Object.keys(messages)
   .sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)))
   .map((code) => ({ code, name: messages[code].language?.name ?? code, intl: messages[code].language?.intl ?? code }))
 
+/**
+ * The known languages a product's list names, in its order; every one of them for no list, or one that names none of
+ * them. The words of a language left out stay, and English still fills in any message.
+ */
+export function offered<T extends { code: string }>(known: T[], list?: readonly string[] | null): T[] {
+  const picked = [...new Set(list ?? [])].map((code) => known.find((l) => l.code === code)).filter((l): l is T => !!l)
+  return picked.length ? picked : known
+}
+
+/** The product's list, src/product/languages.json (["en"]: its main language first); none in Bootbox itself. */
+export const productLanguages: string[] | null = Object.values(import.meta.glob<string[]>('../../product/languages.json', { eager: true, import: 'default' }))[0] ?? null
+
+/** The languages the product offers, its main one first. The platform's own unit tests run with every language. */
+export const languages: Language[] = offered(knownLanguages, import.meta.env.MODE === 'test' ? null : productLanguages)
+
 /** The Intl tag for a language: its language.json's, else the code itself. */
-export const intlTag = (code: Locale): string => languages.find((l) => l.code === code)?.intl ?? code
+export const intlTag = (code: Locale): string => knownLanguages.find((l) => l.code === code)?.intl ?? code
 
 export const i18n = createI18n({
   legacy: false,
-  locale: 'en',
+  locale: languages[0].code,
   fallbackLocale: 'en',
   messages,
 })

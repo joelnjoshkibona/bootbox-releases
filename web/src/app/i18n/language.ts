@@ -20,7 +20,7 @@ function kept(): Locale | null {
 
 /**
  * The language the app starts in, before the profile arrives: the one chosen in this browser, else the first of the
- * browser's own languages the product has (sw-TZ → sw), else English. After sign-in the profile's choice wins.
+ * browser's own languages the product has (sw-TZ → sw), else its main language. After sign-in the profile's choice wins.
  */
 export function startingLanguage(stored: Locale | null = kept(), browser: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]): Locale {
   if (has(stored)) return stored
@@ -28,7 +28,7 @@ export function startingLanguage(stored: Locale | null = kept(), browser: readon
     const code = String(tag).split('-')[0].toLowerCase()
     if (has(code)) return code
   }
-  return 'en'
+  return languages[0].code
 }
 
 /**

@@ -83,6 +83,16 @@ A product adds a language with its words file alone: `src/product/words/<code>.j
 menu lists it; what the product translates shows in it, and everything else in English. A whole translation of the
 platform is still a folder per module (Adding a language, above).
 
+### Offering only some languages
+
+A product whose own words are not translated yet offers only the languages it is ready in: it lists their codes, its main one first, in `web/src/product/languages.json`, `phone/ui/src/product/languages.json` and `api/lang/product/languages.json`, the same in each: `["en"]`. A new product gets the files from `new_product.py --languages en`. <!-- guide-paths: allow (a product's own files) -->
+
+- The language menu (gone when there is one language), the language an app starts in, the organization's **Language** setting, the names of statuses and everything the API accepts, writes and mails follow the list. Without it, every language with words is offered.
+- A user who had chosen a language taken off the list sees the main one. Their choice stays on their profile, so it counts again when the language comes back.
+- The words of the others stay in the code, and English still fills in a missing message, also when English is not listed.
+- After a change, build the web app and the phone app again; phone users have it with their next update.
+- The platform's own unit and API tests run with every language, whatever the product lists; one of them fails when the list names a language that has no words.
+
 ## Dates and numbers
 
 They follow the language through one place: `intl()` from `@/app/i18n` (web and phone) gives the current language's Intl tag, from its `language.json`, and every `toLocaleDateString()`, `toLocaleString()` and `Intl` formatter takes it: `new Date(iso).toLocaleDateString(intl(), { day: 'numeric', month: 'short', year: 'numeric' })`. A screen picks the format (its options), never the language: `tests/unit/formats.spec.ts` fails on a tag written in a file (`'en-GB'`), a language check (`locale.value === 'sw'`) or a formatter left to the browser's language. The module generator writes it that way.
@@ -91,7 +101,7 @@ They follow the language through one place: `intl()` from `@/app/i18n` (web and 
 
 The user chooses their language from the avatar menu on the web (one item for each of the product's languages, when it has more than one) or under Profile, Language on the phone. The choice is kept on their profile (`users.language`, `PUT /profile/language`), so both apps speak it, and so does mail to them (`UsersModel::preferredLocale()`).
 
-Each app starts in the language chosen on that device (`bootbox.language` on the web), else the first of the device's own languages the product has, else English; the profile's choice replaces it once the profile arrives (`setLanguage()` in `web/src/app/i18n/language.ts`, `setLang()` in the phone's `systemLang.ts`). Every request carries the language the app shows as `Accept-Language` (`apiContext.language`).
+Each app starts in the language chosen on that device (`bootbox.language` on the web), else the first of the device's own languages the product offers, else its main one (English without a list); the profile's choice replaces it once the profile arrives (`setLanguage()` in `web/src/app/i18n/language.ts`, `setLang()` in the phone's `systemLang.ts`). Every request carries the language the app shows as `Accept-Language` (`apiContext.language`).
 
 The API answers in the first of these the product has (`SetLocaleMiddleware`), so error, validation and success messages arrive already translated:
 

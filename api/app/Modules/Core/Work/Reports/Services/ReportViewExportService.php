@@ -227,7 +227,7 @@ final class ReportViewExportService
     private function pdf(string $path, Report $report, array $params, array $columns, callable $items, array $totals, ?array $groupField, callable $labelOf, string $lang): int
     {
         $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
-        $num = fn (array $f, $v) => $v === null || $v === '' ? '' : (in_array($f['type'], ['number', 'money'], true) && is_numeric($v) ? number_format((float) $v, $f['type'] === 'money' || floor((float) $v) == (float) $v ? 0 : 2) : $v);
+        $num = fn (array $f, $v) => $v === null || $v === '' ? '' : (in_array($f['type'], ['number', 'money'], true) && is_numeric($v) ? number_format(round((float) $v, 2), floor(round((float) $v, 2)) == round((float) $v, 2) ? 0 : 2) : $v);
         $right = fn (array $f) => in_array($f['type'], ['number', 'money'], true) ? ' class="n"' : '';
         $title = $report->name().(! empty($params['view']) ? ' · '.$params['view'] : '');
         $html = '<html><head><meta charset="utf-8"><style>

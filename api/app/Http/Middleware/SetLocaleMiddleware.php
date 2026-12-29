@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  *  2. the signed-in user's choice (their profile's `language`);
  *  3. `Accept-Language` (the web and phone apps send the language they show);
  *  4. the organization's Language setting, once the organization is known (organizationsLanguage());
- *  5. English.
+ *  5. the product's main language (English, unless its list of languages starts with another).
  * It is set on every request, so one request's language never stays for the next in the same process.
  */
 class SetLocaleMiddleware
@@ -29,8 +29,8 @@ class SetLocaleMiddleware
             ?? $this->known(auth('sanctum')->user()?->language)
             ?? $this->parseAcceptLanguage((string) $request->header('Accept-Language', ''));
 
-        // English when none is named (App::setLocale also rewrites config('app.locale'), so that is never read back)
-        App::setLocale($named ?? Languages::pick((string) config('app.fallback_locale')));
+        // the main language when none is named (App::setLocale also rewrites config('app.locale'), so that is never read back)
+        App::setLocale($named ?? Languages::main());
         $request->attributes->set(self::NAMED, $named !== null);
 
         return $next($request);
@@ -40,7 +40,7 @@ class SetLocaleMiddleware
     public static function organizationsLanguage(Request $request): void
     {
         if ($request->attributes->get(self::NAMED) === false) {
-            App::setLocale(Languages::pick((string) SettingsModel::getSetting('language', 'en')));
+            App::setLocale(Languages::pick((string) SettingsModel::getSetting('language', Languages::main())));
         }
     }
 

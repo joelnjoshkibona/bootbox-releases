@@ -4,7 +4,8 @@
     $app = $data['app_name'] ?? config('app.name');
     $code = (string) ($data['code'] ?? '');
     // the code once more in another of the product's languages: English, or for an English email the next one (none when English is the only one)
-    $other = app()->getLocale() !== 'en' ? 'en' : (array_values(array_diff(\App\Platform\Support\Languages::codes(), ['en']))[0] ?? null);
+    $others = array_values(array_diff(\App\Platform\Support\Languages::codes(), [app()->getLocale()]));
+    $other = in_array('en', $others, true) ? 'en' : ($others[0] ?? null);
 @endphp
 @extends('notifications::emails.layout')
 @section('preheader', __('mail.otp.preheader', ['code' => $code]))

@@ -4,6 +4,7 @@ namespace App\Modules\Kernel\System\Settings\Seeders;
 
 use App\Modules\Kernel\System\Settings\SettingsModel;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Languages;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 
@@ -43,6 +44,9 @@ class SettingsSeeder extends Seeder
                 }
 
                 unset($record['id']); // Let DB auto-assign IDs
+                if ($record['key'] === 'language') { // the product's main language, which need not be English
+                    $record['value'] = $record['default_value'] = Languages::main();
+                }
 
                 // Eloquent casts 'options' as array, so pass it as-is (JSON decoded from file)
                 SettingsModel::create($record);

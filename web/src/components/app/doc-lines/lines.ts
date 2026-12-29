@@ -1,4 +1,4 @@
-import { intl } from '@/app/i18n'
+import { formatAmount } from '@/app/lib/numbers'
 /*
  * the maths of a document's lines, as pure functions so they are tested without a browser. The server recomputes on
  * save and its numbers win (a difference is a 409); these show the user what they are about to save.
@@ -198,5 +198,8 @@ export function fifoLots(lots: Lot[], need: number | string): LotPick[] {
   return out
 }
 
-/** Whole numbers with thousands separators (the document's currency goes beside them, never inside). */
-export const money = (v: number) => Math.round(v || 0).toLocaleString(intl())
+/**
+ * An amount to the cent, as everywhere else: a whole one without decimals (1,500), any other with two (1,500.50), so the
+ * lines add up to the total on the page. The document's currency goes beside it, never inside.
+ */
+export const money = (v: number) => formatAmount(r2(v || 0) || 0, 2)

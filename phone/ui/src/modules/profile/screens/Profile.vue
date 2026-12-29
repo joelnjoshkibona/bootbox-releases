@@ -212,7 +212,7 @@ const canSwitch = has('organizations')
             <p class="mb-2.5 flex items-center gap-2 text-sm font-medium"><Icon name="SunMoon" :size="18" class="text-muted-foreground" />{{ t('shell.theme.label') }}</p>
             <Seg :model-value="preference" :tabs="themes" @update:model-value="setTheme($event as ThemePreference)" />
           </div>
-          <div class="mt-2 divide-y overflow-hidden rounded-xl border bg-card"><SettingsRow v-if="shows('language')" icon="Languages" :title="t('phone.profile.language')" :value="langName(lang)" @click="langSheet = true" />
+          <div v-if="(LANGS.length > 1 && shows('language')) || added('look').length" class="mt-2 divide-y overflow-hidden rounded-xl border bg-card"><SettingsRow v-if="LANGS.length > 1 && shows('language')" icon="Languages" :title="t('phone.profile.language')" :value="langName(lang)" @click="langSheet = true" />
             <SettingsRow v-for="r in added('look')" :key="r.key" :icon="r.icon" :title="t(r.title)" :sub="r.sub?.()" :data-row="r.key" @click="openRow(r)" /></div>
         </div>
 

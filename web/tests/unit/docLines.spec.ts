@@ -234,3 +234,16 @@ describe('DocLines', () => {
   })
 })
 
+describe('the amounts of a document', () => {
+  it('shows the cents of every line, so the lines add up to the total on the page', () => {
+    const lines: DocLine[] = [
+      { id: 'l1', item: 'a', qty: 3, price: 1250.5, disc: 0, vat: 0 },
+      { id: 'l2', item: 'b', qty: 1, price: 1000.25, disc: 0, vat: 0 },
+      { id: 'l3', item: 'b', qty: 2, price: 500, disc: 0, vat: 0 },
+    ]
+    const page = mount(DocLines, { props: { modelValue: lines, itemOf, itemModule: 'Items', kind: 'sale' }, global }).text()
+    for (const amount of ['3,751.50', '1,000.25', '5,751.75']) expect(page).toContain(amount)
+    expect(page).toContain('1,000')
+    expect(page).not.toContain('1,000.00')
+  })
+})

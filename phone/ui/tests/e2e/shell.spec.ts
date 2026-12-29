@@ -36,7 +36,7 @@ test('a sheet takes the focus, keeps Tab inside and gives the focus back', async
   await page.keyboard.press('Tab')
   await expect(close).toBeFocused()
   await page.keyboard.press('Shift+Tab')
-  await expect(sheet.getByRole('radio', { name: 'Kiswahili' })).toBeFocused()
+  await expect(sheet.getByRole('radio').last()).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(close).toBeFocused()
   await page.keyboard.press('Escape')

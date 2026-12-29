@@ -2,7 +2,9 @@
 
 namespace App\Platform\Support\Tests;
 
+use App\Modules\Kernel\System\Settings\Seeders\SettingsSeeder;
 use App\Modules\Kernel\System\Settings\SettingsModel;
+use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\Export\ExportText;
 use App\Platform\Support\Languages;
 use Illuminate\Support\Facades\File;
@@ -64,5 +66,40 @@ class LanguagesTest extends TestCase
         // an export in French writes French where it has words, English where it has none
         app()->setLocale('fr');
         $this->assertSame('fr', ExportText::current()->locale);
+    }
+
+    public function test_a_product_that_lists_its_languages_offers_and_accepts_only_those(): void
+    {
+        Languages::flush(['en']);
+
+        $this->assertSame(['en'], Languages::codes());
+        $this->assertSame('sw-TZ', Languages::known()['sw']['intl'], 'its words stay');
+
+        // a browser set to Swahili, and a user who had chosen it, get English with no error
+        Route::middleware('api')->get('/api/test-language', fn () => ['locale' => app()->getLocale()]);
+        $this->getJson('/api/test-language', ['Accept-Language' => 'sw-TZ,sw;q=0.9'])->assertOk()->assertJsonPath('locale', 'en');
+        $this->assertNull((new UsersModel)->forceFill(['language' => 'sw'])->preferredLocale());
+
+        // the organization's language setting neither offers it nor takes it
+        $setting = new SettingsModel(['key' => 'language', 'validation_rules' => 'nullable|string|max:10']);
+        $this->assertSame([['label' => 'English', 'value' => 'en']], $setting->choices());
+        $this->assertStringEndsWith('|in:en', (string) $setting->rules());
+
+        // the first of the list is the main language, for a request that names none it offers
+        Languages::flush(['sw', 'en']);
+        SettingsModel::query()->where('key', 'language')->forceDelete();
+        $this->seed(SettingsSeeder::class);
+        $this->assertSame('sw', SettingsModel::getSetting('language'));
+        $this->getJson('/api/test-language', ['Accept-Language' => 'de'])->assertJsonPath('locale', 'sw');
+        $this->assertSame('sw', Languages::pick('de'));
+
+        // a list that names no language with words never leaves the product without one
+        Languages::flush(['de']);
+        $this->assertSame(['en', 'sw'], Languages::codes());
+    }
+
+    public function test_this_products_list_names_only_languages_with_words(): void
+    {
+        $this->assertSame([], array_values(array_diff(Languages::productList() ?? [], array_keys(Languages::known()))));
     }
 }

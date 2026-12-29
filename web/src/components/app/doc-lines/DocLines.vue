@@ -390,12 +390,12 @@ const fmtDay = (at: string) => {
         </div>
       </template>
       <template v-else-if="modelValue.length">
-        <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid gap-1 border-b px-4 py-3 last:border-b-0', lineErr(l) && 'bg-destructive/5']" data-line>
+        <div v-for="(l, i) in modelValue" :key="l.id" :class="['relative grid grid-cols-[minmax(0,1fr)] gap-1 border-b px-4 py-3 last:border-b-0', lineErr(l) && 'bg-destructive/5']" data-line>
           <button type="button" class="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" :aria-label="t('docLines.aria.view', { n: i + 1, name: nameOf(l) })" @click="view(l)"></button>
           <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium">{{ nameOf(l) }}</p>
-              <p class="truncate text-xs text-muted-foreground"><span class="font-mono">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l)!.label }}</template></p>
+              <p class="break-words text-sm font-medium">{{ nameOf(l) }}</p>
+              <p class="break-words text-xs text-muted-foreground"><span class="font-mono">{{ itemOf(l.item).sku }}</span><template v-if="limit(l)"> · {{ limit(l)!.label }}</template></p>
             </div>
             <span v-if="priced" class="tnum shrink-0 text-sm font-semibold">{{ money(beside ? calc(l).net : calc(l).total) }}</span>
             <div v-if="!readonly" class="relative z-10 -mr-2 -mt-1 shrink-0">

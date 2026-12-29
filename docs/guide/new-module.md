@@ -493,6 +493,9 @@ export default defineModule({
   as it is being saved. An edit that changes the business sends the lines too, so the totals are worked out again. An
   item's `units` is its unit for any quantity but 1 (`1 month`, `12 months`). On the phone, `LinesField` and `LinesCard` take the same
   props, and the phone's `LineTotals` the same mode (10-phone-app.md).
+- **Amounts show their cents**: a whole one reads 1,500, any other 1,500.50, on each line, in the totals and in a report's
+  money columns (its PDF too), so the lines add up to the total on the page. Show your own amounts with `money()` from
+  `@/components/app/doc-lines`, or `formatAmount(value, 2)`.
 - **Picked from the product's own list (P175).** When the user chooses by more than a name (which batch, when it expires, how
   many are left), give `DocLines` a `picker`: Add calls it with `{ taken, pick }`, the module shows its own list in a dialog,
   and `pick(id)` opens the same line form with that item fixed, its `facts` (from `itemOf`) and its limit (`limitOf`) above

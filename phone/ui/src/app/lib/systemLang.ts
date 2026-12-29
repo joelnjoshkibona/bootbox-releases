@@ -18,13 +18,13 @@ const current = () => i18n.global.locale as unknown as Ref<string>
 /** Shared website code reads the website's own i18n instance: it speaks the same language. */
 const web = () => (webI18n.global as unknown as { locale: Ref<string> }).locale
 
-/** The first of the phone's own languages the product has (sw-TZ → sw), else English. */
+/** The first of the phone's own languages the product has (sw-TZ → sw), else its main one. */
 export function deviceLang(device: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]): Lang {
   for (const tag of device) {
     const code = String(tag).split('-')[0].toLowerCase()
     if (LANGS.includes(code)) return code
   }
-  return 'en'
+  return LANGS[0]
 }
 
 export function savedLang(): Lang {

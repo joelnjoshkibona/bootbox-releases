@@ -62,7 +62,8 @@ describe('columns and totals', () => {
     const [name, , size, date] = def().fields
     expect(formatCell(name, null)).toBe('–')
     expect(formatCell(size, 1234.567)).toBe('1,234.57')
-    expect(formatCell({ ...size, type: 'money' }, 1234.567)).toBe('1,235')
+    expect(formatCell({ ...size, type: 'money' }, 1234.567)).toBe('1,234.57')
+    expect(formatCell({ ...size, type: 'money' }, 1235)).toBe('1,235')
     expect(formatCell(date, '2026-11-14 09:30:00')).toBe('14 Nov 2026')
   })
 })
