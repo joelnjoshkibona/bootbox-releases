@@ -7,7 +7,8 @@
 #
 # These are the jobs that need more than one part or Bootbox's own tools; a part's own checks are in its ci.yml.
 # Each job runs in a fresh worktree of the commit with fresh installs (as a CI machine would), its steps in order in
-# their working-directory, and stops at its first failing step. Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip,
+# their working-directory, and stops at its first failing step. A job that says `together: true` may run beside others (up to
+# three at once while there is memory); the browser and emulator tests, and those that measure time, run alone. Needs: PHP 8.4 (pdo_sqlite, sqlite3, intl, gd, zip,
 # bcmath), Composer, Node 22.12+, Python 3 with PyYAML. $CI_BASE is the commit the change checks compare with.
 # The ports the end-to-end tests read from these variables: the runner moves each off a port already in use on this
 # machine (another session's server), keeping its offsets free too (the phone's own API at +10, its Laravel at +20).
@@ -18,6 +19,7 @@ ports:
 jobs:
   phone-tracker:
     name: Phone platform tracker
+    together: true
     steps:
     - name: A phone change carries its tracker row
       run: bash tools/check-phone-tracker.sh "$CI_BASE"
@@ -30,15 +32,20 @@ jobs:
       run: npm ci
     - run: python3 tools/ci/test/only_comments_test.py
     - run: python3 tools/ci/test/folder_test.py
+    - run: python3 tools/ci/test/together_test.py
+    - name: The full run steps aside for a merge's checks
+      run: python3 tools/ci/test/full_run_test.py
     - name: A phone change runs the emulator groups that test it
       run: python3 tools/ci/test/emulator_groups_test.py
   release:
     name: A release goes out only when its version, its changelog and the last release agree
+    together: true
     paths: [tools/release]
     steps:
     - run: python3 tools/release/test/release_test.py
   guide:
     name: Guide and help move with the code
+    together: true
     steps:
     - name: The check's own test
       run: bash tools/guide/test/run.sh
@@ -46,6 +53,7 @@ jobs:
       run: bash tools/guide/check.sh "$CI_BASE"
   help:
     name: The user guide is built
+    together: true
     paths: [docs/help, tools/help, api/resources/help, api/app/Modules]
     steps:
     - name: Install the web (the guide's pictures are drawn with its Playwright)
@@ -54,6 +62,7 @@ jobs:
     - run: node tools/help/build.js --check && bash tools/help/test/run.sh
   starter:
     name: A product made from Bootbox keeps working code (tools/new-product stops if its name lands in an identifier)
+    together: true
     paths: [tools/new-product, tools/examples, tools/glossary, api/tests/Conventions, CHANGELOG.md, kit.json, api/composer.json, web/package.json, phone/composer.json, phone/ui/package.json]
     steps:
     - run: |

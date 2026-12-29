@@ -3,6 +3,7 @@
 jobs:
   guide:
     name: Guide and help move with the code
+    together: true
     paths: [/]
     steps:
     - name: A code change carries its guide, a screen change its help articles

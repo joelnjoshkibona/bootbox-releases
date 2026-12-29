@@ -4,6 +4,7 @@
 jobs:
   phone:
     name: Phone app
+    together: true
     steps:
     - name: Install
       run: |

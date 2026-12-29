@@ -13,7 +13,7 @@ docs/help/
 └── index.html                one page with every article and a search, to share or print
 api/resources/help/           what the api serves, kept in the api so it is there when the api is deployed or used alone
 ├── shots/                    the marked pictures (desktop and phone, each light and dark): made by the tool, never edited by hand
-│   └── index.json            what each picture was taken from: route, app, its modules (sources), fingerprint, commit (kit P171)
+│   └── index.json            what each picture was taken from: route, app, its modules (sources), fingerprint, steps, commit (kit P171)
 └── help.json                 the articles as data, served by GET /api/help (the Help module's Config/help.php)
 ```
 
@@ -40,7 +40,8 @@ coming." (in the article's language) in the web's and the phone's Help and on th
 Each picture's entry in `shots/index.json` records the route, the app (`web`, or `phone` for an `## On the phone`
 section's), the screen's module folders and their fingerprint, and the commit. The folders are only the screen's own: those
 whose `routes.ts` declares the shot's routes (`web/src/modules/<m>`, `phone/ui/src/modules/<m>`; for the home page, `#/`,
-the ones that declare an empty path). A picture is **out of date** when that fingerprint changed, or it has no entry;
+the ones that declare an empty path). It also records what the article asked for (`steps`: the steps before the picture and
+its markers, not their words). A picture is **out of date** when that fingerprint or those steps changed, or it has no entry;
 **missing** when a shot has no picture; **unused** when no shot uses it.
 
 A change to **shared parts** (`web/src/components`, `web/src/app/frame`, `web/src/app/styles`; `phone/ui/src/components`,

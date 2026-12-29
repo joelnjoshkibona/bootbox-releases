@@ -11,6 +11,9 @@
 The app is built once per data mode and its groups run one after another (one emulator holds one app). A failure never ends
 the run: the other specs and modes still run, and the summary names each group. What failed is kept in
 ~/.cache/bootbox-emulator until it passes, for --failed. Like the other checks, --changed compares commits: commit first.
+
+EMULATOR_PROGRESS names a file that keeps what has passed, for a run that may be stopped (the full run, tools/ci/full.py):
+the groups then run one by one in the app built once, and the same command started again leaves out what passed.
 """
 import argparse, fnmatch, glob, json, os, subprocess, sys, tempfile, time
 
@@ -111,11 +114,12 @@ def results(report):
     return out
 
 
-def run_mode(mode, names):
-    """Runs these spec files in the app built for the mode; each one's result (a spec with none did not run: failed)."""
+def run_mode(mode, names, built=False):
+    """Runs these spec files in the app built for the mode (built: already on the emulator); each one's result (a spec with none did
+    not run: failed)."""
     with tempfile.TemporaryDirectory() as tmp:
         report = os.path.join(tmp, 'report.json')
-        env = {**os.environ, 'E2E_DATA_MODE': mode, 'PLAYWRIGHT_JSON_OUTPUT_NAME': report}
+        env = {**os.environ, 'E2E_DATA_MODE': mode, 'PLAYWRIGHT_JSON_OUTPUT_NAME': report, **({'E2E_SKIP_BUILD': '1'} if built else {})}
         # a name is a pattern for Playwright: whole names only (help.spec.ts, never a longer one that ends in it)
         code = subprocess.call(['npx', 'playwright', 'test', '-c', 'tests/e2e/playwright.emulator.config.ts', '--reporter=list,json',
                                 *('/' + n.replace('.', r'\.') + '$' for n in names)], cwd=os.path.join(PHONE, 'ui'), env=env)
@@ -127,6 +131,33 @@ def run_mode(mode, names):
     out = {n: got.get(n, 'failed') for n in names}
     if code != 0 and 'failed' not in out.values():  # it stopped outside a test
         out = {n: 'failed' for n in names}
+    return out
+
+
+def passed_before(path):
+    """{(mode, spec): result} of a run that was stopped: what need not run again."""
+    try:
+        with open(path) as f:
+            return {(mode, name): result for mode, name, result in json.load(f)}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def run_in_parts(mode, parts, path):
+    """The mode's groups one by one, in the app built once, each kept in the file as soon as it has run; those kept are left out."""
+    done, out, built = passed_before(path), {}, False
+    for names in parts:
+        out.update({n: done[(mode, n)] for n in names if (mode, n) in done})
+        left = [n for n in names if n not in out]
+        if not left:
+            continue
+        got = run_mode(mode, left, built)
+        built = True
+        out.update(got)
+        done.update({(mode, n): r for n, r in got.items() if r != 'failed'})
+        with open(path + '.new', 'w') as f:
+            json.dump(sorted([m, n, r] for (m, n), r in done.items()), f)
+        os.replace(path + '.new', path)
     return out
 
 
@@ -189,7 +220,10 @@ def main():
             continue
         print(f'\n== on the emulator ({mode}): {" ".join(n.replace(".spec.ts", "") for n in todo[mode])}', flush=True)
         started = time.time()
-        got.update({(mode, n): r for n, r in run_mode(mode, todo[mode]).items()})
+        progress = os.environ.get('EMULATOR_PROGRESS')
+        parts = [[n for n in specs_of(groups[k]) if n in todo[mode]] for k in chosen if groups[k]['mode'] == mode]
+        ran = run_in_parts(mode, parts, progress) if progress else run_mode(mode, todo[mode])
+        got.update({(mode, n): r for n, r in ran.items()})
         print(f'   {mode}: {(time.time() - started) / 60:.1f} min', flush=True)
         # kept after each mode, so a run that is stopped has still said what failed
         failed = {k for k, r in got.items() if r == 'failed'} | {k for k in before if k not in got}

@@ -12,7 +12,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:7d54b4b7e494611f7fb904eb5c09f79e67ad0a0319730c8f1017cb7bfb0847bd",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "accept-or-decline-a-delegation-1__desktop-light.png": {
       "article": "accept-or-decline-a-delegation",
@@ -25,7 +26,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:7d54b4b7e494611f7fb904eb5c09f79e67ad0a0319730c8f1017cb7bfb0847bd",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "accept-or-decline-a-delegation-2__app-dark.png": {
       "article": "accept-or-decline-a-delegation",
@@ -38,6 +40,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:551732de203e61ab4a2ae5171407d25d5185f7d94764d38c2134b77858920c51",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "accept-or-decline-a-delegation-2__app-light.png": {
@@ -51,6 +54,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:551732de203e61ab4a2ae5171407d25d5185f7d94764d38c2134b77858920c51",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "act-on-many-rows-1__desktop-dark.png": {
@@ -64,7 +68,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "act-on-many-rows-1__desktop-light.png": {
       "article": "act-on-many-rows",
@@ -77,7 +82,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "act-on-many-rows-1__phone-dark.png": {
       "article": "act-on-many-rows",
@@ -90,7 +96,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "act-on-many-rows-1__phone-light.png": {
       "article": "act-on-many-rows",
@@ -103,7 +110,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:6fe6a85e18ff7c0039deca23ca41fa909deaf331256b56381ba3f8f12338508b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "act-on-many-rows-2__desktop-dark.png": {
       "article": "act-on-many-rows",
@@ -116,7 +124,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a37ac06afc339b5809a3be01f7d4769eb681d20e74991698a8a1f93287466b11",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "act-on-many-rows-2__desktop-light.png": {
       "article": "act-on-many-rows",
@@ -129,7 +138,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a37ac06afc339b5809a3be01f7d4769eb681d20e74991698a8a1f93287466b11",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-1__desktop-dark.png": {
       "article": "add-a-location",
@@ -142,7 +152,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:17acf17e344302dee0b827758131a544f0a90a915702eecdad7262cfe730b5f4",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-1__desktop-light.png": {
       "article": "add-a-location",
@@ -155,7 +166,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:17acf17e344302dee0b827758131a544f0a90a915702eecdad7262cfe730b5f4",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-1__phone-dark.png": {
       "article": "add-a-location",
@@ -168,7 +180,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:17acf17e344302dee0b827758131a544f0a90a915702eecdad7262cfe730b5f4",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-1__phone-light.png": {
       "article": "add-a-location",
@@ -181,7 +194,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:17acf17e344302dee0b827758131a544f0a90a915702eecdad7262cfe730b5f4",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-2__desktop-dark.png": {
       "article": "add-a-location",
@@ -194,7 +208,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cf688c3d2f1d66bb4723a6cce6f08c93e09de210c2c6052a52b5d267a0d4f26f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-2__desktop-light.png": {
       "article": "add-a-location",
@@ -207,7 +222,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cf688c3d2f1d66bb4723a6cce6f08c93e09de210c2c6052a52b5d267a0d4f26f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "add-a-location-2__phone-dark.png": {
       "article": "add-a-location",
@@ -220,6 +236,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:cf688c3d2f1d66bb4723a6cce6f08c93e09de210c2c6052a52b5d267a0d4f26f",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "add-a-location-2__phone-light.png": {
@@ -233,6 +250,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:cf688c3d2f1d66bb4723a6cce6f08c93e09de210c2c6052a52b5d267a0d4f26f",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "approve-or-reject-a-request-1__desktop-dark.png": {
@@ -246,7 +264,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "approve-or-reject-a-request-1__desktop-light.png": {
       "article": "approve-or-reject-a-request",
@@ -259,7 +278,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "approve-or-reject-a-request-1__phone-dark.png": {
       "article": "approve-or-reject-a-request",
@@ -272,7 +292,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "approve-or-reject-a-request-1__phone-light.png": {
       "article": "approve-or-reject-a-request",
@@ -285,7 +306,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "approve-or-reject-a-request-2__app-dark.png": {
       "article": "approve-or-reject-a-request",
@@ -298,6 +320,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:3e2b44675a59de56b7495b6e095c226f777415ea98e1017ff876925778b022df",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "approve-or-reject-a-request-2__app-light.png": {
@@ -311,6 +334,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:3e2b44675a59de56b7495b6e095c226f777415ea98e1017ff876925778b022df",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-a-colleague-to-approve-for-you-1__desktop-dark.png": {
@@ -324,7 +348,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ae568fbf691559aa06b07fdd7b079f8b17507d47ed988ccbf914930db13adb65",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "ask-a-colleague-to-approve-for-you-1__desktop-light.png": {
       "article": "ask-a-colleague-to-approve-for-you",
@@ -337,7 +362,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ae568fbf691559aa06b07fdd7b079f8b17507d47ed988ccbf914930db13adb65",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "ask-a-colleague-to-approve-for-you-1__phone-dark.png": {
       "article": "ask-a-colleague-to-approve-for-you",
@@ -350,7 +376,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ae568fbf691559aa06b07fdd7b079f8b17507d47ed988ccbf914930db13adb65",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "ask-a-colleague-to-approve-for-you-1__phone-light.png": {
       "article": "ask-a-colleague-to-approve-for-you",
@@ -363,7 +390,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ae568fbf691559aa06b07fdd7b079f8b17507d47ed988ccbf914930db13adb65",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "ask-a-colleague-to-approve-for-you-2__app-dark.png": {
       "article": "ask-a-colleague-to-approve-for-you",
@@ -376,6 +404,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:e88e8dffca0cb85f47a316d8b8e72c804ec9cfa12574663f2b9d50d5954428f2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-a-colleague-to-approve-for-you-2__app-light.png": {
@@ -389,6 +418,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:e88e8dffca0cb85f47a316d8b8e72c804ec9cfa12574663f2b9d50d5954428f2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-for-approval-to-delete-1__app-dark.png": {
@@ -402,6 +432,7 @@
         "phone/ui/src/modules/locations"
       ],
       "fingerprint": "sha256:01492995285312c863265d46f7a34610ac1cd08c08c087123fc62ffe50766a55",
+      "steps": "sha256:2c389c068625ab5af8664137d5afd55c059de4d95bae7df053d9f72a2ebc41f9",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-for-approval-to-delete-1__app-light.png": {
@@ -415,6 +446,7 @@
         "phone/ui/src/modules/locations"
       ],
       "fingerprint": "sha256:01492995285312c863265d46f7a34610ac1cd08c08c087123fc62ffe50766a55",
+      "steps": "sha256:2c389c068625ab5af8664137d5afd55c059de4d95bae7df053d9f72a2ebc41f9",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-for-approval-to-save-1__app-dark.png": {
@@ -428,6 +460,7 @@
         "phone/ui/src/modules/locations"
       ],
       "fingerprint": "sha256:01492995285312c863265d46f7a34610ac1cd08c08c087123fc62ffe50766a55",
+      "steps": "sha256:5bffabd912c68b54d318653c63125eee2427e03ee753b55e2ce894b20933a127",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "ask-for-approval-to-save-1__app-light.png": {
@@ -441,6 +474,7 @@
         "phone/ui/src/modules/locations"
       ],
       "fingerprint": "sha256:01492995285312c863265d46f7a34610ac1cd08c08c087123fc62ffe50766a55",
+      "steps": "sha256:5bffabd912c68b54d318653c63125eee2427e03ee753b55e2ce894b20933a127",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "build-a-chart-1__desktop-dark.png": {
@@ -453,8 +487,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:58e5f93bc82139d0d1492132022e7895b409319c61f74e11abc71da6a9ac9278",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "build-a-chart-1__desktop-light.png": {
       "article": "build-a-chart",
@@ -466,8 +501,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:58e5f93bc82139d0d1492132022e7895b409319c61f74e11abc71da6a9ac9278",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "build-a-chart-1__phone-dark.png": {
       "article": "build-a-chart",
@@ -479,8 +515,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:58e5f93bc82139d0d1492132022e7895b409319c61f74e11abc71da6a9ac9278",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "build-a-chart-1__phone-light.png": {
       "article": "build-a-chart",
@@ -492,8 +529,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:58e5f93bc82139d0d1492132022e7895b409319c61f74e11abc71da6a9ac9278",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-a-users-main-role-1__desktop-dark.png": {
       "article": "change-a-users-main-role",
@@ -506,7 +544,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cc8652b44842772d887563c417024d8eaa2661c5ebc21249dd33607c11409b1f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-a-users-main-role-1__desktop-light.png": {
       "article": "change-a-users-main-role",
@@ -519,7 +558,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cc8652b44842772d887563c417024d8eaa2661c5ebc21249dd33607c11409b1f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-a-users-main-role-1__phone-dark.png": {
       "article": "change-a-users-main-role",
@@ -532,7 +572,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cc8652b44842772d887563c417024d8eaa2661c5ebc21249dd33607c11409b1f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-a-users-main-role-1__phone-light.png": {
       "article": "change-a-users-main-role",
@@ -545,7 +586,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:cc8652b44842772d887563c417024d8eaa2661c5ebc21249dd33607c11409b1f",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-a-users-main-role-2__desktop-dark.png": {
       "article": "change-a-users-main-role",
@@ -558,6 +600,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:551a6c404a204728afb419317762f5ce996e9ffb64d9b35271f709006fb066bc",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "change-a-users-main-role-2__desktop-light.png": {
@@ -571,6 +614,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:551a6c404a204728afb419317762f5ce996e9ffb64d9b35271f709006fb066bc",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "change-a-users-main-role-2__phone-dark.png": {
@@ -584,6 +628,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:551a6c404a204728afb419317762f5ce996e9ffb64d9b35271f709006fb066bc",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "change-a-users-main-role-2__phone-light.png": {
@@ -597,6 +642,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:551a6c404a204728afb419317762f5ce996e9ffb64d9b35271f709006fb066bc",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "change-a-users-main-role-3__app-dark.png": {
@@ -610,6 +656,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:b097c2408d7380367b1d33599eb4d1466f543d4b9fd6f62ab46c948d1e66a225",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-a-users-main-role-3__app-light.png": {
@@ -623,6 +670,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:b097c2408d7380367b1d33599eb4d1466f543d4b9fd6f62ab46c948d1e66a225",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-a-users-main-role-4__app-dark.png": {
@@ -636,6 +684,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:05983491a995ce3a476cad0609521c7c8afb04bb07d390f50f00091d90fc27b4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-a-users-main-role-4__app-light.png": {
@@ -649,6 +698,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:05983491a995ce3a476cad0609521c7c8afb04bb07d390f50f00091d90fc27b4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-1__desktop-dark.png": {
@@ -662,6 +712,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:10195c7b24121783a91cce8acdcb5e87f7b7b40fb56cecb0ebab28bdbe3c3141",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-1__desktop-light.png": {
@@ -675,6 +726,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:10195c7b24121783a91cce8acdcb5e87f7b7b40fb56cecb0ebab28bdbe3c3141",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-1__phone-dark.png": {
@@ -688,6 +740,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:10195c7b24121783a91cce8acdcb5e87f7b7b40fb56cecb0ebab28bdbe3c3141",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-1__phone-light.png": {
@@ -701,6 +754,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:10195c7b24121783a91cce8acdcb5e87f7b7b40fb56cecb0ebab28bdbe3c3141",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-2__desktop-dark.png": {
@@ -714,6 +768,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:ec33034654b4d30b9d2ef5576893aa107586c3aad3dda9df2d61eb0b5d0308ca",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-2__desktop-light.png": {
@@ -727,6 +782,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:ec33034654b4d30b9d2ef5576893aa107586c3aad3dda9df2d61eb0b5d0308ca",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-2__phone-dark.png": {
@@ -740,6 +796,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:ec33034654b4d30b9d2ef5576893aa107586c3aad3dda9df2d61eb0b5d0308ca",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-the-menu-2__phone-light.png": {
@@ -753,6 +810,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:ec33034654b4d30b9d2ef5576893aa107586c3aad3dda9df2d61eb0b5d0308ca",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-language-1__app-dark.png": {
@@ -766,8 +824,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:1b69e57783bd50fd7730d8e1b5ac3fe4e8ece4989b6a52cfd6117240ea235dbc",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-your-language-1__app-light.png": {
       "article": "change-your-language",
@@ -780,8 +839,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:1b69e57783bd50fd7730d8e1b5ac3fe4e8ece4989b6a52cfd6117240ea235dbc",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-your-organization-settings-1__desktop-dark.png": {
       "article": "change-your-organization-settings",
@@ -794,6 +854,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-1__desktop-light.png": {
@@ -807,6 +868,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-1__phone-dark.png": {
@@ -820,6 +882,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-1__phone-light.png": {
@@ -833,6 +896,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-2__desktop-dark.png": {
@@ -846,6 +910,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-2__desktop-light.png": {
@@ -859,6 +924,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-2__phone-dark.png": {
@@ -872,6 +938,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-2__phone-light.png": {
@@ -885,6 +952,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-3__app-dark.png": {
@@ -898,6 +966,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:a8c8c53b513427cc6fcc177c3183c36bb6401644c4318b76372984874ebdea5b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-3__app-light.png": {
@@ -911,6 +980,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:a8c8c53b513427cc6fcc177c3183c36bb6401644c4318b76372984874ebdea5b",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-4__app-dark.png": {
@@ -924,6 +994,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:c1de4ade47a08542bbcd8ab37f995e1e9c3834c7d9804a715496184a228679de",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-organization-settings-4__app-light.png": {
@@ -937,6 +1008,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:c1de4ade47a08542bbcd8ab37f995e1e9c3834c7d9804a715496184a228679de",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "change-your-password-1__app-dark.png": {
@@ -950,8 +1022,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:536736cc15949e72ed0c883c22065689f11bbc4a1347030be8e21d074a3a7a3a",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "change-your-password-1__app-light.png": {
       "article": "change-your-password",
@@ -964,8 +1037,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:536736cc15949e72ed0c883c22065689f11bbc4a1347030be8e21d074a3a7a3a",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "check-that-scheduled-tasks-run-1__desktop-dark.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -978,6 +1052,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-1__desktop-light.png": {
@@ -991,6 +1066,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-1__phone-dark.png": {
@@ -1004,6 +1080,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-1__phone-light.png": {
@@ -1017,6 +1094,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-2__desktop-dark.png": {
@@ -1030,6 +1108,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:dd05f8aee9bc6a95abc8eaffff3f3224455fb28594feb193fa11a456735c9131",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-2__desktop-light.png": {
@@ -1043,6 +1122,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:dd05f8aee9bc6a95abc8eaffff3f3224455fb28594feb193fa11a456735c9131",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-2__phone-dark.png": {
@@ -1056,6 +1136,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:57924503874de8f279c723ce08c1ed9dc3670a097490a7de02a153b80f9567f9",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "check-that-scheduled-tasks-run-2__phone-light.png": {
@@ -1069,6 +1150,7 @@
         "web/src/modules/scheduled-tasks"
       ],
       "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "steps": "sha256:57924503874de8f279c723ce08c1ed9dc3670a097490a7de02a153b80f9567f9",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-1__desktop-dark.png": {
@@ -1082,6 +1164,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:87c88126b34b08ea596e0f9b1819801c5d4579d9e5a4d1ac81d0505d77adf709",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-1__desktop-light.png": {
@@ -1095,6 +1178,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:87c88126b34b08ea596e0f9b1819801c5d4579d9e5a4d1ac81d0505d77adf709",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-1__phone-dark.png": {
@@ -1108,6 +1192,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:87c88126b34b08ea596e0f9b1819801c5d4579d9e5a4d1ac81d0505d77adf709",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-1__phone-light.png": {
@@ -1121,6 +1206,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:87c88126b34b08ea596e0f9b1819801c5d4579d9e5a4d1ac81d0505d77adf709",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-2__app-dark.png": {
@@ -1134,6 +1220,7 @@
         "phone/ui/src/modules/notifications"
       ],
       "fingerprint": "sha256:0b9b53dd552867ac54e719e97ad82114c01a8ef95f12ee12fc55ce1f1e7817e0",
+      "steps": "sha256:f5c9e248ef90724c17e889f8e2bbbb25a3674679e3184b67fcd27aae4acd82a3",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-how-notifications-reach-you-2__app-light.png": {
@@ -1147,6 +1234,7 @@
         "phone/ui/src/modules/notifications"
       ],
       "fingerprint": "sha256:0b9b53dd552867ac54e719e97ad82114c01a8ef95f12ee12fc55ce1f1e7817e0",
+      "steps": "sha256:f5c9e248ef90724c17e889f8e2bbbb25a3674679e3184b67fcd27aae4acd82a3",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-who-approves-an-action-1__desktop-dark.png": {
@@ -1160,6 +1248,7 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
+      "steps": "sha256:7eb8a721647600d5e3b8f6c62a50f3c80750369edc1f3b505559a42e32814241",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "choose-who-approves-an-action-1__desktop-light.png": {
@@ -1173,6 +1262,7 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
+      "steps": "sha256:7eb8a721647600d5e3b8f6c62a50f3c80750369edc1f3b505559a42e32814241",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "choose-who-approves-an-action-1__phone-dark.png": {
@@ -1186,6 +1276,7 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
+      "steps": "sha256:7eb8a721647600d5e3b8f6c62a50f3c80750369edc1f3b505559a42e32814241",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "choose-who-approves-an-action-1__phone-light.png": {
@@ -1199,6 +1290,7 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
+      "steps": "sha256:7eb8a721647600d5e3b8f6c62a50f3c80750369edc1f3b505559a42e32814241",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "choose-your-notifications-1__desktop-dark.png": {
@@ -1212,6 +1304,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-your-notifications-1__desktop-light.png": {
@@ -1225,6 +1318,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-your-notifications-1__phone-dark.png": {
@@ -1238,6 +1332,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-your-notifications-1__phone-light.png": {
@@ -1251,6 +1346,7 @@
         "web/src/modules/settings"
       ],
       "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-your-notifications-2__app-dark.png": {
@@ -1264,6 +1360,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:487f131c47adb0f4d33c3449b413a2d94330470d6240f57bc6674ed1d3ac0eba",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "choose-your-notifications-2__app-light.png": {
@@ -1277,6 +1374,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:487f131c47adb0f4d33c3449b413a2d94330470d6240f57bc6674ed1d3ac0eba",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "create-a-role-1__desktop-dark.png": {
@@ -1290,7 +1388,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:9320e6c28d69227f5f41697437bfa563d2e1adf7189b1b87e1ce9ad66da9bd35",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-1__desktop-light.png": {
       "article": "create-a-role",
@@ -1303,7 +1402,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:9320e6c28d69227f5f41697437bfa563d2e1adf7189b1b87e1ce9ad66da9bd35",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-1__phone-dark.png": {
       "article": "create-a-role",
@@ -1316,7 +1416,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:9320e6c28d69227f5f41697437bfa563d2e1adf7189b1b87e1ce9ad66da9bd35",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-1__phone-light.png": {
       "article": "create-a-role",
@@ -1329,7 +1430,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:9320e6c28d69227f5f41697437bfa563d2e1adf7189b1b87e1ce9ad66da9bd35",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-2__desktop-dark.png": {
       "article": "create-a-role",
@@ -1342,7 +1444,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:7c50937798e52815d2013e894c29142b55f497c7165d355b6893b48aace165d7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-2__desktop-light.png": {
       "article": "create-a-role",
@@ -1355,7 +1458,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:7c50937798e52815d2013e894c29142b55f497c7165d355b6893b48aace165d7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "create-a-role-2__phone-dark.png": {
       "article": "create-a-role",
@@ -1368,6 +1472,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:7c50937798e52815d2013e894c29142b55f497c7165d355b6893b48aace165d7",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "create-a-role-2__phone-light.png": {
@@ -1381,6 +1486,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:7c50937798e52815d2013e894c29142b55f497c7165d355b6893b48aace165d7",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "export-a-list-1__desktop-dark.png": {
@@ -1394,7 +1500,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:868ad9007264f27e6edd99d073a2a45f0df931fb8b3242e68a357d6889ac021d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-1__desktop-light.png": {
       "article": "export-a-list",
@@ -1407,7 +1514,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:868ad9007264f27e6edd99d073a2a45f0df931fb8b3242e68a357d6889ac021d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-1__phone-dark.png": {
       "article": "export-a-list",
@@ -1420,7 +1528,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:868ad9007264f27e6edd99d073a2a45f0df931fb8b3242e68a357d6889ac021d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-1__phone-light.png": {
       "article": "export-a-list",
@@ -1433,7 +1542,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:868ad9007264f27e6edd99d073a2a45f0df931fb8b3242e68a357d6889ac021d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-2__desktop-dark.png": {
       "article": "export-a-list",
@@ -1445,8 +1555,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:373452dda0c3b08ffa83a9d7bcabdc5cd67127131e71a47d66802ebd51443cc7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-2__desktop-light.png": {
       "article": "export-a-list",
@@ -1458,8 +1569,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:373452dda0c3b08ffa83a9d7bcabdc5cd67127131e71a47d66802ebd51443cc7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-2__phone-dark.png": {
       "article": "export-a-list",
@@ -1471,8 +1583,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:373452dda0c3b08ffa83a9d7bcabdc5cd67127131e71a47d66802ebd51443cc7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "export-a-list-2__phone-light.png": {
       "article": "export-a-list",
@@ -1484,8 +1597,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:373452dda0c3b08ffa83a9d7bcabdc5cd67127131e71a47d66802ebd51443cc7",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "find-records-in-a-list-1__desktop-dark.png": {
       "article": "find-records-in-a-list",
@@ -1498,7 +1612,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ad760fef141d902264193be9b333bcf136c192131010253ac97fc78171050e4b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "find-records-in-a-list-1__desktop-light.png": {
       "article": "find-records-in-a-list",
@@ -1511,7 +1626,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:ad760fef141d902264193be9b333bcf136c192131010253ac97fc78171050e4b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "find-records-in-a-list-1__phone-dark.png": {
       "article": "find-records-in-a-list",
@@ -1524,7 +1640,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:f8835878a9dd8254ff8057f6fe8bb8179dcdf0aa47d6ff8d6b85eee20e5249f9",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "find-records-in-a-list-1__phone-light.png": {
       "article": "find-records-in-a-list",
@@ -1537,7 +1654,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:f8835878a9dd8254ff8057f6fe8bb8179dcdf0aa47d6ff8d6b85eee20e5249f9",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "follow-your-request-1__desktop-dark.png": {
       "article": "follow-your-request",
@@ -1550,7 +1668,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "follow-your-request-1__desktop-light.png": {
       "article": "follow-your-request",
@@ -1563,7 +1682,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "follow-your-request-1__phone-dark.png": {
       "article": "follow-your-request",
@@ -1576,7 +1696,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "follow-your-request-1__phone-light.png": {
       "article": "follow-your-request",
@@ -1589,7 +1710,8 @@
         "web/src/modules/approvals"
       ],
       "fingerprint": "sha256:f30a7a01831d5a2f84d0ca65d33f45efe1252531e7ba604aba54ccad152eceba",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:5b21072debdb40b23a2f17ef2f5bad85e479152765dd45db0c3abe63440e106d",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "follow-your-request-2__app-dark.png": {
       "article": "follow-your-request",
@@ -1602,6 +1724,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:00c19c18c17fab5e0c0ba247735a8ce3df5192f4a218b14610fb9a3613211500",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "follow-your-request-2__app-light.png": {
@@ -1615,6 +1738,7 @@
         "phone/ui/src/modules/approvals"
       ],
       "fingerprint": "sha256:b19fdfb3c4bf77ead6f05ea32859bc5ed044a67f6f21b4c1cb9f1637c7bc1da9",
+      "steps": "sha256:00c19c18c17fab5e0c0ba247735a8ce3df5192f4a218b14610fb9a3613211500",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "give-a-role-its-permissions-1__desktop-dark.png": {
@@ -1628,6 +1752,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:120400163558ce7cb327c2320f50d34512386e1f8a6ad5d044cd9231239a18cb",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "give-a-role-its-permissions-1__desktop-light.png": {
@@ -1641,6 +1766,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:120400163558ce7cb327c2320f50d34512386e1f8a6ad5d044cd9231239a18cb",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "give-a-role-its-permissions-1__phone-dark.png": {
@@ -1654,7 +1780,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:120400163558ce7cb327c2320f50d34512386e1f8a6ad5d044cd9231239a18cb",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "give-a-role-its-permissions-1__phone-light.png": {
       "article": "give-a-role-its-permissions",
@@ -1667,7 +1794,8 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:120400163558ce7cb327c2320f50d34512386e1f8a6ad5d044cd9231239a18cb",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "give-a-role-its-permissions-2__desktop-dark.png": {
       "article": "give-a-role-its-permissions",
@@ -1680,6 +1808,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:ab5884e138d4bb7e620abdd82548e05a9d0d79198fa7eab85193ca28d55b6f7a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "give-a-role-its-permissions-2__desktop-light.png": {
@@ -1693,6 +1822,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:ab5884e138d4bb7e620abdd82548e05a9d0d79198fa7eab85193ca28d55b6f7a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "give-a-role-its-permissions-2__phone-dark.png": {
@@ -1706,6 +1836,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:ab5884e138d4bb7e620abdd82548e05a9d0d79198fa7eab85193ca28d55b6f7a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "give-a-role-its-permissions-2__phone-light.png": {
@@ -1719,6 +1850,7 @@
         "web/src/modules/roles"
       ],
       "fingerprint": "sha256:dfce515809694fff031c238dd4601517c374d352470f4ad4045df92b81fd6774",
+      "steps": "sha256:ab5884e138d4bb7e620abdd82548e05a9d0d79198fa7eab85193ca28d55b6f7a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "invite-a-user-1__desktop-dark.png": {
@@ -1732,7 +1864,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:bfe0b6b841d4482985d5f9cebcd362c730c728f153dee221079277b221727e64",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "invite-a-user-1__desktop-light.png": {
       "article": "invite-a-user",
@@ -1745,7 +1878,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:bfe0b6b841d4482985d5f9cebcd362c730c728f153dee221079277b221727e64",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "invite-a-user-1__phone-dark.png": {
       "article": "invite-a-user",
@@ -1758,7 +1892,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:bfe0b6b841d4482985d5f9cebcd362c730c728f153dee221079277b221727e64",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "invite-a-user-1__phone-light.png": {
       "article": "invite-a-user",
@@ -1771,7 +1906,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:bfe0b6b841d4482985d5f9cebcd362c730c728f153dee221079277b221727e64",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "invite-a-user-2__app-dark.png": {
       "article": "invite-a-user",
@@ -1784,6 +1920,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:29f30a1c54bceb41dfeb121208ddaf5a4e77580557ac77e6dfa0acfeadb8067d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "invite-a-user-2__app-light.png": {
@@ -1797,6 +1934,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:29f30a1c54bceb41dfeb121208ddaf5a4e77580557ac77e6dfa0acfeadb8067d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "keep-your-account-safe-1__app-dark.png": {
@@ -1810,8 +1948,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:809931cc997ccc902ed9d70bd038fb90d48f1df9c28f0e34892f2b179509a46b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "keep-your-account-safe-1__app-light.png": {
       "article": "keep-your-account-safe",
@@ -1824,8 +1963,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:809931cc997ccc902ed9d70bd038fb90d48f1df9c28f0e34892f2b179509a46b",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "keep-your-account-safe-2__app-dark.png": {
       "article": "keep-your-account-safe",
@@ -1838,8 +1978,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:2cf65a84b6bc9440c9cb6bfc60c123dadc1e00cb8c89f34e1892bc36e57c7829",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "keep-your-account-safe-2__app-light.png": {
       "article": "keep-your-account-safe",
@@ -1852,8 +1993,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:782a32f7f6e628d9af4c00b63fc1f65186f5074cfd2c6fc50052cb3abb8b0799",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "steps": "sha256:2cf65a84b6bc9440c9cb6bfc60c123dadc1e00cb8c89f34e1892bc36e57c7829",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "keep-your-unfinished-work-1__desktop-dark.png": {
       "article": "keep-your-unfinished-work",
@@ -1866,6 +2008,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:ad275c795c92a2e02cc76d4487ec12074fd80bff4d7351a6b392af5b73d551f2",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "keep-your-unfinished-work-1__desktop-light.png": {
@@ -1879,6 +2022,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:ad275c795c92a2e02cc76d4487ec12074fd80bff4d7351a6b392af5b73d551f2",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "keep-your-unfinished-work-1__phone-dark.png": {
@@ -1892,6 +2036,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:ad275c795c92a2e02cc76d4487ec12074fd80bff4d7351a6b392af5b73d551f2",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "keep-your-unfinished-work-1__phone-light.png": {
@@ -1905,6 +2050,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:ad275c795c92a2e02cc76d4487ec12074fd80bff4d7351a6b392af5b73d551f2",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "make-a-key-for-another-program-1__desktop-dark.png": {
@@ -1918,6 +2064,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:b2b7ceab47dbc09ea5f02ac875c8dac318989934ae542a1b79e64cfe3ec1f600",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-1__desktop-light.png": {
@@ -1931,6 +2078,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:b2b7ceab47dbc09ea5f02ac875c8dac318989934ae542a1b79e64cfe3ec1f600",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-1__phone-dark.png": {
@@ -1944,6 +2092,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:b2b7ceab47dbc09ea5f02ac875c8dac318989934ae542a1b79e64cfe3ec1f600",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-1__phone-light.png": {
@@ -1957,6 +2106,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:b2b7ceab47dbc09ea5f02ac875c8dac318989934ae542a1b79e64cfe3ec1f600",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-2__desktop-dark.png": {
@@ -1970,6 +2120,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:106425d27925679d59af50a6167e99699541d67a199b5d91297628f658637f4d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-2__desktop-light.png": {
@@ -1983,6 +2134,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:106425d27925679d59af50a6167e99699541d67a199b5d91297628f658637f4d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-2__phone-dark.png": {
@@ -1996,6 +2148,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:106425d27925679d59af50a6167e99699541d67a199b5d91297628f658637f4d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "make-a-key-for-another-program-2__phone-light.png": {
@@ -2009,6 +2162,7 @@
         "web/src/modules/api-keys"
       ],
       "fingerprint": "sha256:de17a1122e5361f62a30d6885ef4a8e68d5dd5ed77c48b6d053bd2541c1b1e83",
+      "steps": "sha256:106425d27925679d59af50a6167e99699541d67a199b5d91297628f658637f4d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "open-another-records-tab-1__desktop-dark.png": {
@@ -2022,7 +2176,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:09a15be61e0db1b242212b478b4c229f27b70bc09e9b96982773da32b79ee5a8",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "open-another-records-tab-1__desktop-light.png": {
       "article": "open-another-records-tab",
@@ -2035,7 +2190,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:09a15be61e0db1b242212b478b4c229f27b70bc09e9b96982773da32b79ee5a8",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "open-another-records-tab-2__desktop-dark.png": {
       "article": "open-another-records-tab",
@@ -2048,6 +2204,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:6cec7b20f940991bca51582a50165e71a508760ece0fffd6a75bc5fc558f3d68",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "open-another-records-tab-2__desktop-light.png": {
@@ -2061,6 +2218,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:6cec7b20f940991bca51582a50165e71a508760ece0fffd6a75bc5fc558f3d68",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "put-a-user-at-a-location-1__desktop-dark.png": {
@@ -2074,7 +2232,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a3762dee5774e504f43e515755b4a190f70cda34737819eda4bf75c63a50bb78",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-1__desktop-light.png": {
       "article": "put-a-user-at-a-location",
@@ -2087,7 +2246,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a3762dee5774e504f43e515755b4a190f70cda34737819eda4bf75c63a50bb78",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-1__phone-dark.png": {
       "article": "put-a-user-at-a-location",
@@ -2100,7 +2260,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a3762dee5774e504f43e515755b4a190f70cda34737819eda4bf75c63a50bb78",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-1__phone-light.png": {
       "article": "put-a-user-at-a-location",
@@ -2113,7 +2274,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a3762dee5774e504f43e515755b4a190f70cda34737819eda4bf75c63a50bb78",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-2__desktop-dark.png": {
       "article": "put-a-user-at-a-location",
@@ -2126,7 +2288,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:4bb8c3ec322411da44900350324e705a21babfaf5cae1245a5dc0998adb64932",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-2__desktop-light.png": {
       "article": "put-a-user-at-a-location",
@@ -2139,7 +2302,8 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:4bb8c3ec322411da44900350324e705a21babfaf5cae1245a5dc0998adb64932",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "put-a-user-at-a-location-2__phone-dark.png": {
       "article": "put-a-user-at-a-location",
@@ -2152,6 +2316,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:4bb8c3ec322411da44900350324e705a21babfaf5cae1245a5dc0998adb64932",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "put-a-user-at-a-location-2__phone-light.png": {
@@ -2165,6 +2330,7 @@
         "web/src/modules/locations"
       ],
       "fingerprint": "sha256:78a77e5788001e5e0054f0ff9c7f54393a935c10f832aaf0c005c2cf90206491",
+      "steps": "sha256:4bb8c3ec322411da44900350324e705a21babfaf5cae1245a5dc0998adb64932",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "read-your-home-page-1__desktop-dark.png": {
@@ -2179,6 +2345,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "read-your-home-page-1__desktop-light.png": {
@@ -2193,6 +2360,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "read-your-home-page-1__phone-dark.png": {
@@ -2207,6 +2375,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "read-your-home-page-1__phone-light.png": {
@@ -2221,6 +2390,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "read-your-notifications-1__desktop-dark.png": {
@@ -2234,6 +2404,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:9c97a891e9fa058aab79ec6006b41d1311fc9ca12efb659952308c3b8a2c903e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "read-your-notifications-1__desktop-light.png": {
@@ -2247,6 +2418,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:9c97a891e9fa058aab79ec6006b41d1311fc9ca12efb659952308c3b8a2c903e",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "read-your-notifications-1__phone-dark.png": {
@@ -2260,6 +2432,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:541a9632c6ad852422eb09adb18af68e64f398011798e48077a83fd166bbabf8",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "read-your-notifications-1__phone-light.png": {
@@ -2273,6 +2446,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:541a9632c6ad852422eb09adb18af68e64f398011798e48077a83fd166bbabf8",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "read-your-notifications-2__app-dark.png": {
@@ -2286,6 +2460,7 @@
         "phone/ui/src/modules/notifications"
       ],
       "fingerprint": "sha256:0b9b53dd552867ac54e719e97ad82114c01a8ef95f12ee12fc55ce1f1e7817e0",
+      "steps": "sha256:cc4c1b23c80befbfed4a76a6e04fa04368511de481075acc5ef2b6b3d9108d0d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "read-your-notifications-2__app-light.png": {
@@ -2299,6 +2474,7 @@
         "phone/ui/src/modules/notifications"
       ],
       "fingerprint": "sha256:0b9b53dd552867ac54e719e97ad82114c01a8ef95f12ee12fc55ce1f1e7817e0",
+      "steps": "sha256:cc4c1b23c80befbfed4a76a6e04fa04368511de481075acc5ef2b6b3d9108d0d",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "remove-a-user-1__desktop-dark.png": {
@@ -2312,6 +2488,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:f914bc9de92c53f302438599984302aacd84fb9f4a31cbb2df94861dcf8c9e63",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "remove-a-user-1__desktop-light.png": {
@@ -2325,6 +2502,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:f914bc9de92c53f302438599984302aacd84fb9f4a31cbb2df94861dcf8c9e63",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "remove-a-user-2__app-dark.png": {
@@ -2338,6 +2516,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:10d7983ea02ef34fc2a9e6e97a847d61edd104a68ab4038f51dcb3243ad9a282",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "remove-a-user-2__app-light.png": {
@@ -2351,6 +2530,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:10d7983ea02ef34fc2a9e6e97a847d61edd104a68ab4038f51dcb3243ad9a282",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "restore-from-trash-1__desktop-dark.png": {
@@ -2364,7 +2544,8 @@
         "web/src/modules/trash"
       ],
       "fingerprint": "sha256:84e427811be6c733a5703e3c6fb4afcb528f28dab09ad6fba9f2d16ec8c0da04",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:c02891526c3f7069400f5888ec847e2127be250b733e2a114f4aebecfdb75a94",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "restore-from-trash-1__desktop-light.png": {
       "article": "restore-from-trash",
@@ -2377,7 +2558,8 @@
         "web/src/modules/trash"
       ],
       "fingerprint": "sha256:84e427811be6c733a5703e3c6fb4afcb528f28dab09ad6fba9f2d16ec8c0da04",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:c02891526c3f7069400f5888ec847e2127be250b733e2a114f4aebecfdb75a94",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "restore-from-trash-1__phone-dark.png": {
       "article": "restore-from-trash",
@@ -2390,7 +2572,8 @@
         "web/src/modules/trash"
       ],
       "fingerprint": "sha256:84e427811be6c733a5703e3c6fb4afcb528f28dab09ad6fba9f2d16ec8c0da04",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a029035582a62bede839ac9cd5d7fc3cf250e423214fae71338e32e14f4caf49",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "restore-from-trash-1__phone-light.png": {
       "article": "restore-from-trash",
@@ -2403,7 +2586,8 @@
         "web/src/modules/trash"
       ],
       "fingerprint": "sha256:84e427811be6c733a5703e3c6fb4afcb528f28dab09ad6fba9f2d16ec8c0da04",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:a029035582a62bede839ac9cd5d7fc3cf250e423214fae71338e32e14f4caf49",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-a-users-page-1__app-dark.png": {
       "article": "see-a-users-page",
@@ -2416,6 +2600,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:9a24b846f26c5a58c64673007b313044fa6bc7206ff0a9f21c5b76ae0d1e1fb5",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-a-users-page-1__app-light.png": {
@@ -2429,6 +2614,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:9a24b846f26c5a58c64673007b313044fa6bc7206ff0a9f21c5b76ae0d1e1fb5",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-and-retry-background-work-1__desktop-dark.png": {
@@ -2442,6 +2628,7 @@
         "web/src/modules/queue"
       ],
       "fingerprint": "sha256:e5567b0247ffbb29a97447e3a8fd494c829c994e020f89f96653e0e51f2f263f",
+      "steps": "sha256:2e3f505a731e1bd5646ec8a53d8ee5ad42bc3581bd915e1109e7a504d4874c31",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-and-retry-background-work-1__desktop-light.png": {
@@ -2455,6 +2642,7 @@
         "web/src/modules/queue"
       ],
       "fingerprint": "sha256:e5567b0247ffbb29a97447e3a8fd494c829c994e020f89f96653e0e51f2f263f",
+      "steps": "sha256:2e3f505a731e1bd5646ec8a53d8ee5ad42bc3581bd915e1109e7a504d4874c31",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-and-retry-background-work-1__phone-dark.png": {
@@ -2468,6 +2656,7 @@
         "web/src/modules/queue"
       ],
       "fingerprint": "sha256:e5567b0247ffbb29a97447e3a8fd494c829c994e020f89f96653e0e51f2f263f",
+      "steps": "sha256:2e3f505a731e1bd5646ec8a53d8ee5ad42bc3581bd915e1109e7a504d4874c31",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-and-retry-background-work-1__phone-light.png": {
@@ -2481,6 +2670,7 @@
         "web/src/modules/queue"
       ],
       "fingerprint": "sha256:e5567b0247ffbb29a97447e3a8fd494c829c994e020f89f96653e0e51f2f263f",
+      "steps": "sha256:2e3f505a731e1bd5646ec8a53d8ee5ad42bc3581bd915e1109e7a504d4874c31",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-the-app-as-another-user-or-role-1__desktop-dark.png": {
@@ -2494,7 +2684,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:adeef296b3d93a811402867452ac7a3c9d0dc3218c514e3d4845bb071293215c",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-the-app-as-another-user-or-role-1__desktop-light.png": {
       "article": "see-the-app-as-another-user-or-role",
@@ -2507,7 +2698,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:adeef296b3d93a811402867452ac7a3c9d0dc3218c514e3d4845bb071293215c",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-the-app-as-another-user-or-role-1__phone-dark.png": {
       "article": "see-the-app-as-another-user-or-role",
@@ -2520,7 +2712,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:adeef296b3d93a811402867452ac7a3c9d0dc3218c514e3d4845bb071293215c",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-the-app-as-another-user-or-role-1__phone-light.png": {
       "article": "see-the-app-as-another-user-or-role",
@@ -2533,7 +2726,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:adeef296b3d93a811402867452ac7a3c9d0dc3218c514e3d4845bb071293215c",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-the-app-as-another-user-or-role-2__desktop-dark.png": {
       "article": "see-the-app-as-another-user-or-role",
@@ -2546,7 +2740,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:badb1559e140d262f6148ec782e66b32989dcb3db9de103cb31a4cc93faa1024",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-the-app-as-another-user-or-role-2__desktop-light.png": {
       "article": "see-the-app-as-another-user-or-role",
@@ -2559,7 +2754,8 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:badb1559e140d262f6148ec782e66b32989dcb3db9de103cb31a4cc93faa1024",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-whats-coming-on-the-calendar-1__desktop-dark.png": {
       "article": "see-whats-coming-on-the-calendar",
@@ -2572,6 +2768,7 @@
         "web/src/modules/calendar"
       ],
       "fingerprint": "sha256:866b10432e82b29f642e0a183a0dc6993e9945910ff9003f7d40c05a225ea3e8",
+      "steps": "sha256:2871138e8911f056b2fad9d341eca94c630aba9ed51d31a2329751b377220336",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-whats-coming-on-the-calendar-1__desktop-light.png": {
@@ -2585,6 +2782,7 @@
         "web/src/modules/calendar"
       ],
       "fingerprint": "sha256:866b10432e82b29f642e0a183a0dc6993e9945910ff9003f7d40c05a225ea3e8",
+      "steps": "sha256:2871138e8911f056b2fad9d341eca94c630aba9ed51d31a2329751b377220336",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-whats-coming-on-the-calendar-1__phone-dark.png": {
@@ -2598,6 +2796,7 @@
         "web/src/modules/calendar"
       ],
       "fingerprint": "sha256:866b10432e82b29f642e0a183a0dc6993e9945910ff9003f7d40c05a225ea3e8",
+      "steps": "sha256:2871138e8911f056b2fad9d341eca94c630aba9ed51d31a2329751b377220336",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-whats-coming-on-the-calendar-1__phone-light.png": {
@@ -2611,6 +2810,7 @@
         "web/src/modules/calendar"
       ],
       "fingerprint": "sha256:866b10432e82b29f642e0a183a0dc6993e9945910ff9003f7d40c05a225ea3e8",
+      "steps": "sha256:2871138e8911f056b2fad9d341eca94c630aba9ed51d31a2329751b377220336",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-changed-what-1__desktop-dark.png": {
@@ -2624,6 +2824,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:a152a8570dc55d30437d22eb7acbd873122ecb9ab315eeae7f167f98dbc5c8f2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-changed-what-1__desktop-light.png": {
@@ -2637,6 +2838,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:a152a8570dc55d30437d22eb7acbd873122ecb9ab315eeae7f167f98dbc5c8f2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-changed-what-1__phone-dark.png": {
@@ -2650,6 +2852,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:9544b2f8187262529cb90f171343d5146c031d9c0ea22f6878e01d1e5cf28cf5",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-changed-what-1__phone-light.png": {
@@ -2663,6 +2866,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:9544b2f8187262529cb90f171343d5146c031d9c0ea22f6878e01d1e5cf28cf5",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-changed-what-2__desktop-dark.png": {
@@ -2676,6 +2880,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:0708a574f9a01f68c30dccfc964de4215f253289a74524f2cc5df52b61ed749d",
       "commit": "9ee30bcf8d06185117229a6b628cf359540618d5"
     },
     "see-who-changed-what-2__desktop-light.png": {
@@ -2689,6 +2894,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:0708a574f9a01f68c30dccfc964de4215f253289a74524f2cc5df52b61ed749d",
       "commit": "9ee30bcf8d06185117229a6b628cf359540618d5"
     },
     "see-who-changed-what-2__phone-dark.png": {
@@ -2702,6 +2908,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:0708a574f9a01f68c30dccfc964de4215f253289a74524f2cc5df52b61ed749d",
       "commit": "9ee30bcf8d06185117229a6b628cf359540618d5"
     },
     "see-who-changed-what-2__phone-light.png": {
@@ -2715,6 +2922,7 @@
         "web/src/modules/activity"
       ],
       "fingerprint": "sha256:ce4b17cf0882f155b4cee13f2c81a0ea9c5d95428dc4c75e5c40f4aa2ce8e0b7",
+      "steps": "sha256:0708a574f9a01f68c30dccfc964de4215f253289a74524f2cc5df52b61ed749d",
       "commit": "9ee30bcf8d06185117229a6b628cf359540618d5"
     },
     "see-who-holds-a-permission-1__desktop-dark.png": {
@@ -2728,7 +2936,8 @@
         "web/src/modules/permissions"
       ],
       "fingerprint": "sha256:69ecd60142dee5739e432ddd3237cfd266bc93f0eb652d3282e7cd2c3f376403",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:80c787e00db8b48aba931f2922ef8bff8840ee1d8f2f50d1f591aca8c74eadde",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-who-holds-a-permission-1__desktop-light.png": {
       "article": "see-who-holds-a-permission",
@@ -2741,7 +2950,8 @@
         "web/src/modules/permissions"
       ],
       "fingerprint": "sha256:69ecd60142dee5739e432ddd3237cfd266bc93f0eb652d3282e7cd2c3f376403",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:80c787e00db8b48aba931f2922ef8bff8840ee1d8f2f50d1f591aca8c74eadde",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-who-holds-a-permission-1__phone-dark.png": {
       "article": "see-who-holds-a-permission",
@@ -2754,7 +2964,8 @@
         "web/src/modules/permissions"
       ],
       "fingerprint": "sha256:69ecd60142dee5739e432ddd3237cfd266bc93f0eb652d3282e7cd2c3f376403",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:2f946f42ca245aa5fd87762d5d91b31f0c08b163887c7fc34541fbb406e04d37",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-who-holds-a-permission-1__phone-light.png": {
       "article": "see-who-holds-a-permission",
@@ -2767,7 +2978,8 @@
         "web/src/modules/permissions"
       ],
       "fingerprint": "sha256:69ecd60142dee5739e432ddd3237cfd266bc93f0eb652d3282e7cd2c3f376403",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "steps": "sha256:2f946f42ca245aa5fd87762d5d91b31f0c08b163887c7fc34541fbb406e04d37",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "see-who-sees-a-menu-1__desktop-dark.png": {
       "article": "see-who-sees-a-menu",
@@ -2780,6 +2992,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:132ab2caa745e8b46e9372cbf90654af5c13ec8f9507f9b8824985de45e6a986",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-sees-a-menu-1__desktop-light.png": {
@@ -2793,6 +3006,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:132ab2caa745e8b46e9372cbf90654af5c13ec8f9507f9b8824985de45e6a986",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-sees-a-menu-1__phone-dark.png": {
@@ -2806,6 +3020,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:132ab2caa745e8b46e9372cbf90654af5c13ec8f9507f9b8824985de45e6a986",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "see-who-sees-a-menu-1__phone-light.png": {
@@ -2819,6 +3034,7 @@
         "web/src/modules/menus"
       ],
       "fingerprint": "sha256:87421ca1c0b9e45cbdcd7965b8ed373077e1df70813c215e1bab1189b45266f0",
+      "steps": "sha256:132ab2caa745e8b46e9372cbf90654af5c13ec8f9507f9b8824985de45e6a986",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-a-reset-link-1__desktop-dark.png": {
@@ -2832,6 +3048,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:a6684b3860e7eb3ffaecdfe91fdefd82799be5cca7b32b408c152c71ae2b3f23",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "send-a-reset-link-1__desktop-light.png": {
@@ -2845,6 +3062,7 @@
         "web/src/modules/users"
       ],
       "fingerprint": "sha256:e420dfb0a2ce9808e82a8c759e901007d182c33684a3c8184992ddf7dd5631ff",
+      "steps": "sha256:a6684b3860e7eb3ffaecdfe91fdefd82799be5cca7b32b408c152c71ae2b3f23",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "send-a-reset-link-2__app-dark.png": {
@@ -2858,6 +3076,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:383ebe949a9695144523d7869ca0511bd464325e8aebe2e91b678113076066c3",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-a-reset-link-2__app-light.png": {
@@ -2871,6 +3090,7 @@
         "phone/ui/src/modules/users"
       ],
       "fingerprint": "sha256:a9f082473ae5155291195909af6cdda8689f9c591a728785b096655ad31c51d2",
+      "steps": "sha256:383ebe949a9695144523d7869ca0511bd464325e8aebe2e91b678113076066c3",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-an-announcement-1__desktop-dark.png": {
@@ -2884,6 +3104,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:fcf9a73ffbdff21aba28d7b955e699cee7c9c031ffb1ef52564e1d14e2cf9d9a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-an-announcement-1__desktop-light.png": {
@@ -2897,6 +3118,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:fcf9a73ffbdff21aba28d7b955e699cee7c9c031ffb1ef52564e1d14e2cf9d9a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-an-announcement-1__phone-dark.png": {
@@ -2910,6 +3132,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:fcf9a73ffbdff21aba28d7b955e699cee7c9c031ffb1ef52564e1d14e2cf9d9a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "send-an-announcement-1__phone-light.png": {
@@ -2923,6 +3146,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:fcf9a73ffbdff21aba28d7b955e699cee7c9c031ffb1ef52564e1d14e2cf9d9a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-1__desktop-dark.png": {
@@ -2936,6 +3160,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:dfc681572fca596f387a184d2fb07475f545c152891632da0514bb025a01b47f",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-1__desktop-light.png": {
@@ -2949,6 +3174,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:dfc681572fca596f387a184d2fb07475f545c152891632da0514bb025a01b47f",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-1__phone-dark.png": {
@@ -2962,6 +3188,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:dfc681572fca596f387a184d2fb07475f545c152891632da0514bb025a01b47f",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-1__phone-light.png": {
@@ -2975,6 +3202,7 @@
         "web/src/modules/notifications"
       ],
       "fingerprint": "sha256:e347863092fe52fe72828832f8099efa4746caa76bb61285043767eaea7116f7",
+      "steps": "sha256:dfc681572fca596f387a184d2fb07475f545c152891632da0514bb025a01b47f",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-2__app-dark.png": {
@@ -2988,6 +3216,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:08fc46003ed6997cd7206b5a0f1565c02640ba912e036e0d23d3f8546fa89a0a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-a-notification-off-2__app-light.png": {
@@ -3001,6 +3230,7 @@
         "phone/ui/src/modules/settings"
       ],
       "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "steps": "sha256:08fc46003ed6997cd7206b5a0f1565c02640ba912e036e0d23d3f8546fa89a0a",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "switch-organization-or-start-one-1__desktop-dark.png": {
@@ -3015,6 +3245,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:f70c0ebf9d460c38c9b09a70548df7f0b6d72449a378c81551ad86b6fdaa6189",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "switch-organization-or-start-one-1__desktop-light.png": {
@@ -3029,6 +3260,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:f70c0ebf9d460c38c9b09a70548df7f0b6d72449a378c81551ad86b6fdaa6189",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "switch-organization-or-start-one-2__phone-dark.png": {
@@ -3043,6 +3275,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:91a481fc2ce27c45b3f41b664402d026c3d6259cd0ae2f408faf38532da6ae98",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "switch-organization-or-start-one-2__phone-light.png": {
@@ -3057,6 +3290,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:91a481fc2ce27c45b3f41b664402d026c3d6259cd0ae2f408faf38532da6ae98",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "switch-organization-or-start-one-3__desktop-dark.png": {
@@ -3071,6 +3305,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:d2e5fd50f80b3bb6fff4e8251ec50a9e61d96646938121e5a54e26d89b808a36",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "switch-organization-or-start-one-3__desktop-light.png": {
@@ -3085,6 +3320,7 @@
         "web/src/modules/dashboard"
       ],
       "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "steps": "sha256:d2e5fd50f80b3bb6fff4e8251ec50a9e61d96646938121e5a54e26d89b808a36",
       "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
     },
     "total-and-group-a-report-1__desktop-dark.png": {
@@ -3097,8 +3333,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:cd365fcac5842fc59492b098b363c37c92383a96f3600d6f9b0c5a1ae7ac96f1",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "total-and-group-a-report-1__desktop-light.png": {
       "article": "total-and-group-a-report",
@@ -3110,8 +3347,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:cd365fcac5842fc59492b098b363c37c92383a96f3600d6f9b0c5a1ae7ac96f1",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "total-and-group-a-report-1__phone-dark.png": {
       "article": "total-and-group-a-report",
@@ -3123,8 +3361,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:cd365fcac5842fc59492b098b363c37c92383a96f3600d6f9b0c5a1ae7ac96f1",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "total-and-group-a-report-1__phone-light.png": {
       "article": "total-and-group-a-report",
@@ -3136,8 +3375,9 @@
       "sources": [
         "web/src/modules/reports"
       ],
-      "fingerprint": "sha256:f7877625bd185f50370c62973639a63c5043ccac5c702d8496b80de78e7d2e44",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "fingerprint": "sha256:7e914a9ad48bd84aaae8e575c94e8601e4da06879e511a1b5fc2bf3569a2511a",
+      "steps": "sha256:cd365fcac5842fc59492b098b363c37c92383a96f3600d6f9b0c5a1ae7ac96f1",
+      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
     },
     "upload-a-file-and-find-it-again-1__desktop-dark.png": {
       "article": "upload-a-file-and-find-it-again",
@@ -3150,6 +3390,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:09a97153de4af2376ffe8041d37a5feaae85c4b124b1af39cedfefe68b3025d2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-1__desktop-light.png": {
@@ -3163,6 +3404,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:09a97153de4af2376ffe8041d37a5feaae85c4b124b1af39cedfefe68b3025d2",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-1__phone-dark.png": {
@@ -3176,6 +3418,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:116eada544f4b6ac48692f94abf64593426da378700f504d09538687b059f893",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-1__phone-light.png": {
@@ -3189,6 +3432,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:116eada544f4b6ac48692f94abf64593426da378700f504d09538687b059f893",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-2__desktop-dark.png": {
@@ -3202,6 +3446,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:ea8f722c2673b6c7e81902d60c68121cb56489a39052b8d53c6a776ffc77ee84",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-2__desktop-light.png": {
@@ -3215,6 +3460,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:ea8f722c2673b6c7e81902d60c68121cb56489a39052b8d53c6a776ffc77ee84",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-2__phone-dark.png": {
@@ -3228,6 +3474,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:ea8f722c2673b6c7e81902d60c68121cb56489a39052b8d53c6a776ffc77ee84",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     },
     "upload-a-file-and-find-it-again-2__phone-light.png": {
@@ -3241,6 +3488,7 @@
         "web/src/modules/media"
       ],
       "fingerprint": "sha256:19fcd6aa7a1fb92eca659c928f1a936a8cb4623e330d86d2eee2950ed2fba0a2",
+      "steps": "sha256:ea8f722c2673b6c7e81902d60c68121cb56489a39052b8d53c6a776ffc77ee84",
       "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
     }
   }

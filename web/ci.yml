@@ -4,6 +4,7 @@
 jobs:
   web:
     name: Web checks
+    together: true
     steps:
     - name: Install
       run: npm ci && npx playwright install chromium

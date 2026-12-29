@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.8.1 - 2026-12-29
+
+The help shows today's screens again, and the checks take less time and memory. The apps work as in v1.8.0. Follows platform shell kit 2.48.0 (was 2.47.0). **Generator contract 19** is unchanged.
+
+**Help**
+
+- **The pictures of the help are up to date**, on the web and in the phone app: the old ones were retaken, among them those that still pointed at buttons from before v1.7.0 (#348).
+- A picture is listed as out of date when its article points at something else, not only when its screen changes (#350).
+
+**For developers**
+
+- **Small check groups run together**, up to three at once while there is memory: nine of Bootbox's took 3 minutes in place of 7.5. A group says so with `together: true` in its `ci.yml`; one without it runs alone, and `CI_ONE_BY_ONE=1` runs them all one by one (#352).
+- **The full run has a folder of its own** and never holds up work: `python3 tools/ci/full.py` runs every check on the merged code in the background, steps aside when a merge's or a release's checks start, and goes on after them (#347). It also stops and waits when the computer runs short of memory (#351).
+- The phone app's tests on the emulator take about half the memory they did, and a run that was paused goes on with the group it was in (#349, #351).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Generated pages need no change. Build the phone app again for its new help pictures.
+- The runner is the same file in four places (`tools/ci/run.py` and each part's `scripts/ci.py`): take them together.
+- A product's own check group may get `together: true` when it starts no browser, needs little memory and uses no fixed port.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.8.0 - 2026-12-29
 
 A product chooses the languages it offers, and money on lines and reports shows its cents. Follows platform shell kit 2.47.0 (was 2.45.2). **Generator contract 19** is unchanged: generated pages need no change.

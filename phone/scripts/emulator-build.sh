@@ -43,6 +43,8 @@ cd "$PHONE"
 scripts/build-web.sh
 adb -s "$SERIAL" uninstall "$APP_ID" >/dev/null 2>&1 || true
 adb -s "$SERIAL" reverse "tcp:$PORT" "tcp:$PORT"
+# Gradle and Kotlin end with the build: left on, as they are by default, they hold about 3 GB while the tests run
+export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=false"
 read -ra NATIVE <<< "${NATIVE_ARTISAN:-php artisan}"
 "${NATIVE[@]}" native:run android "$SERIAL" --build=debug --no-tty --no-interaction
 echo "Installed $APP_ID ($MODE, $API_URL) on $SERIAL"

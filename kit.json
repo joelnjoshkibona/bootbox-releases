@@ -1,9 +1,9 @@
 {
   "name": "bootbox",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "kit": "joelnjoshkibona/platform-shell-kit",
-  "kit_version": "2.47.0",
-  "kit_commit": "9486f0f",
+  "kit_version": "2.48.0",
+  "kit_commit": "5c6240e",
   "platform_decisions": 178,
   "generator_contract": 19,
   "updated": "2026-12-29"

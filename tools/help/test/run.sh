@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The help tool's own test.
 #   A broken article fails the build and is named; --check fails on an output that is out of date.
-#   The pictures have their own track: each records what it was taken from (route, app, sources, fingerprint, commit);
-#   a changed screen lists its pictures as out of date, a picture not taken yet as missing and a stray one as unused,
+#   The pictures have their own track: each records what it was taken from (route, app, sources, fingerprint, steps, commit);
+#   a changed screen, or an article that points at something else, lists its pictures as out of date, a picture not taken yet as missing and a stray one as unused,
 #   --check still passes, and --shots --only-stale retakes only those. The fingerprint is the one the kit defines. A
 #   changed shared part lists nothing and is said in one line; an article, one picture or a module is retaken alone.
 set -uo pipefail
@@ -157,3 +157,12 @@ sed 's/^id: .*/id: two-pictures-2/' pictures/en/two-pictures.md > "$arts/en/two-
 out="$(shots --only two-pictures-2)" || fail "--only with an id that ends in a number failed:" "$out"
 grep -q 'shots/two-pictures-2-1__' <<<"$out" && ! grep -q 'shots/two-pictures-2__' <<<"$out" || fail "the exact article id did not win:" "$out"
 echo "✓ one picture, an article's or a module's are retaken alone, and a name not found fails"
+
+# an article that points at another button lists its picture; other words under the picture do not
+sed -i '0,/  Filters$/s//  The filters/' "$arts/en/two-pictures.md"
+out="$(run --stale)"; grep -q 'two-pictures-[12]__' <<<"$out" && fail "other words under a picture made it out of date:" "$out"
+sed -i '/route=trash/,/^:::$/s/\^="Filters"/="Filters"/' "$arts/en/two-pictures.md"
+out="$(run --stale)" || fail "--stale failed on a changed marker:" "$out"
+grep -qE "stale +two-pictures-2__desktop-light.png +\(trash, web\) the article's steps or markers for it changed since [0-9a-f]{7}" <<<"$out" || fail "a picture whose article points at another button is not listed:" "$out"
+grep -q 'two-pictures-1__' <<<"$out" && fail "the article's other picture was listed too:" "$out"
+echo "✓ an article that points at another button lists its picture, and only that one"

@@ -8,6 +8,7 @@ ports:
 jobs:
   api:
     name: API tests
+    together: true
     # the api, and the brand files and kit version its accent test compares with; the convention tests are their own job
     paths: [., /web/brand, /phone/brand, /kit.json]
     steps:
@@ -21,6 +22,7 @@ jobs:
       run: php artisan test --parallel --processes=4 --testsuite=Feature
   conventions:
     name: The layout rules and the words (no product names, reasons in words, one glossary)
+    together: true
     paths: [/] # they read every file of the repository
     comments: true # and the comments too: a comment-only change counts
     steps:
@@ -32,6 +34,7 @@ jobs:
       run: php artisan test --testsuite=Conventions
   api-features-off:
     name: API tests with every Core feature switched off (a product may leave any of them out)
+    together: true
     steps:
     - name: Install
       run: composer install --no-interaction --prefer-dist --no-progress

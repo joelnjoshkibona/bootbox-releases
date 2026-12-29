@@ -16,11 +16,13 @@ This file is the same in every part and at the root: a part taken alone keeps it
 
 What runs is the commit (--ref, HEAD by default), never uncommitted changes: commit first. Each job gets a fresh
 worktree of it beside the repository, with fresh installs, as a CI machine would; its steps run in order with CI=true
-and CI_BASE (the commit the change checks compare with), and the job stops at its first failing step. Jobs run one
-after another (the end-to-end ones use fixed ports, moved off any already in use here). A failed job's worktree is
+and CI_BASE (the commit the change checks compare with), and the job stops at its first failing step. Jobs that say
+`together: true` in their ci.yml run up to three at once while there is memory for it (CI_ONE_BY_ONE=1: never), the others
+alone after them; each job has ports of its own, moved off any already in use here. A failed job's worktree is
 kept for a look; a passed one is removed. Logs: ~/.cache/ci-runs/<repository>/<job>.log.
+--changed is what a merge or a release waits for, so the full run (tools/ci/full.py) stops its step and lets it go first.
 """
-import argparse, os, socket, subprocess, sys, tempfile, time
+import argparse, atexit, json, os, socket, subprocess, sys, tempfile, threading, time
 
 try:
     import yaml
@@ -29,6 +31,39 @@ except ImportError:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=HERE, text=True).strip()
+
+
+CACHE = os.environ.get('CI_RUNS_DIR') or os.path.expanduser('~/.cache/ci-runs')
+
+
+def alive(pid):
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except (ValueError, ProcessLookupError):
+        return False
+    except PermissionError:
+        return True
+
+
+def first_in_line():
+    """Whether the checks of a merge or a release run or wait here: the full run (tools/ci/full.py) then steps aside."""
+    folder = os.path.join(CACHE, 'first')
+    return any(alive(pid) for pid in (os.listdir(folder) if os.path.isdir(folder) else []))
+
+
+def go_first():
+    """A merge's or a release's checks go before the full run: it is told, and has freed the machine when this returns."""
+    mine, step = os.path.join(CACHE, 'first', str(os.getpid())), os.path.join(CACHE, 'full-step')
+    os.makedirs(os.path.dirname(mine), exist_ok=True)
+    open(mine, 'w').close()
+    atexit.register(lambda: os.path.exists(mine) and os.remove(mine))
+    running = lambda: os.path.exists(step) and alive(open(step).read())  # noqa: E731
+    if running():
+        print('The full run steps aside for these checks.', flush=True)
+    until = time.time() + 90
+    while running() and time.time() < until:
+        time.sleep(0.5)
 
 
 def home():
@@ -97,10 +132,12 @@ def reserve(port):
     return False
 
 
-def release():
-    while held:
+def release(paths=None):
+    """Gives back these reservations (a job's), or all of them."""
+    for path in list(held if paths is None else paths):
+        held.remove(path)
         try:
-            os.remove(held.pop())
+            os.remove(path)
         except FileNotFoundError:
             pass
 
@@ -247,6 +284,101 @@ def main_branch():
     return None
 
 
+LOCK = threading.Lock()  # ports, worktrees and printing: one job at a time
+AT_ONCE = 1 if os.environ.get('CI_ONE_BY_ONE') == '1' else 3  # of the jobs that say `together: true`
+JOB_MB, KEEP_MB = 2000, 3000  # what one of them may take, and what stays free for everything else
+
+
+def say(text):
+    with LOCK:
+        print(text, flush=True)
+
+
+def free_mb():
+    """The memory a new job can have, or None where the system does not say."""
+    try:
+        with open('/proc/meminfo') as f:
+            return next(int(line.split()[1]) // 1024 for line in f if line.startswith('MemAvailable:'))
+    except (OSError, StopIteration):
+        return None
+
+
+def room(young):
+    """Whether one more job fits, counting those started moments ago (young), which have not taken their memory yet."""
+    free = free_mb()
+    return free is not None and free - young * JOB_MB >= JOB_MB + KEEP_MB
+
+
+def run_all(chosen, jobs, run_one, times_file):
+    """Runs the jobs; their results in the order given. Those that say `together: true` go first, up to three at once while
+    there is memory for one more, the slowest of last time first; the others then run alone, one after another."""
+    try:
+        with open(times_file) as f:
+            times = json.load(f)
+    except (OSError, ValueError):
+        times = {}
+    waiting = sorted((k for k in chosen if jobs[k].get('together')), key=lambda k: -times.get(k, 0))
+    alone, results, running = [k for k in chosen if k not in waiting], {}, {}
+
+    def work(key):
+        try:
+            results[key] = run_one(key)
+        except Exception as e:  # its worktree could not be made, say: that job fails, the others go on
+            say(f'   FAIL {key}: {e}')
+            results[key] = (key, str(e), 0)
+    while waiting or running:
+        running = {k: v for k, v in running.items() if v[0].is_alive()}
+        young = sum(time.time() - began < 25 for _, began in running.values())
+        if waiting and (not running or len(running) < AT_ONCE and room(young)):
+            key = waiting.pop(0)
+            thread = threading.Thread(target=work, args=(key,), daemon=True)
+            running[key] = (thread, time.time())
+            thread.start()
+            continue
+        time.sleep(0.3)
+    for key in alone:
+        work(key)
+    times.update({k: round(secs) for k, failed, secs in results.values() if not failed})
+    with open(times_file, 'w') as f:
+        json.dump(times, f)
+    return [results[k] for k in chosen]
+
+
+def run_job(key, folder, job, ref, base, ports, logs):
+    """One job in a fresh worktree of the commit: (its name, the step that failed or None, its seconds)."""
+    with LOCK:
+        wt = tempfile.mkdtemp(prefix=f'.ci-{key}-', dir=os.path.dirname(ROOT))
+        os.rmdir(wt)
+        subprocess.check_call(['git', 'worktree', 'add', '-q', '--detach', wt, ref], cwd=ROOT)
+        before = len(held)
+        env = {**os.environ, 'CI': 'true', 'CI_BASE': base, 'HEADLESS': 'true', **free_ports(ports),
+               **{k: str(v) for k, v in (job.get('env') or {}).items()}}
+        mine = held[before:]
+    started, failed = time.time(), None
+    say(f'\n== {key}: {job.get("name", key)}')
+    with open(os.path.join(logs, f'{key}.log'), 'w') as log:
+        for step in job['steps']:
+            label = step.get('name') or step['run'].strip().splitlines()[0]
+            cwd = os.path.join(wt, folder, step.get('working-directory', job.get('working-directory', '.')))
+            log.write(f'\n######## {label}\n')
+            log.flush()
+            t = time.time()
+            rc = subprocess.call(['bash', '-eo', 'pipefail', '-c', step['run']], cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
+                                 env={**env, **{k: str(v) for k, v in (step.get('env') or {}).items()}})
+            say(f'   {"ok  " if rc == 0 else "FAIL"} {key}: {label} ({time.time() - t:.0f}s)')
+            if rc != 0:
+                failed = label
+                break
+    if failed is None:
+        with LOCK:
+            subprocess.call(['git', 'worktree', 'remove', '--force', wt], cwd=ROOT)
+    else:
+        say(f'   the log: {logs}/{key}.log; the worktree is kept: {wt} (git worktree remove --force it after)')
+    with LOCK:
+        release(mine)
+    return key, failed, time.time() - started
+
+
 def main():
     p = argparse.ArgumentParser(description='Run the checks here (the jobs in ci.yml)')
     p.add_argument('jobs', nargs='*', help='only these jobs (default: all)')
@@ -301,39 +433,13 @@ def main():
     if subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout.strip() and a.ref == 'HEAD':
         print('Note: uncommitted changes are not checked; this runs the last commit.', flush=True)
 
-    logs = os.path.expanduser(f'~/.cache/ci-runs/{os.path.basename(ROOT)}')
+    if a.changed:
+        go_first()
+    logs = os.path.join(CACHE, os.path.basename(ROOT))
     os.makedirs(logs, exist_ok=True)
     print(f'{os.path.basename(ROOT)} at {ref[:10]}, changes since {base[:10]}; logs in {logs}', flush=True)
-    results = []
-    for key, (folder, job) in jobs.items():
-        if a.jobs and key not in a.jobs:
-            continue
-        wt = tempfile.mkdtemp(prefix=f'.ci-{key}-', dir=os.path.dirname(ROOT))
-        os.rmdir(wt)
-        subprocess.check_call(['git', 'worktree', 'add', '-q', '--detach', wt, ref], cwd=ROOT)
-        env = {**os.environ, 'CI': 'true', 'CI_BASE': base, 'HEADLESS': 'true', **free_ports(ports),
-               **{k: str(v) for k, v in (job.get('env') or {}).items()}}
-        started, failed = time.time(), None
-        print(f'\n== {key}: {job.get("name", key)}', flush=True)
-        with open(os.path.join(logs, f'{key}.log'), 'w') as log:
-            for step in job['steps']:
-                label = step.get('name') or step['run'].strip().splitlines()[0]
-                cwd = os.path.join(wt, folder, step.get('working-directory', job.get('working-directory', '.')))
-                log.write(f'\n######## {label}\n')
-                log.flush()
-                t = time.time()
-                rc = subprocess.call(['bash', '-eo', 'pipefail', '-c', step['run']], cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
-                                     env={**env, **{k: str(v) for k, v in (step.get('env') or {}).items()}})
-                print(f'   {"ok  " if rc == 0 else "FAIL"} {label} ({time.time() - t:.0f}s)', flush=True)
-                if rc != 0:
-                    failed = label
-                    break
-        if failed is None:
-            subprocess.call(['git', 'worktree', 'remove', '--force', wt], cwd=ROOT)
-        else:
-            print(f'   the log: {logs}/{key}.log; the worktree is kept: {wt} (git worktree remove --force it after)', flush=True)
-        release()
-        results.append((key, failed, time.time() - started))
+    chosen = [k for k in jobs if not a.jobs or k in a.jobs]
+    results = run_all(chosen, {k: jobs[k][1] for k in chosen}, lambda key: run_job(key, *jobs[key], ref, base, ports, logs), os.path.join(logs, 'times.json'))
 
     print('\nSummary')
     for key, failed, secs in results:

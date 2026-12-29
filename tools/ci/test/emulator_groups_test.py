@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A change to the phone app (or to what it asks the API) runs the emulator groups that test it, and a file no group names runs
-them all: a part is never left untested in silence. python3 tools/ci/test/emulator_groups_test.py"""
+them all: a part is never left untested in silence. A run that is stopped goes on with the group it was in. python3 tools/ci/test/emulator_groups_test.py"""
 import fnmatch, glob, importlib.util, os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
@@ -45,6 +45,28 @@ bootbox = os.path.isdir(os.path.join(ROOT, 'tools', 'examples'))
 for path in [p for g in spec['groups'].values() for p in g['paths']] + spec['shared'] + spec['quiet']:
     if (path.startswith('phone') or bootbox) and not glob.glob(os.path.join(ROOT, path)):
         bad.append(f'{path} is named in emulator-groups.yml and is not here')
+
+# a run that is stopped goes on where it was: only the group it was in runs again, in an app built again; a failure is never kept
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    progress, calls = os.path.join(tmp, 'progress.json'), []
+
+    def pretend(mode, names, built=False):
+        calls.append((tuple(names), built))
+        if names == ['b'] and len(calls) == 2:
+            raise KeyboardInterrupt  # a merge's checks came first
+        return {n: 'failed' if n == 'c' else 'passed' for n in names}
+    emulator.run_mode = pretend
+    parts = [['a'], ['b'], ['c'], ['a', 'd']]
+    try:
+        emulator.run_in_parts('connected', parts, progress)
+    except KeyboardInterrupt:
+        pass
+    got = emulator.run_in_parts('connected', parts, progress)
+    if calls != [(('a',), False), (('b',), True), (('b',), False), (('c',), True), (('d',), True)]:
+        bad.append(f'a stopped run did not go on where it was: {calls}')
+    if got != {'a': 'passed', 'b': 'passed', 'c': 'failed', 'd': 'passed'} or ('connected', 'c') in emulator.passed_before(progress):
+        bad.append(f'the results of a run in two parts are wrong: {got}')
 
 print('\n'.join('✗ ' + b for b in bad) or '✓ a phone change runs the emulator groups that test it')
 sys.exit(1 if bad else 0)
