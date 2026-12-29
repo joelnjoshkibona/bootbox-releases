@@ -1,5 +1,52 @@
 # Changelog
 
+## v1.6.0 - 2026-12-29
+
+Lists in three views, pages that use the whole screen, forms that open as a page, and document lines picked from a product's own list. Follows platform shell kit 2.43.0 (was 2.39.0) and **generator contract 19** (was 18): a product's list pages need a small change, see below. Nothing is owed to the kit.
+
+**New**
+
+- Every list has a switch: **Full table** (every column, scrolling inside its card), **Fit table** (the columns that fit; "+N more" opens the rest under the row) and **Cards**. Phones start on cards, wider screens on the fit table (#320).
+- **Columns**, beside the switch: each user hides and orders a list's columns and chooses comfortable or compact rows. The browser remembers it per user and per list (#320).
+- `flag: true` on a column: a notice few rows have, shown beside the name in every view and never hidden (#320).
+- A form can open as a page of its own: `opens: 'page'` on the form in `module.ts`, with a width. Its address keeps its settings, and leaving it keeps the draft (#321).
+- `DocLines` takes a `picker`: lines are added from the module's own list (which batch, when it expires, how many are left). Lines can also have units and the module's own fields (#322).
+- A document line's discount can be an amount of money: `'discount' => 'amount'` in the model's `LINES`. The server, the web and the phone work it out alike, and the server refuses one above its line (#322).
+- `EntryRows`: many new records in one save, each a box of fields on the page (#322).
+- A batch action's `confirm` can be a function of what is ticked, so it can name an amount and not only a count (#323).
+
+**Changed**
+
+- Lists and reports take the whole width beside the sidebar; a record's page and the dashboard stop at 1600px (#320).
+- On a card the status sits beside the name and two labeled lines show before "Show N more" (#325).
+- In a phone's tables the line under the name is a column, so an email no longer breaks inside a word, and a long name gets its room first (#325).
+- A list of plain rows can start on compact rows, `useListQuery(endpoint, { compact: true })`; Permissions does (#325).
+- Every value in a list's row has one text size (#325).
+- The help pictures of these screens are retaken; none is out of date (#319, #326).
+
+**Fixed**
+
+- A user who has never signed in showed "Now" under Last active; it is a dash now (#320).
+- The drafts banner counted the draft the user had just resumed (#323).
+
+**For a product made before this release**
+
+- No migrations and no new .env settings.
+- **List pages:** delete `min`, `fold: 'meta'`, `fold: 'more'`, `metaLabel`, `foldText`, `foldSlot`, `wrap`, `short` and `sub` from the columns, and `:actions-width` from `ListRows`. The type check names each one left. `fold: 'badge'` stays.
+- Give a `ListRows` that has `:base-meta` a `:meta-label` ("Email"), or that line is labeled "Details" where it shows as a column. Take `text-xs` out of cell slots.
+- A page with its own `max-w-[...]` takes `page-wide`, `page-detail` or `page-narrow` instead.
+- A product with its own copy of a file in `list-card/` takes the new files; `fold.ts` is gone.
+- A product's own tests that look for list rows, "+N more" or a column's text may need an update: a phone shows cards now.
+- Generated modules: update the generator's engine to one that writes contract 19 before generating again.
+- A product older than v1.5.3 should also read that release's notes: it is a security fix.
+
+**Not yet**
+
+- The phone app's own lists have no views to switch between.
+- Opening a form as a page is for the web app; the phone app keeps its sheets.
+- A discount as an amount of money is covered by unit tests on the server and the phone, but not yet tried in the real phone app: the first product that uses it there tries it on a phone first.
+- `approval_delegations.source_id` holds numbers only.
+
 ## v1.5.6 - 2026-12-28
 
 Clearer lists on the web, above all on phones. Follows platform shell kit 2.39.0 (was 2.37.0) and generator contract 18 (unchanged). Nothing is owed to the kit.

@@ -42,6 +42,8 @@ describe('a quote with VAT beside the amount', () => {
   it('its totals are what the server computes: each line rounded first, so the VAT column adds up', () => {
     expect(linesTotals(cents, false, 'beside')).toEqual({ qty: 5, net: 26.76, tax: 4.83, total: 31.59 })
     expect(linesTotals(cents)).toEqual({ qty: 5, net: 26.76, tax: 4.82, total: 31.57 }) // added on top, rounded once
+    // a discount of money, as the server works it out: (2 × 27,500 − 5,000) + 18%
+    expect(linesTotals([{ qty: 2, price: 27500, disc: 5000, vat: 18 }], false, '', true).total).toBe(59000)
     expect(documentTop(t, { lines: cents }, { vatBeside: true })).toEqual({ label: 'Total', amount: '31.59' })
   })
 

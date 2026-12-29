@@ -432,10 +432,27 @@ export const DS_COMPONENTS: DsComponent[] = [
       ["Lots", "lots: true puts lot picking in the line form, filled oldest first (FIFO), changeable"],
       ["Totals", "subtotal, discount, VAT, total under the list (they move); currency prop for the label"],
       ["VAT beside", "vatBeside: each line shows its amount before VAT and its own VAT; totals read total before VAT, VAT, total"],
-      ["No VAT", "noVat: no VAT column, row or field, for a business that charges none"]
+      ["No VAT", "noVat: no VAT column, row or field, for a business that charges none"],
+      ["Picked first", "picker: the product's own list first, then the line's form with the item fixed and its facts; Back to the list"],
+      ["Discount as money", "discountAmount: the discount is an amount, up to the line's own"],
+      ["Own fields", "lineFields with the slots line-top, line-bottom and line-view; units; words"]
     ],
-    "variants": "sale · VAT beside · no VAT · purchase · stock · stock with lots · read-only",
+    "variants": "sale · VAT beside · no VAT · purchase · stock · stock with lots · read-only · picked first, discount as money",
     "used": "Documents with lines: offers, orders, invoices, receipts, transfers (a product's modules)"
+  },
+  {
+    "name": "Entry rows",
+    "ui": "EntryRows",
+    "tag": "Forms",
+    "specs": [
+      ["For", "many new records in one save, when every field is typed for every record"],
+      ["Not for", "the lines of a document: that is DocLines"],
+      ["Row", "a box with its number, its fields in two columns (one on a phone) and Remove; the first field takes the focus when a row is added"],
+      ["Limits", "min 1, max 100"],
+      ["Errors", "per row, by its id"]
+    ],
+    "variants": "one row · several · with an error",
+    "used": "Receiving goods, prices for several items"
   },
   {
     "name": "Document flow · trail",
@@ -1343,15 +1360,15 @@ DS_COMPONENTS.push(
     name: 'List rows',
     ui: 'app ListRows inside ListCard',
     tag: 'Data',
-    specs: [['Grid', 'one CSS grid per row, one template per page; identity minmax(the smaller of 40% of card and its longest name, 1fr), other columns at their min plus their share of the free width, 16px gaps, chevron column 16px'], ['Header', '12px / 500 muted, at least 36px tall (a label wraps), bottom border; unfolded columns only; sortable headers clickable'], ['Row', '16px x · 8px y, min 56px, hover accent/60, whole row clickable; identity cell = 40px icon tile + title line + meta line'], ['Numbers', 'hero right-aligned, 600, tabular; one-word sub-label when not tight'], ['Folding', "by the card's own width (ResizeObserver), highest priority number first: status → badge over the hero; identity badges → title line; meta → meta line (two lines) then +N more"], ['Tight', 'identity minmax(0,1fr), hero the widest number on the page (up to 110px), row actions under the meta line, identity cell top-aligned'], ['Nothing cut', 'no truncate, ellipsis or line clamp: header, title, badges, meta line, status, hero, cells and chips wrap, a long word breaks; a column whose longest text or header is wider than its min grows up to 300px, in proportion when the free width is short; measured once per page of rows; a wrap column joins the meta line whole']],
-    variants: 'full table, partly folded, folded row, expanded (+N more strip), empty state',
+    specs: [['Views', 'full table: every column, scrolls inside the card with the header, the name and the actions in sight; fit table: the columns that fit, the rest behind +N more; cards: one per record, side by side from 300px'], ['Start', 'cards under 640px, else the fit table; the user\'s choice is remembered per list, for phones apart'], ['Header', '12px / 500 muted, 36px, sticky; sortable headers clickable'], ['Row', 'comfortable: 61px with the line under the name, 56px without; compact: 28px, one line; on a phone the line under the name is a column; the whole row is clickable'], ['Numbers', 'hero right-aligned, 600, tabular; never broken over two lines'], ['+N more', 'opens under the row, a label and a value each; many rows can be open'], ['Card', 'name and badges with the status at the right, two labeled lines, then Show N more; with a hero, status left and hero right on a line of their own'], ['Columns', 'tick to show, drag or arrows to order, the name first and locked, Reset; row height'], ['Nothing cut', 'no truncate, ellipsis or line clamp; a column goes behind +N more before its text would break; only a text over 420px wraps']],
+    variants: 'full, fit, cards, comfortable, compact, a row open, batch, empty',
     used: 'Every list that shows rows: Users, Roles, Locations, Location › Users, product modules. Not Logs or Queue (report tables).',
   },
   {
     name: 'List card',
     ui: 'app ListCard + ListRows, ListShare, useListQuery({ scope }), useQuickFilter',
     tag: 'Data',
-    specs: [['Rows', 'toolbar (refresh, filters, clear, sort | actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['Width', 'one row shape; columns fold by priority as the card narrows (its own width, not the screen), see List rows'], ['Search', 'own search box (?q=) when scoped or on page-level tabs; otherwise the top bar shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked'], ['Footer', 'rows shown, per page and pages when there is more than one page']],
+    specs: [['Rows', 'toolbar (refresh, filters, clear, sort | actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['Views', 'the switch and Columns sit in the toolbar, see List rows'], ['Search', 'own search box (?q=) when scoped or on page-level tabs; otherwise the top bar shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked'], ['Footer', 'rows shown, per page and pages when there is more than one page']],
     variants: 'list page · scoped details tab · page-level tab · with summary strip',
     used: 'Users, Roles, Locations, Location › Users; every Bootbox list',
   },
@@ -1580,6 +1597,7 @@ export { ACCENTS } from '@/components/app/accent-swatches/accents'
 /** Library entry (DS_COMPONENTS name) → its demo file, ./demos/<file>Demo.vue. */
 export const DEMO_FILES: Record<string, string> = {
   'Document lines': 'DocLines',
+  'Entry rows': 'EntryRows',
   'Document flow · trail': 'DocFlow',
   'Product loader': 'ProductLoader',
   'Code block': 'CodeBlock',

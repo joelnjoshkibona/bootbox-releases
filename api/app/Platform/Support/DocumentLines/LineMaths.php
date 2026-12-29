@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * taken out of it, total × rate / (100 + rate), to 2 decimals; the net is total − VAT, so net + VAT is always the total.
  * VAT beside the amount (BESIDE, prices before VAT only): the amount and its VAT are each rounded per line, so a list
  * that shows both adds up to the totals. A business that charges no VAT (NONE): no VAT on any line, whatever it says.
+ * A discount is a percent, or an amount of money when the document's LINES say 'discount' => 'amount': its share of the
+ * line, amount / (quantity × price), is taken off, never more than all of it.
  * Rounding is to 2 decimals, half away from zero. A line without a VAT rate takes the default rate.
  */
 class LineMaths
@@ -34,7 +36,7 @@ class LineMaths
     }
 
     /**
-     * @param  array<string, mixed>  $line
+     * @param  array<string, mixed>  $line  with `disc_amount` => true its discount is an amount of money
      * @param  array<string, string>  $fields  the line's column for qty, price, disc and vat, when they are named otherwise
      * @param  string  $mode  how VAT shows: '' (as the prices say), BESIDE or NONE
      * @return array{qty: float, price: float, unit_net: float, disc: float, net: float, tax: float, total: float}
@@ -44,7 +46,6 @@ class LineMaths
         $f = $fields + self::FIELDS;
         $qty = (float) ($line[$f['qty']] ?? 0);
         $price = (float) ($line[$f['price']] ?? 0);
-        $disc = (float) ($line[$f['disc']] ?? 0);
         $rawVat = $line[$f['vat']] ?? null;
         $vat = match (true) {
             $mode === self::NONE => 0.0,
@@ -52,22 +53,28 @@ class LineMaths
             default => (float) $rawVat,
         };
         $gross = $qty * $price;
+        $disc = (float) ($line[$f['disc']] ?? 0);
+        $share = match (true) {
+            ! ($line['disc_amount'] ?? false) => $disc / 100,
+            $gross > 0 => min(1, $disc / $gross),
+            default => 0,
+        };
 
         if ($pricesIncludeVat && $mode !== self::NONE) {
-            $total = $this->round($gross * (1 - $disc / 100));
+            $total = $this->round($gross * (1 - $share));
             $tax = $this->round($total * $vat / (100 + $vat));
 
             return ['qty' => $qty, 'price' => $price, 'unit_net' => $this->round($price * 100 / (100 + $vat)), 'disc' => $this->round($gross - $total), 'net' => $this->round($total - $tax), 'tax' => $tax, 'total' => $total];
         }
 
         if ($mode === self::BESIDE) {
-            $net = $this->round($gross * (1 - $disc / 100));
+            $net = $this->round($gross * (1 - $share));
             $tax = $this->round($net * $vat / 100);
 
             return ['qty' => $qty, 'price' => $price, 'unit_net' => $price, 'disc' => $this->round($gross - $net), 'net' => $net, 'tax' => $tax, 'total' => $this->round($net + $tax)];
         }
 
-        $net = $gross * (1 - $disc / 100);
+        $net = $gross * (1 - $share);
         $tax = $net * $vat / 100;
 
         return ['qty' => $qty, 'price' => $price, 'unit_net' => $price, 'disc' => $gross - $net, 'net' => $net, 'tax' => $tax, 'total' => $net + $tax];

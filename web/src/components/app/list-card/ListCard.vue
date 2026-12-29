@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ListFooter } from '@/components/app/list-footer'
 import BatchBar from '@/components/app/list-card/BatchBar.vue'
+import ListViewSwitch from '@/components/app/list-card/ListViewSwitch.vue'
+import { LIST_CARD } from '@/components/app/list-card/views'
 import FiltersDialog from '@/components/app/list-toolbar/FiltersDialog.vue'
 import { useFilterChips } from '@/components/app/list-toolbar/useFilterChips'
 import { RefreshButton } from '@/components/app/refresh-button'
@@ -9,13 +11,13 @@ import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu'
 import { Icon } from '@/components/ui/icon'
 import { Tabs } from '@/components/ui/tabs'
 import { openModal } from '@/app/composables/useModal'
-import { computed } from 'vue'
+import { computed, provide, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { ListCardList, QuickTab } from '@/components/app/list-card/types'
+import type { ListCardList, ListColumn, QuickTab } from '@/components/app/list-card/types'
 
 /*
  * ListCard (prototype parts_listcard.js ListCard): one card per list, stacked the same at every width:
- *   toolbar  Refresh · Filters (n) · Clear n · Sort · #tools            #actions (ListShare, then the create button)
+ *   toolbar  Refresh · Filters (n) · Clear n · Sort · #tools            Columns · view switch · #actions (ListShare, then the create button)
  *   quick tabs (own scrollable row, only when declared) · own search (own row) · filter chips · #summary
  *   default slot (ListRows, or the page's empty state), dimmed while loading · footer
  * a list with bulk actions (useBatch sets list.batch) shows Batch after Sort; while batch mode is on, the batch bar
@@ -39,6 +41,9 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ 'update:quick': [value: string]; 'update:search': [value: string] }>()
 const { t } = useI18n()
+/** The columns of the ListRows inside, while it is drawn: the view switch is for them. */
+const columns = shallowRef<(() => ListColumn[]) | null>(null)
+provide(LIST_CARD, { columns })
 
 const count = computed(() => props.list.activeCount.value)
 const sortLabel = computed(() => props.list.sorts.value.find((s) => s.value === props.list.sort.value)?.label ?? '')
@@ -92,7 +97,7 @@ const footerList = computed(() => props.list as Required<Pick<ListCardList, 'met
           <Button v-if="B && B.usable()" variant="ghost" size="sm" class="gap-1.5 max-sm:px-2" :aria-label="t('batch.toggleAria')" data-testid="batch-toggle" @click="B.start()"><Icon name="ListChecks" :size="15" /><span class="hidden sm:inline">{{ t('batch.toggle') }}</span></Button>
           <slot name="tools" />
         </div>
-        <div v-if="$slots.actions" class="ml-auto flex items-center gap-1.5"><slot name="actions" /></div>
+        <div v-if="$slots.actions || columns" class="ml-auto flex flex-wrap items-center justify-end gap-1.5"><ListViewSwitch v-if="columns" :list="list" :columns="columns" /><slot name="actions" /></div>
       </div>
       <div v-if="tabs" class="lc-tabs -mx-2 min-w-0 px-2 sm:-mx-3 sm:px-3"><Tabs :model-value="quick" :items="tabs" @update:model-value="(v) => emit('update:quick', v)" /></div>
       <div v-if="own" class="relative min-w-0">

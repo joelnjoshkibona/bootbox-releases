@@ -75,9 +75,9 @@ const filtered = computed(() => list.search.value.trim() !== '' || list.activeCo
 const places = (h: RoleHolder) => h.locations.map((l) => l.name).join(', ')
 // Priority columns: identity = user; locations (custom roles) and direct grants fold into the meta line
 const columns = computed<ListColumn<RoleHolder>[]>(() => [
-  { key: 'user', label: t('roles.users.colUser'), identity: true, priority: 1, min: 220, sort: 'name', text: (h) => h.name },
-  ...(props.role.is_main ? [] : [{ key: 'locs', label: t('roles.users.colLocations'), priority: 2, min: 180, fold: 'meta', text: places } as ListColumn<RoleHolder>]),
-  { key: 'direct', label: t('roles.users.colDirect'), priority: 3, min: 140, fold: 'meta', text: (h) => (h.direct.length ? t('roles.users.directN', { n: h.direct.length }) : '') },
+  { key: 'user', label: t('roles.users.colUser'), identity: true, priority: 1, sort: 'name', text: (h) => h.name },
+  ...(props.role.is_main ? [] : [{ key: 'locs', label: t('roles.users.colLocations'), priority: 2, text: places } as ListColumn<RoleHolder>]),
+  { key: 'direct', label: t('roles.users.colDirect'), priority: 3, text: (h) => (h.direct.length ? t('roles.users.directN', { n: h.direct.length }) : '') },
 ])
 /** the whole view as the API's CSV file. */
 const exportUsers = () => exportListFile(`/roles/${props.role.uuid}/holders/export`, list)
@@ -112,7 +112,7 @@ function openLocation(uuid: string, tab: 'users' | 'overview' = 'users') {
       <Button variant="outline" size="sm" :aria-label="role.is_main ? t('roles.users.manageUsers') : t('roles.users.assign')" @click="router.push(orgPath(slug, role.is_main ? '/users' : '/locations'))"><Icon :name="role.is_main ? 'Users' : 'MapPin'" :size="15" /><span class="hidden sm:inline">{{ role.is_main ? t('roles.users.manageUsers') : t('roles.users.assign') }}</span></Button>
     </template>
     <p v-if="list.error.value && !list.rows.value.length" class="p-4 text-sm text-destructive">{{ t('roles.users.loadFailed') }}</p>
-    <ListRows v-else-if="list.rows.value.length" :list="list" :rows="list.rows.value" :columns="columns" :row-key="(h) => h.uuid" :base-meta="(h) => h.email || h.phone || ''" :clickable="false" :actions-width="40">
+    <ListRows v-else-if="list.rows.value.length" :list="list" :rows="list.rows.value" :columns="columns" :row-key="(h) => h.uuid" :base-meta="(h) => h.email || h.phone || ''" :meta-label="t('roles.users.email')" :clickable="false">
       <template #icon="{ row: h }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ h.initials }}</span></template>
       <template #cell-locs="{ row: h }">
         <div class="flex flex-wrap gap-1"><button v-for="l in h.locations" :key="l.uuid" type="button" class="relative z-10 inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary hover:underline" @click.stop="openLocation(l.uuid)"><Icon name="MapPin" :size="11" />{{ l.name }}</button></div>

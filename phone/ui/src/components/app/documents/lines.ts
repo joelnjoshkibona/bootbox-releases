@@ -117,46 +117,48 @@ export interface DocVat {
   vatBeside?: boolean
   /** The business charges no VAT: no VAT shows anywhere and a saved line has VAT 0. */
   noVat?: boolean
+  /** A line's discount is an amount of money, not a percent (the model's LINES say 'discount' => 'amount'). */
+  discountAmount?: boolean
 }
 
 /** The maths a document's props ask for, read as the web's DocLines reads them: no VAT wins, and VAT beside needs prices before VAT. */
-export function vatOf(v: DocVat | boolean = false): { inc: boolean; mode: VatMode } {
+export function vatOf(v: DocVat | boolean = false): { inc: boolean; mode: VatMode; money: boolean } {
   const d = typeof v === 'boolean' ? { pricesIncludeVat: v } : v
   const inc = !!d.pricesIncludeVat && !d.noVat
-  return { inc, mode: d.noVat ? 'none' : d.vatBeside && !inc ? 'beside' : '' }
+  return { inc, mode: d.noVat ? 'none' : d.vatBeside && !inc ? 'beside' : '', money: !!d.discountAmount }
 }
 
 /**
  * One line's figures, the same as the web's lineCalc and the server's LineMaths: before VAT (the default) quantity ×
  * price less the discount %, plus VAT % on it; prices including VAT, the total is rounded and VAT taken out of it.
  * `beside` rounds the amount before VAT and its VAT per line, so the two add up to the totals; `none` has no VAT,
- * whatever the line says.
+ * whatever the line says. `money`: the discount is an amount, its share of the line taken off, never more than all of it.
  */
-export function lineCalc(l: Pick<SavedLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false, mode: VatMode = '') {
+export function lineCalc(l: Pick<SavedLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false, mode: VatMode = '', money = false) {
   const qty = num(l.qty)
   const price = num(l.price)
-  const disc = num(l.disc)
   const vat = mode === 'none' ? 0 : l.vat === null || l.vat === undefined || l.vat === '' ? DEFAULT_VAT : Number(l.vat)
   const gross = qty * price
+  const share = money ? (gross > 0 ? Math.min(1, num(l.disc) / gross) : 0) : num(l.disc) / 100
   if (inc && mode !== 'none') {
-    const total = r2(gross * (1 - disc / 100))
+    const total = r2(gross * (1 - share))
     const tax = r2((total * vat) / (100 + vat))
     return { qty, vat, net: r2(total - tax), tax, total }
   }
   if (mode === 'beside') {
-    const net = r2(gross * (1 - disc / 100))
+    const net = r2(gross * (1 - share))
     const tax = r2((net * vat) / 100)
     return { qty, vat, net, tax, total: r2(net + tax) }
   }
-  const net = gross * (1 - disc / 100)
+  const net = gross * (1 - share)
   const tax = (net * vat) / 100
   return { qty, vat, net, tax, total: net + tax }
 }
 
 /** A document's totals from its lines, rounded as the server rounds them. */
-export function linesTotals(lines: Pick<SavedLine, 'qty' | 'price' | 'disc' | 'vat'>[], inc = false, mode: VatMode = '') {
+export function linesTotals(lines: Pick<SavedLine, 'qty' | 'price' | 'disc' | 'vat'>[], inc = false, mode: VatMode = '', money = false) {
   const t = lines.reduce<{ qty: number; net: number; tax: number; total: number }>((t, l) => {
-    const c = lineCalc(l, inc, mode)
+    const c = lineCalc(l, inc, mode, money)
     return { qty: t.qty + c.qty, net: t.net + c.net, tax: t.tax + c.tax, total: t.total + c.total }
   }, { qty: 0, net: 0, tax: 0, total: 0 })
   return { qty: t.qty, net: r2(t.net), tax: r2(t.tax), total: r2(t.total) }
@@ -176,6 +178,6 @@ export function linesSummary(t: Translate, lines: number, units: number): string
 export function documentTop(t: (key: string) => string, record: { total?: unknown; lines?: SavedLine[] | null } | null | undefined, vat: DocVat | boolean = false): { label: string; amount: string } | undefined {
   if (!record) return undefined
   const own = record.total !== null && record.total !== undefined && record.total !== ''
-  const { inc, mode } = vatOf(vat)
-  return { label: t(mode ? 'phone.lines.total' : 'phone.lines.totalIncl'), amount: formatAmount(own ? record.total : linesTotals(record.lines ?? [], inc, mode).total, 2) }
+  const { inc, mode, money } = vatOf(vat)
+  return { label: t(mode ? 'phone.lines.total' : 'phone.lines.totalIncl'), amount: formatAmount(own ? record.total : linesTotals(record.lines ?? [], inc, mode, money).total, 2) }
 }

@@ -5,7 +5,6 @@
   "search": { "placeholder": "Search permissions…", "label": "Search permissions", "noun": "permissions", "nounOne": "permission" },
   "sorts": { "module": "By module", "title": "Permission", "name": "Name" },
   "columns": { "permission": "Permission", "name": "Name", "module": "Module", "roles": "Roles", "users": "Users" },
-  "rolesCount": "no roles | 1 role | {n} roles",
   "usersCount": "no users | 1 user | {n} users",
   "loadFailed": "The permissions could not be loaded.",
   "retry": "Try again",

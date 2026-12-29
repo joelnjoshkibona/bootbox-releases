@@ -1,4 +1,4 @@
-import { emptyContext, registeredForm, serializeForm, type FormContextInput } from '@/app/forms'
+import { emptyContext, formPageAddress, registeredForm, serializeForm, type FormContextInput } from '@/app/forms'
 import { apiContext } from '@/app/lib/api'
 import { recordModule, recordModuleByPath } from '@/app/recordModules'
 
@@ -8,6 +8,8 @@ import { recordModule, recordModuleByPath } from '@/app/recordModules'
  *
  *   linkTo({ form: 'tasks.create', lock: { location_id: uuid }, title })  → /kilima-retail/tasks?form=tasks.create&lock[location_id]=…&ftitle=…
  *   linkTo({ record: 'Tasks', id: uuid, tab: 'history' })                 → /kilima-retail/tasks?open=tasks/<uuid>/history
+ *
+ * A form that opens as a page has its own address instead: linkTo({ form: 'invoices.create' }) → /kilima-retail/invoices/create
  *
  * A record opens in its record dialog over the module's list, so Close leaves the user on that list and Open full page
  * goes to the record's page. The organization is the one open (or `org`). There is no `after: 'pick'`: a link has no
@@ -28,6 +30,8 @@ export function linkTo(target: LinkTarget): string {
   const f = registeredForm(target.form)
   if (!f) throw new Error(`No form ${target.form}: declare it in its module.ts (forms)`)
   const { prefill = {}, lock = {}, hide = {}, disable = {}, title = '', after = '' } = target
-  const query = serializeForm({ id: f.id, context: { ...emptyContext(), prefill, lock, hide, disable, title, after } })
-  return `/${org}/${f.path}?${Object.entries(query).map(([k, v]) => `${k.replace(/[^[\]]+/g, encodeURIComponent)}=${encodeURIComponent(v)}`).join('&')}`
+  const page = formPageAddress(f.id, { prefill, lock, hide, disable, title, after: after || undefined })
+  const query = page?.query ?? serializeForm({ id: f.id, context: { ...emptyContext(), prefill, lock, hide, disable, title, after } })
+  const search = Object.entries(query).map(([k, v]) => `${k.replace(/[^[\]]+/g, encodeURIComponent)}=${encodeURIComponent(v)}`).join('&')
+  return `/${org}${page?.path ?? `/${f.path}`}${search && `?${search}`}`
 }

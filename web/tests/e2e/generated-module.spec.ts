@@ -20,11 +20,11 @@ test.describe('a generated module', () => {
     // an empty list nothing narrows offers its first record twice: the toolbar's New and the empty state's (contract 13)
     await expect(page.getByRole('button', { name: 'New task' })).toHaveCount(2)
     await page.getByRole('button', { name: 'New task' }).first().click()
-    await page.getByLabel('Name').fill('Paint the shop front')
+    await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill('Paint the shop front')
     await page.getByLabel('Description').fill('Blue, like the logo')
     await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
-    // the list's row (labeled with the record's name): the "Saved" toast names the record too
-    const row = page.getByLabel('Paint the shop front', { exact: true })
+    // the row's name is its link: the "Saved" toast names the record too
+    const row = page.getByRole('main').getByRole('link', { name: 'Paint the shop front', exact: true })
     await expect(row).toBeVisible()
 
     // A row opens the record's details page: Overview, then History from the activity route

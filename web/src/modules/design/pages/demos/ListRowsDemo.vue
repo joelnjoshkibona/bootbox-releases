@@ -26,12 +26,12 @@ const list = useClientList<Sample>({
   fields: [],
 })
 const cols: ListColumn<Sample>[] = [
-  { key: 'n', label: 'Name', identity: true, priority: 1, min: 180, sort: 'n', text: (r) => r.n },
-  { key: 'k', label: 'Kind', priority: 3, min: 90, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
-  { key: 'note', label: 'Note', priority: 4, min: 160, fold: 'meta', text: (r) => (r.v > 50 ? 'Above target' : 'Within range') },
-  { key: 'owner', label: 'Owner', priority: 5, min: 140, fold: 'meta', muted: true, text: (r) => (r.v > 30 ? 'Amina Juma' : 'Rehema Mrema') },
-  { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
-  { key: 'v', label: 'Value', hero: true, priority: 1, min: 90, sort: 'v', sub: 'units', text: (r) => String(r.v) },
+  { key: 'n', label: 'Name', identity: true, priority: 1, sort: 'n', text: (r) => r.n },
+  { key: 'k', label: 'Kind', priority: 3, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
+  { key: 'note', label: 'Note', priority: 4, text: (r) => (r.v > 50 ? 'Above target' : 'Within range') },
+  { key: 'owner', label: 'Owner', priority: 5, muted: true, text: (r) => (r.v > 30 ? 'Amina Juma' : 'Rehema Mrema') },
+  { key: 'state', label: 'State', status: true, priority: 2, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
+  { key: 'v', label: 'Value', hero: true, priority: 1, sort: 'v', text: (r) => String(r.v) },
 ]
 const WIDTHS = [960, 640, 420, 320]
 const width = ref(960)

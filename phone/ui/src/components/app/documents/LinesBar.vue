@@ -10,15 +10,15 @@ import { formatNumber, lineCalc, linesSummary, linesTotals, vatOf, type CatalogI
  * in a sheet; a line opens the quantity sheet to change or remove it. VAT beside the amount: each line's amount before VAT
  * with its own VAT, and totals of total before VAT, VAT, total; no VAT: the amounts and the total only.
  */
-const props = withDefaults(defineProps<{ lines: LinesModel; items: CatalogItem[]; priced?: boolean; title?: string; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; vatRate?: number }>(), { priced: true, title: '', pricesIncludeVat: false, vatBeside: false, noVat: false, vatRate: 18 })
+const props = withDefaults(defineProps<{ lines: LinesModel; items: CatalogItem[]; priced?: boolean; title?: string; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; vatRate?: number }>(), { priced: true, title: '', pricesIncludeVat: false, vatBeside: false, noVat: false, vatRate: 18 })
 const emit = defineEmits<{ edit: [item: CatalogItem] }>()
 const { t } = useI18n()
 const open = ref(false)
 const vat = computed(() => vatOf(props))
 /** A line with its own VAT rate, else the document's. */
 const rated = (l: DocLine) => ({ ...l, vat: l.vat ?? props.vatRate })
-const calc = (l: DocLine) => lineCalc(rated(l), vat.value.inc, vat.value.mode)
-const sums = computed(() => linesTotals(props.lines.state.lines.map(rated), vat.value.inc, vat.value.mode))
+const calc = (l: DocLine) => lineCalc(rated(l), vat.value.inc, vat.value.mode, vat.value.money)
+const sums = computed(() => linesTotals(props.lines.state.lines.map(rated), vat.value.inc, vat.value.mode, vat.value.money))
 /** The bar's and the sheet's total: with VAT beside or no VAT, the document's total as the server works it out. */
 const total = computed(() => (vat.value.mode ? sums.value.total : props.lines.total.value))
 const itemOf = (id: string) => props.items.find((i) => i.id === id)

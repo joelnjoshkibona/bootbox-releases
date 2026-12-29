@@ -64,10 +64,10 @@ const deletedBy = (r: TrashRow) => t('trash.deletedBy', { name: r.deleted_by?.na
 const left = (r: TrashRow) => (r.days_left < 1 ? t('trash.leftToday') : t('trash.left', { n: r.days_left }, r.days_left))
 
 const columns = computed<ListColumn<TrashRow>[]>(() => [
-  { key: 'label', label: t('trash.columns.record'), identity: true, priority: 1, min: 260, sort: 'label', text: (r) => r.label },
-  { key: 'module', label: t('trash.columns.module'), priority: 4, min: 110, fold: 'badge', sort: 'module_label', text: (r) => r.module_label, variant: () => 'outline' },
-  { key: 'by', label: t('trash.columns.by'), priority: 3, min: 190, fold: 'meta', sort: 'deleted_at', text: deletedBy },
-  { key: 'left', label: t('trash.columns.left'), status: true, priority: 2, min: 140, sort: 'days_left', text: left, variant: (r) => (r.warn ? 'warning' : 'secondary') },
+  { key: 'label', label: t('trash.columns.record'), identity: true, priority: 1, sort: 'label', text: (r) => r.label },
+  { key: 'module', label: t('trash.columns.module'), priority: 4, fold: 'badge', sort: 'module_label', text: (r) => r.module_label, variant: () => 'outline' },
+  { key: 'by', label: t('trash.columns.by'), priority: 3, sort: 'deleted_at', text: deletedBy },
+  { key: 'left', label: t('trash.columns.left'), status: true, priority: 2, sort: 'days_left', text: left, variant: (r) => (r.warn ? 'warning' : 'secondary') },
 ])
 const baseMeta = (r: TrashRow) => (r.with.length ? t('trash.with', { list: withText(t, r.with) }) : '')
 
@@ -144,7 +144,7 @@ const filtered = computed(() => LS.activeCount.value > 0 || !!LS.search.value)
       <template #actions>
         <Button v-if="canPurge && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15" /><span class="hidden sm:inline">{{ t('trash.empty') }}</span></Button>
       </template>
-      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(r) => `${r.module}:${r.uuid}`" :clickable="false" :actions-width="canRestore ? 132 : 40" :base-meta="baseMeta">
+      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(r) => `${r.module}:${r.uuid}`" :clickable="false" :base-meta="baseMeta">
         <template #icon><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="Trash2" :size="16" /></span></template>
         <template #cell-by="{ row }"><span class="text-muted-foreground" :title="absoluteTime(row.deleted_at, locale)">{{ deletedBy(row) }}</span></template>
         <template #actions="{ row }">

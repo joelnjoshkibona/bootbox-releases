@@ -81,13 +81,20 @@
     "priceLabelCurIncl": "Bei ya kipimo ({currency}, pamoja na VAT)",
     "exclLive": "Bila VAT: {amount}",
     "lineVatInside": "VAT {amount} ndani",
-    "priceLabelCurPlain": "Bei ya kipimo ({currency})"
+    "priceLabelCurPlain": "Bei ya kipimo ({currency})",
+    "available": "Zilizopo",
+    "discAmountLabel": "Punguzo (kiasi)",
+    "unit": "Kipimo",
+    "backToList": "Rudi kwenye orodha"
   },
   "errors": {
     "item": "Chagua bidhaa.",
     "qty": "Weka idadi zaidi ya 0.",
     "price": "Weka bei ya 0 au zaidi.",
-    "disc": "Punguzo ni kati ya 0 na 100."
+    "disc": "Punguzo ni kati ya 0 na 100.",
+    "discAmount": "Punguzo ni kati ya 0 na jumla ya mstari.",
+    "tooMany": "Zipo {max} tu.",
+    "taken": "Bidhaa hii tayari iko kwenye hati."
   },
   "toast": {
     "updated": "Mstari umesasishwa",

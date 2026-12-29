@@ -13,7 +13,7 @@ import { formatNumber, lineCalc, lineLimit, vatOf, type CatalogItem, type LinesM
  * (left empty, the line is at 0: a free item). VAT beside the amount shows the line's amount before VAT and its own VAT;
  * no VAT shows none. A line's own VAT rate wins over `vatRate`.
  */
-const props = withDefaults(defineProps<{ open: boolean; item: CatalogItem | null; lines: LinesModel; priced?: boolean; maxBy?: 'stock' | null; room?: number | null; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; vatRate?: number }>(), { priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, vatRate: 18, maxBy: null, room: null })
+const props = withDefaults(defineProps<{ open: boolean; item: CatalogItem | null; lines: LinesModel; priced?: boolean; maxBy?: 'stock' | null; room?: number | null; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; vatRate?: number }>(), { priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, vatRate: 18, maxBy: null, room: null })
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const qty = ref(0)
@@ -36,7 +36,7 @@ const limit = computed(() => (props.item ? lineLimit({ item: props.item, maxBy: 
 const over = computed(() => qty.value > limit.value.max)
 const vat = computed(() => vatOf(props))
 const own = computed(() => (props.item ? props.lines.line(props.item.id) : undefined))
-const calc = computed(() => lineCalc({ qty: qty.value, price: unitPrice.value, disc: own.value?.disc, vat: own.value?.vat ?? props.vatRate }, vat.value.inc, vat.value.mode))
+const calc = computed(() => lineCalc({ qty: qty.value, price: unitPrice.value, disc: own.value?.disc, vat: own.value?.vat ?? props.vatRate }, vat.value.inc, vat.value.mode, vat.value.money))
 /** What the line comes to as the document shows it: the price paid when prices include VAT, else the amount before VAT. */
 const lineTotal = computed(() => (vat.value.inc ? calc.value.total : calc.value.net))
 const step = (n: number) => (qty.value = Math.max(0, Math.min(qty.value + n, Number.isFinite(limit.value.max) ? Math.max(limit.value.max, 0) : qty.value + n)))

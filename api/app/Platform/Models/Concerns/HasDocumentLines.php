@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *                         'kind' => 'sale', 'prices_include_vat' => false, 'editable_status' => 'draft'];
  *
  * 'vat' => 'beside' shows each line's amount before VAT with its own VAT beside it; 'vat' => 'none' is a business that
- * charges no VAT. When that depends on the document (the business it is sent from), the model says it in lineVat().
+ * charges no VAT. 'discount' => 'amount' makes `disc` an amount of money, up to the line's own amount. When that depends on the document (the business it is sent from), the model says it in lineVat().
  *
  * Every scaffolded create and edit saves them with the header (BaseService::saveDocumentLines); they go with it when it
  * is deleted and come back when it is restored.

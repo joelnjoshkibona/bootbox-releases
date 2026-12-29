@@ -3,12 +3,12 @@ import { one } from './db'
 import { API_ORIGIN, GENERATED_TASKS, OWNER, OWNER_STATE } from './env'
 
 /*
- * Lists never cut text. The owner reads the core lists at a desk (1200px) and on a phone (390px): nothing in a list
- * card ends in "…" or is clamped, no text runs out of its box, every header cell starts where its column's cells start,
- * and nothing scrolls sideways. Permissions searched for its longest group, one long word ("NotificationSubscriptions"),
- * beside short names: at 1200px the group's column takes the spare width and shows it on one line; at 390px it folds to
- * the meta line, whole. When CI generated the example Tasks module, the owner adds a task with a long name and reads
- * that list too.
+ * Lists never cut text, in any of their three views. The owner reads the core lists at a desk (1200px: the fit table and
+ * the full table) and on a phone (390px: cards and the fit table): nothing in a list card ends in "…" or is clamped, no
+ * text runs out of its box, every header cell starts where its column's cells start, and the page never scrolls sideways.
+ * Permissions searched for its longest group, one long word ("NotificationSubscriptions"), show it whole. What the owner
+ * chooses for a list is still there after a reload. When CI generated the example Tasks module, the owner adds a task with
+ * a long name and reads that list too.
  */
 const ORG = OWNER.org
 const GROUP = 'NotificationSubscriptions'
@@ -27,12 +27,12 @@ async function addLongTask(page: Page): Promise<void> {
   await page.goto(`/${ORG}/tasks`)
   await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible({ timeout: 20_000 })
   await page.waitForLoadState('networkidle')
-  if (await page.getByLabel(TASK, { exact: true }).count()) return
+  if (await page.getByRole('link', { name: TASK, exact: true }).count()) return
   await page.getByRole('button', { name: 'New task' }).first().click()
-  await page.getByLabel('Name').fill(TASK)
+  await page.getByRole('dialog').getByLabel('Name', { exact: true }).fill(TASK)
   await page.getByLabel('Description').fill('Before it opens')
   await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByLabel(TASK, { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: TASK, exact: true })).toBeVisible()
 }
 
 interface Look {
@@ -52,12 +52,14 @@ function look(): Look {
     out.cards++
     const edge = card.getBoundingClientRect().right
     const head = card.querySelector<HTMLElement>('[data-list-head]')
-    const rows = Array.from(card.querySelectorAll<HTMLElement>('[data-list-row]'))
+    // in a table a record is a tbody, whose first line lines up with the header; the full table scrolls inside its card
+    const full = !!card.querySelector('[data-view-is=full]')
+    const rows = Array.from(card.querySelectorAll<HTMLElement>('[data-list-row]')).map((r) => (r as HTMLTableSectionElement).rows?.[0] ?? r)
     out.rows += rows.length
     for (const g of [head, ...rows]) {
       for (const c of g ? Array.from(g.children) : []) {
         const d = Math.round(c.getBoundingClientRect().right - edge)
-        if (d > 1) out.wide.push(`${(c.textContent ?? '').trim().slice(0, 30)} +${d}px`)
+        if (d > 1 && !full) out.wide.push(`${(c.textContent ?? '').trim().slice(0, 30)} +${d}px`)
       }
     }
     for (const e of Array.from(card.querySelectorAll<HTMLElement>('*'))) {
@@ -89,6 +91,17 @@ function look(): Look {
   }
   out.sideways = document.documentElement.scrollWidth - window.innerWidth
   return out
+}
+
+type View = 'full' | 'fit' | 'cards'
+const NAMES: Record<View, string> = { full: 'Full table', fit: 'Fit table', cards: 'Cards' }
+async function choose(page: Page, view: View): Promise<void> {
+  const switches = page.getByRole('main').getByTestId('list-view').first()
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await switches.getByRole('button', { name: /^View: / }).click()
+    await page.getByRole('menu').getByText(NAMES[view], { exact: true }).click()
+  } else await switches.getByRole('radio', { name: NAMES[view] }).click()
+  await expect(page.locator(`main [data-view-is=${view}]`).first()).toBeVisible()
 }
 
 async function read(page: Page, list: string, heading: RegExp): Promise<Look> {
@@ -124,41 +137,53 @@ test.describe('lists never cut text', () => {
       await page.setViewportSize({ width: w, height: 900 })
       if (GENERATED_TASKS) await addLongTask(page)
       for (const [list, heading] of LISTS) {
-        const o = await read(page, list, heading)
-        const where = `${w}px ${list}`
-        expect(o.cards, `${where}: a list card`).toBeGreaterThan(0)
-        expect(o.cut, `${where}: text cut with "…" or clamped`).toEqual([])
-        expect(o.over, `${where}: text runs out of its box`).toEqual([])
-        expect(o.drift, `${where}: a row does not line up with the header`).toEqual([])
-        expect(o.wide, `${where}: a cell reaches past the card's edge`).toEqual([])
-        expect(o.sideways, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+        await read(page, list, heading)
+        for (const view of w === 1200 ? (['fit', 'full'] as const) : (['cards', 'fit'] as const)) {
+          await choose(page, view)
+          const o = await page.evaluate(look)
+          const where = `${w}px ${list} (${view})`
+          expect(o.rows, `${where}: rows`).toBeGreaterThan(0)
+          expect(o.cut, `${where}: text cut with "…" or clamped`).toEqual([])
+          expect(o.over, `${where}: text runs out of its box`).toEqual([])
+          expect(o.drift, `${where}: a row does not line up with the header`).toEqual([])
+          expect(o.wide, `${where}: a cell reaches past the card's edge`).toEqual([])
+          expect(o.sideways, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+        }
       }
 
-      // Permissions searched for the long group: every row is in it
+      // Permissions searched for the long group: every record shows it whole, in its column, on its card or under the row
       await read(page, `permissions?search=${GROUP}`, /Permissions/)
-      const rows = page.locator('main [data-list-row]')
-      expect(await rows.count()).toBeGreaterThan(1)
-      if (w === 1200) {
-        // the names are short, so the Module column takes the spare width and the group sits whole on one line
-        const st = await page.evaluate(() => {
-          const head = document.querySelector('main [data-list-head]')!
-          const i = Array.from(head.children).findIndex((c) => c.textContent?.trim() === 'Module')
-          const row = document.querySelector('main [data-list-row]')!
-          const cell = row.children[i] as HTMLElement
-          const lh = parseFloat(getComputedStyle(cell).lineHeight) || 20
-          return { i, col: Math.round(head.children[i]?.getBoundingClientRect().width ?? 0), text: cell?.textContent?.trim(), lines: cell ? cell.getBoundingClientRect().height / lh : 0 }
-        })
-        expect(st.i, 'the Module column keeps its cell').toBeGreaterThan(0)
-        expect(st.text).toBe(GROUP)
-        expect(st.col, 'the Module column grew past its min (130px)').toBeGreaterThan(130)
-        expect(st.lines, `"${GROUP}" on one line`).toBeLessThan(1.6)
-      } else {
-        // the group folds to the meta line, or waits in "+N more", and is whole there
-        for (const more of await page.locator('main [data-list-row] button').filter({ hasText: /^\+\d+ more$/ }).all()) await more.click()
-        for (const t of await page.locator('main .lr-item').allTextContents()) expect(t).toContain(GROUP)
-        expect((await page.evaluate(look)).cut).toEqual([])
-      }
+      expect(await page.locator('main [data-list-row]').count()).toBeGreaterThan(1)
+      // a pressed one says "Show less", so the next is again the first that is left
+      const more = page.locator('main [data-list-row] button').filter({ hasText: /^\+\d+ more$/ })
+      while (await more.count()) await more.first().click()
+      for (const t of await page.locator('main [data-list-row]').allTextContents()) expect(t).toContain(GROUP)
+      expect((await page.evaluate(look)).cut).toEqual([])
       expect(problems).toEqual([])
     })
   }
+
+  test('what a user chooses for a list stays: its columns, their order, the row height and the view', async ({ page }) => {
+    await read(page, 'permissions', /Permissions/)
+    const heads = async () => (await page.locator('main thead th[scope=col]').allTextContents()).map((x) => x.trim())
+    const before = await heads()
+    await page.getByRole('main').getByTestId('columns-btn').click()
+    const panel = page.getByTestId('columns-panel')
+    await panel.getByRole('checkbox', { name: 'Show Module' }).click()
+    await panel.getByRole('button', { name: 'Move Users up' }).click()
+    // a plain list starts compact; the owner wants the taller rows
+    await expect(panel.getByRole('radio', { name: 'Compact' })).toBeChecked()
+    await panel.getByRole('radio', { name: 'Comfortable' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+    const mine = ['Permission', 'Name', 'Users', 'Roles']
+    expect(before).not.toEqual(mine)
+    await expect.poll(heads).toEqual(mine)
+    await page.reload()
+    await expect(page.locator('main [data-list-row]').first()).toBeVisible({ timeout: 20_000 })
+    await expect.poll(heads).toEqual(mine)
+    expect(await page.locator('main tbody tr').first().evaluate((r) => r.getBoundingClientRect().height)).toBeGreaterThan(50)
+    await choose(page, 'cards')
+    await page.reload()
+    await expect(page.locator('main [data-view-is=cards]')).toBeVisible({ timeout: 20_000 })
+  })
 })

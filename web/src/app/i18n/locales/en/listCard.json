@@ -13,10 +13,40 @@
   "copyBlocked": "Copy not allowed here",
   "fileSaved": "File saved",
   "downloadFailed": "Download not available here",
-  "rowActions": "Actions for {name}",
   "exportStarted": "Export started",
   "exportStartedBody": "We'll let you know when the file is ready. You can keep working.",
   "exportOpen": "Open",
   "import": "Import",
-  "importAria": "Import a file of these"
+  "importAria": "Import a file of these",
+  "details": "Details",
+  "view": "View",
+  "viewNow": "View: {view}",
+  "views": {
+    "full": "Full table",
+    "fit": "Fit table",
+    "cards": "Cards"
+  },
+  "viewHints": {
+    "full": "every column, scrolls sideways",
+    "fit": "the columns that fit, the rest under the row",
+    "cards": "a card per record"
+  },
+  "columns": "Columns",
+  "columnsText": "Tick the columns to show. Drag them, or use the arrows, to change their order.",
+  "showColumn": "Show {label}",
+  "alwaysFirst": "Always first",
+  "moveUp": "Move {label} up",
+  "moveDown": "Move {label} down",
+  "reset": "Reset",
+  "done": "Done",
+  "tableRows": "Table rows",
+  "comfortable": "Comfortable",
+  "compact": "Compact",
+  "showMore": "Show {n} more",
+  "showRest": "Show the other columns of {name}",
+  "hideRest": "Hide the other columns of {name}",
+  "showRestAll": "Show the other columns of every row",
+  "hideRestAll": "Hide the other columns of every row",
+  "actions": "Actions",
+  "tick": "Tick {name}"
 }

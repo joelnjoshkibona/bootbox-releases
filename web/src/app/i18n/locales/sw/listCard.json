@@ -13,10 +13,40 @@
   "copyBlocked": "Kunakili hakuruhusiwi hapa",
   "fileSaved": "Faili limehifadhiwa",
   "downloadFailed": "Kupakua hakupatikani hapa",
-  "rowActions": "Vitendo vya {name}",
   "exportStarted": "Usafirishaji umeanza",
   "exportStartedBody": "Tutakujulisha faili likiwa tayari. Unaweza kuendelea na kazi.",
   "exportOpen": "Fungua",
   "import": "Ingiza",
-  "importAria": "Ingiza faili la hizi"
+  "importAria": "Ingiza faili la hizi",
+  "details": "Maelezo",
+  "view": "Mwonekano",
+  "viewNow": "Mwonekano: {view}",
+  "views": {
+    "full": "Jedwali kamili",
+    "fit": "Jedwali linalotosha",
+    "cards": "Kadi"
+  },
+  "viewHints": {
+    "full": "safu wima zote, husogezwa kando",
+    "fit": "safu wima zinazotosha, nyingine chini ya mstari",
+    "cards": "kadi kwa kila rekodi"
+  },
+  "columns": "Safu wima",
+  "columnsText": "Weka tiki kwenye safu wima za kuonyesha. Ziburute, au tumia mishale, kubadilisha mpangilio.",
+  "showColumn": "Onyesha {label}",
+  "alwaysFirst": "Ya kwanza daima",
+  "moveUp": "Sogeza {label} juu",
+  "moveDown": "Sogeza {label} chini",
+  "reset": "Rejesha",
+  "done": "Tayari",
+  "tableRows": "Mistari ya jedwali",
+  "comfortable": "Ya nafasi",
+  "compact": "Iliyobanwa",
+  "showMore": "Onyesha {n} zaidi",
+  "showRest": "Onyesha safu wima nyingine za {name}",
+  "hideRest": "Ficha safu wima nyingine za {name}",
+  "showRestAll": "Onyesha safu wima nyingine za kila mstari",
+  "hideRestAll": "Ficha safu wima nyingine za kila mstari",
+  "actions": "Vitendo",
+  "tick": "Weka tiki kwa {name}"
 }

@@ -28,6 +28,15 @@ import BatchResultDialog from '@/components/app/list-card/BatchResultDialog.vue'
  */
 
 /** One bulk action. `key` is the action the module's list service declares. */
+/** What a batch action is about to change, for its confirmation. */
+export interface BatchTicked {
+  count: number
+  /** All that match, not only what was ticked. */
+  all: boolean
+  /** The ticked rows this page of the list shows; fewer than `count` when others are on other pages. */
+  rows: unknown[]
+}
+
 export interface BatchAction {
   key: string
   label: string
@@ -38,8 +47,8 @@ export interface BatchAction {
   danger?: boolean
   /** A delete: YES must be typed. */
   typeYes?: boolean
-  /** Ask first with this text (the count is added to the title). */
-  confirm?: string
+  /** Ask first with this text (the count is added to the title), or with one made from what is ticked: '3 invoices, TZS 1,240,000 in all'. */
+  confirm?: string | ((ticked: BatchTicked) => string)
   /** Whether this user may use it (their permission); hidden when false. */
   allowed?: () => boolean
 }
@@ -200,7 +209,7 @@ export function useBatch<T>(list: BatchList<T>, o: UseBatchOptions<T>): BatchCon
             BatchConfirmDialog,
             {
               title: t('batch.confirmTitle', { action: a.label, what }),
-              text: a.confirm ?? (a.typeYes ? t('batch.confirmCantUndo', { what }) : t('batch.confirmText', { what })),
+              text: (typeof a.confirm === 'function' ? a.confirm({ count: n, all: B.all, rows: list.rows.value.filter((r) => B.isTicked(r)) }) : a.confirm) ?? (a.typeYes ? t('batch.confirmCantUndo', { what }) : t('batch.confirmText', { what })),
               action: a.label,
               danger: !!a.danger || !!a.typeYes,
               typeYes: !!a.typeYes,

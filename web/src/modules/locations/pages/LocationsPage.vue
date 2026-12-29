@@ -160,7 +160,7 @@ const clearAll = () => void list.reset()
         </Tooltip>
         <Button v-if="canCreate" size="sm" @click="newLocation()"><Icon name="Plus" :size="15" />{{ t('locations.list.newShort') }}<span class="hidden sm:inline"> {{ t('locations.list.newLong') }}</span></Button>
       </template>
-      <ListRows v-if="nodes.length" :list="list" :rows="nodes" :columns="columns" :row-key="rowKey" :base-meta="baseMeta" :row-class="(n) => (n.dim ? 'opacity-55' : '')" @open="(n) => go(n.row)">
+      <ListRows v-if="nodes.length" :list="list" :rows="nodes" :columns="columns" :row-key="rowKey" :base-meta="baseMeta" :meta-label="t('locations.fields.code')" :row-class="(n) => (n.dim ? 'opacity-55' : '')" @open="(n) => go(n.row)">
         <template #icon="{ row: n }">
           <span class="flex items-center gap-1">
             <button v-if="n.kids" type="button" :disabled="filtering" class="grid h-10 w-6 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-60" :aria-expanded="isOpen(n.key)" :aria-label="t(isOpen(n.key) ? 'treeTable.collapse' : 'treeTable.expand', { name: n.row.name })" @click.stop="toggle(n.key)"><Icon name="ChevronRight" :size="14" :class="['transition-transform duration-200', isOpen(n.key) && 'rotate-90']" /></button>

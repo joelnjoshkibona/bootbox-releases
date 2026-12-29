@@ -3,6 +3,7 @@ import { installBackend } from '@/app/backend'
 import { productBackend } from '@/app/backend/product'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { modules, withScreens } from '@/app/modules'
+import { formPageRoutes } from '@/app/forms'
 import { installCurtain } from '@/app/router/curtain'
 import type { SearchScope } from '@/components/app/header-search'
 import { installGuards } from '@/app/router/guards'
@@ -22,6 +23,8 @@ declare module 'vue-router' {
     curtain?: boolean
     /** Contextual top-bar search for this page; no scope hides the search box. */
     search?: SearchScope
+    /** The form this page draws ('invoices.create'), for a form that opens as a page (app/forms.ts). */
+    form?: string
   }
 }
 
@@ -39,6 +42,8 @@ const routes: RouteRecordRaw[] = withScreens([
       ...modules.flatMap((m) => m.routes ?? []),
       // a form opened as a full page (Open full page on its dialog, or a link): ?form=<module>.<mode>&lock[…]=…&draft=…
       { path: 'form', name: 'form-page', component: () => import('@/app/pages/FormPage.vue'), meta: { label: 'curtain.pages.default' } },
+      // the forms that open as a page from the start: /:org/invoices/create, /:org/invoices/<uuid>/edit
+      ...formPageRoutes(() => import('@/app/pages/FormPage.vue')),
       // A menu link whose module has no page yet: "Coming soon", or "No access" without its permission.
       { path: ':section/:rest(.*)*', name: 'module', component: () => import('@/app/pages/ModulePage.vue'), meta: { label: 'curtain.pages.default' } },
     ],

@@ -19,8 +19,14 @@ export interface ApiLine {
   [column: string]: unknown
 }
 
+/** What a document's lines hold beyond the platform's own columns: its discount is money (`discountAmount`), and its own columns (`unit`, `batch_id`). */
+export interface LineShape {
+  discountAmount?: boolean
+  columns?: readonly string[]
+}
+
 /** The lines the record came with, for DocLines (a saved line keeps its uuid as its id). */
-export function toDocLines(rows: readonly ApiLine[] | null | undefined): DocLine[] {
+export function toDocLines(rows: readonly ApiLine[] | null | undefined, shape: LineShape = {}): DocLine[] {
   return (rows ?? []).map((r) => ({
     id: String(r.uuid ?? cryptoId()),
     item: r.item_id,
@@ -28,11 +34,13 @@ export function toDocLines(rows: readonly ApiLine[] | null | undefined): DocLine
     price: r.price ?? undefined,
     disc: r.disc ?? undefined,
     vat: r.vat ?? null,
+    ...(shape.discountAmount ? { discAmount: true } : {}),
+    ...Object.fromEntries((shape.columns ?? []).map((c) => [c, r[c] ?? undefined])),
   }))
 }
 
 /** The lines to send: `uuid` for the saved ones (`saved` holds their ids), `id` for every one. */
-export function fromDocLines(lines: readonly DocLine[], saved: ReadonlySet<string>): Record<string, unknown>[] {
+export function fromDocLines(lines: readonly DocLine[], saved: ReadonlySet<string>, shape: LineShape = {}): Record<string, unknown>[] {
   return lines.map((l) => ({
     id: l.id,
     ...(saved.has(l.id) ? { uuid: l.id } : {}),
@@ -41,6 +49,7 @@ export function fromDocLines(lines: readonly DocLine[], saved: ReadonlySet<strin
     ...(l.price !== undefined && l.price !== '' ? { price: Number(l.price) } : {}),
     disc: l.disc === undefined || l.disc === '' ? 0 : Number(l.disc),
     vat: l.vat === undefined || l.vat === null || l.vat === '' ? null : Number(l.vat),
+    ...Object.fromEntries((shape.columns ?? []).map((c) => [c, l[c] === undefined || l[c] === '' ? null : l[c]])),
   }))
 }
 

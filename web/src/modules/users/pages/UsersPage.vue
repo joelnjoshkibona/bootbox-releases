@@ -2,7 +2,7 @@
 import { useMainRoles, usersClient } from '@/modules/users/pages/client'
 import { backend } from '@/app/backend'
 import { Avatar } from '@/components/app/avatar'
-import { declaredSorts, ListCard, ListRows, ListShare, measureMeta, RowActions, useBatch, useDeclaredList, type ListColumn } from '@/components/app/list-card'
+import { declaredSorts, ListCard, ListRows, ListShare, RowActions, useBatch, useDeclaredList, type ListColumn } from '@/components/app/list-card'
 import type { DeclaredRowAction } from '@/app/extensions'
 import { AccessGate } from '@/components/app/module-page'
 import { RecordLink } from '@/components/app/record-link'
@@ -21,7 +21,7 @@ import { whenParts } from '@/app/lib/relativeTime'
 import { useAuthStore } from '@/app/stores/auth'
 import { useOrgStore } from '@/app/stores/org'
 import { useViewAsStore } from '@/app/stores/viewAs'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import InviteUserDialog from '@/modules/users/pages/InviteUserDialog.vue'
@@ -102,27 +102,16 @@ const when = (u: UserRow) => {
 }
 const canViewAsRow = (u: UserRow) => canViewAs.value && u.uuid !== auth.user?.uuid && (!twoFactor || u.two_factor !== 'pending')
 
-/* The role is a select, whose text can't wrap: its column is as wide as the longest role from the start (its padding and
- * arrow are 52px), so other columns fold before a role's name is cut. Measured again once the web fonts are in. */
-const fontsIn = ref(0)
-onMounted(() => void document.fonts?.ready.then(() => fontsIn.value++))
-const roleWidth = computed(() => {
-  void fontsIn.value
-  return Math.max(130, ...roles.value.map((r) => Math.ceil(measureMeta(r.label)) + 52))
-})
-
-/* Priority columns (prototype `cols`): the user is the identity, the main role folds right as the status, the two-step
- * state and Waiting for a new password fold to title badges, the rest into the meta line. */
+/* The user is the name, the main role the status; Waiting for a new password is a flag, so it is beside the name in every view. */
 const activeText = (u: UserRow) => (u.last_active_at ? t('users.activeAgo', { when: when(u).toLowerCase() }) : '')
 const columns = computed<ListColumn<UserRow>[]>(() => ([
-  { key: 'name', label: t('users.columns.user'), identity: true, priority: 1, min: 220, sort: 'name', text: (u) => u.name },
-  { key: 'ids', label: t('users.columns.signIn'), priority: 6, min: 150, fold: 'meta', text: (u) => [u.sign_in_ids.username, u.sign_in_ids.phone].filter(Boolean).join(' · ') || t('users.emailOnly') },
-  { key: 'twofa', label: t('users.columns.twoStep'), priority: 4, min: 90, fold: 'badge', text: (u) => t(`users.twoStepBadge.${u.two_factor}`), variant: (u) => (u.two_factor === 'on' ? 'secondary' : u.two_factor === 'pending' ? 'outline' : 'warning') },
-  { key: 'loc', label: t('users.columns.primaryLocation'), priority: 3, min: 160, fold: 'meta', foldSlot: true, text: (u) => u.primary_location?.name ?? '' },
-  { key: 'active', label: t('users.columns.lastActive'), priority: 5, min: 120, fold: 'meta', sort: 'last_logged_in_at', text: activeText },
-  // a user who waits for a new password: a badge by the name
-  { key: 'reset', label: t('users.columns.status'), priority: 7, min: 220, fold: 'badge', foldSlot: true, text: (u) => (u.reset_link_sent_at ? t('users.resetLink.waiting') : '') },
-  { key: 'role', label: t('users.columns.mainRole'), status: true, priority: 2, min: roleWidth.value, sort: 'main_role', text: (u) => roleLabel(roleOf(u)), variant: () => 'secondary' },
+  { key: 'name', label: t('users.columns.user'), identity: true, priority: 1, sort: 'name', text: (u) => u.name },
+  { key: 'ids', label: t('users.columns.signIn'), priority: 6, text: (u) => [u.sign_in_ids.username, u.sign_in_ids.phone].filter(Boolean).join(' · ') || t('users.emailOnly') },
+  { key: 'twofa', label: t('users.columns.twoStep'), priority: 4, text: (u) => t(`users.twoStepBadge.${u.two_factor}`), variant: (u) => (u.two_factor === 'on' ? 'secondary' : u.two_factor === 'pending' ? 'outline' : 'warning') },
+  { key: 'loc', label: t('users.columns.primaryLocation'), priority: 3, text: (u) => u.primary_location?.name ?? '' },
+  { key: 'active', label: t('users.columns.lastActive'), priority: 5, sort: 'last_logged_in_at', text: activeText },
+  { key: 'reset', label: t('users.columns.status'), priority: 7, flag: true, text: (u) => (u.reset_link_sent_at ? t('users.resetLink.waiting') : '') },
+  { key: 'role', label: t('users.columns.mainRole'), status: true, priority: 2, sort: 'main_role', text: (u) => roleLabel(roleOf(u)), variant: () => 'secondary' },
 ] satisfies ListColumn<UserRow>[]).filter((c) => twoFactor || c.key !== 'twofa'))
 /* the list's own row action, by key, beside the ones other modules add */
 const viewAsAction: DeclaredRowAction<UserRow> = { key: 'viewAs', label: 'users.viewAs', named: 'users.viewAsLabel', icon: 'Eye', shown: (u) => canViewAsRow(u), run: (u) => startViewAs(u) }
@@ -160,10 +149,10 @@ async function startViewAs(u: UserRow) {
       <p v-if="list.error.value && !list.rows.value.length" class="grid h-32 place-items-center rounded-xl border border-dashed text-sm text-muted-foreground" role="alert">{{ t('users.loadFailed') }}</p>
       <ListCard v-else :list="list">
         <template #actions><ListShare :import-of="{ module: 'Users', noun: t('users.title') }" /><Button v-if="canInvite" size="sm" @click="invite"><Icon name="UserPlus" :size="15" />{{ t('users.invite') }}</Button></template>
-        <ListRows :list="list" :rows="list.rows.value" :columns="declared.columns" :row-key="(u) => u.uuid" :base-meta="(u) => u.email || u.phone || ''" :empty="t('users.empty')" @open="openUser">
+        <ListRows :list="list" :rows="list.rows.value" :columns="declared.columns" :row-key="(u) => u.uuid" :base-meta="(u) => u.email || u.phone || ''" :meta-label="t('users.page.email')" :empty="t('users.empty')" @open="openUser">
           <template #icon="{ row }"><Avatar :name="row.name" size="lg" /></template>
           <template #cell-ids="{ row }">
-            <div class="text-xs text-muted-foreground">
+            <div class="text-muted-foreground">
               <p v-if="row.sign_in_ids.username" class="flex items-center gap-1"><Icon name="User" :size="11" />{{ row.sign_in_ids.username }}</p>
               <p v-if="row.sign_in_ids.phone" class="tnum flex items-center gap-1"><Icon name="Phone" :size="11" />{{ row.sign_in_ids.phone }}</p>
               <p v-if="!row.sign_in_ids.username && !row.sign_in_ids.phone">{{ t('users.emailOnly') }}</p>
@@ -180,20 +169,20 @@ async function startViewAs(u: UserRow) {
             <span v-else class="text-muted-foreground">–</span>
           </template>
           <template #cell-active="{ row }">
-            <span class="text-muted-foreground">{{ when(row) }}</span>
+            <span class="text-muted-foreground">{{ row.last_active_at ? when(row) : '–' }}</span>
             <span v-if="row.direct_count" class="ml-2 inline-flex items-center gap-1 rounded-md bg-warning/15 px-1.5 py-0.5 text-[11px] font-medium text-warning" :title="t('users.directTitle', { n: row.direct_count })"><Icon name="UserRound" :size="11" />+{{ row.direct_count }}</span>
           </template>
           <template #cell-role="{ row, folded }">
             <Badge v-if="row.flag" variant="warning" class="mr-1.5" data-testid="user-flag">{{ row.flag.text }}</Badge>
             <!-- a role that can't be changed here (the owner's, or without Users.manageRoles) reads as a badge, not a grayed-out select -->
             <Badge v-if="batch.on || roleOf(row) === 'owner' || !canManageRoles" variant="secondary">{{ roleLabel(roleOf(row)) }}</Badge>
-            <!-- folded under the name (a phone): the role reads as a chip that opens the roles, not a form field in the row -->
+            <!-- on a card or under the row: the role reads as a chip that opens the roles, not a form field in the row -->
             <DropdownMenu v-else-if="folded" :items="roleMenu(row)" :label="t('users.roleOf', { name: row.name })" @select="(it) => it.id && it.id !== roleOf(row) && changeRole(row, it.id)">
               <template #trigger>
                 <button type="button" class="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground hover:bg-accent" :aria-label="t('users.roleOf', { name: row.name })" data-role-chip>{{ roleLabel(roleOf(row)) }}<Icon name="ChevronDown" :size="12" /></button>
               </template>
             </DropdownMenu>
-            <Select v-else size="sm" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" @update:model-value="changeRole(row, $event)" />
+            <Select v-else size="sm" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" class="min-w-28" @update:model-value="changeRole(row, $event)" />
           </template>
           <template #actions="{ row }"><RowActions :actions="declared.actions" :row="row" :name="row.name" :list="list" /></template>
         </ListRows>

@@ -6,7 +6,6 @@
   "none": "No reports yet. A module adds its reports in its module.json.",
   "loadFailed": "We couldn't load the reports.",
   "retry": "Try again",
-  "fields": "{n} columns",
   "search": {
     "placeholder": "Search reports",
     "label": "Search reports",
@@ -22,7 +21,8 @@
   "columns": {
     "report": "Report",
     "module": "Module",
-    "fields": "Columns"
+    "fields": "Columns",
+    "description": "Description"
   },
   "viewer": {
     "loading": "Loading the report",

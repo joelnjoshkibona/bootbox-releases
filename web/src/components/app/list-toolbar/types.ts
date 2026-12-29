@@ -48,6 +48,12 @@ export interface SortOption {
 export type SortOrder = 'asc' | 'desc'
 
 export interface ListController {
+  /** What the user's view and columns of this list are remembered by; left out, the noun. */
+  key?: string
+  /** The view a wider screen starts on (the fit table when left out); a phone starts on cards. */
+  view?: 'full' | 'fit' | 'cards'
+  /** A list of plain rows starts on compact rows, until the user chooses. */
+  compact?: boolean
   /** Plural noun for copy: "Show only forms that match…". */
   noun: string
   fields: Readonly<Ref<FilterField[]>>

@@ -41,7 +41,6 @@
     "mainRole": "Main role",
     "customRole": "Custom role"
   },
-  "meta": { "permissions": "{n}/{total} permissions", "menus": "{n}/{total} menus" },
   "locked": "Locked",
   "actionsFor": "Actions for {name}",
   "rowMenu": {

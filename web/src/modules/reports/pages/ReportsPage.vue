@@ -62,9 +62,9 @@ const list = {
 } satisfies ListCardList
 
 const columns: ListColumn<CatalogRow>[] = [
-  { key: 'name', label: t('reports.columns.report'), identity: true, priority: 1, min: 240, text: (r) => r.name },
-  { key: 'module', label: t('reports.columns.module'), priority: 2, min: 110, fold: 'badge', text: (r) => r.module, variant: () => 'outline' },
-  { key: 'fields', label: t('reports.columns.fields'), priority: 3, min: 100, fold: 'meta', text: (r) => t('reports.fields', { n: r.fields }) },
+  { key: 'name', label: t('reports.columns.report'), identity: true, priority: 1, text: (r) => r.name },
+  { key: 'module', label: t('reports.columns.module'), priority: 2, fold: 'badge', text: (r) => r.module, variant: () => 'outline' },
+  { key: 'fields', label: t('reports.columns.fields'), priority: 3, right: true, text: (r) => r.fields },
 ]
 const open = (r: CatalogRow) => void router.push(orgPath(slug.value, `/reports/${r.key}`))
 </script>
@@ -80,7 +80,7 @@ const open = (r: CatalogRow) => void router.push(orgPath(slug.value, `/reports/$
       <Button variant="outline" size="sm" @click="load"><Icon name="RotateCw" :size="14" />{{ t('reports.retry') }}</Button>
     </div>
     <ListCard v-else :list="list">
-      <ListRows :list="list" :rows="client.rows.value" :columns="columns" :row-key="(r) => r.key" :base-meta="(r) => r.description" :empty="reports.length ? t('reports.empty') : t('reports.none')" @open="open">
+      <ListRows :list="list" :rows="client.rows.value" :columns="columns" :row-key="(r) => r.key" :base-meta="(r) => r.description" :meta-label="t('reports.columns.description')" :empty="reports.length ? t('reports.empty') : t('reports.none')" @open="open">
         <template #icon><span class="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="ChartColumn" :size="16" /></span></template>
       </ListRows>
     </ListCard>

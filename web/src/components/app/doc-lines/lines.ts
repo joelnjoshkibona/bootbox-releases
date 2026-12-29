@@ -21,9 +21,43 @@ export interface DocLine {
   price?: number | string
   /** Where the price came from (a price list's name). */
   list?: string
+  /** A percent, or an amount of money with `discAmount`. */
   disc?: number | string
+  /** The discount is an amount of money, from 0 to the line's own amount. */
+  discAmount?: boolean
+  /** The unit it was counted in, when the document offers several. */
+  unit?: string
   vat?: number | string | null
   lots?: LotPick[]
+  /** The product's own fields (`lineFields`). */
+  [own: string]: unknown
+}
+
+/** The product's own fields on a line, drawn in DocLines' slots `line-top`, `line-bottom` and `line-view`. */
+export interface LineFields {
+  /** What the fields start from: a picked item, or the line being edited. */
+  from(item: DocLine['item'], line: DocLine | null): Record<string, unknown>
+  /** Which item the line is once they are filled. */
+  key(item: DocLine['item'], x: Record<string, unknown>): DocLine['item']
+  /** What the line keeps of them. */
+  vals(x: Record<string, unknown>): Record<string, unknown>
+  /** Two lines that may not both be on the document; `taken` says so. */
+  same(a: DocLine['item'], b: DocLine['item']): boolean
+  taken?: string
+}
+
+/** The product's own words in the line form. */
+export interface LineWords {
+  title?: string
+  price?: string
+  discount?: string
+  unit?: string
+  back?: string
+  add?: string
+  save?: string
+  added?: string
+  updated?: string
+  tooMany?: (max: number) => string
 }
 
 /** A lot the line may take from: oldest first by `at` (received). */
@@ -40,6 +74,8 @@ export interface LineItem {
   unit?: string
   /** The unit for any quantity but 1 ('1 month', '12 months'). */
   units?: string
+  /** What the user chose it by, above the line form's fields when it was picked from the product's list: ['Expires', '3 Mar 2027']. */
+  facts?: [string, string | number][]
 }
 
 export interface LinePrice {
@@ -84,25 +120,26 @@ export const r2 = (v: number) => (Math.sign(v) * Math.round(Math.abs(v) * 100 + 
  * VAT (`inc`): the line total is quantity × price less the discount, rounded; VAT is taken out of it
  * (total × rate / (100 + rate)), rounded; the net is total − VAT, so net + VAT is always the total. A line without a VAT
  * rate takes DEFAULT_VAT. `beside` (prices before VAT) rounds the net and its VAT per line, so the two columns add up to the
- * totals; `none` has no VAT whatever the line says. The server works them out the same way (LineMaths).
+ * totals; `none` has no VAT whatever the line says. A discount with `discAmount` is money, not a percent. The server works them out the same way (LineMaths).
  */
-export function lineCalc(l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'vat'>, inc = false, mode: VatMode = ''): LineCalc {
+export function lineCalc(l: Pick<DocLine, 'qty' | 'price' | 'disc' | 'discAmount' | 'vat'>, inc = false, mode: VatMode = ''): LineCalc {
   const qty = n(l.qty)
   const price = n(l.price)
-  const disc = n(l.disc)
   const vat = mode === 'none' ? 0 : l.vat === null || l.vat === undefined || l.vat === '' ? DEFAULT_VAT : n(l.vat)
   const gross = qty * price
+  // an amount of money is its share of the line, never more than all of it
+  const share = l.discAmount ? (gross > 0 ? Math.min(1, n(l.disc) / gross) : 0) : n(l.disc) / 100
   if (inc && mode !== 'none') {
-    const total = r2(gross * (1 - disc / 100))
+    const total = r2(gross * (1 - share))
     const tax = r2((total * vat) / (100 + vat))
     return { qty, price, unitNet: r2((price * 100) / (100 + vat)), disc: r2(gross - total), net: r2(total - tax), tax, total }
   }
   if (mode === 'beside') {
-    const net = r2(gross * (1 - disc / 100))
+    const net = r2(gross * (1 - share))
     const tax = r2((net * vat) / 100)
     return { qty, price, unitNet: price, disc: r2(gross - net), net, tax, total: r2(net + tax) }
   }
-  const net = gross * (1 - disc / 100)
+  const net = gross * (1 - share)
   const tax = (net * vat) / 100
   return { qty, price, unitNet: price, disc: gross - net, net, tax, total: net + tax }
 }

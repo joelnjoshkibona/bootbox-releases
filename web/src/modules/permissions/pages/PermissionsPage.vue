@@ -21,6 +21,7 @@ const auth = useAuthStore()
 
 const LS = useListQuery<PermissionRow>('/permissions/list', {
   noun: t('permissions.noun'),
+  compact: true,
   sorts: [
     { value: 'module', label: t('permissions.sorts.module') },
     { value: 'title', label: t('permissions.sorts.title') },
@@ -32,11 +33,11 @@ const LS = useListQuery<PermissionRow>('/permissions/list', {
 })
 
 const columns = computed<ListColumn<PermissionRow>[]>(() => [
-  { key: 'title', label: t('permissions.columns.permission'), identity: true, priority: 1, min: 240, sort: 'title', text: (p) => p.title || p.name },
-  { key: 'name', label: t('permissions.columns.name'), priority: 4, min: 170, fold: 'badge', sort: 'name', text: (p) => p.name, variant: () => 'outline' },
-  { key: 'module', label: t('permissions.columns.module'), priority: 3, min: 130, fold: 'meta', sort: 'module', text: (p) => p.module },
-  { key: 'roles', label: t('permissions.columns.roles'), priority: 2, min: 90, fold: 'meta', text: (p) => t('permissions.rolesCount', { n: p.roles_count }, p.roles_count) },
-  { key: 'users', label: t('permissions.columns.users'), priority: 2, min: 90, fold: 'meta', text: (p) => t('permissions.usersCount', { n: p.users_count }, p.users_count) },
+  { key: 'title', label: t('permissions.columns.permission'), identity: true, priority: 1, sort: 'title', text: (p) => p.title || p.name },
+  { key: 'name', label: t('permissions.columns.name'), priority: 4, fold: 'badge', sort: 'name', text: (p) => p.name, variant: () => 'outline' },
+  { key: 'module', label: t('permissions.columns.module'), priority: 3, sort: 'module', text: (p) => p.module },
+  { key: 'roles', label: t('permissions.columns.roles'), priority: 2, right: true, text: (p) => p.roles_count },
+  { key: 'users', label: t('permissions.columns.users'), priority: 2, right: true, text: (p) => p.users_count },
 ])
 
 /* The details sheet: the roles that grant it and the users who hold it. */

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -35,7 +36,7 @@ class DocumentVatTest extends TestCase
             $table->integer('position');
             $table->decimal('qty', 12, 3);
             $table->decimal('price', 14, 2);
-            $table->decimal('disc', 5, 2)->default(0);
+            $table->decimal('disc', 14, 2)->default(0);
             $table->decimal('vat', 5, 2)->nullable();
             $table->softDeletes();
         });
@@ -57,6 +58,26 @@ class DocumentVatTest extends TestCase
         $doc->refresh();
         $this->assertEquals([95.05, 0, 95.05], [$doc->subtotal, $doc->tax, $doc->total]);
         $this->assertEquals([0, 0, 0], $doc->lines()->pluck('vat')->all(), 'the lines agree with the totals');
+    }
+
+    public function test_a_discount_of_money_is_taken_off_once_and_never_exceeds_its_line(): void
+    {
+        $line = ['id' => 'c1', 'qty' => 2, 'price' => 27500, 'disc' => 5000, 'vat' => 18];
+        $save = fn (array $data) => app(DiscountDocumentSaveService::class)->execute($data + ['charges_vat' => true], ['document_id' => null]);
+
+        // 2 × 27,500 − 5,000 = 50,000, VAT 9,000
+        $this->assertSame(201, $save(['lines' => [$line], 'total' => 59000])['code'], 'the total the screen showed is the server\'s');
+        $doc = VatDocument::query()->firstOrFail();
+        $this->assertEquals([50000, 9000, 59000], [$doc->subtotal, $doc->tax, $doc->total]);
+        $this->assertEquals(5000, $doc->lines()->value('disc'), 'the line keeps the amount');
+
+        try {
+            $save(['lines' => [['disc' => 55001] + $line]]);
+            $this->fail('A discount above the line was saved');
+        } catch (ValidationException $e) {
+            $this->assertSame(['lines.c1.disc'], array_keys($e->errors()));
+        }
+        $this->assertSame(1, VatDocument::query()->count(), 'nothing of the refused document stays');
     }
 
     public function test_a_document_restored_from_the_trash_has_the_lines_it_was_deleted_with(): void
@@ -124,8 +145,10 @@ class VatDocumentLine extends Model
 }
 
 /** Saves in the scaffolded order: a create's lines after its header, an edit's before. */
-final class VatDocumentSaveService extends BaseService
+class VatDocumentSaveService extends BaseService
 {
+    protected string $document = VatDocument::class;
+
     protected function rules(array $data, array $params): array
     {
         return ['charges_vat' => ['required', 'boolean'], 'total' => ['nullable', 'numeric']] + $this->lineRules([
@@ -136,13 +159,24 @@ final class VatDocumentSaveService extends BaseService
     protected function process(array $valid, array $params): array
     {
         unset($valid['document_id']); // a route param, not a column
-        [$valid, $lines] = $this->splitDocumentLines(VatDocument::class, $valid);
-        $doc = $params['document_id'] ? VatDocument::query()->findOrFail($params['document_id']) : VatDocument::query()->create($valid);
+        [$valid, $lines] = $this->splitDocumentLines($this->document, $valid);
+        $doc = $params['document_id'] ? $this->document::query()->findOrFail($params['document_id']) : $this->document::query()->create($valid);
         $this->saveDocumentLines($doc, $lines);
         $doc->update($valid);
 
         return $this->ok($doc, 'Saved', $params['document_id'] ? 200 : 201);
     }
+}
+
+/** The same document, its discounts amounts of money. */
+class DiscountDocument extends VatDocument
+{
+    public const LINES = parent::LINES + ['discount' => 'amount'];
+}
+
+final class DiscountDocumentSaveService extends VatDocumentSaveService
+{
+    protected string $document = DiscountDocument::class;
 }
 
 class TrashDocument extends Model

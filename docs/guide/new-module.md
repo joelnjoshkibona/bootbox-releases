@@ -493,6 +493,18 @@ export default defineModule({
   as it is being saved. An edit that changes the business sends the lines too, so the totals are worked out again. An
   item's `units` is its unit for any quantity but 1 (`1 month`, `12 months`). On the phone, `LinesField` and `LinesCard` take the same
   props, and the phone's `LineTotals` the same mode (10-phone-app.md).
+- **Picked from the product's own list (P175).** When the user chooses by more than a name (which batch, when it expires, how
+  many are left), give `DocLines` a `picker`: Add calls it with `{ taken, pick }`, the module shows its own list in a dialog,
+  and `pick(id)` opens the same line form with that item fixed, its `facts` (from `itemOf`) and its limit (`limitOf`) above
+  the fields. A quantity over the limit is refused there; the service must refuse it too. Never write a second line editor.
+- **A discount as money.** `'discount' => 'amount'` in `LINES` makes `disc` an amount (a `decimal(14, 2)`, not a percent),
+  refused above its line's own amount. On the web `<DocLines discount-amount>` and `toDocLines(rows, { discountAmount: true })`;
+  on the phone `discount-amount` on `LinesField` and `LinesCard`, and `documentTop(t, rec, { discountAmount: true })`.
+- **What else a line may hold.** `units` lets the quantity be counted in a unit (kept as `line.unit`); `lineFields` with the
+  slots `line-top`, `line-bottom` and `line-view` adds the module's own fields. Add their columns to `LINES['columns']` and the
+  rules, and name them in `toDocLines(rows, { columns: ['unit', 'batch_id'] })` and `fromDocLines(lines, saved, { columns: … })`.
+- **Many new records in one save** (goods received from one paper) are not a document's lines: `EntryRows`
+  (`@/components/app/entry-rows`) keeps a box of fields per record on the page, and the service saves all or none.
 - The view loads `lines.item:id,uuid,name`. On the web the form holds them in the same draft (`toDocLines`,
   `fromDocLines`, `savedLineIds`, `useLineItems` for the item names and prices, `docLineErrors`) and the details page
   shows them read-only on the Overview (`overview-extra`) and on a Lines tab (`own-tabs`, `tab-bodies`).

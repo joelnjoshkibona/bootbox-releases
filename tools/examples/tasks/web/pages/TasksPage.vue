@@ -65,12 +65,12 @@ const gallery: boolean = false
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const columns = computed<ListColumn<TasksRow>[]>(() => [
-  { key: 'name', label: t('tasks.columns.name'), identity: true, priority: 1, min: 220, sort: 'name', text: (r) => r.name },
-  { key: 'status', label: t('tasks.columns.status'), status: true, priority: 2, min: 120, text: (r) => { const s = statuses.byId(r.task_status_id); return s ? statuses.label(s, locale.value) : '' } },
-  { key: 'due', label: t('tasks.columns.due'), priority: 2, min: 110, fold: 'meta', metaLabel: true, sort: 'due_date', text: (r) => day(r.due_date) },
-  { key: 'assignee', label: t('tasks.columns.assignee'), priority: 3, min: 150, fold: 'meta', foldSlot: true, text: (r) => r.assignee?.name ?? '' },
-  { key: 'location', label: t('tasks.columns.location'), priority: 4, min: 150, fold: 'meta', foldSlot: true, text: (r) => r.location?.name ?? '' },
-  { key: 'created', label: t('tasks.columns.created'), priority: 5, min: 120, fold: 'meta', metaLabel: true, sort: 'created_at', text: (r) => day(r.created_at) },
+  { key: 'name', label: t('tasks.columns.name'), identity: true, priority: 1, sort: 'name', text: (r) => r.name },
+  { key: 'status', label: t('tasks.columns.status'), status: true, priority: 2, text: (r) => { const s = statuses.byId(r.task_status_id); return s ? statuses.label(s, locale.value) : '' } },
+  { key: 'due', label: t('tasks.columns.due'), priority: 2, sort: 'due_date', text: (r) => day(r.due_date) },
+  { key: 'assignee', label: t('tasks.columns.assignee'), priority: 3, text: (r) => r.assignee?.name ?? '' },
+  { key: 'location', label: t('tasks.columns.location'), priority: 4, text: (r) => r.location?.name ?? '' },
+  { key: 'created', label: t('tasks.columns.created'), priority: 5, sort: 'created_at', text: (r) => day(r.created_at) },
 ])
 
 // The tab's own search box: typing is local and debounced into the list.
@@ -147,7 +147,7 @@ function remove(row: TasksRow) {
     </div>
     <ListCard v-model:quick="quick" :list="LS" :tabs="tabs" :search="parent ? searchText : undefined" :refresh="!parent" @update:search="onSearch">
       <template #actions><ListShare v-if="!parent" :export-fn="exportRows" :import-of="{ module: 'Tasks', noun: t('tasks.title') }" /><Button v-if="canCreate" size="sm" @click="openForm()"><Icon name="Plus" :size="15" />{{ t('tasks.new') }}</Button></template>
-      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" :actions-width="96" @open="openRow">
+      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" @open="openRow">
         <template #icon="{ row }"><RowPicture :uuid="row.photo" icon="ListChecks" /></template>
         <template #cell-status="{ row }"><StatusPill workflow="task" :code="statuses.byId(row.task_status_id)?.code" /></template>
         <template #cell-assignee="{ row }"><RecordLink v-if="row.assignee" module="Users" :value="{ id: row.assignee.id, uuid: row.assignee.uuid, label: row.assignee.name }" /></template>

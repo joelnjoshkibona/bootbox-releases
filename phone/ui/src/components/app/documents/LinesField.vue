@@ -16,7 +16,7 @@ import { formatNumber, linesSummary, linesTotals, useLines, vatOf, type CatalogI
  * each keeping its uuid, its VAT rate and discount, and linking its item by id, or by uuid for an item made on the phone.
  * `vatBeside` and `noVat` are the web's DocLines props; with `noVat` every line goes with VAT 0.
  */
-const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, disabled: false })
+const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [lines: SavedLine[]] }>()
 const { t } = useI18n()
 
@@ -46,7 +46,7 @@ watch(
 )
 const open = ref(false)
 const vat = computed(() => vatOf(props))
-const total = computed(() => linesTotals(props.modelValue, vat.value.inc, vat.value.mode).total)
+const total = computed(() => linesTotals(props.modelValue, vat.value.inc, vat.value.mode, vat.value.money).total)
 </script>
 
 <template>
@@ -58,7 +58,7 @@ const total = computed(() => linesTotals(props.modelValue, vat.value.inc, vat.va
       <Btn v="outline" size="md" full class="mt-2" :disabled="disabled" @click="open = true"><Icon :name="modelValue.length ? 'Pencil' : 'Plus'" :size="16" />{{ modelValue.length ? t('phone.lines.change') : t('phone.lines.addLines') }}</Btn>
     </div>
     <Sheet :open="open" :title="label" tall @close="open = false">
-      <ItemCatalog :items="items" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-beside="vatBeside" :no-vat="noVat" :lines-title="label" />
+      <ItemCatalog :items="items" :lines="lines" :priced="priced" :prices-include-vat="pricesIncludeVat" :vat-beside="vatBeside" :no-vat="noVat" :discount-amount="discountAmount" :lines-title="label" />
       <template #footer><Btn full @click="open = false">{{ t('phone.common.done') }}</Btn></template>
     </Sheet>
   </div>

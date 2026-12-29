@@ -5,7 +5,6 @@
   "search": { "placeholder": "Tafuta ruhusa…", "label": "Tafuta ruhusa", "noun": "ruhusa", "nounOne": "ruhusa" },
   "sorts": { "module": "Kwa moduli", "title": "Ruhusa", "name": "Jina" },
   "columns": { "permission": "Ruhusa", "name": "Jina", "module": "Moduli", "roles": "Majukumu", "users": "Watumiaji" },
-  "rolesCount": "hakuna jukumu | jukumu 1 | majukumu {n}",
   "usersCount": "hakuna mtumiaji | mtumiaji 1 | watumiaji {n}",
   "loadFailed": "Ruhusa hazikuweza kupakiwa.",
   "retry": "Jaribu tena",

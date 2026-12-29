@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { DocLines, type DocLine, type Lot } from '@/components/app/doc-lines'
 import { createSelectLabels, provideSelectLabels, type SelectOption } from '@/app/composables/useSelectLabels'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { AppDialog } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 /*
  * Documents-with-lines demo: an example catalog (picker module `catalog`, served in memory), a priced sale with a currency, the
  * same kind of sale priced VAT included (pricesIncludeVat), VAT beside the amount (vatBeside), a business without VAT (noVat), a stock transfer with lots, and the read-only
- * list a document shows once it leaves draft. A product brings its own
+ * list a document shows once it leaves draft. The last one is picked from the product's own list first, with the discount as money
+ * (picker, discountAmount, units). A product brings its own
  * items, prices and lots through the props.
  */
 const ITEMS = [
@@ -58,6 +62,26 @@ const stock = ref<DocLine[]>([
   { id: 'ds1', item: 'ci1', qty: 50, lots: [{ lot: 'lt1', qty: 40 }, { lot: 'lt2', qty: 10 }] },
   { id: 'ds2', item: 'ci3', qty: 4, lots: [{ lot: 'lt3', qty: 3 }] },
 ])
+
+/* picked first: the product's own list, and why a row can't be chosen */
+const picked = ref<DocLine[]>([{ id: 'dp1', item: 'ci1', qty: 4, price: 12500, list: 'Standard prices', disc: 2000, discAmount: true, unit: 'box', vat: 18 }])
+const LEFT: Record<string, number> = { ci1: 100, ci2: 14, ci3: 11, ci4: 0 }
+const list = ref<{ taken: DocLine['item'][]; pick: (id: DocLine['item']) => void } | null>(null)
+const search = ref('')
+const found = computed(() => ITEMS.filter((i) => `${i.name} ${i.sku}`.toLowerCase().includes(search.value.trim().toLowerCase())))
+const openList = (o: NonNullable<typeof list.value>) => {
+  search.value = ''
+  list.value = o
+}
+function choose(id: string) {
+  const o = list.value
+  list.value = null
+  o?.pick(id)
+}
+const why = (id: string) => (list.value?.taken.includes(id) ? 'On the document' : LEFT[id] ? '' : 'None in stock')
+const withFacts = (id: string | number) => ({ ...itemOf(id), facts: [['SKU', itemOf(id).sku ?? '']] as [string, string][] })
+const leftOf = (l: DocLine) => ({ max: LEFT[String(l.item)] ?? 0, label: `${LEFT[String(l.item)] ?? 0} in stock` })
+const UNITS = [{ value: 'pc', label: 'piece', plural: 'pieces' }, { value: 'box', label: 'box', plural: 'boxes' }]
 </script>
 
 <template>
@@ -68,5 +92,18 @@ const stock = ref<DocLine[]>([
     <DocLines v-model="saleNoVat" kind="sale" no-vat item-module="catalog" currency="TZS" :item-of="itemOf" :price-of="priceOf" data-testid="dl-novat" />
     <DocLines v-model="stock" kind="stock" lots item-module="catalog" :item-of="itemOf" :lots-of="lotsOf" />
     <DocLines :model-value="sale" kind="sale" readonly currency="TZS" :item-of="itemOf" />
+    <DocLines v-model="picked" kind="sale" currency="TZS" discount-amount :picker="openList" :units="UNITS" :item-of="withFacts" :price-of="priceOf" :limit-of="leftOf" data-testid="dl-picked" />
+    <AppDialog :open="!!list" title="Choose an item" @update:open="list = null">
+      <div class="grid gap-3">
+        <Input v-model="search" placeholder="Search by name or SKU" aria-label="Search items" />
+        <ul class="grid gap-2">
+          <li v-for="i in found" :key="i.id" class="flex items-center gap-3 rounded-lg border px-3 py-2.5">
+            <div class="min-w-0 flex-1"><p class="text-sm font-medium [overflow-wrap:anywhere]">{{ i.name }}</p><p class="tnum text-xs text-muted-foreground">{{ i.price.toLocaleString('en-US') }} · {{ LEFT[i.id] }} in stock</p></div>
+            <span v-if="why(i.id)" class="shrink-0 text-xs text-muted-foreground">{{ why(i.id) }}</span>
+            <Button v-else size="sm" variant="outline" @click="choose(i.id)">Select</Button>
+          </li>
+        </ul>
+      </div>
+    </AppDialog>
   </div>
 </template>

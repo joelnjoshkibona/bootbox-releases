@@ -64,12 +64,12 @@ const gallery: boolean = false
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const columns = computed<ListColumn<QuotesRow>[]>(() => [
-  { key: 'customer', label: t('quotes.columns.customer'), identity: true, priority: 1, min: 220, sort: 'customer', text: (r) => r.customer },
-  { key: 'number', label: t('quotes.columns.number'), priority: 2, min: 130, fold: 'meta', sort: 'number', text: (r) => r.number },
-  { key: 'total', label: t('quotes.columns.total'), hero: true, priority: 1, min: 110, sort: 'total', text: (r) => money(Number(r.total)) },
-  { key: 'status', label: t('quotes.columns.status'), status: true, priority: 2, min: 120, text: (r) => { const s = statuses.byId(r.quote_status_id); return s ? statuses.label(s, locale.value) : '' } },
-  { key: 'validUntil', label: t('quotes.columns.validUntil'), priority: 2, min: 110, fold: 'meta', metaLabel: true, sort: 'valid_until', text: (r) => day(r.valid_until) },
-  { key: 'created', label: t('quotes.columns.created'), priority: 5, min: 120, fold: 'meta', metaLabel: true, sort: 'created_at', text: (r) => day(r.created_at) },
+  { key: 'customer', label: t('quotes.columns.customer'), identity: true, priority: 1, sort: 'customer', text: (r) => r.customer },
+  { key: 'number', label: t('quotes.columns.number'), priority: 2, sort: 'number', text: (r) => r.number },
+  { key: 'total', label: t('quotes.columns.total'), hero: true, priority: 1, sort: 'total', text: (r) => money(Number(r.total)) },
+  { key: 'status', label: t('quotes.columns.status'), status: true, priority: 2, text: (r) => { const s = statuses.byId(r.quote_status_id); return s ? statuses.label(s, locale.value) : '' } },
+  { key: 'validUntil', label: t('quotes.columns.validUntil'), priority: 2, sort: 'valid_until', text: (r) => day(r.valid_until) },
+  { key: 'created', label: t('quotes.columns.created'), priority: 5, sort: 'created_at', text: (r) => day(r.created_at) },
 ])
 
 // The tab's own search box: typing is local and debounced into the list.
@@ -146,7 +146,7 @@ function remove(row: QuotesRow) {
     </div>
     <ListCard v-model:quick="quick" :list="LS" :tabs="tabs" :search="parent ? searchText : undefined" :refresh="!parent" @update:search="onSearch">
       <template #actions><ListShare v-if="!parent" :export-fn="exportRows" /><Button v-if="canCreate" size="sm" @click="openForm()"><Icon name="Plus" :size="15" />{{ t('quotes.new') }}</Button></template>
-      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" :actions-width="96" @open="openRow">
+      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" @open="openRow">
         <template #cell-status="{ row }"><StatusPill workflow="quote" :code="statuses.byId(row.quote_status_id)?.code" /></template>
         <template #actions="{ row }">
           <Button v-if="canEdit && !rowLocked(row)" variant="ghost" size="icon" :aria-label="t('quotes.edit')" @click="openForm(row)"><Icon name="Pencil" :size="15" /></Button>

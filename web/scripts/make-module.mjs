@@ -384,9 +384,9 @@ const gallery: boolean = false
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const columns = computed<ListColumn<${studly}Row>[]>(() => [
   // @generated:columns begin
-  { key: '${lc}', label: t('${ns}.columns.${lc}'), identity: true, priority: 1, min: 220, sort: '${lc}', text: (r) => r.${lc} },
-  { key: 'description', label: t('${ns}.columns.description'), priority: 3, min: 200, fold: 'meta', muted: true, text: (r) => r.description ?? '' },
-  { key: 'created', label: t('${ns}.columns.created'), priority: 2, min: 120, fold: 'meta', sort: 'created_at', text: (r) => day(r.created_at) },
+  { key: '${lc}', label: t('${ns}.columns.${lc}'), identity: true, priority: 1, sort: '${lc}', text: (r) => r.${lc} },
+  { key: 'description', label: t('${ns}.columns.description'), priority: 3, muted: true, text: (r) => r.description ?? '' },
+  { key: 'created', label: t('${ns}.columns.created'), priority: 2, sort: 'created_at', text: (r) => day(r.created_at) },
   // @generated:columns end
 ])
 
@@ -466,7 +466,7 @@ function remove(row: ${studly}Row) {
       <template #actions><ListShare v-if="!parent" :export-fn="exportRows"${importOf} /><Button v-if="canCreate" size="sm" @click="openForm()"><Icon name="Plus" :size="15" />{{ t('${ns}.new') }}</Button></template>
       <!-- @generated:gallery begin -->
       <!-- @generated:gallery end -->
-      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" :actions-width="96" @open="openRow">
+      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" @open="openRow">
         <!-- @generated:cells begin -->
         <!-- @generated:cells end -->
         <template #actions="{ row }">

@@ -53,7 +53,7 @@ const rows = ref<Row[]>([
 ])
 const listKey = ref(0)
 const cols: ListColumn<Row>[] = [
-  { key: 'name', label: 'Name', identity: true, priority: 1, min: 160, text: (r) => r.name },
+  { key: 'name', label: 'Name', identity: true, priority: 1, text: (r) => r.name },
   { key: 'qty', label: 'Count', hero: true, priority: 1, text: (r) => r.qty },
 ]
 const addRow = () => (rows.value = [...rows.value, { id: `r${seq}`, name: `New place ${seq++}`, qty: Math.round(Math.random() * 50) }])

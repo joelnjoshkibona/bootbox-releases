@@ -54,9 +54,9 @@ const gallery: boolean = false
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(intl(locale.value), { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const columns = computed<ListColumn<TaskNotesRow>[]>(() => [
-  { key: 'title', label: t('taskNotes.columns.title'), identity: true, priority: 1, min: 220, sort: 'title', text: (r) => r.title },
-  { key: 'task', label: t('taskNotes.columns.task'), priority: 3, min: 150, fold: 'meta', foldSlot: true, text: (r) => r.task?.name ?? '' },
-  { key: 'created', label: t('taskNotes.columns.created'), priority: 5, min: 120, fold: 'meta', metaLabel: true, sort: 'created_at', text: (r) => day(r.created_at) },
+  { key: 'title', label: t('taskNotes.columns.title'), identity: true, priority: 1, sort: 'title', text: (r) => r.title },
+  { key: 'task', label: t('taskNotes.columns.task'), priority: 3, text: (r) => r.task?.name ?? '' },
+  { key: 'created', label: t('taskNotes.columns.created'), priority: 5, sort: 'created_at', text: (r) => day(r.created_at) },
 ])
 
 // The tab's own search box: typing is local and debounced into the list.
@@ -133,7 +133,7 @@ function remove(row: TaskNotesRow) {
     </div>
     <ListCard v-model:quick="quick" :list="LS" :tabs="tabs" :search="parent ? searchText : undefined" :refresh="!parent" @update:search="onSearch">
       <template #actions><ListShare v-if="!parent" :export-fn="exportRows" /><Button v-if="canCreate" size="sm" @click="openForm()"><Icon name="Plus" :size="15" />{{ t('taskNotes.new') }}</Button></template>
-      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" :actions-width="96" @open="openRow">
+      <ListRows v-if="LS.rows.value.length && !gallery" :list="LS" :rows="LS.rows.value" :columns="shown" :row-key="(r) => r.uuid" @open="openRow">
         <template #cell-task="{ row }"><RecordLink v-if="row.task" module="Tasks" :value="{ id: row.task.id, uuid: row.task.uuid, label: row.task.name }" /></template>
         <template #actions="{ row }">
           <Button v-if="canEdit && !rowLocked(row)" variant="ghost" size="icon" :aria-label="t('taskNotes.edit')" @click="openForm(row)"><Icon name="Pencil" :size="15" /></Button>

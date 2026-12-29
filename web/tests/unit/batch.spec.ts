@@ -60,7 +60,7 @@ describe('batch mode', () => {
   it('is off by default: no tick boxes, Batch only when an action may be used', async () => {
     const { w } = page([reinvite], vi.fn())
     expect(w.find('[data-tick]').exists()).toBe(false)
-    expect(w.find('[data-list-row]').attributes('role')).toBe('link')
+    expect(w.find('[data-list-row] [role=link]').text()).toBe(ROWS[0].name)
     expect(w.find('[data-testid=batch-toggle]').exists()).toBe(true)
     expect(page([{ ...reinvite, allowed: () => false }], vi.fn()).w.find('[data-testid=batch-toggle]').exists()).toBe(false)
     expect(page([reinvite], vi.fn(), () => false).w.find('[data-testid=batch-toggle]').exists()).toBe(false)
@@ -70,12 +70,12 @@ describe('batch mode', () => {
     const { w } = page([reinvite], vi.fn())
     await w.get('[data-testid=batch-toggle]').trigger('click')
     expect(w.find('[data-testid=batch-bar]').exists()).toBe(true)
-    const row = w.findAll('[data-list-row]')[0]
-    expect(row.attributes('role')).toBe('checkbox')
-    expect(row.attributes('aria-checked')).toBe('false')
-    await row.trigger('click')
-    expect(w.findAll('[data-list-row]')[0].attributes('aria-checked')).toBe('true')
-    await w.findAll('[data-list-row]')[1].trigger('keydown', { key: ' ' })
+    expect(w.find('[data-list-row] [role=link]').exists()).toBe(false)
+    const tick = (n: number) => w.findAll('[data-list-row] [role=checkbox]')[n]
+    expect(tick(0).attributes('aria-checked')).toBe('false')
+    await w.findAll('[data-list-row] > tr')[0].trigger('click')
+    expect(tick(0).attributes('aria-checked')).toBe('true')
+    await tick(1).trigger('keydown', { key: ' ' })
     expect(w.get('[data-testid=batch-count]').text()).toBe('2 ticked')
     expect(opened).not.toHaveBeenCalled()
   })
@@ -112,7 +112,7 @@ describe('batch mode', () => {
     const send = vi.fn(async () => ({ data: { done: 1, skipped: [] } }))
     const { w } = page([remove], send)
     await w.get('[data-testid=batch-toggle]').trigger('click')
-    await w.findAll('[data-list-row]')[0].trigger('click')
+    await w.findAll('[data-list-row] > tr')[0].trigger('click')
     await w.get('[data-testid=batch-action-remove]').trigger('click')
     await flushPromises()
     expect(document.body.textContent).toContain('Remove: 1 users?')
@@ -132,7 +132,7 @@ describe('batch mode', () => {
   it('changing the search clears the ticks with a toast; Esc ends batch mode', async () => {
     const { w, q, B } = page([reinvite], vi.fn())
     await w.get('[data-testid=batch-toggle]').trigger('click')
-    await w.findAll('[data-list-row]')[0].trigger('click')
+    await w.findAll('[data-list-row] > tr')[0].trigger('click')
     q.value = 'om'
     await nextTick()
     expect(B().ids).toEqual([])

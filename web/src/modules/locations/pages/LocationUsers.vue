@@ -194,7 +194,7 @@ function onSelect(a: UserRow, it: MenuItem) {
       <template #cell-ov="{ row: a }">
         <span v-if="a.granted.length" class="mr-1 inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary" :title="a.granted.join(', ')">{{ t('locations.users.granted', { n: a.granted.length }) }}</span>
         <span v-if="a.denied.length" class="inline-flex items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5 text-[11px] font-medium text-destructive" :title="a.denied.join(', ')">{{ t('locations.users.denied', { n: a.denied.length }) }}</span>
-        <span v-if="!a.granted.length && !a.denied.length" class="text-xs text-muted-foreground">–</span>
+        <span v-if="!a.granted.length && !a.denied.length" class="text-muted-foreground">–</span>
       </template>
       <template #actions="{ row: a }">
         <Tooltip v-if="canViewAs && a.user.uuid !== mine" :content="t('locations.users.viewAs')" side="left"><Button variant="ghost" size="icon-sm" :aria-label="t('locations.users.viewAsName', { name: a.user.name })" @click="startViewAs(a)"><Icon name="Eye" :size="15" /></Button></Tooltip>

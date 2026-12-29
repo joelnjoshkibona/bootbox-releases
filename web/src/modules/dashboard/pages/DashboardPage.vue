@@ -85,7 +85,7 @@ const tiles = computed(() => {
 </script>
 
 <template>
-  <div class="page-wide grid grid-cols-[minmax(0,1fr)] gap-5" data-testid="dashboard">
+  <div class="page-detail grid grid-cols-[minmax(0,1fr)] gap-5" data-testid="dashboard">
     <div>
       <p class="text-sm text-muted-foreground">{{ context }}</p>
       <h2 class="text-xl font-semibold tracking-tight sm:text-2xl">{{ t('dashboard.hello', { greeting, name: firstName }) }}</h2>

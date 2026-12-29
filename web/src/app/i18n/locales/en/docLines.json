@@ -81,13 +81,20 @@
     "priceLabelCurIncl": "Unit price ({currency}, incl. VAT)",
     "exclLive": "Excl. VAT: {amount}",
     "lineVatInside": "VAT {amount} inside",
-    "priceLabelCurPlain": "Unit price ({currency})"
+    "priceLabelCurPlain": "Unit price ({currency})",
+    "available": "Available",
+    "discAmountLabel": "Discount (amount)",
+    "unit": "Unit",
+    "backToList": "Back to the list"
   },
   "errors": {
     "item": "Choose the item.",
     "qty": "Enter a quantity above 0.",
     "price": "Enter a price of 0 or more.",
-    "disc": "Discount is between 0 and 100."
+    "disc": "Discount is between 0 and 100.",
+    "discAmount": "The discount is between 0 and the line's amount.",
+    "tooMany": "Only {max} available.",
+    "taken": "This item is already on the document."
   },
   "toast": {
     "updated": "Line updated",

@@ -1,5 +1,5 @@
 import { computed, defineAsyncComponent, markRaw, onBeforeUnmount, reactive, watch, type Component } from 'vue'
-import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router'
+import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw, type RouteRecordRaw } from 'vue-router'
 import { api, ApiError } from '@/app/lib/api'
 import { closeModal, openModal } from '@/app/composables/useModal'
 import { i18n } from '@/app/i18n'
@@ -29,6 +29,10 @@ import { announceChange } from '@/app/dialogs/changes'
  * out of the link, with no Open full page and no create row in its own pickers, the typed text in the module's
  * `nameField` and the picker's `createLock` fields locked. Its save is announced with the form as `by`
  * (app/dialogs/changes.ts), and only the picker that opened it picks the new record.
+ *
+ * A form declared with `opens: 'page'` (a document with lines, a long form) goes to its own page instead of a dialog,
+ * /:org/invoices/create or /:org/invoices/<uuid>/edit, with the same settings in the address; the call is the same. From
+ * a picker it is still a dialog.
  *
  * A module declares its forms in its module.ts (`forms: { create: { component, title } }`); the API module names the
  * fields a form may fix (module.json form_context). The form component gets `context` and reads it through
@@ -71,9 +75,16 @@ export interface FormDefinition {
   permission?: string
   /** The field a picker's typed text fills when its create row opens this form; default 'name'. */
   nameField?: string
+  /** 'page': openForm goes to the form's own page, for a document with lines or a long form. Default 'dialog'. */
+  opens?: 'dialog' | 'page'
+  /** The page's width, from what the form holds: md 760px (default), lg 960px, xl 1100px. */
+  width?: FormWidth
+  /** The form draws its own cards on the page; without it, one card holds the form. */
+  bare?: boolean
 }
+export type FormWidth = 'md' | 'lg' | 'xl'
 
-interface RegisteredForm {
+export interface RegisteredForm {
   /** '<module path>.<mode>', e.g. 'locations.create': the link's form= value. */
   id: string
   /** The API path its check sits under (/locations/create/check). */
@@ -86,6 +97,10 @@ interface RegisteredForm {
   title: string
   permission: string
   nameField: string
+  mode: string
+  opens: 'dialog' | 'page'
+  width: FormWidth
+  bare: boolean
 }
 
 const forms: RegisteredForm[] = []
@@ -103,8 +118,28 @@ export function registerForms(mods: { key: string; path?: string; forms?: Record
   forms.splice(0)
   for (const m of mods) {
     if (!m.forms || !m.path) continue
-    for (const [mode, def] of Object.entries(m.forms)) forms.push({ id: `${m.path}.${mode}`, path: m.path, module: m.key, component: markRaw(asComponent(def.component)), load: loaderOf(def.component), title: def.title, permission: def.permission ?? `${m.key}.${mode}`, nameField: def.nameField ?? 'name' })
+    for (const [mode, def] of Object.entries(m.forms)) forms.push({ id: `${m.path}.${mode}`, path: m.path, module: m.key, component: markRaw(asComponent(def.component)), load: loaderOf(def.component), title: def.title, permission: def.permission ?? `${m.key}.${mode}`, nameField: def.nameField ?? 'name', mode, opens: def.opens ?? 'dialog', width: def.width ?? 'md', bare: def.bare ?? false })
   }
+}
+
+/** The routes of the forms that open as a page, under /:org: /<module path>/create, /<module path>/:record/edit; any other mode with or without a record. */
+export function formPageRoutes(component: RouteRecordRaw['component']): RouteRecordRaw[] {
+  return forms.filter((f) => f.opens === 'page').flatMap((f) => {
+    const at = (path: string, kind: string) => ({ path, name: `form-page:${f.id}${kind}`, component, meta: { label: f.title, form: f.id } }) as RouteRecordRaw
+    const own = at(`${f.path}/${f.mode}`, '')
+    const ofRecord = at(`${f.path}/:record/${f.mode}`, ':record')
+    return f.mode === 'create' ? [own] : f.mode === 'edit' ? [ofRecord] : [own, ofRecord]
+  })
+}
+
+/** A page form's address after /:org: its path (the record it is about is `prefill.id`) and its settings. Null for a form that opens in a dialog. */
+export function formPageAddress(id: string, input: FormContextInput): { path: string; query: Record<string, string> } | null {
+  const f = registeredForm(id)
+  if (f?.opens !== 'page') return null
+  const { id: record, ...prefill } = input.prefill ?? {}
+  const query = serializeForm({ id, context: { ...emptyContext(), ...input, prefill, title: input.title ?? '', after: input.after ?? '', draft: '' } })
+  delete query.form // the address says which form it is
+  return { path: `/${f.path}${record !== undefined ? `/${encodeURIComponent(String(record))}` : ''}/${f.mode}`, query: { ...query, ...(input.draft ? { draft: input.draft } : {}) } }
 }
 
 export function registeredForm(id: string): RegisteredForm | undefined {
@@ -128,7 +163,7 @@ export interface OpenForm {
   context: FormContext
   modalId: number
   /** Its host's own close (the draft is kept), registered when it mounts; a link that drops form= uses it. */
-  requestClose?: () => void
+  requestClose?: () => void | Promise<void>
 }
 export const openFormState = reactive<{ current: OpenForm | null }>({ current: null })
 
@@ -173,6 +208,9 @@ async function check(path: string, input: FormContextInput): Promise<Pick<FormCo
   }
 }
 
+/** Goes to a page form; set while an organization's layout is on screen (useFormDialogLink). */
+let goToPage: ((id: string, input: FormContextInput, replace: boolean) => Promise<void>) | null = null
+
 /** The settings a form gets: what was asked, with the fixed fields as the server named them; the plain form when refused. */
 export async function resolveContext(id: string, input: FormContextInput): Promise<FormContext> {
   const f = registeredForm(id)
@@ -188,12 +226,15 @@ export async function resolveContext(id: string, input: FormContextInput): Promi
  * closes. A refused context opens the plain form. `props` go to the form as they are: a caller's own handler
  * (`onCreated`) takes the place of `after`. The first form is the link's; one opened over it is not.
  * `after: 'pick'` is the picker's: openPickForm.
+ * A form that opens as a page resolves once the page is there, and takes no `props`: what opened it hears of the save
+ * through onChange (app/dialogs/changes.ts).
  */
 export async function openForm(id: string, input: FormContextInput = {}, props: Record<string, unknown> = {}): Promise<unknown> {
   if (input.after === 'pick') return (await openPickForm(id, input, props))?.closed
   const f = registeredForm(id)
   if (!f) throw new Error(`No form ${id}: declare it in its module.ts (forms)`)
   if (!mayOpenForm(id)) return undefined
+  if (f.opens === 'page' && goToPage) return goToPage(id, input, false)
   const context = await resolveContext(id, input)
   const entry: OpenForm = { id, context, modalId: 0 }
   const first = !openFormState.current
@@ -298,7 +339,11 @@ export function serializeForm(open: Pick<OpenForm, 'id' | 'context'> | null): Re
 /** The form and its settings a link asks for, or null. */
 export function parseForm(query: LocationQuery): { id: string; input: FormContextInput } | null {
   const id = typeof query.form === 'string' ? query.form : ''
-  if (!id) return null
+  return id ? { id, input: parseFormSettings(query) } : null
+}
+
+/** The settings in a link's query. */
+export function parseFormSettings(query: LocationQuery): FormContextInput {
   const input: FormContextInput = {}
   for (const [key, value] of Object.entries(query)) {
     const m = /^(prefill|lock|hide|disable)\[([^\]]+)\]$/.exec(key)
@@ -306,7 +351,7 @@ export function parseForm(query: LocationQuery): { id: string; input: FormContex
   }
   if (typeof query.ftitle === 'string') input.title = query.ftitle
   if (query.after === 'stay' || query.after === 'open' || query.after === 'back') input.after = query.after
-  return { id, input }
+  return input
 }
 
 const isFormKey = (k: string) => k === 'form' || k === 'ftitle' || k === 'after' || /^(prefill|lock|hide|disable)\[/.test(k)
@@ -319,12 +364,30 @@ const isFormKey = (k: string) => k === 'form' || k === 'ftitle' || k === 'after'
 export function useFormDialogLink(): void {
   const route = useRoute()
   const router = useRouter()
-  const query = computed<LocationQuery>(() => (route.name === 'form-page' ? {} : route.query))
+  // a page that draws a form itself keeps that form's settings in its address: they are no dialog's
+  const onFormPage = () => route.name === 'form-page' || !!route.meta.form
+  const query = computed<LocationQuery>(() => (onFormPage() ? {} : route.query))
   const inLink = computed(() => JSON.stringify(Object.fromEntries(Object.entries(query.value).filter(([k]) => isFormKey(k)))))
+  const go = async (id: string, input: FormContextInput, replace: boolean) => {
+    const to = formPageAddress(id, input)
+    if (!to) return
+    // the open form keeps its draft first; if it can't, it stays open and so does this page
+    const open = openFormState.current
+    if (open?.requestClose) {
+      await open.requestClose()
+      if (openFormState.current === open) return
+    }
+    const list = `/${String(route.params.org)}/${registeredForm(id)!.path}`
+    // where Back, Cancel and a save go; left out when that is the module's own list, which they go to anyway
+    const from = replace || route.fullPath === list || onFormPage() ? (onFormPage() && typeof route.query.back === 'string' ? route.query.back : '') : route.fullPath
+    const target = { path: `/${String(route.params.org)}${to.path}`, query: { ...to.query, ...(from ? { back: from } : {}) } }
+    await (replace ? router.replace(target) : router.push(target))
+  }
+  goToPage = go
   watch(
     () => JSON.stringify(serializeForm(openFormState.current)),
     (now) => {
-      if (now === inLink.value || route.name === 'form-page') return // a form opened from the full page leaves the page's own address alone
+      if (now === inLink.value || onFormPage()) return // a form opened from the full page leaves the page's own address alone
       const next: LocationQueryRaw = Object.fromEntries(Object.entries(route.query).filter(([k]) => !isFormKey(k)))
       Object.assign(next, JSON.parse(now) as Record<string, string>)
       void (openFormState.current ? router.push({ query: next }) : router.replace({ query: next }))
@@ -341,12 +404,13 @@ export function useFormDialogLink(): void {
         return
       }
       if (!registeredForm(want.id)) return
-      if (mayOpenForm(want.id)) void openForm(want.id, want.input)
+      if (mayOpenForm(want.id)) void (registeredForm(want.id)!.opens === 'page' ? go(want.id, want.input, true) : openForm(want.id, want.input))
       else void router.replace({ query: Object.fromEntries(Object.entries(route.query).filter(([k]) => !isFormKey(k))) })
     },
     { immediate: true },
   )
   onBeforeUnmount(() => {
+    if (goToPage === go) goToPage = null
     if (openFormState.current) closeModal(openFormState.current.modalId)
   })
 }

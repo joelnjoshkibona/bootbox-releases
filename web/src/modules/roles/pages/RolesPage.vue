@@ -3,7 +3,6 @@ import { rolesClient } from '@/modules/roles/pages/roles'
 import { backend } from '@/app/backend'
 import { AvatarStack } from '@/components/app/avatar'
 import { KpiTile } from '@/components/app/kpi-tile'
-import { Meter } from '@/components/app/motion'
 import { ListCard, ListRows, useQuickFilter, type ListColumn, type QuickTab } from '@/components/app/list-card'
 import { EmptyState } from '@/components/app/states'
 import { toast } from '@/components/app/toast'
@@ -65,11 +64,11 @@ const quick = useQuickFilter(LS, 'type')
 
 /* Priority columns (prototype `cols`): identity = role; type folds to a title badge; permissions, users and menus fold into the meta line */
 const columns = computed<ListColumn<RoleRow>[]>(() => [
-  { key: 'name', label: t('roles.columns.role'), identity: true, priority: 1, min: 240, sort: 'name', text: (r) => r.name },
-  { key: 'type', label: t('roles.columns.type'), priority: 4, min: 90, fold: 'badge', text: (r) => (r.is_main ? t('roles.type.main') : t('roles.type.custom')), variant: (r) => (r.is_main ? 'secondary' : 'outline') },
-  { key: 'perms', label: t('roles.columns.permissions'), priority: 2, min: 200, fold: 'meta', sort: 'permissions', text: (r) => t('roles.meta.permissions', { n: r.perms_count, total: r.perms_total }) },
-  { key: 'menus', label: t('roles.columns.menus'), priority: 5, min: 80, fold: 'meta', right: true, text: (r) => t('roles.meta.menus', { n: r.menus_visible, total: r.menus_total }) },
-  { key: 'users', label: t('roles.columns.users'), priority: 3, min: 110, fold: 'meta', sort: 'users', text: (r) => t('roles.user', { n: r.holders_count }, r.holders_count) },
+  { key: 'name', label: t('roles.columns.role'), identity: true, priority: 1, sort: 'name', text: (r) => r.name },
+  { key: 'type', label: t('roles.columns.type'), priority: 4, fold: 'badge', text: (r) => (r.is_main ? t('roles.type.main') : t('roles.type.custom')), variant: (r) => (r.is_main ? 'secondary' : 'outline') },
+  { key: 'perms', label: t('roles.columns.permissions'), priority: 2, right: true, sort: 'permissions', text: (r) => `${r.perms_count}/${r.perms_total}` },
+  { key: 'menus', label: t('roles.columns.menus'), priority: 5, right: true, text: (r) => `${r.menus_visible}/${r.menus_total}` },
+  { key: 'users', label: t('roles.columns.users'), priority: 3, sort: 'users', text: (r) => t('roles.user', { n: r.holders_count }, r.holders_count) },
 ])
 
 const menuFor = (r: RoleRow): MenuItem[] => [
@@ -98,8 +97,6 @@ function newRole() {
   // the form says what was made; the new role opens on its permissions.
   void openForm('roles.create', {}, { onCreated: (role: RoleRow) => open(role, 'perms') })
 }
-const pct = (r: RoleRow) => (r.perms_total ? (r.perms_count / r.perms_total) * 100 : 0)
-const barBg = 'background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))'
 </script>
 
 <template>
@@ -121,15 +118,9 @@ const barBg = 'background:color-mix(in oklab,var(--c1) 18%,hsl(var(--card)))'
     </div>
     <ListCard v-else v-model:quick="quick" :list="LS" :tabs="tabs">
       <template #actions><Button v-if="canCreate" size="sm" @click="newRole"><Icon name="Plus" :size="15" />{{ t('roles.new') }}<span class="hidden sm:inline">{{ t('roles.newRole') }}</span></Button></template>
-      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(r) => r.uuid" :base-meta="(r) => r.description ?? ''" @open="open($event)">
+      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(r) => r.uuid" :base-meta="(r) => r.description ?? ''" :meta-label="t('roles.edit.description')" @open="open($event)">
         <template #icon="{ row }"><span :class="['grid h-10 w-10 place-items-center rounded-lg', row.locked ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary']"><Icon :name="roleIcon(row)" :size="17" /></span></template>
         <template #cell-name="{ row }"><span class="inline-flex items-center gap-1.5">{{ row.name }}<Icon v-if="row.locked" name="Lock" :size="11" class="text-muted-foreground" :aria-label="t('roles.locked')" /></span></template>
-        <template #cell-perms="{ row }">
-          <div class="flex items-center gap-2">
-            <div class="h-1.5 flex-1 overflow-hidden rounded-full" :style="barBg"><Meter :value="pct(row)" fill="bg-c1" /></div>
-            <span class="w-12 shrink-0 text-right text-xs tnum text-muted-foreground">{{ row.perms_count }}/{{ row.perms_total }}</span>
-          </div>
-        </template>
         <template #cell-users="{ row }"><AvatarStack :names="row.holders_preview ?? []" :total="row.holders_count" :max="3" show-count /></template>
         <template #actions="{ row }">
           <DropdownMenu :items="menuFor(row)" @select="onMenu(row, $event)"><template #trigger><Button variant="ghost" size="icon-sm" :aria-label="t('roles.actionsFor', { name: row.name })"><Icon name="EllipsisVertical" :size="15" /></Button></template></DropdownMenu>

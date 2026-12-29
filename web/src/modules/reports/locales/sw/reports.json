@@ -6,7 +6,6 @@
   "none": "Bado hakuna ripoti. Moduli huongeza ripoti zake kwenye module.json yake.",
   "loadFailed": "Hatukuweza kupakia ripoti.",
   "retry": "Jaribu tena",
-  "fields": "Safu {n}",
   "search": {
     "placeholder": "Tafuta ripoti",
     "label": "Tafuta ripoti",
@@ -22,7 +21,8 @@
   "columns": {
     "report": "Ripoti",
     "module": "Moduli",
-    "fields": "Safu"
+    "fields": "Safu",
+    "description": "Maelezo"
   },
   "viewer": {
     "loading": "Inapakia ripoti",

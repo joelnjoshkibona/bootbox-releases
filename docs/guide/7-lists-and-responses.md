@@ -47,6 +47,10 @@ The server fixes the rows when it starts, inside the user's organization and loc
 
 On the web, `useBatch(list, { endpoint, noun, actions })` gives the list its batch mode: the Batch button after Sort, tick boxes, Tick this page, All N that match, the actions bar, the confirmations and the result (see new-module.md, "Actions on many rows at once").
 
+An action's `confirm` is a text, or a function of what is ticked (`{ count, all, rows }`) when the user must see more than a
+count: `confirm: ({ rows }) => …` with the amount in all. `rows` holds only the ticked rows of the page on screen, so say so,
+or leave the amount out, when `count` is larger.
+
 ## Imports (P152)
 
 A module that declares an `"import"` block in its `module.json` (see new-module.md) imports files through the Imports
@@ -80,54 +84,55 @@ For phones in sync mode, two endpoints cover every module that opts in with `"sy
 - `GET /api/sync/changes?since=<cursor>&modules=Tasks,Projects&limit=200` → `data: { changes: [{ module, id, op: upsert|delete, record, version }], cursor, has_more }`. Oldest first; deletions included; the user's organization and locations only; a module only with its `.list` permission. Keep the `cursor` and send it back as `since`.
 - `POST /api/sync/push { changes: [{ key, module, op: create|edit|delete, id, record, version }] }` → `data: { results: [{ key, status: done|conflict|refused, record?, reason?, errors? }] }`. In order; each `key` is applied once (remembered 30 days); `conflict` carries the server's record; `refused` says why. The `id` of a new record is the phone's ULID and becomes its `uuid`.
 
-## How a list reads at every width (kit 1.59.0, generator contract 13)
+## The three views of a list (P173, generator contract 19)
 
-A list page sits in the shared page width (`page-wide`; a record's page is `page-detail`, the same width, so going from
-one to the other never moves the content): 1200px, growing to 1600px on a screen 1920px wide or more. Reading pages use
-`page-narrow`. A page never sets its own `max-w-[…]`.
+`ListRows` draws a list in the view the user chose with the switch in the card's toolbar:
 
-On a narrow card the columns fold onto the meta line under the name (P40). A number or a date folds with its label
-(`metaLabel: true` on the column: "Due 15 Dec 2026", "Progress 45%"); a yes/no, a code or a hash folds to "+N more"
-(`fold: 'more'`). A datetime keeps its time: `when()` from `app/lib/dates`. Quick tabs show only the tabs that fit whole,
-and always the open one; More lists them all.
+| View | Shows |
+| --- | --- |
+| Full table | every column; scrolls inside its card, with the header, the name and the row's buttons in sight |
+| Fit table | the columns that fit whole; the others behind "+N more", which opens them under the row |
+| Cards | the name with the status at its right, two labeled lines and "Show N more"; with a number, the status (left) and the number (right) have a line of their own |
 
-Nothing in a list is cut (P170). Header labels, the title, badges, the meta line, the status, the hero and its sub,
-every cell, the "+N more" strip, the filter chips and the batch bar's action wrap instead of ending in "…", and a long
-word breaks where it must. `ListCard` and `ListRows` have no `truncate`, ellipsis or line clamp (a unit test reads their
-source), and a cell slot a module draws should not add one either: let it wrap. Long free text (a description, notes)
-belongs on the record's page; put it in a column or the base meta only when the list needs it.
+A phone starts on cards and a wider screen on the fit table; `useListQuery(endpoint, { view: 'full' })` sets another start.
+**Columns**, beside the switch, is where each user hides and orders the columns and chooses comfortable rows (61px with the
+line under the name, 56px without) or compact ones (28px). `views.ts` remembers all of it in the browser, per user and per
+list (a list is known by its endpoint), and the view for phones apart. None of it is in the URL. A list of plain rows, with
+no picture and no line under the name (Permissions), starts compact: `useListQuery(endpoint, { compact: true })`.
 
-The width is shared where the words are, measured once per page of rows (the first 60) in `fold.ts`, so every row uses
-one grid template and lines up with the header:
+A module declares its columns once, for all three views:
 
-- The identity keeps the smaller of half of the card and its longest name on the page (or its header), plus the icon
-  tile and a tree's indent. Its `min` still decides when columns fold; what it can give away is measured.
-- The spare width goes to the columns whose longest text or header is wider than their `min`, each up to 300px, in
-  proportion to what each wants when there is not enough for all. The identity takes what is left. A column never needs
-  to declare more than its `min` to show its words.
-- Every column has a fixed width on the page: a folded status the widest pill, the
-  actions their `actionsWidth`. Nothing is `max-content`, which would size each row on its own.
-- The meta line's cap is two lines of the identity as it is after the sharing.
+- `identity` (the name, exactly one) and `hero` (a number at the right, at most one) always show.
+- `priority`: the highest number goes behind "+N more" first, and the lowest ones are a card's first lines. Once a user
+  has ordered the columns, their order decides instead.
+- `status`: a badge, on a card at the left across from the number.
+- `flag: true`: a notice few rows have ("Waiting for a new password"). It is never a column and never hidden: a badge
+  beside the name in every view. Anything the work depends on is a flag or in the name, because a user can hide a column.
+- `fold: 'badge'`: a short code drawn as a badge, on a card beside the name. A badge that reads only under its header
+  ("On", "Off") is not one: leave it out, and a card shows it on a labeled line.
+- `right: true` for a number, `mono`, `muted`, `sort`, `variant`, and `indent` for a tree.
+- `text(row)` is the value in words. Its label is always beside it, so it needs no unit of its own ("12", not "12 users").
+  A `#cell-<key>` slot is drawn instead wherever the column shows, with `folded` true under the row and on a card. When
+  `text` is empty a card leaves the line out, so give it a value even when a slot draws the cell.
 
-Folding is unchanged: columns that do not fit at their `min` fold, highest priority number first, and are moved, never
-cut. On a phone (390px) the card is tight, nothing is shared, and the rest folds and wraps.
+`#icon`, `#actions` and `#card` (a module's own card in the cards view) are the other slots. `base-meta` is the line under
+the name; in compact rows, and on a phone in both, it is a column, so give it a `meta-label` ("Email") or it reads
+"Details". In a phone's fit table a long name comes first: a column goes behind "+N more" before the name needs a third line. A column has no width: each is measured, once per page of
+rows, before anything is painted (`ListTable.vue`; `fitColumns` in `views.ts` decides which ones fit). Contract 19 removed
+`min`, `fold: 'meta'` and `'more'`, `metaLabel`, `foldText`, `foldSlot`, `wrap`, `short` and `sub` from a column, and
+`:actions-width` from `ListRows`: delete them from a module made earlier (the type check names each one).
 
-A row ends with no arrow: the whole row opens the record, and only its actions, if it has any, sit at the right (P172). On
-a phone (a card under 480px) and on any tight card, a list with a `hero` draws every row the same way: the title at full
-width, then the status at the left and the number at the card's right edge, then the meta line; with no status, the number
-sits at the right of the meta line. The numbers line up down the list. A number is never cut or shortened, and a very
-large one takes room only from its own row. At any width a number is never broken over two lines: a `hero` or `right` column
-is at least as wide as its longest number on the page, so another column folds first. A module declares nothing for this.
+Every value in a table has the table's size (14px, compact 13px): a slot adds no `text-xs`. Only badges, monospace codes and
+the line under the name are smaller.
 
-The first value folded to an empty meta line is shown whole (P148). Three settings on a column do the rest:
+Nothing in a list is cut (P170): a column goes behind "+N more" before its text would break, a text over 420px wraps, and
+a number is never broken over two lines. The list's files have no `truncate`, ellipsis or line clamp (a unit test reads
+their source), and a cell slot a module draws should not add one either. A row ends with no arrow (P172): a press anywhere
+on it opens the record, and the name is its link for the keyboard and for screen readers. A datetime keeps its time:
+`when()` from `app/lib/dates`. Quick tabs show only the tabs that fit whole, and always the open one; More lists them all.
 
-- `wrap: true` means the column joins the meta line whole wherever it falls in priority, instead of waiting in
-  "+N more" once the line is full. Its cell and the title wrap anyway.
-- `foldText: (row) => …` is the text where the column folds, with no header beside it ("Pending 3"); its own cell keeps
-  `text`.
-- `foldSlot: true` draws the column's `#cell-<key>` slot where it folds, with `folded` true, instead of its text. A
-  column whose cell is a related record's `RecordLink` must set it, so the name stays a link on a phone; the
-  `moduleRules` test fails where one does not.
+Page widths are three classes; a page never sets its own `max-w-[…]`. `page-wide` (a list, a report) takes the whole width
+beside the sidebar, `page-detail` (a record's page, the dashboard) stops at 1600px, and `page-narrow` (reading) at 860px.
 
 An empty list that nothing narrows (no search, filter or quick tab) offers its first record on the empty state too, as
 well as the toolbar's New; a search that finds nothing says so, with no button. The scaffold writes all of this, and

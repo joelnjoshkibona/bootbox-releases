@@ -52,11 +52,11 @@ const day = (iso: string) => fmtDay(iso, locale.value)
 const typesText = (d: Delegation) => (d.types.length ? d.types.map((x) => x.name).join(', ') : t('delegations.allTypes'))
 /* Priority columns (prototype `cols`) */
 const columns = computed<ListColumn<Delegation>[]>(() => [
-  { key: 'who', label: t('delegations.columns.delegation'), identity: true, priority: 1, min: 260, text: (d) => t('delegations.approvesFor', { to: d.to.name, from: d.from.name }) },
-  { key: 'for', label: t('delegations.columns.for'), priority: 4, min: 170, fold: 'meta', text: typesText },
-  { key: 'when', label: t('delegations.columns.when'), priority: 3, min: 200, fold: 'meta', sort: 'starts', text: (d) => `${day(d.starts)} → ${day(d.ends)}` },
-  { key: 'why', label: t('delegations.columns.reason'), priority: 5, min: 150, fold: 'meta', muted: true, text: (d) => d.reason ?? '' },
-  { key: 'state', label: t('delegations.columns.status'), status: true, priority: 2, min: 100, text: (d) => t(`delegations.state.${d.state}`) },
+  { key: 'who', label: t('delegations.columns.delegation'), identity: true, priority: 1, text: (d) => t('delegations.approvesFor', { to: d.to.name, from: d.from.name }) },
+  { key: 'for', label: t('delegations.columns.for'), priority: 4, text: typesText },
+  { key: 'when', label: t('delegations.columns.when'), priority: 3, sort: 'starts', text: (d) => `${day(d.starts)} → ${day(d.ends)}` },
+  { key: 'why', label: t('delegations.columns.reason'), priority: 5, muted: true, text: (d) => d.reason ?? '' },
+  { key: 'state', label: t('delegations.columns.status'), status: true, priority: 2, text: (d) => t(`delegations.state.${d.state}`) },
 ])
 
 const canCreate = computed(() => !auth.viewAs && auth.can('ApprovalDelegations.create'))
@@ -93,7 +93,7 @@ async function endNow(d: Delegation) {
     </div>
     <ListCard v-else :list="LS">
       <template #actions><Button v-if="canCreate" size="sm" @click="openNew"><Icon name="Plus" :size="15" />{{ t('delegations.new') }}</Button></template>
-      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(d) => d.uuid" :clickable="false" :actions-width="88">
+      <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(d) => d.uuid" :clickable="false">
         <template #icon="{ row }"><span class="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{{ row.to.initials ?? initials(row.to.name) }}</span></template>
         <template #cell-state="{ row }"><StatusPill :status="row.state" :map="STATE" /></template>
         <template #actions="{ row }"><Button v-if="row.can_end && !auth.viewAs" variant="ghost" size="sm" @click="endNow(row)">{{ t('delegations.endNow') }}</Button></template>

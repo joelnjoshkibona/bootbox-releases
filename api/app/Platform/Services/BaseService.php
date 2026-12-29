@@ -278,6 +278,10 @@ abstract class BaseService
         if ($vat === LineMaths::NONE && in_array('vat', $c['columns'], true)) {
             $rows = array_map(fn ($line) => ['vat' => 0] + $line, $rows);
         }
+        if (($c['discount'] ?? '') === 'amount') {
+            $this->refuseDiscountsOverTheirLine($rows);
+            $rows = array_map(fn ($line) => ['disc_amount' => true] + $line, $rows);
+        }
         $this->saveLines($document, $c['model'], $c['key'], $rows, [...$c['columns'], 'position']);
         if (($c['kind'] ?? 'sale') !== 'stock') { // a stock document has quantities only: no money
             $totals = $this->lineTotals($rows, (bool) ($c['prices_include_vat'] ?? false), $lines['total'], [], $vat);
@@ -290,6 +294,15 @@ abstract class BaseService
             $document->saveQuietly();
         } else {
             $document->forceFill(['updated_at' => $document->freshTimestamp()]);
+        }
+    }
+
+    /** A discount of money is never more than its line (the web refuses it too): it would be a line below zero, or a discount the totals ignore. */
+    private function refuseDiscountsOverTheirLine(array $rows): void
+    {
+        $over = array_filter($rows, fn ($line) => (float) ($line['disc'] ?? 0) < 0 || (float) ($line['disc'] ?? 0) - (float) ($line['qty'] ?? 0) * (float) ($line['price'] ?? 0) >= 0.005);
+        if ($over !== []) {
+            throw ValidationException::withMessages(array_merge(...array_map(fn ($line) => ["lines.{$line['id']}.disc" => "The discount is between 0 and the line's amount."], array_values($over))));
         }
     }
 

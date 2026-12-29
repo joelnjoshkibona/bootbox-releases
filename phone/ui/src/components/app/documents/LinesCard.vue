@@ -10,15 +10,15 @@ import { formatNumber, linesTotals, lineCalc, vatOf, type SavedLine } from '@/co
  * VAT beside the amount: each line's amount before VAT with its own VAT under it, and totals of total before VAT, VAT,
  * total; no VAT: the amounts and the total only.
  */
-const props = withDefaults(defineProps<{ lines: SavedLine[]; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; itemLabel?: string; totals?: { subtotal?: unknown; tax?: unknown; total?: unknown } | null }>(), { priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, itemLabel: 'name', totals: null })
+const props = withDefaults(defineProps<{ lines: SavedLine[]; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; itemLabel?: string; totals?: { subtotal?: unknown; tax?: unknown; total?: unknown } | null }>(), { priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, itemLabel: 'name', totals: null })
 const { t } = useI18n()
 const vat = computed(() => vatOf(props))
 const beside = computed(() => vat.value.mode === 'beside')
-const calc = (l: SavedLine) => lineCalc(l, vat.value.inc, vat.value.mode)
+const calc = (l: SavedLine) => lineCalc(l, vat.value.inc, vat.value.mode, vat.value.money)
 const sums = computed(() => {
   const own = props.totals
   if (own && own.total !== null && own.total !== undefined && own.total !== '') return { net: Number(own.subtotal ?? 0), tax: Number(own.tax ?? 0), total: Number(own.total) }
-  return linesTotals(props.lines, vat.value.inc, vat.value.mode)
+  return linesTotals(props.lines, vat.value.inc, vat.value.mode, vat.value.money)
 })
 const name = (l: SavedLine) => String(l.item?.[props.itemLabel] ?? l.item_id)
 </script>

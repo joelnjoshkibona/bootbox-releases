@@ -7,8 +7,6 @@ import { describe, expect, it } from 'vitest'
  * - Every create/edit form keeps a server-side draft, so a user never loses what they typed (useFormDraft).
  * - FRONTEND_RULES "No native pickers, anywhere": select, date, time and file inputs come from the form-field
  *   components (Select, ApiSelect, DatePicker, Time, file picker), never the browser's own.
- * - A list column whose cell slot holds a related record's link sets `foldSlot`, so the link stays a link where
- *   the column folds.
  * An exception is listed here with its reason, never hidden in the file.
  */
 const SRC = join(__dirname, '..', '..', 'src')
@@ -41,17 +39,5 @@ describe('rules for every module', () => {
     const native = /<select[\s>]|<input[^>]*\stype=["'](?:date|time|datetime-local|month|week|file)["']/
     const found = vue.filter((f) => !NATIVE_ALLOWED(f.path) && native.test(f.text)).map((f) => f.path)
     expect(found, 'use Select, ApiSelect, DatePicker, the time field or the file picker').toEqual([])
-  })
-
-  it('a list column whose cell is a related record link sets foldSlot', () => {
-    const missing: string[] = []
-    for (const f of vue) {
-      for (const m of f.text.matchAll(/<template #cell-([A-Za-z0-9_]+)[^>]*>([\s\S]*?)<\/template>/g)) {
-        if (!/<(RecordLink|RecordLink)\b/.test(m[2])) continue
-        const decl = f.text.split('\n').find((l) => l.includes(`key: '${m[1]}'`))
-        if (!decl || !/foldSlot: true/.test(decl)) missing.push(`${f.path} #cell-${m[1]}`)
-      }
-    }
-    expect(missing, 'a related-record column without foldSlot: true on its declaration line').toEqual([])
   })
 })

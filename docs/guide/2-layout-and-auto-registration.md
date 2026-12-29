@@ -265,7 +265,7 @@ Approvals takes them too.
 
 | Helper | What it opens |
 | --- | --- |
-| `openForm('tasks.create', { prefill, lock, hide, disable, title, after })` | A module's form with settings, on top of whatever is open (below) |
+| `openForm('tasks.create', { prefill, lock, hide, disable, title, after })` | A module's form with settings, on top of whatever is open, or on its own page when the module says so (below) |
 | `openRecord('Tasks', uuid, tab?)` | A record's details page in a record dialog, on top of whatever is open |
 | `linkTo({ form: 'tasks.create', lock, … })` | The same form as a link: `/{organization}/tasks?form=tasks.create&lock[location_id]=…` |
 | `linkTo({ record: 'Tasks', id, tab? })` | The same record as a link: `/{organization}/tasks?open=tasks/<uuid>/<tab>` |
@@ -322,6 +322,28 @@ await api.create({ ...form, ...fc.body() })                          // the cont
 form's draft, every close (Close, Esc, Back, a link without `form=`, Open full page) saves the draft at once and says
 **Kept as a draft**; when that fails the form stays open with Try again and Close without saving. A form changed back
 to how it started keeps nothing. `NewLocationDialog.vue` is the complete example.
+
+**A form that opens as a page (P174).** A document with lines, or a form too long for a dialog, opens as a page from the
+start. The form is written the same way and drawn by the same `FormHost`; only its entry in `module.ts` says so:
+
+```ts
+forms: {
+  create: { component: () => import('./pages/InvoiceForm.vue'), title: 'invoices.new', opens: 'page', width: 'xl', bare: true },
+  edit: { component: () => import('./pages/InvoiceForm.vue'), title: 'invoices.edit', opens: 'page', width: 'xl', bare: true },
+}
+```
+
+| Setting | What it does |
+| --- | --- |
+| `opens: 'page'` | `openForm` goes to the form's own address: `/:org/invoices/create`, or `/:org/invoices/<uuid>/edit` with the record as `prefill.id` (`openForm('invoices.edit', { prefill: { id: row.uuid } })`; the form reads it from `context.prefill.id`). The routes are made from this entry |
+| `width` | `md` 760px (the default), `lg` 960px or `xl` 1100px |
+| `bare` | The form draws its own cards; without it, one card holds the form |
+
+The settings follow the address (`?lock[customer_id]=…`), so a reload and a copied link keep them, and an old `?form=` link
+goes to the page. Back, Cancel and a save go to where the form was opened (`?back=`), else to the module's list; a form
+that opens its new record after saving still does. Leaving any way keeps the draft, and when it can't be kept the page
+stays with Try again and Close without saving. From a picker's create row the same form is a dialog, so the form
+underneath stays. `openForm` can't pass such a form its own props (`onCreated`): what opened it listens with `onChange`.
 
 **Create from a picker.** Every `ApiSelect` ends with a fixed row above Clear and Save: **+ New location** with nothing
 typed, **+ Create "Southern Highlands"** with text typed (the last stop of the arrow keys). It opens the module's create

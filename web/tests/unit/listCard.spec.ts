@@ -4,7 +4,8 @@ import { createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, ref } from 'vue'
-import { csvCell, exportFileName, foldColumns, ListCard, ListRows, ListShare, metaLine, toCsv, useQuickFilter, type ListColumn } from '@/components/app/list-card'
+import { useAuthStore } from '@/app/stores/auth'
+import { csvCell, chosenColumns, exportFileName, fitColumns, ListCard, ListRows, ListShare, toCsv, useListColumns, useQuickFilter, type ListColumn } from '@/components/app/list-card'
 import { useClientList } from '@/components/app/list-toolbar'
 import { i18n } from '@/app/i18n'
 
@@ -25,132 +26,62 @@ const ROWS: Row[] = [
   { id: '2', n: 'Bravo', k: 'b', v: 88, note: 'Above target' },
 ]
 const cols: ListColumn<Row>[] = [
-  { key: 'n', label: 'Name', identity: true, priority: 1, min: 180, sort: 'n', text: (r) => r.n },
-  { key: 'k', label: 'Kind', priority: 3, min: 90, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
-  { key: 'note', label: 'Note', priority: 4, min: 160, fold: 'meta', text: (r) => r.note },
-  { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
-  { key: 'v', label: 'Value', hero: true, priority: 1, min: 90, sort: 'v', sub: 'units', text: (r) => r.v },
+  { key: 'n', label: 'Name', identity: true, priority: 1, sort: 'n', text: (r) => r.n },
+  { key: 'k', label: 'Kind', priority: 3, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
+  { key: 'note', label: 'Note', priority: 4, text: (r) => r.note },
+  { key: 'state', label: 'State', status: true, priority: 2, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
+  { key: 'v', label: 'Value', hero: true, priority: 1, sort: 'v', text: (r) => r.v },
 ]
 const keys = (cs: { key: string }[]) => cs.map((c) => c.key)
 
-describe('foldColumns', () => {
-  it('folds the highest priority number first; identity and hero never fold', () => {
-    // need with all five at 720: 32 + 360 (half) + 90+160+100+90 + 4*16 = 896 > 720 → note (4) folds → 720 fits
-    expect(keys(foldColumns(720, cols).folded)).toEqual(['note'])
-    // narrower: then kind (3)
-    expect(keys(foldColumns(620, cols).folded)).toEqual(['k', 'note'])
-    const narrow = foldColumns(360, cols)
-    expect(keys(narrow.liveCols)).toEqual(['n', 'v'])
-    expect(keys(narrow.folded)).toEqual(['state', 'k', 'note']) // lowest priority number first
-    expect(narrow.statusF?.key).toBe('state') // status folds right, above the hero
-    expect(keys(narrow.badgeF)).toEqual(['k']) // to the title line
-    expect(keys(narrow.metaF)).toEqual(['note']) // to the meta line
+describe('the columns that fit', () => {
+  const widths = { n: 200, k: 90, note: 160, state: 100, v: 90 } // 640 in all
+  const at = (room: number, extra = {}) => fitColumns(cols, widths, room, extra)
+
+  it('the highest priority number goes first; the name and the number always stay', () => {
+    expect(keys(at(640).folded)).toEqual([])
+    expect(keys(at(639).folded)).toEqual(['note'])
+    expect(keys(at(470).folded)).toEqual(['k', 'note']) // the most important first
+    expect(keys(at(120).live)).toEqual(['n', 'v'])
   })
 
-  it('fills the meta line while two lines hold it, then "+N more"', () => {
-    const metaCols: ListColumn<Row>[] = [
-      { key: 'a', label: 'A', priority: 2, text: () => 'aaaa' },
-      { key: 'b', label: 'B', priority: 3, text: () => 'bbbbbbbbbbbbbbbb' },
-      { key: 'c', label: 'C', priority: 4, text: () => '' },
-      { key: 'd', label: 'D', priority: 5, text: () => 'dd' },
-    ]
-    const len = (s: string) => s.length * 10
-    const m = metaLine(ROWS[0], { metaF: metaCols, cap: 150 }, 'base', len)
-    expect(m.parts).toEqual(['base', 'aaaa']) // "base · aaaa" = 11 chars = 110 ≤ 150; adding b overflows
-    expect(keys(m.rest)).toEqual(['b', 'd']) // empty values are skipped; once one overflows the rest go to the strip
-    expect(metaLine(ROWS[0], { metaF: metaCols, cap: 1000 }, '', len).parts).toEqual(['aaaa', 'bbbbbbbbbbbbbbbb', 'dd'])
+  it("the row's buttons, the ticks and the arrow of compact rows take their room", () => {
+    expect(keys(at(660, { fixed: 40 }).folded)).toEqual(['note'])
+    // once one column folds the arrow needs 32px as well, which costs the next column
+    expect(keys(at(500).folded)).toEqual(['note'])
+    expect(keys(at(500, { whenFolded: 32 }).folded)).toEqual(['k', 'note'])
+  })
+
+  it("one very long name wraps instead of taking the other columns' room", () => {
+    const L = fitColumns(cols, { ...widths, n: 2000 }, 900)
+    expect(keys(L.folded)).toEqual([])
+    expect(L.nameMax).toBeLessThan(900 - 440)
+  })
+
+  it('on a phone a long name comes first: a column goes before the name needs a third line', () => {
+    const phone = (n: number) => keys(fitColumns(cols.filter((c) => c.key !== 'v'), { ...widths, n }, 366, { nameFirst: 52 }).folded)
+    expect(phone(180)).toEqual(['note']) // the status and the kind stay beside a short name
+    expect(phone(420)).toEqual(['state', 'k', 'note'])
   })
 })
 
-describe('foldColumns: nothing is cut, the width goes where the words are', () => {
-  interface Perm {
-    id: string
-    name: string
-    group: string
-    note: string
-    code: string
-    state: string
-  }
-  const LONG = 'Stock counts, adjustments and write-offs at every warehouse and branch'
-  const PERMS: Perm[] = [
-    { id: '1', name: 'Edit', group: LONG, note: 'Asks for a second pair of eyes before it saves', code: 'stock.edit', state: 'Active' },
-    { id: '2', name: 'View', group: 'Stock transfers between branches', note: 'Read only', code: 'stock.view', state: 'Waiting for review' },
-  ]
-  const per = (s: string) => s.length * 6 // the meta measure: 6px a character at 12px
-  const name: ListColumn<Perm> = { key: 'name', label: 'Name', identity: true, priority: 1, min: 200, text: (r) => r.name }
-  const group: ListColumn<Perm> = { key: 'group', label: 'Module', priority: 2, min: 140, text: (r) => r.group }
-  const note: ListColumn<Perm> = { key: 'note', label: 'Note', priority: 3, min: 100, text: (r) => r.note }
-  const code: ListColumn<Perm> = { key: 'code', label: 'Code', priority: 4, min: 120, fold: 'more', mono: true, text: (r) => r.code }
-  const state: ListColumn<Perm> = { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => r.state }
-  const fold = (w: number, cs: ListColumn<Perm>[]) => foldColumns(w, cs, { rows: PERMS, measure: per })
-
-  it("short names give the identity's half away: a column that folded before keeps its cell", () => {
-    // at 560px half is 280px; the names (here the header, "Name") take 52px, so the identity's own min (200) decides
-    expect(keys(foldColumns(560, [name, group, code]).folded)).toEqual(['code']) // unmeasured, the half still holds
-    expect(keys(fold(560, [name, group, code]).folded)).toEqual([])
+describe("a user's own columns", () => {
+  it('hides and orders them; once ordered, the last ones go behind "+N more" first', () => {
+    expect(keys(chosenColumns(cols, { off: ['k', 'n'] }))).toEqual(['n', 'note', 'state', 'v']) // the name can't be hidden
+    const mine = chosenColumns(cols, { order: ['note', 'v', 'state', 'k'] })
+    expect(keys(mine)).toEqual(['n', 'note', 'v', 'state', 'k'])
+    expect(keys(fitColumns(mine, { n: 200, k: 90, note: 160, state: 100, v: 90 }, 560).folded)).toEqual(['k']) // by the module's priorities it was the note
   })
 
-  it("a long group takes the spare width up to 300px; the identity keeps the rest, never below its min where there is room", () => {
-    const L = fold(1200, [name, group, code])
-    expect(L.grow).toEqual({ group: 160, code: 0 }) // the group wants 300px (its min is 140); the code fits its min
-    expect(L.tpl).toBe('minmax(200px,1fr) 300px 120px')
-    // the meta line's cap is two lines of the identity as it now is: 1200 less the others (324) and what it gave (160)
-    expect(L.cap).toBe((1200 - 324 - 160 - 52) * 2 - 76)
+  it('a column added after the user ordered theirs comes last; a flag always shows', () => {
+    const more: ListColumn<Row>[] = [...cols, { key: 'new', label: 'New', priority: 2, text: () => 'x' }, { key: 'wait', label: 'Waiting', flag: true, priority: 9, text: () => 'Waiting' }]
+    const mine = chosenColumns(more, { order: ['v', 'k', 'note', 'state'], off: ['wait'] })
+    expect(keys(mine)).toEqual(['n', 'v', 'k', 'note', 'state', 'new', 'wait'])
   })
+})
 
-  it('not enough for all: each column gets its share in proportion, and the identity gives away its min down to its names', () => {
-    // the group wants 160 more, the note 200 more; 536px leaves 180 beyond the others and the names' 52px
-    const L = fold(536, [name, group, note])
-    expect(L.grow).toEqual({ group: 80, note: 100 })
-    expect(L.tpl).toBe('minmax(52px,1fr) 220px 200px')
-    const px = L.tpl.match(/\d+(?=px(?!,))/g)!.map(Number).reduce((s, x) => s + x, 0)
-    expect(px + 52 + 32 + 2 * 16).toBe(536) // header and rows fill the card exactly: nothing past its edge
-  })
-
-  it('a folded status takes the widest pill on the page, the same on every row, never max-content', () => {
-    const L = fold(340, [name, state])
-    expect(L.statusF?.key).toBe('state')
-    expect(L.tpl).toBe(`minmax(0,1fr) ${'Waiting for review'.length * 6 + 30}px`)
-    expect(fold(1200, [name, group, state]).tpl).not.toContain('max-content')
-  })
-
-  it('on a phone the number sits under the title at the right edge, whatever the list has beside it', () => {
-    const total: ListColumn<Perm> = { key: 'total', label: 'Total', hero: true, priority: 1, min: 90, text: (r) => (r === PERMS[0] ? '100,000,000,000' : '7') }
-    const phone = (cs: ListColumn<Perm>[], actions = false) => foldColumns(360, cs, { rows: PERMS, measure: per, actions, actionsWidth: 40 })
-    // beside the status; the title's own cell is the only one, though a name of four letters would fit beside the number
-    expect(phone([name, state, total])).toMatchObject({ stack: true, tpl: 'minmax(0,1fr)', under: { on: true, share: false, reach: 0 } })
-    // with actions, the lines under the title go on under them to the card's edge
-    expect(phone([name, state, total], true)).toMatchObject({ actTop: true, tpl: 'minmax(0,1fr) 40px', under: { on: true, reach: 56 } })
-    // no status: beside the meta line, where one very large number costs only its own row
-    const L = phone([name, note, total])
-    expect(L.under).toMatchObject({ share: true })
-    const short = { ...L, cap: 0 }
-    expect(metaLine(PERMS[0], short, 'base', per).rest).toHaveLength(1)
-    expect(metaLine(PERMS[1], short, 'base', per).rest).toHaveLength(0)
-    // a wide card keeps its columns
-    expect(foldColumns(1200, [name, state, total], { rows: PERMS, measure: per })).toMatchObject({ stack: false, under: { on: false } })
-  })
-
-  it('a number is never broken over two lines: its column holds the longest one, and other columns fold for it', () => {
-    const total: ListColumn<Perm> = { key: 'total', label: 'Total', hero: true, priority: 1, min: 90, text: (r) => (r === PERMS[0] ? 'TZS 100,000,000,000' : '7') }
-    const paid: ListColumn<Perm> = { ...total, key: 'paid', label: 'Paid', hero: undefined, right: true, priority: 2 }
-    const longest = '100,000,000,000'.length * 6 * (14 / 12) // as drawn at 14px
-    let wide = 0
-    for (let w = 320; w <= 1200; w += 10) {
-      const L = fold(w, [name, note, code, paid, total])
-      const cells = L.tpl.split(' ').slice(1)
-      L.gridCols.slice(1).forEach((c, i) => {
-        if (!c.hero && !c.right) return
-        wide++
-        expect(parseInt(cells[i]!), `${c.key} at ${w}px`).toBeGreaterThanOrEqual(longest)
-      })
-    }
-    expect(wide).toBeGreaterThan(50)
-  })
-
-  it('ListCard and ListRows have no truncate, ellipsis or line clamp in their source', () => {
-    for (const f of ['ListCard.vue', 'ListRows.vue']) expect(readFileSync(resolve(__dirname, '../../src/components/app/list-card', f), 'utf8')).not.toMatch(/\btruncate\b|line-clamp|text-ellipsis/)
-  })
+it('nothing in a list card is cut: no truncate, ellipsis or line clamp in its source', () => {
+  for (const f of ['ListCard.vue', 'ListTable.vue', 'ListCards.vue', 'ListCell.ts']) expect(readFileSync(resolve(__dirname, '../../src/components/app/list-card', f), 'utf8')).not.toMatch(/\btruncate\b|line-clamp|text-ellipsis/)
 })
 
 describe('ListRows', () => {
@@ -163,31 +94,50 @@ describe('ListRows', () => {
     expect([list.sort.value, list.order.value]).toEqual(['v', 'asc'])
   })
 
-  it('folds by its own width: folded badge on the title line, status and number under the title on a phone, "+N more" opens the strip', async () => {
-    const w = mount(ListRows<Row>, { props: { columns: cols, rows: ROWS, baseMeta: (r: Row) => `Sample ${r.id}` }, global })
-    ;(w.vm as unknown as { width: number }).width = 480
+  it('each user keeps their own view, columns and row height of a list, in this browser', async () => {
+    const pinia = createPinia()
+    const auth = useAuthStore(pinia)
+    const as = async (uuid: string) => {
+      auth.user = { uuid } as never
+      await nextTick()
+    }
+    await as('amina')
+    const list = useClientList<Row>({ noun: 'kept', rows: ROWS, sorts: [], fields: [] })
+    const w = mount({ components: { ListCard, ListRows }, setup: () => ({ list, cols, ROWS }), template: '<ListCard :list="list"><ListRows :list="list" :rows="ROWS" :columns="cols" /></ListCard>' }, { global: { plugins: [i18n, pinia] } })
+    const view = () => w.get('[data-view-is]').attributes('data-view-is')
     await nextTick()
-    const row = w.find('[data-list-row]')
-    expect(row.attributes('style')).toContain('grid-template-columns: minmax(180px,1fr) 100px 90px')
-    expect(row.text()).toContain('Kind A')
-    expect(row.text()).toContain('Normal')
-    expect(row.text()).toContain('Sample 1 · Within range') // two lines hold the base meta and the note
-    ;(w.vm as unknown as { width: number }).width = 330
+    expect(view()).toBe('fit')
+    await w.get('[data-view=cards]').trigger('click')
+    expect(view()).toBe('cards')
+    await as('omari')
+    expect(view()).toBe('fit')
+    await as('amina')
+    expect(view()).toBe('cards')
+    expect(Object.keys(JSON.parse(localStorage.getItem('bootbox.list-views')!))).toEqual(['view|amina|kept'])
+    w.unmount()
+  })
+
+  it('a list of plain rows starts compact, until the user chooses', async () => {
+    const list = { ...useClientList<Row>({ noun: 'plain', rows: ROWS, sorts: [], fields: [] }), compact: true }
+    const w = mount(ListRows<Row>, { props: { columns: cols, rows: ROWS, list }, global })
+    expect(w.find('.lt-compact').exists()).toBe(true)
+    useListColumns(() => list).save({ compact: false })
     await nextTick()
-    // a phone: the title has the row, the status and the number sit under it, the number at the right
-    expect(w.find('[data-list-row]').attributes('style')).toContain('grid-template-columns: minmax(0,1fr);')
-    expect(w.find('[data-list-stack]').text()).toContain('Normal')
-    expect(w.find('[data-list-stack]').text()).toContain('12')
-    expect(w.find('[data-list-row]').text()).toContain('Within range') // the name keeps the width, so the note still fits
-    ;(w.vm as unknown as { width: number }).width = 160
-    await nextTick()
-    // narrower still: the note no longer fits, so "+1 more" opens the strip, not the row
-    expect(w.find('[data-list-row]').text()).not.toContain('Within range')
-    const more = w.findAll('button').find((b) => b.text() === '+1 more')!
-    await more.trigger('click')
-    expect(w.find('[data-list-more]').text()).toContain('NoteWithin range')
-    expect(more.text()).toBe('Show less')
+    expect(w.find('.lt-roomy').exists()).toBe(true)
+  })
+
+  it('on a card: the status, the number and labeled lines; the first two, then "Show N more"', async () => {
+    const extra = ['a', 'b', 'c', 'd'].map((key, i): ListColumn<Row> => ({ key, label: key.toUpperCase(), priority: 5 + i, text: () => `value ${key}` }))
+    const list = useClientList<Row>({ noun: 'cards', rows: ROWS, sorts: [], fields: [] })
+    const w = mount(ListRows<Row>, { props: { columns: [...cols, ...extra], rows: ROWS, list: { ...list, view: 'cards' } }, global })
+    const card = w.find('[data-list-row]')
+    expect(card.text()).toContain('Normal')
+    expect(card.findAll('dt').map((x) => x.text())).toEqual(['Note', 'A'])
+    await card.findAll('button').find((b) => b.text() === 'Show 3 more')!.trigger('click')
+    expect(card.findAll('dd').map((x) => x.text())).toEqual(['Within range', 'value a', 'value b', 'value c', 'value d'])
     expect(w.emitted('open')).toBeUndefined()
+    await card.trigger('click')
+    expect(w.emitted('open')).toHaveLength(1)
   })
 })
 

@@ -62,11 +62,11 @@ const quick = useQuickFilter(client, 'k')
 const count = (k?: string) => SAMPLES.filter((r) => !k || r.k === k).length
 const tabs = [{ value: 'all', label: 'All', count: count() }, { value: 'a', label: 'Kind A', count: count('a') }, { value: 'b', label: 'Kind B', count: count('b') }, { value: 'c', label: 'Kind C', count: count('c') }]
 const cols: ListColumn<Sample>[] = [
-  { key: 'n', label: 'Name', identity: true, priority: 1, min: 180, sort: 'n', text: (r) => r.n },
-  { key: 'k', label: 'Kind', priority: 3, min: 90, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
-  { key: 'note', label: 'Note', priority: 4, min: 160, fold: 'meta', text: (r) => (r.v > 50 ? 'Above target' : 'Within range') },
-  { key: 'state', label: 'State', status: true, priority: 2, min: 100, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
-  { key: 'v', label: 'Value', hero: true, priority: 1, min: 90, sort: 'v', sub: 'units', text: (r) => String(r.v) },
+  { key: 'n', label: 'Name', identity: true, priority: 1, sort: 'n', text: (r) => r.n },
+  { key: 'k', label: 'Kind', priority: 3, fold: 'badge', text: (r) => `Kind ${r.k.toUpperCase()}` },
+  { key: 'note', label: 'Note', priority: 4, text: (r) => (r.v > 50 ? 'Above target' : 'Within range') },
+  { key: 'state', label: 'State', status: true, priority: 2, text: (r) => (r.v > 50 ? 'High' : 'Normal'), variant: (r) => (r.v > 50 ? 'warning' : 'secondary') },
+  { key: 'v', label: 'Value', hero: true, priority: 1, sort: 'v', text: (r) => String(r.v) },
 ]
 const exportSamples = () => exportList(shown.value, [['Name', (r) => r.n], ['Kind', (r) => r.k], ['Value', (r) => r.v]], 'samples', 'Demo')
 </script>

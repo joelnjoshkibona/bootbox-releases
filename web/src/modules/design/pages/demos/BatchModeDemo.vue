@@ -104,10 +104,10 @@ const batch = useBatch(list, {
 
 const tone = (s: DemoUser['status']) => (s === 'Active' ? 'success' : s === 'Invited' ? 'warning' : 'secondary')
 const cols: ListColumn<DemoUser>[] = [
-  { key: 'name', label: 'Name', identity: true, priority: 1, min: 200, sort: 'name', text: (r) => r.name },
-  { key: 'role', label: 'Role', priority: 3, min: 110, fold: 'badge', text: (r) => r.role },
-  { key: 'branch', label: 'Branch', priority: 4, min: 160, fold: 'meta', text: (r) => r.branch },
-  { key: 'status', label: 'Status', status: true, priority: 2, min: 100, text: (r) => r.status, variant: (r) => tone(r.status) },
+  { key: 'name', label: 'Name', identity: true, priority: 1, sort: 'name', text: (r) => r.name },
+  { key: 'role', label: 'Role', priority: 3, fold: 'badge', text: (r) => r.role },
+  { key: 'branch', label: 'Branch', priority: 4, text: (r) => r.branch },
+  { key: 'status', label: 'Status', status: true, priority: 2, text: (r) => r.status, variant: (r) => tone(r.status) },
 ]
 const reset = () => {
   batch.stop()

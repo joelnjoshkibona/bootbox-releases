@@ -19,7 +19,7 @@ export default defineModule({
   extends: [
     extendModule('Users', {
       list: {
-        columns: { add: [{ key: 'badge', label: 'scenarios.badge', after: 'name', priority: 3, min: 90, fold: 'meta', sort: 'badge_number', text: (u: UserRow) => u.badge_number ?? '' }], hide: ['ids'] },
+        columns: { add: [{ key: 'badge', label: 'scenarios.badge', after: 'name', priority: 3, sort: 'badge_number', text: (u: UserRow) => u.badge_number ?? '' }], hide: ['ids'] },
         sorts: { add: [{ value: 'badge_number', label: 'scenarios.sortByBadge' }] },
         actions: {
           add: [

@@ -41,7 +41,6 @@
     "mainRole": "Jukumu kuu",
     "customRole": "Jukumu maalum"
   },
-  "meta": { "permissions": "{n}/{total} ruhusa", "menus": "{n}/{total} menyu" },
   "locked": "Limefungwa",
   "actionsFor": "Vitendo vya {name}",
   "rowMenu": {

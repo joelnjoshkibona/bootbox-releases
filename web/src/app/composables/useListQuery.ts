@@ -144,8 +144,17 @@ export async function defaultListFetcher<T>(endpoint: string, query: Record<stri
   return backend().list<T>(endpoint, query, signal)
 }
 
+/** A list is known by its address, whichever record it belongs to; a details tab's list apart from the module's own. */
+export function listKey(endpoint: string, scoped = false): string {
+  return endpoint.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id').replace(/\/list$/, '') + (scoped ? '#tab' : '')
+}
+
 export interface UseListQueryOptions<T> {
   noun: string
+  /** The view a wider screen starts on until the user chooses one: 'full', 'fit' (default) or 'cards'. */
+  view?: ListController['view']
+  /** Starts on compact rows until the user chooses: for a list of plain rows, with no picture or line under the name. */
+  compact?: boolean
   sorts: SortOption[]
   defaultSort?: string
   defaultOrder?: SortOrder
@@ -239,6 +248,9 @@ export function useListQuery<T = Record<string, unknown>>(endpoint: string, opti
 
   const filters = computed(() => state.value.filters)
   const controller: ListController = {
+    key: listKey(endpoint, !!options.scope),
+    view: options.view,
+    compact: options.compact,
     noun: options.noun,
     fields: computed(() => serverFields.value.filter((f) => f.key !== 'search' && !(f.key in scope.value))),
     sorts: computed(() => options.sorts),

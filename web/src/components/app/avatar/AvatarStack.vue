@@ -18,8 +18,8 @@ const more = computed(() => all.value - shown.value.length)
 <template>
   <div v-if="all" :class="cn('flex items-center', $props.class)" role="group" :aria-label="t('avatar.users', all)">
     <Avatar v-for="(n, i) in shown" :key="n + i" :name="n" :size="size" tone="muted" ring :class="i ? '-ml-1.5' : ''" />
-    <span v-if="more > 0" class="ml-1.5 text-xs text-muted-foreground tnum">+{{ more }}</span>
-    <span v-else-if="showCount" class="ml-1.5 text-xs text-muted-foreground tnum">{{ all }}</span>
+    <span v-if="more > 0" class="ml-1.5 tnum">+{{ more }}</span>
+    <span v-else-if="showCount" class="ml-1.5 tnum">{{ all }}</span>
   </div>
   <span v-else :class="cn('text-muted-foreground', $props.class)">–</span>
 </template>
