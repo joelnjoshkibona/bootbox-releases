@@ -1,6 +1,4 @@
 {
-  "toggle": "Batch",
-  "toggleAria": "Batch: act on many rows at once",
   "done_": "Done",
   "ticked": "{n} ticked",
   "allCount": "All {n} that match",

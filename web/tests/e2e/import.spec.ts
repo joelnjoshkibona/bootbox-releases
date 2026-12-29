@@ -16,7 +16,8 @@ test('the owner imports users from a file: one invited at the branch, the wrong 
   page.on('response', (r) => r.status() >= 500 && problems.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`))
   const stamp = Date.now()
   await page.goto(`/${OWNER.org}/users`)
-  await page.getByTestId('list-import').click()
+  await page.getByTestId('list-more').click()
+  await page.getByRole('menuitem', { name: 'Import from a file' }).click()
   const dialog = page.getByRole('dialog')
   const csv = `Name,Email,Main role,Location\nZawadi ${stamp},zawadi.${stamp}@kilima.test,Editor,KR-01\nNobody ${stamp},,Viewer,KR-01\n`
   await dialog.locator('input[type=file]').first().setInputFiles({ name: `staff ${stamp}.csv`, mimeType: 'text/csv', buffer: Buffer.from(csv) })

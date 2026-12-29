@@ -6,9 +6,7 @@
   "showLess": "Show less",
   "sortBy": "Sort by {label}",
   "export": "Export",
-  "exportAria": "Export CSV",
-  "copyLink": "Copy link",
-  "copyLinkAria": "Copy link to this view",
+  "copyLink": "Copy link to this view",
   "linkCopied": "Link copied",
   "copyBlocked": "Copy not allowed here",
   "fileSaved": "File saved",
@@ -16,8 +14,7 @@
   "exportStarted": "Export started",
   "exportStartedBody": "We'll let you know when the file is ready. You can keep working.",
   "exportOpen": "Open",
-  "import": "Import",
-  "importAria": "Import a file of these",
+  "import": "Import from a file",
   "details": "Details",
   "view": "View",
   "viewNow": "View: {view}",
@@ -48,5 +45,8 @@
   "showRestAll": "Show the other columns of every row",
   "hideRestAll": "Hide the other columns of every row",
   "actions": "Actions",
-  "tick": "Tick {name}"
+  "tick": "Tick {name}",
+  "moreMenu": "More",
+  "moreMenuAria": "More: what else this list can do",
+  "selectMany": "Select many rows"
 }

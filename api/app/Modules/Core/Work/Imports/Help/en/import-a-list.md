@@ -11,7 +11,7 @@ order: 2
 
 ## Choose the file
 
-1. On the list, tap **Import**. It is beside Export, and only shows if you may import there.
+1. On the list, tap **More** (⋯), then **Import from a file**. It only shows if you may import there.
 2. Choose a CSV (UTF-8, comma or semicolon) or an Excel file. Excel's first sheet is read. A file can hold up to 10,000 rows and 10 MB; a bigger one is refused with its count, so split it.
 3. No file yet? Tap **Template**. It has the list's columns (required ones are marked with *), an example row, and a second sheet with the choices each column takes.
 

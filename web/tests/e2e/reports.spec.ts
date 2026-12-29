@@ -136,7 +136,8 @@ test("a list's export: its run page says what was asked in words", async ({ page
   const role = one<{ uuid: string }>("select uuid from roles where name = 'Editor' and deleted_at is null order by organization_id is null limit 1")!
   await page.goto(`/${ORG}/roles/${role.uuid}`)
   await page.getByRole('tab', { name: 'Users' }).click()
-  await page.getByRole('button', { name: 'Export CSV' }).click()
+  await page.getByTestId('list-more').click()
+  await page.getByRole('menuitem', { name: /^Export/ }).click()
   await page.getByRole('button', { name: 'Open', exact: true }).click()
   await expect(page.getByTestId('report-run-page')).toBeVisible({ timeout: 20_000 })
   const asked = page.getByTestId('run-asked')

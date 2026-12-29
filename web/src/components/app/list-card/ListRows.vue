@@ -7,9 +7,9 @@ import { chosenColumns, LIST_CARD, useListColumns, useListView } from '@/compone
 
 /*
  * The rows of a ListCard, in the view the user chose: full table, fit table or cards. The module declares its columns
- * once; search, filters, sort, batch mode and the row actions are the same in every view. The switch and the Columns
- * button sit in the card's toolbar (ListViewSwitch). The whole row opens the record; the name is its link for the
- * keyboard and for screen readers. Nothing is cut.
+ * once; search, filters, sort, batch mode and the row actions are the same in every view. The user
+ * chooses under View in the card's toolbar. The whole row opens the record; the name is its link for the keyboard and
+ * for screen readers. Nothing is cut.
  */
 const props = withDefaults(defineProps<Omit<ListRowsProps<T>, 'rowKey'> & { rowKey?: ListRowsProps<T>['rowKey'] }>(), {
   list: undefined,

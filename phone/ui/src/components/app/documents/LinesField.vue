@@ -14,15 +14,16 @@ import { formatNumber, linesSummary, linesTotals, useLines, vatOf, type CatalogI
  * catalog (the item module's records through the data layer, so it works in every data mode): tap an item for its
  * quantity sheet; the lines bar opens the lines to change or remove one. The value is the lines as the API takes them,
  * each keeping its uuid, its VAT rate and discount, and linking its item by id, or by uuid for an item made on the phone.
- * `vatBeside` and `noVat` are the web's DocLines props; with `noVat` every line goes with VAT 0.
+ * `itemParts` names the item's yes/no field that says it is sold in parts (by weight or length), so its quantity takes
+ * decimals. `vatBeside` and `noVat` are the web's DocLines props; with `noVat` every line goes with VAT 0.
  */
-const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, disabled: false })
+const props = withDefaults(defineProps<{ modelValue: SavedLine[]; itemModule: string; itemPrice?: string | null; itemLabel?: string; itemParts?: string | null; priced?: boolean; pricesIncludeVat?: boolean; vatBeside?: boolean; noVat?: boolean; discountAmount?: boolean; disabled?: boolean; label: string }>(), { itemPrice: null, itemLabel: 'name', itemParts: null, priced: true, pricesIncludeVat: false, vatBeside: false, noVat: false, disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [lines: SavedLine[]] }>()
 const { t } = useI18n()
 
 type Item = Record<string, unknown> & { id?: unknown; uuid: string }
 const records = shallowRef<Item[]>([])
-const items = computed<CatalogItem[]>(() => records.value.map((r) => ({ id: String(linkOf(r)), name: String(r[props.itemLabel] ?? r.uuid), price: props.itemPrice ? Number(r[props.itemPrice] ?? 0) : undefined })))
+const items = computed<CatalogItem[]>(() => records.value.map((r) => ({ id: String(linkOf(r)), name: String(r[props.itemLabel] ?? r.uuid), price: props.itemPrice ? Number(r[props.itemPrice] ?? 0) : undefined, ...(props.itemParts && Number(r[props.itemParts] ?? 0) ? { parts: true } : {}) })))
 onMounted(async () => {
   const page = await data.list<Item>(props.itemModule, { params: { page: 1, per_page: 100, sort: props.itemLabel, order: 'asc' } })
   records.value = page.data

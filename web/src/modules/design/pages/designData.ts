@@ -558,6 +558,39 @@ export const DS_COMPONENTS: DsComponent[] = [
     "used": "Settings, search, sign-in, builder."
   },
   {
+    "name": "Number input",
+    "ui": "NumberInput",
+    "tag": "Forms",
+    "specs": [
+      [
+        "For",
+        "a quantity, a price or an amount a user types"
+      ],
+      [
+        "Commas",
+        "thousands are grouped while typing; one typed or pasted with commas is read right; the value has none"
+      ],
+      [
+        "Decimals",
+        "3 by default; 2 for money, 0 for whole numbers"
+      ],
+      [
+        "Refused",
+        "refuse(v) says why a finished number cannot be right (a scanned barcode); the one before stays and the words show under the field"
+      ],
+      [
+        "Width",
+        "full, or fit: as wide as its number, from 64px"
+      ],
+      [
+        "Height",
+        "36px; in a stepper (bare) 44px on a phone"
+      ]
+    ],
+    "variants": "plain, fit, bare in a stepper",
+    "used": "Document lines, lots, any quantity or price."
+  },
+  {
     "name": "Select",
     "ui": "Select",
     "tag": "Forms",
@@ -665,6 +698,10 @@ export const DS_COMPONENTS: DsComponent[] = [
       [
         "KPI tile",
         "14px padding, label 12px/500, value 24px/600 tabular, icon chip 24×24 rounded-md"
+      ],
+      [
+        "Long value",
+        "drawn smaller on one line in its tile (FitFigure), never cut, broken or rounded"
       ],
       [
         "Gap",
@@ -1368,7 +1405,7 @@ DS_COMPONENTS.push(
     name: 'List card',
     ui: 'app ListCard + ListRows, ListShare, useListQuery({ scope }), useQuickFilter',
     tag: 'Data',
-    specs: [['Rows', 'toolbar (refresh, filters, clear, sort | actions) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['Views', 'the switch and Columns sit in the toolbar, see List rows'], ['Search', 'own search box (?q=) when scoped or on page-level tabs; otherwise the top bar shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked'], ['Footer', 'rows shown, per page and pages when there is more than one page']],
+    specs: [['Rows', 'toolbar (filters, clear, sort, refresh | View, More, actions; one line) · quick tabs (own scrollable row, only when declared) · search (own row) · chips · summary · header · rows · footer, in that order at every width'], ['Card', 'one card for controls and rows; rounded-xl, border, shadow-sm'], ['View', 'one dialog: the view, the columns and their order, the row height; see List rows'], ['More', 'by name: Select many rows, Import from a file, Export, Copy link to this view; only what the list has and the user may do'], ['Search', 'own search box (?q=) when scoped or on page-level tabs; otherwise the top bar shows as a chip'], ['Scoped', 'parent filter, column and search removed; no Refresh (page header has it); create opens the form with the parent locked'], ['Footer', 'rows shown, per page and pages when there is more than one page']],
     variants: 'list page · scoped details tab · page-level tab · with summary strip',
     used: 'Users, Roles, Locations, Location › Users; every Bootbox list',
   },
@@ -1488,7 +1525,7 @@ DS_COMPONENTS.push(
     ui: "useBatch, BatchBar, ListRows",
     tag: "Data",
     specs: [
-      ["Off", "no tick boxes; Batch in the toolbar (or a long press on a phone) turns it on"],
+      ["Off", "no tick boxes; Select many rows in the More menu (or a long press on a phone) turns it on"],
       ["Bar", "Done · count · Tick this page · All N that match · Clear · actions (2 + More; phone: bottom bar)"],
       ["Run", "≤100 at once with done/skipped and why; all that match or more = a job; deletes need YES"],
       ["Clears", "filters or search change clears the ticks (toast); Esc or Done ends"],
@@ -1605,6 +1642,7 @@ export const DEMO_FILES: Record<string, string> = {
   Button: 'Button',
   Field: 'Field',
   Input: 'Input',
+  'Number input': 'NumberInput',
   Select: 'Select',
   'Checkbox · Switch · Radio': 'Checkbox',
   'Badge · Status pill': 'Badge',

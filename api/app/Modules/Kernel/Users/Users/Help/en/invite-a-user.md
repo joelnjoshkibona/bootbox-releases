@@ -30,7 +30,7 @@ The invitation goes by email or text message, and a message on the screen says *
 
 - If no way to send text messages is set up, you are shown an invitation link instead: choose **Copy link** and send it to them yourself. It works for 7 days.
 - If your organization has invitations switched off, the button reads **Add a user**, nothing is sent, and the user chooses **Forgot password** on the sign-in screen to set their password.
-- To send an invitation again, tick the user with **Batch** on **Users** and choose **Resend the invitation**. It skips anyone who has already joined.
+- To send an invitation again, open **More** (⋯) on **Users**, tap **Select many rows**, tick the user and choose **Resend the invitation**. It skips anyone who has already joined.
 - A half-filled invitation is kept as a draft if you close the window.
 
 ## On the phone

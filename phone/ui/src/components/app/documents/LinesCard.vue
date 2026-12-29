@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatQuantity } from '@/app/lib/numbers'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Card from '@/components/ui/Card.vue'
@@ -28,9 +29,9 @@ const name = (l: SavedLine) => String(l.item?.[props.itemLabel] ?? l.item_id)
     <div data-testid="lines-card">
       <p v-if="!lines.length" class="py-2 text-sm text-muted-foreground">{{ t('phone.lines.empty') }}</p>
       <div v-for="(l, i) in lines" :key="l.uuid ?? l.id ?? i" class="flex items-center gap-3 border-b py-2.5 last:border-b-0" data-line>
-        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ name(l) }}</span><span v-if="priced" class="block text-xs text-muted-foreground tabular-nums">{{ formatNumber(Number(l.qty)) }} × {{ formatNumber(Number(l.price ?? 0)) }}</span></span>
+        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-medium">{{ name(l) }}</span><span v-if="priced" class="block text-xs text-muted-foreground tabular-nums">{{ formatQuantity(Number(l.qty)) }} × {{ formatNumber(Number(l.price ?? 0)) }}</span></span>
         <span class="text-right tabular-nums">
-          <span class="block text-sm font-semibold" data-line-amount>{{ priced ? formatNumber(beside ? calc(l).net : calc(l).total) : formatNumber(Number(l.qty)) }}</span>
+          <span class="block text-sm font-semibold" data-line-amount>{{ priced ? formatNumber(beside ? calc(l).net : calc(l).total) : formatQuantity(Number(l.qty)) }}</span>
           <span v-if="priced && beside" class="block text-xs text-muted-foreground" data-line-vat>{{ t('phone.lines.vatBeside', { rate: formatNumber(calc(l).vat), n: formatNumber(calc(l).tax) }) }}</span>
         </span>
       </div>

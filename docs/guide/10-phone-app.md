@@ -152,6 +152,10 @@ phone's own Laravel works them out on save (`App\Local\LineTotals`, the same mat
 the phone with their price: `"sync": { "reference": [{ "module": "Products", "columns": ["price"] }] }` (a reference
 entry may name extra columns beyond what a picker shows).
 
+**An item sold in parts** (by weight or length) takes up to 3 decimals on the quantity sheet: name the item's yes/no field
+that says so, `item-parts="sold_in_parts"` on `LinesField` (a sync document names it in `columns` too), or give
+`parts: true` on a catalog item. Any other item is counted whole: 2.5 typed is 2.
+
 **How VAT shows on the phone** follows the web's `DocLines` (new-module.md, "A document with lines"): the module passes
 the same props, `prices-include-vat`, `vat-beside` or `no-vat`, to `LinesField` and `LinesCard`, and the same choice to
 `documentTop(t, rec, { vatBeside: true })`. With `vat-beside` the quantity sheet, the lines sheet and the record page

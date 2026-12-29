@@ -86,7 +86,7 @@ For phones in sync mode, two endpoints cover every module that opts in with `"sy
 
 ## The three views of a list (P173, generator contract 19)
 
-`ListRows` draws a list in the view the user chose with the switch in the card's toolbar:
+`ListRows` draws a list in the view the user chose under **View** in the card's toolbar:
 
 | View | Shows |
 | --- | --- |
@@ -95,10 +95,15 @@ For phones in sync mode, two endpoints cover every module that opts in with `"sy
 | Cards | the name with the status at its right, two labeled lines and "Show N more"; with a number, the status (left) and the number (right) have a line of their own |
 
 A phone starts on cards and a wider screen on the fit table; `useListQuery(endpoint, { view: 'full' })` sets another start.
-**Columns**, beside the switch, is where each user hides and orders the columns and chooses comfortable rows (61px with the
+The same dialog is where each user hides and orders the columns and chooses comfortable rows (61px with the
 line under the name, 56px without) or compact ones (28px). `views.ts` remembers all of it in the browser, per user and per
 list (a list is known by its endpoint), and the view for phones apart. None of it is in the URL. A list of plain rows, with
 no picture and no line under the name (Permissions), starts compact: `useListQuery(endpoint, { compact: true })`.
+
+**The toolbar is one line at every width**: Filters, Clear, Sort and Refresh on the left; View, More (`⋯`) and the module's
+main button on the right. More holds what is used now and then, by name: Select many rows (a list with `useBatch`), then what
+`<ListShare>` in the `#actions` slot adds: Import from a file, Export, Copy link to this view. `ListShare` draws no button of its
+own there. A module's own rare action belongs on the record or in batch mode, not in the toolbar.
 
 A module declares its columns once, for all three views:
 

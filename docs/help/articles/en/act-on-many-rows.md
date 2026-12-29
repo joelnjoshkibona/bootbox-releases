@@ -10,14 +10,16 @@ order: 3
 Batch mode lets you tick several rows, or everything your filters match, and act on them together.
 
 ::: shot route=users
-1 = main [data-testid=batch-toggle]  Turn batch mode on
+> click main [data-testid=list-more]
+1 = [role=menuitem]:has-text("Select many rows")  Turn batch mode on
 :::
 
 1. Filter the list to the rows you want (see [Find what you need in a list](help:find-records-in-a-list)).
-2. Tap **Batch** ①. Tick boxes appear. On a phone you can also press and hold a row.
+2. Tap **More** (⋯), then **Select many rows** ①. Tick boxes appear. On a phone you can also press and hold a row.
 
 ::: shot route=users phone=no
-> click main [data-testid=batch-toggle]
+> click main [data-testid=list-more]
+> click [role=menuitem]:has-text("Select many rows")
 > click main button:has-text("Tick this page")
 1 = [data-testid=batch-count]  How many you are acting on
 2 = main button:has-text("Tick this page")  Tick every row on the screen

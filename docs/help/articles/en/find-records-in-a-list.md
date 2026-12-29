@@ -24,11 +24,11 @@ Every list in the product works the same way: search, quick tabs, filters and so
 
 ## Choose how the list looks
 
-1. Use the three buttons at the top right of the list. On a phone they are one button that opens a menu.
+1. Tap **View** at the top right of the list, then choose one:
    - **Full table** shows every column. Scroll sideways to see them all.
    - **Fit table** shows the columns that fit. Tap **+2 more** under a name to see the rest of that row.
    - **Cards** shows one card for each record. Tap **Show more** on a card to see the rest.
-2. To hide a column or change the order, open **Columns**. Untick what you do not need, and drag a column, or use its arrows, to move it. **Reset** brings the first setup back.
+2. To hide a column or change the order, use the list of columns under **View**. Untick what you do not need, and drag a column, or use its arrows, to move it. **Reset** brings the first setup back.
 3. Under **Table rows**, choose **Compact** to fit more rows on the screen.
 
 > Your choices are only for you. This browser remembers them for each list.

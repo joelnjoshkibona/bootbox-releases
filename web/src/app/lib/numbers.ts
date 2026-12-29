@@ -22,6 +22,18 @@ export function formatQuantity(value: unknown): string {
   return n.toLocaleString(intl(), { maximumFractionDigits: 3 })
 }
 
+/** What a user typed as plain digits with one point: '12,500.50' is '12500.50'. This is what a form keeps and sends. */
+export const plainNumber = (v: unknown): string =>
+  String(v ?? '')
+    .replace(/[^\d.]/g, '')
+    .replace(/^([^.]*\.)(.*)$/, (_, a: string, b: string) => a + b.replace(/\./g, ''))
+
+/** The same while it is typed: thousands grouped, at most `decimals` places, an unfinished '12.' kept. */
+export function groupNumber(v: unknown, decimals = 3): string {
+  const [whole, part] = plainNumber(v).split('.')
+  return whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, ',') + (part !== undefined && decimals ? `.${part.slice(0, decimals)}` : '')
+}
+
 /** A file size in words. */
 export function fileSize(bytes: number, locale = 'en'): string {
   const units = ['B', 'KB', 'MB', 'GB']

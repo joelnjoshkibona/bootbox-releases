@@ -6,9 +6,7 @@
   "showLess": "Onyesha kidogo",
   "sortBy": "Panga kwa {label}",
   "export": "Hamisha",
-  "exportAria": "Hamisha CSV",
-  "copyLink": "Nakili kiungo",
-  "copyLinkAria": "Nakili kiungo cha mwonekano huu",
+  "copyLink": "Nakili kiungo cha mwonekano huu",
   "linkCopied": "Kiungo kimenakiliwa",
   "copyBlocked": "Kunakili hakuruhusiwi hapa",
   "fileSaved": "Faili limehifadhiwa",
@@ -16,8 +14,7 @@
   "exportStarted": "Usafirishaji umeanza",
   "exportStartedBody": "Tutakujulisha faili likiwa tayari. Unaweza kuendelea na kazi.",
   "exportOpen": "Fungua",
-  "import": "Ingiza",
-  "importAria": "Ingiza faili la hizi",
+  "import": "Ingiza kutoka kwenye faili",
   "details": "Maelezo",
   "view": "Mwonekano",
   "viewNow": "Mwonekano: {view}",
@@ -48,5 +45,8 @@
   "showRestAll": "Onyesha safu wima nyingine za kila mstari",
   "hideRestAll": "Ficha safu wima nyingine za kila mstari",
   "actions": "Vitendo",
-  "tick": "Weka tiki kwa {name}"
+  "tick": "Weka tiki kwa {name}",
+  "moreMenu": "Zaidi",
+  "moreMenuAria": "Zaidi: mengine ambayo orodha hii inaweza",
+  "selectMany": "Chagua safu nyingi"
 }

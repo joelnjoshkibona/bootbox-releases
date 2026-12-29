@@ -3,10 +3,12 @@ import { resolve } from 'node:path'
 import { createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, nextTick, ref } from 'vue'
+import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import { useAuthStore } from '@/app/stores/auth'
 import { csvCell, chosenColumns, exportFileName, fitColumns, ListCard, ListRows, ListShare, toCsv, useListColumns, useQuickFilter, type ListColumn } from '@/components/app/list-card'
+import ListViewDialog from '@/components/app/list-card/ListViewDialog.vue'
 import { useClientList } from '@/components/app/list-toolbar'
+import { DropdownMenu } from '@/components/ui/dropdown-menu'
 import { i18n } from '@/app/i18n'
 
 const toastSpy = vi.hoisted(() => vi.fn())
@@ -107,7 +109,11 @@ describe('ListRows', () => {
     const view = () => w.get('[data-view-is]').attributes('data-view-is')
     await nextTick()
     expect(view()).toBe('fit')
-    await w.get('[data-view=cards]').trigger('click')
+    const panel = mount(ListViewDialog, { props: { open: true, list, columns: cols }, global: { plugins: [i18n, pinia] } })
+    await nextTick()
+    document.querySelector<HTMLElement>('[data-testid=view-panel] [data-view=cards]')!.click()
+    await nextTick()
+    panel.unmount()
     expect(view()).toBe('cards')
     await as('omari')
     expect(view()).toBe('fit')
@@ -193,14 +199,34 @@ describe('ListShare and export', () => {
     const g = { plugins: [i18n, pinia] }
     const auth = useAuthStore(pinia)
     const importOf = { module: 'Tasks', noun: 'Tasks' }
-    expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
+    const offers = () => (mount(ListShare, { props: { importOf }, global: g }).findComponent(DropdownMenu).props('items') as { id?: string }[]).some((i) => i.id === 'import')
+    expect(offers()).toBe(false)
     auth.permissions = ['Tasks.import']
-    expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(true)
+    expect(offers()).toBe(true)
     auth.user = { features: { reports: false } } as unknown as typeof auth.user
-    expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
+    expect(offers()).toBe(false)
     auth.user = { features: { reports: true } } as unknown as typeof auth.user
     auth.viewAs = { mode: 'role' } as unknown as typeof auth.viewAs
-    expect(mount(ListShare, { props: { importOf }, global: g }).find('[data-testid="list-import"]').exists()).toBe(false)
+    expect(offers()).toBe(false)
+  })
+
+  it('a page that writes its export inline gets it in the list\'s More menu, and the menu does not redraw for ever', async () => {
+    const ran = vi.fn()
+    let draws = 0
+    const Page = defineComponent({
+      setup() {
+        const list = useClientList<{ n: string }>({ noun: 'samples', rows: [{ n: 'A' }], sorts: [{ value: 'n', label: 'Name', get: (r) => r.n }], fields: [], query: ref(''), search: () => true })
+        return () => h(ListCard, { list }, { actions: () => { draws++; return h(ListShare, { exportFn: () => ran() }) }, default: () => null })
+      },
+    })
+    const w = mount(Page, { global: { plugins: [i18n, createPinia()] } })
+    await nextTick()
+    const menu = w.findAllComponents(DropdownMenu).find((m) => m.find('[data-testid=list-more]').exists())!
+    const items = menu.props('items') as { label?: string }[]
+    expect(items.map((i) => i.label)).toEqual(['Export', 'Copy link to this view'])
+    menu.vm.$emit('select', items[0])
+    expect(ran).toHaveBeenCalledOnce()
+    expect(draws).toBeLessThan(5)
   })
 
   it('CSV cells are quoted and formulas neutralised; the parent goes into the file name', () => {

@@ -26,6 +26,12 @@ afterEach(() => {
   toastSpy.mockClear()
 })
 
+function typeIn(selector: string, value: string) {
+  const el = document.body.querySelector(selector) as HTMLInputElement
+  el.value = value
+  el.dispatchEvent(new Event('input'))
+}
+
 describe('document lines maths', () => {
   it('a line: quantity × price, less the discount %, plus VAT on the net', () => {
     expect(lineCalc({ qty: 2, price: 1000, disc: 10, vat: 18 })).toEqual({ qty: 2, price: 1000, unitNet: 1000, disc: 200, net: 1800, tax: 324, total: 2124 })
@@ -178,6 +184,41 @@ describe('DocLines', () => {
     button('Delete line')!.click()
     await flushPromises()
     expect(lines.value.map((l) => l.id)).toEqual(['l1'])
+    w.unmount()
+  })
+
+  it('a quantity and a price typed with commas are saved as the numbers they are', async () => {
+    const w = mount(DocLines, { props: { modelValue: LINES, itemOf }, attachTo: body(), global })
+    await w.find('[data-line] button').trigger('click')
+    await flushPromises()
+    button('Edit')!.click()
+    await flushPromises()
+    typeIn('#dl-qty', '12,500')
+    typeIn('#dl-price', '1,250.50')
+    await flushPromises()
+    ;(body().querySelector('#doclines-form') as HTMLFormElement).requestSubmit()
+    await flushPromises()
+    const saved = (w.emitted('update:modelValue')![0][0] as DocLine[])[0]
+    expect([saved.qty, saved.price]).toEqual([12_500, 1250.5])
+    w.unmount()
+  })
+
+  it('a barcode scanned into the quantity is refused: the one before stays, and its Enter does not save the line', async () => {
+    const w = mount(DocLines, { props: { modelValue: LINES, itemOf, refuseQty: (v: string) => (v.length > 9 ? 'That is a barcode.' : '') }, attachTo: body(), global })
+    await w.find('[data-line] button').trigger('click')
+    await flushPromises()
+    button('Edit')!.click()
+    await flushPromises()
+    const qty = body().querySelector('#dl-qty') as HTMLInputElement
+    const old = qty.value
+    qty.focus()
+    typeIn('#dl-qty', '6001234567890')
+    qty.dispatchEvent(new Event('change'))
+    ;(body().querySelector('#doclines-form') as HTMLFormElement).requestSubmit()
+    await flushPromises()
+    expect(qty.value).toBe(old)
+    expect(body().textContent).toContain('That is a barcode.')
+    expect(w.emitted('update:modelValue')).toBeUndefined()
     w.unmount()
   })
 

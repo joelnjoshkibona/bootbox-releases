@@ -12,13 +12,14 @@ A list's **Export** gives you its rows as a CSV file at once. A report exports t
 ::: shot route=locations
 > click main [data-list-row]:has-text("Arusha")
 > click main [role=tab]:has-text("Users")
-1 = main button[aria-label^="Export"]  Export: the list as a CSV file
+> click main [data-testid=list-more]
+1 = [role=menuitem]:has-text("Export")  Export: the list as a CSV file
 :::
 
 ## Start the export
 
 1. Filter and sort the list the way you want it in the file (see [Find what you need in a list](help:find-records-in-a-list)). The export uses the same rows and columns.
-2. Tap **Export** ①. A list downloads its CSV file at once. On a report, choose Excel, CSV or PDF: a message says the export has started.
+2. Tap **More** (⋯), then **Export** ①. A list downloads its CSV file at once. A report has its own **Export** button: choose Excel, CSV or PDF, and a message says the export has started.
 
 ## Download a report's export
 

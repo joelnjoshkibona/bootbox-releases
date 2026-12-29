@@ -1,5 +1,5 @@
 import { intl } from '@/app/i18n'
-import { formatAmount } from '@/app/lib/numbers'
+import { formatAmount, formatQuantity } from '@/app/lib/numbers'
 import { computed, reactive } from 'vue'
 
 /*
@@ -16,6 +16,8 @@ export interface CatalogItem {
   category?: string
   /** Unit price (left out for quantities-only kinds). */
   price?: number
+  /** Sold in parts, by weight or length: its quantity takes up to 3 decimals. Any other item is counted whole. */
+  parts?: boolean
   /** What is in stock; left out when the kind does not track it. */
   stock?: number
 }
@@ -63,6 +65,22 @@ export const r2 = (v: number) => (Math.sign(v) * Math.round(Math.abs(v) * 100 + 
 /** Prices including VAT: the VAT inside a total, total × rate / (100 + rate), to 2 decimals. */
 export const vatInside = (total: number, rate: number) => r2((total * rate) / (100 + rate))
 
+/** The most of an item that fits: whole ones, or thousandths of one sold in parts. */
+const floorQty = (n: number, parts?: boolean) => (parts ? Math.floor(n * 1000 + 1e-9) / 1000 : Math.floor(n))
+
+/**
+ * A quantity as it is typed: the number, and the text the field then shows (thousands grouped). An item sold in parts
+ * keeps up to 3 decimals. A whole one takes what is before the point, and the point stays in the field while typing:
+ * taken away at once, the next digit would join the ones before it, and 2.5 would be 25.
+ */
+export function typedQty(raw: string, parts = false): { qty: number; text: string } {
+  const [whole = '', ...rest] = raw.replace(/[^\d.]/g, '').split('.')
+  const point = rest.length > 0
+  const dec = parts ? rest.join('').slice(0, 3) : ''
+  const digits = whole.replace(/^0+(?=\d)/, '')
+  return { qty: Number(`${digits || 0}.${dec || 0}`), text: digits.replace(/\B(?=(\d{3})+$)/g, ',') + (point ? `.${dec}` : '') }
+}
+
 export type LimitReason = 'stock' | 'room' | null
 
 /**
@@ -77,7 +95,7 @@ export function lineLimit(o: { item: CatalogItem; maxBy?: 'stock' | null; room?:
     reason = 'stock'
   }
   if (typeof o.room === 'number' && o.item.price && o.item.price > 0) {
-    const byMoney = Math.max(0, Math.floor((o.room - (o.otherLinesTotal ?? 0)) / o.item.price))
+    const byMoney = Math.max(0, floorQty((o.room - (o.otherLinesTotal ?? 0)) / o.item.price, o.item.parts))
     if (byMoney < max) {
       max = byMoney
       reason = 'room'
@@ -167,7 +185,7 @@ export function linesTotals(lines: Pick<SavedLine, 'qty' | 'price' | 'disc' | 'v
 /** "1 line · 2 units", "3 lines · 1 unit": each count with its own singular or plural (and in Swahili). */
 type Translate = (key: string, named: Record<string, unknown>, plural?: number) => string
 export function linesSummary(t: Translate, lines: number, units: number): string {
-  return t('phone.lines.summary', { lines: t('phone.lines.lineCount', { n: lines }, lines), units: t('phone.lines.unitCount', { n: formatNumber(units) }, units) })
+  return t('phone.lines.summary', { lines: t('phone.lines.lineCount', { n: lines }, lines), units: t('phone.lines.unitCount', { n: formatQuantity(units) }, units) })
 }
 
 /**

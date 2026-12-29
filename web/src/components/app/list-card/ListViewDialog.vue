@@ -6,16 +6,17 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { AppDialog } from '@/components/ui/dialog'
 import { Icon } from '@/components/ui/icon'
 import type { ListColumn } from '@/components/app/list-card/types'
-import { orderColumns, useListColumns, type ViewedList } from '@/components/app/list-card/views'
+import { LIST_VIEWS, orderColumns, useListColumns, useListView, type ViewedList } from '@/components/app/list-card/views'
 
 /*
- * A user's own columns for one list: tick the ones to show, order them by dragging or with the arrows, and choose the
+ * How a user looks at one list: the view (full table, fit table, cards), and their own columns: tick the ones to show, order them by dragging or with the arrows, and choose the
  * row height. Each change shows in the list at once. The name is first and always shown.
  */
 const props = withDefaults(defineProps<{ open?: boolean; list: ViewedList; columns: ListColumn[] }>(), { open: false })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { t } = useI18n()
 
+const { view, setView } = useListView(() => props.list)
 const { choice, compact, save, resetColumns } = useListColumns(() => props.list)
 const rows = computed(() => orderColumns(props.columns.filter((c) => !c.flag), choice.value)) // a flag is no column: it always shows
 const off = computed(() => choice.value.off ?? [])
@@ -51,10 +52,13 @@ const heights = computed(() => [
 </script>
 
 <template>
-  <AppDialog :open="open" kind="info" size="sm" :title="t('listCard.columns')" :description="t('listCard.columnsText')" :close-label="t('listCard.done')" @update:open="emit('update:open', $event)">
-    <div class="grid gap-4 text-sm" data-testid="columns-panel">
+  <AppDialog :open="open" kind="info" size="sm" :title="t('listCard.view')" :description="t('listCard.columnsText')" :close-label="t('listCard.done')" @update:open="emit('update:open', $event)">
+    <div class="grid gap-4 text-sm" data-testid="view-panel">
+      <div class="grid grid-cols-3 gap-1 rounded-md bg-muted p-1" role="radiogroup" :aria-label="t('listCard.view')">
+        <button v-for="v in LIST_VIEWS" :key="v.id" type="button" role="radio" :aria-checked="view === v.id" :title="t(`listCard.viewHints.${v.id}`)" :data-view="v.id" :class="['flex min-h-14 flex-col items-center justify-center gap-1 rounded px-1 text-center text-xs font-medium', view === v.id ? 'bg-background shadow' : 'text-muted-foreground']" @click="setView(v.id)"><Icon :name="v.icon" :size="16" />{{ t(`listCard.views.${v.id}`) }}</button>
+      </div>
       <div>
-        <div class="mb-1 flex justify-end"><Button variant="ghost" size="sm" class="h-7" :disabled="!choice.order && !off.length" @click="resetColumns">{{ t('listCard.reset') }}</Button></div>
+        <div class="mb-1 flex items-center justify-between"><p class="text-xs font-medium text-muted-foreground">{{ t('listCard.columns') }}</p><Button variant="ghost" size="sm" class="h-7" :disabled="!choice.order && !off.length" @click="resetColumns">{{ t('listCard.reset') }}</Button></div>
         <ul ref="listEl" class="rounded-lg border">
           <li v-for="(c, i) in rows" :key="c.key" :data-col="c.identity ? undefined : c.key" :class="['flex min-h-11 items-center gap-2 border-b px-2 last:border-b-0', dragged === c.key && 'bg-accent']">
             <span v-if="c.identity" class="grid h-9 w-8 place-items-center text-muted-foreground/60"><Icon name="Lock" :size="13" /></span>

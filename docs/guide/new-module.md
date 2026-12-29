@@ -212,7 +212,7 @@ Rows go through `{Module}CreateService` and `{Module}EditService`, so an import 
 seeds `{Module}.import`; give it to a main role in `role_defaults` (Owner and Admin hold it already).
 `ImportBlocksAreValidTest` checks that every block names real columns, references, words and services.
 
-On the web, the list shows **Import** beside Export with `<ListShare :import-of="{ module: 'Tasks', noun: t('tasks.title') }" />`
+On the web, the list's More menu shows **Import from a file** with `<ListShare :import-of="{ module: 'Tasks', noun: t('tasks.title') }" />`
 (`npm run make:module -- tasks --import` writes it, beside the API's `bootbox:module --import`)
 (only to users who hold `Tasks.import`, never while viewing as someone). It opens the wizard (`openImport` from
 `@/components/app/import`): Upload, Map, Values, Check, then the run's page. A scoped list passes
@@ -497,6 +497,11 @@ export default defineModule({
   many are left), give `DocLines` a `picker`: Add calls it with `{ taken, pick }`, the module shows its own list in a dialog,
   and `pick(id)` opens the same line form with that item fixed, its `facts` (from `itemOf`) and its limit (`limitOf`) above
   the fields. A quantity over the limit is refused there; the service must refuse it too. Never write a second line editor.
+- **Numbers the user types.** `NumberInput` (`@/components/ui/number-input`) groups thousands while typing and gives plain digits
+  (`'12500.5'`), so a number typed or pasted with commas is read right. `decimals` is 3 by default, 2 for money, 0 for whole
+  numbers. `DocLines` uses it for quantity, price, discount and lots. Where barcodes are scanned, give `DocLines` a
+  `refuseQty(v)` (`NumberInput`'s own is `refuse`): the words it returns show under the field and the number from before
+  stays. Bootbox sets no limit of its own on a quantity; a limit is `limitOf`'s.
 - **A discount as money.** `'discount' => 'amount'` in `LINES` makes `disc` an amount (a `decimal(14, 2)`, not a percent),
   refused above its line's own amount. On the web `<DocLines discount-amount>` and `toDocLines(rows, { discountAmount: true })`;
   on the phone `discount-amount` on `LinesField` and `LinesCard`, and `documentTop(t, rec, { discountAmount: true })`.

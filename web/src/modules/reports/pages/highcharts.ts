@@ -37,6 +37,7 @@ export function loadHighcharts(): Promise<Highcharts> {
     ])
     for (const m of [exporting, offline, data, a11y]) factoryOf(m)(H)
     H.setOptions(chartMotion())
+    H.setOptions({ lang: { numericSymbols: ['k', 'M', 'B', 'T'] } }) // its own third one is G; people read B on a money axis
     return H
   })().catch((e: unknown) => {
     loading = null

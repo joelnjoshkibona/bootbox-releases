@@ -9,6 +9,7 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu'
 import { AppDialog } from '@/components/ui/dialog'
 import { Icon } from '@/components/ui/icon'
 import { Input } from '@/components/ui/input'
+import { NumberInput } from '@/components/ui/number-input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
@@ -60,6 +61,8 @@ const props = withDefaults(
     picker?: ((o: { taken: DocLine['item'][]; pick: (id: DocLine['item']) => void }) => void) | null
     /** The discount is an amount of money, up to the line's own amount (the model's LINES say 'discount' => 'amount'). */
     discountAmount?: boolean
+    /** Why a typed quantity cannot be right (a barcode scanned into it), or nothing: the one before stays, with these words under it. A limit is limitOf's. */
+    refuseQty?: ((value: string) => string | null | undefined) | null
     /** The units a quantity may be counted in, kept as line.unit. */
     units?: { value: string; label: string; plural?: string }[] | null
     /** The product's own fields on a line, drawn in the slots line-top, line-bottom and line-view. */
@@ -90,6 +93,7 @@ const props = withDefaults(
     noVat: false,
     picker: null,
     discountAmount: false,
+    refuseQty: null,
     units: null,
     lineFields: null,
     addOff: false,
@@ -256,7 +260,15 @@ const mCalc = computed(() => calc(M.d))
 const mPicked = computed(() => M.lots.reduce((a, r) => a + (Number(r.take) || 0), 0))
 const titleOf = computed(() => (props.words.title && M.mode !== 'view' ? props.words.title : M.mode === 'add' ? addText.value : M.d.item !== '' ? props.itemOf(M.d.item).name : ''))
 
+/* leaving the field by Enter (as a scanner does) or by a click on Save refuses the number; that same Enter or click must not save the line with the old one */
+let justRefused = false
+function refused(why: string) {
+  M.err = { ...M.err, qty: why }
+  justRefused = true
+  setTimeout(() => (justRefused = false), 400)
+}
 function save() {
+  if (justRefused) return
   const e: Record<string, string> = {}
   if (M.d.item === '') e.item = t('docLines.errors.item')
   if (!(Number(M.d.qty) > 0)) e.qty = t('docLines.errors.qty')
@@ -292,7 +304,7 @@ function save() {
     const s = props.modelValue[same.value]
     const qty = (Number(s.qty) || 0) + Number(vals.qty)
     set(props.modelValue.map((x) => (x.id === s.id ? { ...x, qty, ...(props.discountAmount ? { disc: (Number(s.disc) || 0) + Number(vals.disc) } : {}) } : x)))
-    toast(t('docLines.toast.addedTo', { n: same.value + 1 }), t('docLines.toast.addedToBody', { name: props.itemOf(s.item).name, qty }), 'Plus')
+    toast(t('docLines.toast.addedTo', { n: same.value + 1 }), t('docLines.toast.addedToBody', { name: props.itemOf(s.item).name, qty: formatQuantity(qty) }), 'Plus')
   } else {
     set([...props.modelValue, { id: `ln-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`, item, lots: [], ...vals } as DocLine])
     toast(props.words.added ?? t('docLines.toast.added'), props.itemOf(item).name, 'Plus')
@@ -323,7 +335,7 @@ const deleteWhat = computed(() => {
   const l = D.line
   if (!l) return ''
   const it = props.itemOf(l.item)
-  return [it.name, `${l.qty}${unitOf(l) ? ` ${unitOf(l)}` : ''}`, ...(priced.value ? [cur(calc(l).total)] : [])].join(' · ')
+  return [it.name, `${formatQuantity(l.qty)}${unitOf(l) ? ` ${unitOf(l)}` : ''}`, ...(priced.value ? [cur(calc(l).total)] : [])].join(' · ')
 })
 const fmtDay = (at: string) => {
   const dt = new Date(at)
@@ -335,7 +347,7 @@ const fmtDay = (at: string) => {
   <div ref="root" class="grid min-w-0 gap-2" data-doclines>
     <p v-if="error" class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{{ error }}</p>
     <div class="flex items-center justify-between gap-2">
-      <p class="tnum text-xs text-muted-foreground">{{ t('docLines.count', { n: modelValue.length }, modelValue.length) }}<template v-if="!priced && modelValue.length"> · {{ t('docLines.units', { n: T.qty }) }}</template></p>
+      <p class="tnum text-xs text-muted-foreground">{{ t('docLines.count', { n: modelValue.length }, modelValue.length) }}<template v-if="!priced && modelValue.length"> · {{ t('docLines.units', { n: formatQuantity(T.qty) }) }}</template></p>
       <Button v-if="!readonly" size="sm" variant="outline" data-doclines-add :disabled="addOff" @click="addLine"><Icon name="Plus" :size="14" />{{ addText }}</Button>
     </div>
     <div class="min-w-0 overflow-hidden rounded-lg border">
@@ -428,7 +440,7 @@ const fmtDay = (at: string) => {
         <template v-if="M.mode === 'view'">
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
             <dt class="text-muted-foreground">{{ t('docLines.modal.quantity') }}</dt>
-            <dd class="tnum text-right">{{ M.d.qty }} {{ unitOf(M.d) }}</dd>
+            <dd class="tnum text-right">{{ formatQuantity(M.d.qty) }} {{ unitOf(M.d) }}</dd>
             <template v-if="mLimit"><dt class="text-muted-foreground">{{ t('docLines.modal.limit') }}</dt><dd class="text-right">{{ mLimit.label }}</dd></template>
             <template v-if="priced">
               <dt class="text-muted-foreground">{{ inc ? t('docLines.modal.unitPriceIncl') : t('docLines.modal.unitPrice') }}</dt>
@@ -465,14 +477,14 @@ const fmtDay = (at: string) => {
           <p v-if="M.err.fields && !$slots['line-top']" class="text-xs text-destructive" role="alert">{{ M.err.fields }}</p>
           <div class="grid gap-1.5">
             <Label for="dl-qty" required>{{ t('docLines.modal.quantity') }}</Label>
-            <Input id="dl-qty" v-model="M.d.qty" inputmode="decimal" class="tnum" />
+            <NumberInput id="dl-qty" v-model="M.d.qty" :refuse="refuseQty" @refused="refused" />
             <p v-if="M.err.qty" class="text-xs text-destructive">{{ M.err.qty }}</p>
             <p v-else-if="mLimit" class="text-xs text-muted-foreground">{{ mLimit.label }}</p>
           </div>
           <template v-if="priced">
             <div class="grid gap-1.5">
               <Label for="dl-price" required>{{ words.price ? words.price : !vatShown ? (currency ? t('docLines.modal.priceLabelCurPlain', { currency }) : t('docLines.modal.unitPrice')) : inc ? (currency ? t('docLines.modal.priceLabelCurIncl', { currency }) : t('docLines.modal.priceLabelIncl')) : currency ? t('docLines.modal.priceLabelCur', { currency }) : t('docLines.modal.priceLabel') }}</Label>
-              <Input id="dl-price" v-model="M.d.price" inputmode="decimal" class="tnum" :disabled="priceLocked" />
+              <NumberInput id="dl-price" v-model="M.d.price" :decimals="2" :disabled="priceLocked" />
               <p v-if="M.err.price" class="text-xs text-destructive">{{ M.err.price }}</p>
               <p v-else-if="priceLocked" class="text-xs text-muted-foreground">{{ t('docLines.modal.priceLocked') }}</p>
               <p v-else-if="inc" class="tnum text-xs text-muted-foreground" data-doclines-excl>{{ t('docLines.modal.exclLive', { amount: money(mCalc.unitNet) }) }}<template v-if="M.d.list"> · {{ t('docLines.modal.from', { list: M.d.list }) }}</template></p>
@@ -480,7 +492,7 @@ const fmtDay = (at: string) => {
             </div>
             <div class="grid grid-cols-2 gap-3">
               <Field v-if="kind === 'sale'" id="dl-disc" :label="discountAmount ? (words.discount ?? t('docLines.modal.discAmountLabel')) : t('docLines.modal.discLabel')" :error="M.err.disc">
-                <Input v-model="M.d.disc" inputmode="decimal" class="tnum" />
+                <NumberInput v-model="M.d.disc" :decimals="2" />
               </Field>
               <Field v-if="vatShown" id="dl-vat" :label="t('docLines.modal.vatLabel')"><Input v-model="M.d.vat" inputmode="decimal" class="tnum" /></Field>
               <Field v-if="units" id="dl-unit" :label="words.unit ?? t('docLines.modal.unit')"><Select v-model="M.d.unit" :aria-label="words.unit ?? t('docLines.modal.unit')" :options="units" /></Field>
@@ -495,12 +507,12 @@ const fmtDay = (at: string) => {
             </div>
             <div class="grid max-h-56 gap-1.5 overflow-y-auto">
               <div v-for="r in M.lots" :key="r.id" class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3 rounded-md border px-3 py-2">
-                <div class="min-w-0"><p class="truncate font-mono text-sm">{{ r.code }}</p><p class="tnum text-xs text-muted-foreground">{{ t('docLines.modal.received', { date: fmtDay(r.at), qty: r.qty }) }}</p></div>
-                <Input v-model="r.take" inputmode="decimal" class="tnum h-8 text-right" :aria-label="t('docLines.aria.takeFrom', { code: r.code })" />
+                <div class="min-w-0"><p class="truncate font-mono text-sm">{{ r.code }}</p><p class="tnum text-xs text-muted-foreground">{{ t('docLines.modal.received', { date: fmtDay(r.at), qty: formatQuantity(r.qty) }) }}</p></div>
+                <NumberInput v-model="r.take" class="h-8 text-right" :aria-label="t('docLines.aria.takeFrom', { code: r.code })" />
               </div>
               <p v-if="!M.lots.length" class="py-4 text-center text-sm text-muted-foreground">{{ t('docLines.modal.noStock') }}</p>
             </div>
-            <p :class="['tnum text-xs', mPicked === Number(M.d.qty) ? 'text-muted-foreground' : 'text-warning']">{{ t('docLines.picked', { got: mPicked, need: Number(M.d.qty) || 0 }) }}</p>
+            <p :class="['tnum text-xs', mPicked === Number(M.d.qty) ? 'text-muted-foreground' : 'text-warning']">{{ t('docLines.picked', { got: formatQuantity(mPicked), need: formatQuantity(Number(M.d.qty) || 0) }) }}</p>
           </div>
         </form>
       </div>

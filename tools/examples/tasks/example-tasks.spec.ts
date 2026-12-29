@@ -140,7 +140,8 @@ test.describe('the example Tasks module', () => {
 
     // Close in bulk: the two still open are done; the closed one is skipped with the reason
     await page.goto(`/${OWNER.org}/tasks`)
-    await page.getByTestId('batch-toggle').click()
+    await page.getByTestId('list-more').click()
+    await page.getByRole('menuitem', { name: 'Select many rows' }).click()
     await page.getByTestId('batch-page').click()
     await page.getByTestId('batch-action-close').click()
     const confirm = page.getByTestId('batch-confirm')
@@ -244,7 +245,8 @@ test.describe('the example Tasks module', () => {
     await page.goto(`/${OWNER.org}/tasks`)
     await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible({ timeout: 20_000 })
 
-    await page.getByRole('button', { name: /^Export/ }).first().click()
+    await page.getByTestId('list-more').click()
+    await page.getByRole('menuitem', { name: /^Export/ }).click()
     await expect(page.getByText('Export started')).toBeVisible()
     await page.getByRole('button', { name: 'Open', exact: true }).click()
     await expect(page.getByTestId('report-run-page')).toBeVisible({ timeout: 20_000 })
@@ -264,7 +266,8 @@ test.describe('the example Tasks module', () => {
     await page.goto(`/${OWNER.org}/tasks`)
     await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible({ timeout: 20_000 })
 
-    await page.getByTestId('list-import').click()
+    await page.getByTestId('list-more').click()
+    await page.getByRole('menuitem', { name: 'Import from a file' }).click()
     const dialog = page.getByRole('dialog')
     const template = page.waitForEvent('download')
     await dialog.getByTestId('import-template').click()
@@ -335,7 +338,8 @@ test.describe('the example Tasks module', () => {
 
     // the file: two rows, nothing goes in before the Owner's yes
     await omari.goto(`/${OWNER.org}/tasks`)
-    await omari.getByTestId('list-import').click()
+    await omari.getByTestId('list-more').click()
+    await omari.getByRole('menuitem', { name: 'Import from a file' }).click()
     const wizard = omari.getByRole('dialog').filter({ has: omari.getByTestId('import-wizard') })
     await wizard.locator('input[type=file]').first().setInputFiles({ name: `asked ${stamp}.csv`, mimeType: 'text/csv', buffer: Buffer.from(`Name,Location\nAsked one ${stamp},Kilima Retail\nAsked two ${stamp},Kilima Retail\n`) })
     await expect(wizard.getByTestId('import-file')).toContainText('2 rows')
@@ -354,7 +358,8 @@ test.describe('the example Tasks module', () => {
     // the batch: one request for both, with nothing to type
     await omari.goto(`/${OWNER.org}/tasks?search=${stamp}`)
     await expect(omari.locator('[data-list-row]')).toHaveCount(2)
-    await omari.getByTestId('batch-toggle').click()
+    await omari.getByTestId('list-more').click()
+    await omari.getByRole('menuitem', { name: 'Select many rows' }).click()
     await omari.getByTestId('batch-page').click()
     await expect(omari.getByTestId('batch-action-close')).toContainText('Request to close')
     await omari.getByTestId('batch-action-close').click()

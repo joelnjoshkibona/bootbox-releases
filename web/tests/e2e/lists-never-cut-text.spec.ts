@@ -96,11 +96,9 @@ function look(): Look {
 type View = 'full' | 'fit' | 'cards'
 const NAMES: Record<View, string> = { full: 'Full table', fit: 'Fit table', cards: 'Cards' }
 async function choose(page: Page, view: View): Promise<void> {
-  const switches = page.getByRole('main').getByTestId('list-view').first()
-  if ((page.viewportSize()?.width ?? 0) < 640) {
-    await switches.getByRole('button', { name: /^View: / }).click()
-    await page.getByRole('menu').getByText(NAMES[view], { exact: true }).click()
-  } else await switches.getByRole('radio', { name: NAMES[view] }).click()
+  await page.getByRole('main').getByTestId('view-btn').first().click()
+  await page.getByTestId('view-panel').getByRole('radio', { name: NAMES[view], exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
   await expect(page.locator(`main [data-view-is=${view}]`).first()).toBeVisible()
 }
 
@@ -148,6 +146,7 @@ test.describe('lists never cut text', () => {
           expect(o.drift, `${where}: a row does not line up with the header`).toEqual([])
           expect(o.wide, `${where}: a cell reaches past the card's edge`).toEqual([])
           expect(o.sideways, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+          expect((await page.locator('main [data-toolbar]').first().boundingBox())!.height, `${where}: the toolbar is one line`).toBeLessThanOrEqual(40)
         }
       }
 
@@ -167,8 +166,8 @@ test.describe('lists never cut text', () => {
     await read(page, 'permissions', /Permissions/)
     const heads = async () => (await page.locator('main thead th[scope=col]').allTextContents()).map((x) => x.trim())
     const before = await heads()
-    await page.getByRole('main').getByTestId('columns-btn').click()
-    const panel = page.getByTestId('columns-panel')
+    await page.getByRole('main').getByTestId('view-btn').click()
+    const panel = page.getByTestId('view-panel')
     await panel.getByRole('checkbox', { name: 'Show Module' }).click()
     await panel.getByRole('button', { name: 'Move Users up' }).click()
     // a plain list starts compact; the owner wants the taller rows

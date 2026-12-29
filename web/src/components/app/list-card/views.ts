@@ -2,6 +2,7 @@ import { computed, reactive, type ComputedRef, type InjectionKey, type ShallowRe
 import { getActivePinia } from 'pinia'
 import { useIsPhone } from '@/app/composables/useIsPhone'
 import { useAuthStore } from '@/app/stores/auth'
+import type { MenuItem } from '@/components/ui/dropdown-menu'
 import type { ListColumn, ListView } from '@/components/app/list-card/types'
 
 /*
@@ -158,5 +159,10 @@ export function fitColumns<T>(cols: ListColumn<T>[], widths: Record<string, numb
   }
 }
 
-/** How a ListCard's toolbar knows the rows in it: their columns, or null while the card draws something else. */
-export const LIST_CARD: InjectionKey<{ columns: ShallowRef<(() => ListColumn[]) | null> }> = Symbol('listCard')
+/** An entry of a list's More menu. */
+export type ListMenuItem = MenuItem & { run: () => void }
+/**
+ * What the parts of a ListCard tell its toolbar: the columns of the rows in it (null while the card draws something
+ * else) and what its ListShare adds to the More menu.
+ */
+export const LIST_CARD: InjectionKey<{ columns: ShallowRef<(() => ListColumn[]) | null>; share: ShallowRef<(() => ListMenuItem[]) | null> }> = Symbol('listCard')

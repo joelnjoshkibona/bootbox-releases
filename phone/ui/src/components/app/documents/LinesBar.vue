@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatQuantity } from '@/app/lib/numbers'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Sheet from '@/components/ui/Sheet.vue'
@@ -42,8 +43,8 @@ function edit(id: string) {
   <Sheet :open="open" :title="title || t('phone.lines.title')" :sub="linesSummary(t, lines.state.lines.length, lines.units.value)" @close="open = false">
     <div class="px-4 pb-4">
       <button v-for="l in lines.state.lines" :key="l.id" type="button" class="press flex w-full items-center gap-3 border-b py-3 text-left last:border-b-0" @click="edit(l.id)">
-        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-semibold">{{ itemOf(l.id)?.name ?? l.id }}</span><span v-if="priced" class="block text-xs text-muted-foreground tabular-nums">{{ formatNumber(l.qty) }} × {{ formatNumber(l.price) }}</span></span>
-        <span class="text-right tabular-nums"><span class="block text-sm font-semibold" data-line-amount>{{ priced ? formatNumber(vat.inc ? calc(l).total : calc(l).net) : formatNumber(l.qty) }}</span><span v-if="priced && vat.mode === 'beside'" class="block text-xs text-muted-foreground" data-line-vat>{{ t('phone.lines.vatBeside', { rate: formatNumber(calc(l).vat), n: formatNumber(calc(l).tax) }) }}</span></span>
+        <span class="min-w-0 flex-1"><span class="block break-words text-sm font-semibold">{{ itemOf(l.id)?.name ?? l.id }}</span><span v-if="priced" class="block text-xs text-muted-foreground tabular-nums">{{ formatQuantity(l.qty) }} × {{ formatNumber(l.price) }}</span></span>
+        <span class="text-right tabular-nums"><span class="block text-sm font-semibold" data-line-amount>{{ priced ? formatNumber(vat.inc ? calc(l).total : calc(l).net) : formatQuantity(l.qty) }}</span><span v-if="priced && vat.mode === 'beside'" class="block text-xs text-muted-foreground" data-line-vat>{{ t('phone.lines.vatBeside', { rate: formatNumber(calc(l).vat), n: formatNumber(calc(l).tax) }) }}</span></span>
       </button>
     </div>
     <template v-if="priced" #footer>

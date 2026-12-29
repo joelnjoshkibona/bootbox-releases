@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.7.0 - 2026-12-29
+
+A tidier line of buttons on every list, and numbers typed the way users write them. Follows platform shell kit 2.45.0 (was 2.43.0). **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- A list's buttons are one line at every width. Filters, Clear, Sort and Refresh are on the left; **View**, **More** and the main button are on the right (#333).
+- **View** opens one panel: Full table, Fit table or Cards, the columns and their order, and the row height (#333).
+- **More** holds Select many rows, Import from a file, Export and Copy link to this view. A list shows only what it has (#333).
+- `NumberInput` (`@/components/ui/number-input`), for any quantity, price or amount: thousands are grouped while typing, and the value is plain digits (#334).
+- `DocLines` takes `refuseQty`: a product that scans barcodes says why one is not a quantity, and the number from before stays (#334).
+- `item-parts` on the phone's `LinesField` names the item's yes/no field that says it is sold by weight or length. Its quantity then takes up to 3 decimals (#334).
+
+**Changed**
+
+- A long figure in a KPI tile is drawn smaller on one line, never cut or broken, and a chart's axis writes B for a thousand million (#334).
+
+**Fixed**
+
+- A document line refused a quantity or price typed with commas, such as 12,500 (#334).
+- On the phone, 2.5 typed as a quantity became 25. It is 2.5 for an item sold in parts, and 2 for one counted whole (#334).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web and the phone app again.
+- Tests that press a list's buttons need a change. The test ids `batch-toggle`, `list-import`, `columns-btn` and `list-view` are gone: open `list-more` and press the entry by its name (Select many rows, Import from a file, Export), or open `view-btn` and use `view-panel`. Export is no longer a button of its own.
+- A form of the product's own that types a quantity or money in an `Input` with `inputmode="decimal"` still refuses commas: use `NumberInput` there.
+- If the product sells by weight or length on the phone, give `LinesField` its `item-parts`; without it quantities are whole.
+- The help pictures of lists still show the old buttons. They are retaken separately; the articles' words are up to date.
+
 ## v1.6.1 - 2026-12-29
 
 Security updates of six packages, and fixes for products made from v1.6.0. Follows platform shell kit 2.43.0 and **generator contract 19** (both unchanged). Take this release soon: two of the package notices are rated high.

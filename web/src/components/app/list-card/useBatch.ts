@@ -11,8 +11,8 @@ import BatchConfirmDialog from '@/components/app/list-card/BatchConfirmDialog.vu
 import BatchResultDialog from '@/components/app/list-card/BatchResultDialog.vue'
 
 /*
- * Batch mode on a list. Off by default: no tick boxes until the user turns it on (Batch in the list's toolbar, or a
- * long press on a row on a phone). Then rows tick (a tap ticks instead of opening the record), Tick this page, or All N
+ * Batch mode on a list. Off by default: no tick boxes until the user turns it on (Select many rows in the list's More
+ * menu, or a long press on a row on a phone). Then rows tick (a tap ticks instead of opening the record), Tick this page, or All N
  * that match, which is sent to the server as the filter (mode: filter), never as ids. Changing the filters or the search
  * clears the ticks with a toast; All that match follows the filters. Done or Esc ends it. Ticks are never in the link.
  *

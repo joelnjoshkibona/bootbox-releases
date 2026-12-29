@@ -107,3 +107,30 @@ describe('prices including VAT', () => {
     w.unmount()
   })
 })
+
+describe('typing a quantity', () => {
+  const i18n = createI18n({ legacy: false, locale: 'en', messages })
+  async function typed(item: CatalogItem, keys: string) {
+    const lines = useLines()
+    const w = mount(QtySheet, { props: { open: true, item, lines }, global: { plugins: [i18n] }, attachTo: document.body })
+    await w.vm.$nextTick()
+    const field = document.querySelector('input[aria-label="Quantity"]') as HTMLInputElement
+    field.value = ''
+    for (const k of keys) {
+      field.value += k
+      field.dispatchEvent(new Event('input'))
+      await w.vm.$nextTick()
+    }
+    const shown = field.value
+    ;[...document.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Add'))!.click()
+    w.unmount()
+    return [lines.qty(item.id), shown]
+  }
+  it('2.5 is 2.5 for an item sold in parts and 2 for a whole one, never 25', async () => {
+    expect(await typed({ id: 'r', name: 'Rice, loose', price: 3_000, parts: true }, '2.5')).toEqual([2.5, '2.5'])
+    expect((await typed({ id: 's', name: 'Desk lamp', price: 3_000 }, '2.5'))[0]).toBe(2)
+  })
+  it('thousands show their commas and are kept as the number', async () => {
+    expect(await typed({ id: 's', name: 'Desk lamp', price: 10 }, '12500')).toEqual([12_500, '12,500'])
+  })
+})

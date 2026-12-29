@@ -49,7 +49,7 @@ describe('lines picked from the product list', () => {
     asked[0].pick('b2')
     await flushPromises()
     expect(body().querySelector('[data-doclines-facts]')!.textContent).toMatch(/Batch b2.*Expires.*3 Mar 2027.*Available.*6/)
-    expect(field('dl-price').value).toBe('27500')
+    expect(field('dl-price').value).toBe('27,500')
 
     await type('dl-qty', '7')
     await submit()

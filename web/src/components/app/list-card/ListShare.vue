@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button'
-import { Icon } from '@/components/ui/icon'
-import { computed } from 'vue'
+import { computed, inject, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { copyLink } from '@/components/app/list-card/exportList'
 import { openImport, type ImportOptions } from '@/components/app/import'
+import ListMore from '@/components/app/list-card/ListMore.vue'
+import { LIST_CARD, type ListMenuItem } from '@/components/app/list-card/views'
 import { useAuthStore } from '@/app/stores/auth'
 
 /*
- * ListShare (prototype ListShare): Import, Export CSV and Copy link, first in a ListCard's #actions. Icon-only below
- * extra-wide screens. No `exportFn` → no Export button (only when the list can export). `importOf` (the module whose
- * API declares an import block) shows Import to users who hold its {Module}.import, never while viewing as someone, nor
- * where Reports is switched off: an import is one of its runs, so the API then has none.
+ * ListShare: Import, Export and Copy link for a list's More menu. In a ListCard's #actions it draws nothing and adds
+ * them to the card's own menu; anywhere else it is that menu. No `exportFn`, no Export (only when the list can export).
+ * `importOf` (the module whose API declares an import block) shows Import to users who hold its {Module}.import, never
+ * while viewing as someone, nor where Reports is switched off: an import is one of its runs, so the API then has none.
  * `link` overrides the address.
  */
 const props = defineProps<{ exportFn?: () => unknown; importOf?: ImportOptions; link?: string }>()
 const { t } = useI18n()
 const auth = useAuthStore()
-const copy = () => copyLink(props.link)
 const canImport = computed(() => !!props.importOf && auth.can(`${props.importOf.module}.import`) && !auth.viewAs && auth.feature('reports'))
+// whether there is an export, not the function: a page may pass a new one at each draw, and the menu would redraw for it, without end
+const canExport = computed(() => !!props.exportFn)
+const items = computed<ListMenuItem[]>(() => [
+  ...(canImport.value ? [{ id: 'import', label: t('listCard.import'), icon: 'Upload', run: () => openImport(props.importOf!) }] : []),
+  ...(canExport.value ? [{ id: 'export', label: t('listCard.export'), icon: 'Download', run: () => void props.exportFn?.() }] : []),
+  { id: 'link', label: t('listCard.copyLink'), icon: 'Link', run: () => void copyLink(props.link) },
+])
+const card = inject(LIST_CARD, null)
+if (card) {
+  card.share.value = () => items.value
+  onBeforeUnmount(() => (card.share.value = null))
+}
 </script>
 
-<template>
-  <span class="inline-flex gap-1.5">
-    <Button v-if="canImport" size="sm" variant="outline" :aria-label="t('listCard.importAria')" data-testid="list-import" @click="openImport(importOf!)"><Icon name="Upload" :size="15" /><span class="hidden xl:inline">{{ t('listCard.import') }}</span></Button>
-    <Button v-if="exportFn" size="sm" variant="outline" :aria-label="t('listCard.exportAria')" @click="exportFn()"><Icon name="Download" :size="15" /><span class="hidden xl:inline">{{ t('listCard.export') }}</span></Button>
-    <Button size="sm" variant="outline" :aria-label="t('listCard.copyLinkAria')" @click="copy"><Icon name="Link" :size="15" /><span class="hidden xl:inline">{{ t('listCard.copyLink') }}</span></Button>
-  </span>
-</template>
+<template><ListMore v-if="!card" :items="items" /></template>

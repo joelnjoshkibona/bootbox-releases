@@ -5,7 +5,7 @@ import { toast } from '@/components/app/toast'
 import { computed, reactive, ref, watch } from 'vue'
 
 /*
- * Batch mode on a list card: Batch in the toolbar turns it on, rows tick, Tick this page, All N that match, Clear, and
+ * Batch mode on a list card: Select many rows, under More, turns it on, rows tick, Tick this page, All N that match, Clear, and
  * the actions (two shown, the rest under More; Delete needs YES). What is faked: the list is useClientList over sample
  * users paged here (the server pages them in the app), and useBatch's `send` answers POST /users/bulk-action from
  * memory: Resend invitation skips who already joined (the result dialog says why), Delete removes the rows, and All
