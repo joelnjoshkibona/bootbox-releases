@@ -81,6 +81,20 @@ at the test API through `adb reverse`, and installs it fresh (your `.env` is put
 the app's WebView (`tests/e2e/phone-test.ts`: its data is cleared before each test, a cold start really closes the app,
 and a failure keeps the phone's screen). `E2E_SKIP_BUILD=1` reuses the app already installed for the same mode.
 `npm run test:e2e` runs the same specs in a phone-sized browser: quicker while you work, never the check.
+Bootbox runs the connected specs on the emulator once a day, with its example modules' (`tools/examples/check.sh --screens`).
+
+**In groups.** `npm run test:emulator:groups` runs every data mode; after `--` it takes what to run:
+
+| | |
+| --- | --- |
+| `sign-in users` | only these groups (`--list` names them) |
+| `--changed` | only the groups the branch's committed changes touch; a shared file runs them all |
+| `--failed` | only the spec files that failed the last time they ran |
+
+`tests/e2e/emulator-groups.yml` says which specs and which files belong to each group: give a new module's spec and folder
+a line there. A file under `phone/` that no group names runs every group. A failure does not end the run: the other groups
+and data modes still run, and the summary names each. In Bootbox, `bash tools/examples/check.sh --phone` takes the same words
+and installs the example modules first (the groups `modules`, `on-the-phone` and `sync` need them).
 
 **Under WSL** NativePHP refuses to build for Android (it reads `/proc/version`). `NATIVE_ARTISAN` names the command
 that runs its build steps instead of `php artisan`, in `emulator-build.sh` (so the emulator tests) and `release.sh`:

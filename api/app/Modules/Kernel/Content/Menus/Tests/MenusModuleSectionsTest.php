@@ -18,7 +18,7 @@ class MenusModuleSectionsTest extends TestCase
 
     private function module(string $key, array $manifest): array
     {
-        return ['key' => $key, 'tier' => 'Custom', 'manifest' => ['key' => $key] + $manifest];
+        return ['key' => $key, 'tier' => 'Custom', 'enabled' => true, 'manifest' => ['key' => $key] + $manifest];
     }
 
     public function test_a_module_section_follows_the_platform_sections(): void
@@ -79,5 +79,17 @@ class MenusModuleSectionsTest extends TestCase
         MenusModel::withoutEvents(fn () => $row->forceFill(['icon' => 'Star', 'updated_by_id' => UsersModel::query()->where('id', '!=', UsersModel::SYSTEM)->value('id')])->save()); // a user changed it
         (new MenusSeeder)->run();
         $this->assertSame('Star', $row->refresh()->icon);
+    }
+
+    public function test_an_entry_that_names_no_section_stands_at_the_top_of_the_menu(): void
+    {
+        $all = new \ReflectionProperty(ModuleRegistry::class, 'all');
+        try {
+            $all->setValue(null, ModuleRegistry::all() + ['Tasks' => $this->module('Tasks', ['menu' => ['title' => 'Tasks', 'url' => '/tasks']])]);
+            (new MenusSeeder)->run();
+        } finally {
+            ModuleRegistry::flush();
+        }
+        $this->assertNull(MenusModel::query()->where('module_route', 'module:Tasks:/tasks')->firstOrFail()->parent_id);
     }
 }

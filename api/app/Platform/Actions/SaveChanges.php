@@ -34,9 +34,10 @@ final class SaveChanges
      */
     public static function of(string $module, Model $record, array $input, array $rules = []): array
     {
-        $document = defined($record::class.'::LINES') && is_array($input['lines'] ?? null);
+        // its lines are read by the columns the model names; lines kept another way are a field like any other
+        $document = defined($record::class.'::LINES') && isset($record::LINES['columns']) && is_array($input['lines'] ?? null);
         $rows = $unsure = [];
-        foreach ($document ? array_diff_key($input, ['lines' => 1, 'total' => 1]) : $input as $field => $now) {
+        foreach ($document ? array_diff_key($input, ['lines' => 1] + (self::priced($record) ? ['total' => 1] : [])) : $input as $field => $now) {
             $same = $record->exists ? self::same($record, (string) $field, $now) : in_array($now, [null, '', []], true);
             if ($same === true) {
                 continue;
@@ -46,7 +47,13 @@ final class SaveChanges
         }
         $rows = $document ? [...$rows, ...self::lines($record, $input, $rules)] : $rows;
 
-        return $rows ?: $unsure; // nothing else changes: what cannot be compared is asked for rather than let through
+        return [...$rows, ...$unsure]; // what cannot be compared is shown, never left out of what is approved
+    }
+
+    /** Whether a document's total can be worked out from its lines: they have a quantity and a price by those names. */
+    private static function priced(Model $record): bool
+    {
+        return ($record::LINES['kind'] ?? 'sale') === 'stock' || array_diff(['qty', 'price'], $record::LINES['columns']) === [];
     }
 
     /** One field's change, its value now and the new one. */
@@ -166,7 +173,13 @@ final class SaveChanges
     /** What is added to a list and what is taken off it; for a new record, the list. */
     private static function lists(array $was, array $now, bool $exists): array
     {
-        $flat = fn (array $v) => array_map(fn ($x) => is_scalar($x) ? (string) $x : (string) json_encode($x), array_values($v));
+        // a row of a list reads as its values by name ("Quantity 2, Price 500"), without what only the system reads
+        $row = fn (array $x) => implode(', ', array_map(fn ($k, $v) => is_int($k) ? $v : self::inWords($k).' '.$v, array_keys($x), $x));
+        $flat = fn (array $v) => array_map(fn ($x) => match (true) {
+            is_scalar($x) => (string) $x,
+            is_array($x) && array_filter($x, 'is_scalar') !== [] => $row(array_diff_key(array_filter($x, fn ($y) => is_scalar($y) && $y !== ''), ['uuid' => 1])),
+            default => (string) json_encode($x),
+        }, array_values($v));
         [$was, $now] = [$flat($was), $flat($now)];
         if (! $exists) {
             return [null, self::cut(implode(', ', $now))];
@@ -282,7 +295,7 @@ final class SaveChanges
         if ($kept !== array_values(array_intersect($places, $kept))) {
             $rows[] = ['label' => 'forms.changes.order', 'field' => 'lines', 'kind' => 'text', 'was' => implode(', ', array_keys(array_intersect($places, $kept))), 'now' => implode(', ', array_map(fn (string $uuid) => array_search($uuid, $places, true), $kept))];
         }
-        if ($rows !== [] && ($c['kind'] ?? 'sale') !== 'stock') {
+        if ($rows !== [] && ($c['kind'] ?? 'sale') !== 'stock' && self::priced($record)) {
             $total = app(LineMaths::class)->totals(array_values($input['lines']), (bool) ($c['prices_include_vat'] ?? false), [], $vat)['total'];
             $rows[] = ['label' => 'forms.changes.total', 'field' => 'total', 'kind' => 'text', 'was' => $record->exists ? number_format((float) $record->getAttribute('total'), 2) : null, 'now' => number_format($total, 2)];
         }

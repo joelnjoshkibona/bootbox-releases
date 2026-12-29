@@ -201,7 +201,7 @@ PHONE_MODES = ('connected', 'phone')
 # no-server start test is in tests/shell/, apart from its API suite (tests/e2e/)
 PHONE_E2E = ('shell.spec.ts', 'playwright.phone.config.ts', 'start-phone.mjs')
 # and what it leaves out besides: the emulator runs build against a local Bootbox API
-NO_API_SKIP = ('phone/scripts/emulator-build.sh',)
+NO_API_SKIP = ('phone/scripts/emulator-build.sh', 'phone/scripts/emulator-tests.py')
 # a part's own README, when the part is the product's only part (the product's README is its own)
 PART_README = {'api': 'docs/bootbox/api.md', 'web': 'docs/bootbox/web-app.md', 'phone': 'docs/bootbox/phone-app.md'}
 
@@ -324,26 +324,44 @@ def laid_out_patch(rel, dst, since, upto, parts, there):
     return re.sub(r'(?m)^diff --git .*$', f'diff --git a/{dst} b/{dst}', patch, count=1)
 
 
+def take_built(product_dir, parts):
+    """The help's built files the product makes itself: it has the help tool and may have articles of its own, so Bootbox's
+    built text would never apply. A product without the tool takes them as they are."""
+    if not os.path.isfile(os.path.join(product_dir, 'tools', 'help', 'build.js')):
+        return {}
+    return {rel: place(rel, parts) for rel in ('api/resources/help/help.json', 'phone/ui/src/app/help/articles.json') if place(rel, parts)}
+
+
 def take(product_file, upto):
     """The patch of Bootbox's changes since the product's bootbox_commit, at the product's own paths and in its words."""
     product = json.load(open(product_file))
     since = since_commit(json.load(open(os.path.join(os.path.dirname(os.path.abspath(product_file)), 'kit.json'))))
     parts = parts_of(product)
+    here = os.path.dirname(os.path.abspath(product_file))
+    # `git apply` reads a patch's paths from the top of the repository and passes over, in silence, those outside the folder
+    # it runs in: a product in a folder of a larger repository gets its paths from that top
+    folder = subprocess.run(['git', 'rev-parse', '--show-prefix'], cwd=here, capture_output=True, text=True).stdout.strip()
+    built, left = take_built(here, parts), []
     changed = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', since, upto], cwd=ROOT, text=True).split()
     out = []
     for rel in changed:
         dst = place(rel, parts)
         if dst is None or TAKE_SKIP.search(rel):
             continue
+        if rel in built:
+            left.append(dst)
+            continue
         if rel == 'ci.yml' and tuple(parts) != PARTS:
-            there = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(product_file)), dst))
-            out.append(rename(laid_out_patch(rel, dst, since, upto, parts, there), product['name'], product['slug']))
+            there = os.path.exists(os.path.join(here, dst))
+            out.append(rename(laid_out_patch(rel, folder + dst, since, upto, parts, there), product['name'], product['slug']))
             continue
         # --binary: a picture (the api's help shots) travels whole; its encoded bytes are never renamed
         patch = subprocess.check_output(['git', 'diff', '--no-renames', '--binary', since, upto, '--', rel], cwd=ROOT, text=True)
-        patch = patch.replace(f'a/{rel}', f'a/{dst}').replace(f'b/{rel}', f'b/{dst}')
+        patch = patch.replace(f'a/{rel}', f'a/{folder}{dst}').replace(f'b/{rel}', f'b/{folder}{dst}')
         out.append(patch if 'GIT binary patch' in patch else rename(patch, product['name'], product['slug']))
     sys.stdout.write(''.join(out))
+    if left:
+        print(f'Left out, because this product builds them: {", ".join(left)}. After applying, run: node tools/help/build.js', file=sys.stderr)
 
 
 # ---- --migrate: a three-way merge of Bootbox's changes into a product, across moved folders

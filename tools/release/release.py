@@ -7,8 +7,9 @@ Bootbox's numbered releases: a version in kit.json, its section in CHANGELOG.md,
                                                      and the help pictures still out of date (they never hold a release
                                                      back, and none is retaken for it)
     python3 tools/release/release.py check           says whether main, as it is, can be released (no checks run)
-    python3 tools/release/release.py tag             on main, after the prepare change is merged: checks, runs every check
-                                                     group, and makes the tag here (it pushes nothing)
+    python3 tools/release/release.py tag             on main, after the prepare change is merged: checks, runs the check
+                                                     groups the release's own change touches, makes the tag here (it
+                                                     pushes nothing) and names the full run to start afterwards
     python3 tools/release/release.py publish 1.1.0 <folder>
                                                      adds a tagged release to a checkout of the public release repository:
                                                      one commit holding that version's files (less PUBLIC_LEAVES_OUT), and
@@ -17,7 +18,10 @@ Bootbox's numbered releases: a version in kit.json, its section in CHANGELOG.md,
 A release is final only as vMAJOR.MINOR.PATCH; an unfinished one carries a suffix (v1.1.0-rc.1), which updaters skip.
 A published tag never moves. A change of kit.json's generator_contract is at least a minor version, and its changelog
 section says so. The tag is made only when the tree is clean, main is the same as origin/main, kit.json's version, the
-changelog's newest section and the tag agree, the version is newer than the last release, and every check group passes.
+changelog's newest section and the tag agree, the version is newer than the last release, and those check groups pass.
+
+Each change ran the groups it touches before it was merged, so a release does not wait for them again. The full run follows
+the release, in the background; what it finds goes out as a fix, in the next version.
 """
 import json
 import os
@@ -160,6 +164,14 @@ def prepare(v):
     print(f'kit.json is {v}; edit the v{v} section of CHANGELOG.md, then commit and merge it as "Release v{v}".')
 
 
+def checks_from(v):
+    """The commit before kit.json got this version: what came before it was checked when it was merged (None: check all)."""
+    for commit in git('log', '--first-parent', '--format=%H', '--', 'kit.json').split():
+        if kit_at(commit).get('version') == v and kit_at(f'{commit}^').get('version') != v:
+            return git('rev-parse', '--verify', '--quiet', f'{commit}^', check=False) or None
+    return None
+
+
 def check(run_checks=False):
     out = []
     if git('status', '--porcelain'):
@@ -178,8 +190,11 @@ def check(run_checks=False):
         sys.exit('Not released:\n' + '\n'.join(f'- {p}' for p in out))
     v = kit['version']
     if run_checks:
-        print('Every check group, on a committed copy of this commit:')
-        if subprocess.run([sys.executable, os.path.join(ROOT, 'tools/ci/run.py')], cwd=ROOT).returncode != 0:
+        base = checks_from(v)
+        print('The check groups the release itself touches (each change ran its own before it was merged):' if base
+              else 'Every check group (the commit before this version is not here):', flush=True)
+        only = ['--changed', '--base', base] if base else []
+        if subprocess.run([sys.executable, os.path.join(ROOT, 'tools/ci/run.py'), *only], cwd=ROOT).returncode != 0:
             sys.exit(f'Not released: a check group failed, so v{v} is not tagged')
     return v
 
@@ -192,6 +207,7 @@ def tag():
     if pictures:  # said, never a reason to hold the release back
         print('\n'.join(['Help pictures still out of date at this release (not a failure):', *pictures[4:-1]]))
     print(f'Tagged v{v} on {git("rev-parse", "--short", "HEAD")}. Publish it with: git push origin v{v}')
+    print(f'Then start the full run in the background: python3 tools/ci/run.py --ref v{v}; what it finds is fixed in the next version.')
 
 
 def publish_problems(version, here, there):
@@ -242,7 +258,7 @@ def main():
     if args[:1] == ['prepare'] and len(args) == 2:
         prepare(args[1])
     elif args == ['check']:
-        print(f'v{check()} can be tagged (the check groups run when it is).')
+        print(f'v{check()} can be tagged (the check groups it touches run when it is).')
     elif args == ['tag']:
         tag()
     elif args[:1] == ['publish'] and len(args) == 3:

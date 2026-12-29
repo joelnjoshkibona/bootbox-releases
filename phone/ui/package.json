@@ -11,7 +11,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "test:shell": "playwright test -c tests/e2e/playwright.phone.config.ts",
-    "test:emulator": "playwright test -c tests/e2e/playwright.emulator.config.ts"
+    "test:emulator": "playwright test -c tests/e2e/playwright.emulator.config.ts",
+    "test:emulator:groups": "python3 ../scripts/emulator-tests.py"
   },
   "dependencies": {
     "@fontsource/geist": "5.2.8",

@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.7.2 - 2026-12-29
+
+Fixes only, most of them reported by a product. Follows platform shell kit 2.45.2. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- **Approvers see every change.** When a change waits for approval, a value that cannot be compared (such as lines a product keeps in its own way) was left out if another field changed too, so it could be approved unseen. It is shown now, and a list of rows reads as its values by name (#339).
+- **The approval pages are fast in a product with many modules.** The list of actions that can wait took seconds to open there; it takes milliseconds (#342).
+- **`new_product.py --take` works where the product is a folder of a larger repository.** Its patch applied nothing there and said nothing. It also leaves out the help's built files when the product builds its own help (#339).
+- A menu entry without a section stands at the top of the menu; it stopped the seed with an error (#339).
+
+**For developers**
+
+- The phone app's tests on the emulator run in groups: only those a change touches (`npm run test:emulator:groups -- --changed`), or only what failed last time (`--failed`). A failure no longer ends the run (#340).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Generated pages need no change.
+- `--take` is applied with plain `git apply` from the product's folder: leave out `--directory` if you used it.
+- A product with its own phone modules can give their specs and folders a group in `phone/ui/tests/e2e/emulator-groups.yml`; without one, a change there runs every group.
+
+**Help pictures still out of date**
+
+12 pictures, by article; they never hold a release back and are retaken in a Help pictures pull request of their own (`node tools/help/build.js --stale` lists them).
+
+- Out of date: build-a-chart (4), export-a-list (4), total-and-group-a-report (4)
+
 ## v1.7.1 - 2026-12-29
 
 **A security release: every product should take it now.** An administrator of one organization could reach some users outside it, and could give the Owner role, through server addresses that the screens do not use that way. Follows platform shell kit 2.45.2 (was 2.45.0). **Generator contract 19** is unchanged.

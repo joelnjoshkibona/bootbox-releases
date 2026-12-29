@@ -22,13 +22,24 @@ class ModuleRegistry
     /** @var array<string, array>|null every module, enabled or not */
     protected static ?array $all = null;
 
+    /** @var array{0: array, 1: array, 2: array<string, array>}|null the enabled modules, with the modules and switches they were read from */
+    protected static ?array $enabled = null;
+
     /**
      * @return array<string, array> the enabled modules, Kernel first, then Core, then Custom: "enabled" is not false in
      *                              module.json and, for an optional module, its "switch" is on in config/modules.php
      */
     public static function enabled(): array
     {
-        return array_filter(self::all(), fn (array $m) => $m['enabled'] && self::switchedOn($m));
+        // asked thousands of times in a request (every action of every module): read once, and again when the modules or a
+        // switch are others
+        $all = self::all();
+        $switches = (array) config('modules.switches');
+        if (self::$enabled === null || self::$enabled[0] !== $all || self::$enabled[1] !== $switches) {
+            self::$enabled = [$all, $switches, array_filter($all, fn (array $m) => $m['enabled'] && self::switchedOn($m))];
+        }
+
+        return self::$enabled[2];
     }
 
     /** An optional module ("switch" in module.json) follows config('modules.switches.{switch}'); others are always on. */
@@ -98,7 +109,7 @@ class ModuleRegistry
     /** Forget what was found (tests that add or switch off a module). */
     public static function flush(): void
     {
-        self::$all = null;
+        self::$all = self::$enabled = null;
     }
 
     /** @return list<string> */

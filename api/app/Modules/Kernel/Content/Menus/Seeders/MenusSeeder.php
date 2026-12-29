@@ -43,7 +43,7 @@ class MenusSeeder extends Seeder
                 foreach (self::entries($module) as $entry) {
                     $declared[] = "module:{$key}:{$entry['url']}";
                     $this->ensure("module:{$key}:{$entry['url']}", [
-                        'parent_id' => $entry['section'] ? ($sections[$entry['section']] ?? throw new \RuntimeException("{$key}'s menu names an unknown section {$entry['section']}")) : null,
+                        'parent_id' => ! empty($entry['section']) ? ($sections[$entry['section']] ?? throw new \RuntimeException("{$key}'s menu names an unknown section {$entry['section']}")) : null,
                         'title' => $entry['title'], 'url' => $entry['url'], 'icon' => $entry['icon'] ?? null,
                         'group_label' => $entry['group_label'] ?? null, 'display_mode' => null, 'animation' => 'default',
                         'permission' => array_key_exists('permission', $entry) ? $entry['permission'] : "{$key}.list", 'position' => $entry['position'] ?? 0,

@@ -41,7 +41,7 @@ test.describe('the example Quotes module', () => {
     for (const [item, qty] of [['Green tea', '2'], ['Rice 5kg', '1']]) {
       await form.getByRole('button', { name: 'Add a line' }).first().click()
       await pick(page, 'Item', item)
-      await expect(page.locator('#dl-price')).toHaveValue(item === 'Green tea' ? '1000' : '2500') // its price, from the product
+      await expect(page.locator('#dl-price')).toHaveValue(item === 'Green tea' ? '1,000' : '2,500') // its price, from the product
       await page.locator('#dl-qty').fill(qty)
       await page.getByRole('button', { name: 'Add line' }).click()
     }

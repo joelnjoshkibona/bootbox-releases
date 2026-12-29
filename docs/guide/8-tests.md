@@ -8,9 +8,12 @@
 | --- | --- |
 | while you work | the tests of what you change: `php artisan test --filter=Tasks`, `npx vitest run <file>` |
 | before merging | `python3 tools/ci/run.py --changed`: only the jobs the branch's changes touch |
-| once a day, and before a release that others build on | `python3 tools/ci/run.py` (every job, the API's tests on MySQL among them); in Bootbox also `tools/examples/check.sh`, `parts.sh` and `migrate.sh` |
+| when a release is tagged | `python3 tools/release/release.py tag` runs only the jobs the release's own change touches: every change before it ran its own jobs when it was merged |
+| once a day, and in the background after each release | `python3 tools/ci/run.py` (every job, the API's tests on MySQL among them); in Bootbox also `tools/examples/check.sh` (once a day with `--screens`: the phone app's own screens in the real app too, which every other run tries only in a browser), `parts.sh` and `migrate.sh` |
 
-The checks run a committed copy in its own folder, so start them in the background and keep working. Run one full run at a time. `--changed` can miss a break in a part the branch did not touch; the daily run finds it.
+The checks run a committed copy in its own folder, so start them in the background and keep working. Run one full run at a time. `--changed` can miss a break in a part the branch did not touch; the full run finds it. A release never waits for the full run: start it on the tag once the release is out (`python3 tools/ci/run.py --ref v1.1.0`), and what it finds goes out as a fix in the next version.
+
+**The phone app on the emulator** runs in groups too (`phone/ui/tests/e2e/emulator-groups.yml`): after a change to the phone app, or to what it asks the API, run only the groups it touches with `npm run test:emulator:groups -- --changed` in `phone/ui` (in Bootbox `bash tools/examples/check.sh --phone --changed`), and after a fix only what failed, with `--failed`. Every group runs once a day.
 
 | Where | What | Run |
 | --- | --- | --- |

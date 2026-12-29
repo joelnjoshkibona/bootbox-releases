@@ -9,6 +9,7 @@ use App\Modules\Kernel\Places\Locations\LocationsController;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Actions\ModuleSaves;
+use App\Platform\Actions\SaveChanges;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Services\BaseService;
 use Illuminate\Support\Facades\Route;
@@ -121,6 +122,20 @@ class SavesCanWaitTest extends TestCase
 
         // the same values, a number however it is written, are no change: nothing to ask for
         $this->edit(['phone' => '0700059983', 'latitude' => '-3.50', 'longitude' => 36.5])->assertOk();
+    }
+
+    public function test_lines_that_cannot_be_compared_are_shown_beside_the_other_changes(): void
+    {
+        $lines = [['uuid' => 'x', 'item' => 'Sugar', 'quantity' => 40, 'unit_price' => 2500], ['item' => 'Rice', 'quantity' => 5, 'unit_price' => 3000]];
+        $named = new class extends LocationsModel
+        {
+            public const LINES = ['model' => LocationsModel::class, 'key' => 'parent_id'];
+        };
+        foreach ([$this->branch, $named->newFromBuilder($this->branch->getRawOriginal())] as $record) {
+            $changes = SaveChanges::present(SaveChanges::of('Locations', $record, ['name' => 'Arusha Store', 'lines' => $lines]));
+            $this->assertSame(['Name', 'Lines'], array_column($changes, 'label'), 'the approver sees the lines, not only the name');
+            $this->assertSame('Item Sugar, Quantity 40, Unit price 2500, Item Rice, Quantity 5, Unit price 3000', $changes[1]['now']);
+        }
     }
 
     public function test_new_records_wait_side_by_side_and_link_to_what_they_became(): void

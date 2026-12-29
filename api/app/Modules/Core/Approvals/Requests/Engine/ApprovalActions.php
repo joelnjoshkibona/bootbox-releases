@@ -34,6 +34,7 @@ class ApprovalActions
     {
         $out = [];
         $deletes = ModuleDeletes::modules();
+        $saves = array_map(ModuleSaves::modules(...), array_combine(array_keys(ModuleSaves::KEYS), array_keys(ModuleSaves::KEYS)));
         $never = MainRoles::platformOnlyModules();
         foreach (ModuleRegistry::enabled() as $key => $module) {
             // the platform's own tools, and approvals themselves: an organization could lock itself out
@@ -50,8 +51,8 @@ class ApprovalActions
                     $out["{$key}.{$operation}"] = new ModuleOperationApproval($key, $operation);
                 }
             }
-            foreach (array_keys(ModuleSaves::KEYS) as $save) {
-                if (in_array($key, ModuleSaves::modules($save), true)) {
+            foreach ($saves as $save => $modules) {
+                if (in_array($key, $modules, true)) {
                     $out["{$key}.{$save}"] = new ModuleSaveApproval($key, $save);
                 }
             }

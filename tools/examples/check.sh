@@ -6,6 +6,13 @@
 #   bash tools/examples/check.sh                 # the hand-written example: pint, API tests, types, lint, strings,
 #                                              # unit, build, the browser test
 #   bash tools/examples/check.sh --no-e2e        # all but the browser test
+#   bash tools/examples/check.sh --screens       # the daily run: also the phone app's own screens (sign-in, two-step,
+#                                              # account, users, organization, lock) in the real app; no extra app build
+#   bash tools/examples/check.sh --no-phone      # all but the phone app on the emulator (it takes 6 GB: where memory is
+#                                              # short, run this, then start the emulator and run --phone)
+#   bash tools/examples/check.sh --phone …       # only the phone app on the emulator, with the example modules in it:
+#                                              # … is the groups by name, --changed, --failed or nothing for all of
+#                                              # them (phone/scripts/emulator-tests.py; --list there names them)
 #
 # With the example modules it installs the example product's changes to the platform (tools/examples/scenarios, listed
 # in tools/examples/scenarios.json): its module in each app and its words, and nothing else. A platform file changed
@@ -24,9 +31,17 @@ EXAMPLE="$ROOT/tools/examples/tasks"
 E2E=1
 GENERATED=0
 FIXTURE=0
-for arg in "$@"; do
+SCREENS=0
+EMULATOR=1
+PHONE=0
+PHONE_ARGS=()
+while [[ $# -gt 0 ]]; do
+  arg="$1"; shift
   case "$arg" in
+    --phone) PHONE=1; PHONE_ARGS=("$@"); break ;;
     --no-e2e) E2E=0 ;;
+    --no-phone) EMULATOR=0 ;;
+    --screens) SCREENS=1 ;;
     --generated) GENERATED=1 ;;
     --fixture) FIXTURE=1 ;;
     *) echo "Unknown option $arg" >&2; exit 2 ;;
@@ -35,6 +50,17 @@ done
 if [[ ( $GENERATED == 1 || $FIXTURE == 1 ) && -z "${GENERATOR_ENGINE:-}" ]]; then
   echo 'Set GENERATOR_ENGINE to a checkout of the generator package for --generated and --fixture.' >&2
   exit 2
+fi
+if [[ $SCREENS == 1 && ( $E2E == 0 || $EMULATOR == 0 || $FIXTURE == 1 ) ]]; then
+  echo '--screens runs on the emulator with the example modules: leave out --no-e2e, --no-phone and --fixture.' >&2
+  exit 2
+fi
+if [[ $PHONE == 1 ]]; then
+  if [[ $E2E == 0 || $EMULATOR == 0 || $SCREENS == 1 || $GENERATED == 1 || $FIXTURE == 1 ]]; then echo '--phone goes alone, before the groups.' >&2; exit 2; fi
+  # what would run, before anything is installed; the groups are named from here on, so the install below changes nothing
+  plan="$(python3 "$ROOT/phone/scripts/emulator-tests.py" --plan "${PHONE_ARGS[@]}")"
+  if [[ -z "$plan" && " ${PHONE_ARGS[*]} " != *' --failed '* ]]; then echo 'Nothing to run on the emulator.'; exit 0; fi
+  [[ " ${PHONE_ARGS[*]} " == *' --failed '* ]] || read -ra PHONE_ARGS <<< "$plan"
 fi
 # A full check of the hand-written example modules that passes leaves a stamp named by the commit's tree (bin/release-check skips
 # that step when the tree already has one). Only a clean tools/examples counts: the specs are copied from the checkout.
@@ -122,12 +148,18 @@ cp -a "$ROOT/phone/vendor/composer" "$ROOT/phone/vendor/autoload.php" "$ROOT/pho
 [[ -f "$ROOT/phone/.env" ]] && cp "$ROOT/phone/.env" "$WT/phone/.env"
 # the Android project NativePHP builds the app in (git-ignored): the phone runs on the emulator; its build outputs and
 # its copy of the app are made again
-if [[ $E2E == 1 ]]; then
+if [[ $E2E == 1 && $EMULATOR == 1 ]]; then
   [[ -d "$ROOT/phone/nativephp/android" ]] || { echo "No phone/nativephp: run 'php artisan native:install' in phone/ once." >&2; exit 1; }
   rsync -a --exclude 'android/app/build' --exclude 'android/laravel' "$ROOT/phone/nativephp/" "$WT/phone/nativephp/"
 fi
 
-step() { printf '\n== %s\n' "$1"; }
+step() { STEP="$1"; printf '\n== %s\n' "$1"; }
+# A failing test step does not end the run: the steps after it still run, and the end names every one that failed.
+FAILED=()
+try() { "$@" || { FAILED+=("$STEP"); echo "FAILED: $STEP"; }; }
+# The phone app on the emulator (an APK per data mode, scripts/emulator-build.sh), by group. The example product hides
+# Profile's App log row (scenarios/phone/module.ts).
+on_the_emulator() { E2E_HIDDEN_ROWS=log E2E_GENERATED_TASKS=1 python3 "$WT/phone/scripts/emulator-tests.py" "$@"; }
 fail() { echo "$*" >&2; exit 1; }
 # The example modules, in the order they are generated (a module after the ones it points at): folder:key
 EXAMPLES=("tasks:Tasks" "task-notes:TaskNotes" "products:Products" "quotes:Quotes")
@@ -165,7 +197,7 @@ if [[ $FIXTURE == 1 ]]; then
   step 'phone types'; npm run typecheck
   step 'phone unit';  npx vitest run tests/unit/conventions.spec.ts tests/unit/pickers.spec.ts
   if [[ $E2E == 1 ]]; then
-    step 'phone on the emulator'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-fixture
+    [[ $EMULATOR == 0 ]] || { step 'phone on the emulator'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-fixture; }
   fi
   printf '\nThe capability fixture is green.\n'
   exit 0
@@ -247,30 +279,38 @@ done
 cp "$EXAMPLE/example-tasks.spec.ts" "$WT/web/tests/e2e/example-tasks.spec.ts"
 cp "$ROOT/tools/examples/quotes/example-quotes.spec.ts" "$WT/web/tests/e2e/example-quotes.spec.ts"
 
+if [[ $PHONE == 1 ]]; then
+  step 'phone on the emulator'; on_the_emulator "${PHONE_ARGS[@]}"
+  exit 0
+fi
+
 step 'export strings'; (cd "$WT/web" && node scripts/export-strings.mjs) # the example modules' CSV headers
 cd "$WT/api"
 touch database/testing_main.sqlite database/testing_logs.sqlite
-step 'pint';      vendor/bin/pint --test app/Modules/Custom
-step 'API tests'; php artisan test --filter='Tasks|TaskNotes|Products|Quotes|Scenarios|SubscribersAreTold|DocumentLines|DocumentNumber|ImportBlocksAreValid|WorkflowStatusesTest|GlobalSearchTest|Conventions|DeleteRespectsDeleteCheckTest|LocationBearingDeclarationTest'
+step 'pint';      try vendor/bin/pint --test app/Modules/Custom
+step 'API tests'; try php artisan test --filter='Tasks|TaskNotes|Products|Quotes|Scenarios|SubscribersAreTold|DocumentLines|DocumentNumber|ImportBlocksAreValid|WorkflowStatusesTest|GlobalSearchTest|Conventions|DeleteRespectsDeleteCheckTest|LocationBearingDeclarationTest'
 cd "$WT/web"
-step 'types';     npm run typecheck
-step 'lint';      npx eslint src/modules/tasks src/modules/task-notes src/modules/products src/modules/quotes src/modules/scenarios tests/e2e/example-tasks.spec.ts tests/e2e/example-quotes.spec.ts
-step 'strings';   npm run i18n:check
-step 'unit';      npx vitest run tests/unit/modules.spec.ts tests/unit/translationRules.spec.ts tests/unit/exportStrings.spec.ts src/modules/scenarios
-step 'build';     npm run build >/dev/null
+step 'types';     try npm run typecheck
+step 'lint';      try npx eslint src/modules/tasks src/modules/task-notes src/modules/products src/modules/quotes src/modules/scenarios tests/e2e/example-tasks.spec.ts tests/e2e/example-quotes.spec.ts
+step 'strings';   try npm run i18n:check
+step 'unit';      try npx vitest run tests/unit/modules.spec.ts tests/unit/translationRules.spec.ts tests/unit/exportStrings.spec.ts src/modules/scenarios
+step 'build';     try npm run build >/dev/null
 if [[ $E2E == 1 ]]; then
-  step 'browser'; HEADLESS=true npx playwright test -c tests/e2e/playwright.config.ts example-tasks example-quotes
+  step 'browser'; HEADLESS=true try npx playwright test -c tests/e2e/playwright.config.ts example-tasks example-quotes
 fi
 cd "$WT/phone/ui"
-step 'phone types'; npm run typecheck
-step 'phone unit';  npx vitest run tests/unit/makeModuleSlots.spec.ts tests/unit/pickers.spec.ts tests/unit/conventions.spec.ts tests/unit/backend.spec.ts tests/unit/recordActions.spec.ts tests/unit/appQuery.spec.ts tests/unit/example-scenarios.spec.ts tests/unit/productWords.spec.ts
-if [[ $E2E == 1 ]]; then
-  # the real app on an emulator (an APK per data mode, scripts/emulator-build.sh), not a browser
-  step 'phone on the emulator (connected)'; npx playwright test -c tests/e2e/playwright.emulator.config.ts example-tasks example-create-from-picker
-  step 'phone on the emulator (on the phone)'; E2E_GENERATED_TASKS=1 E2E_DATA_MODE=phone npx playwright test -c tests/e2e/playwright.emulator.config.ts
-  step 'phone on the emulator (sync)'; E2E_DATA_MODE=sync npx playwright test -c tests/e2e/playwright.emulator.config.ts sync-example-tasks sync-example-create-from-picker
+step 'phone types'; try npm run typecheck
+step 'phone unit';  try npx vitest run tests/unit/makeModuleSlots.spec.ts tests/unit/pickers.spec.ts tests/unit/conventions.spec.ts tests/unit/backend.spec.ts tests/unit/recordActions.spec.ts tests/unit/appQuery.spec.ts tests/unit/example-scenarios.spec.ts tests/unit/productWords.spec.ts
+if [[ $E2E == 1 && $EMULATOR == 1 ]]; then
+  groups=(modules on-the-phone sync)
+  [[ $SCREENS == 1 ]] && groups=() # no names: every group
+  step 'phone on the emulator'; try on_the_emulator "${groups[@]}"
+fi
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  printf '\nFailed:\n'; printf '  %s\n' "${FAILED[@]}"
+  exit 1
 fi
 printf '\nThe example Tasks module is green%s.\n' "$([[ $GENERATED == 1 ]] && echo ' (generated)' || true)"
-if [[ $GENERATED == 0 && $FIXTURE == 0 && $E2E == 1 && $EXAMPLE_CLEAN == 1 ]]; then
+if [[ $GENERATED == 0 && $FIXTURE == 0 && $E2E == 1 && $EMULATOR == 1 && $EXAMPLE_CLEAN == 1 ]]; then
   mkdir -p "$STAMPS" && date -Is > "$STAMPS/$TREE"
 fi

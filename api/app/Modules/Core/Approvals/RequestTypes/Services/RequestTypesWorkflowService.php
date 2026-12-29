@@ -80,10 +80,11 @@ class RequestTypesWorkflowService
     {
         $roster = $this->roster();
         $types = RequestTypesModel::query()->get()->keyBy('code');
+        $actions = ApprovalActions::all(); // read once: it goes through every module
         $out = [];
         foreach (RequestTypesCatalog::types() as $code => [$name, $icon, $effect]) {
             $module = Str::before($code, '.');
-            $action = ApprovalActions::for($code);
+            $action = isset($actions[$code]) ? ApprovalActions::make($actions[$code]) : null;
             $kind = match (true) {
                 $action instanceof ModuleDeleteApproval => 'delete',
                 $action instanceof ModuleSaveApproval => $action->creates() ? 'create' : 'edit',

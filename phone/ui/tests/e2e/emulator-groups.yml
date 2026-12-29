@@ -1,0 +1,184 @@
+# The phone app's tests on the emulator, in groups: scripts/emulator-tests.py runs the ones named, or with --changed the
+# ones a branch's files touch.
+#
+# groups: `mode` is the data mode the app is built in (one build per mode, shared by its groups), `specs` the files in this
+#   folder (a spec that is not there, as the example modules' are until installed, is left out) and `paths` the files whose
+#   change runs the group.
+# shared: a change here runs every group. So does any file of phone/ that nothing below names: a new part is tested by all
+#   until it is given a group.
+# quiet: a change here runs none: no screen of these tests shows it.
+# Paths are folders or files from the product's root; * stands for anything within a name. Tests and .md files are quiet.
+groups:
+  sign-in:
+    name: Signing in, the lock, required two-step, and what Profile opens
+    mode: connected
+    specs: [core.spec.ts, lock.spec.ts, two-step-required.spec.ts]
+    paths:
+      - phone/ui/src/app/lock
+      - phone/ui/src/app/device/log.ts
+      - phone/ui/src/app/device/health.ts
+      - phone/ui/src/app/device/healthSources.ts
+      - phone/ui/src/components/ui/OtpBoxes.vue
+      - phone/ui/src/components/ui/PinPad.vue
+      - phone/ui/src/modules/auth
+      - phone/ui/src/modules/health
+      - phone/ui/src/modules/home
+      - phone/ui/src/modules/licenses
+      - phone/ui/src/modules/notifications
+      - phone/ui/src/modules/profile
+      - phone/app/Local/AppLock.php
+      - phone/app/Local/Http/LockController.php
+      - phone/packages/biometric
+      - api/app/Modules/Kernel/Access/Auth
+      - api/app/Modules/Kernel/Messages/Notifications
+      - api/app/Modules/Kernel/Organizations
+  account:
+    name: Your account (details, password, two-step, trusted devices)
+    mode: connected
+    specs: [account.spec.ts]
+    paths:
+      - phone/ui/src/components/ui/OtpBoxes.vue
+      - phone/ui/src/components/ui/PassphraseFields.vue
+      - phone/ui/src/modules/auth
+      - phone/ui/src/modules/profile
+      - api/app/Modules/Kernel/Access/Auth
+      - api/app/Modules/Kernel/Users/Users
+  users:
+    name: Users, approvals and delegations
+    mode: connected
+    specs: [users-approvals.spec.ts]
+    paths:
+      - phone/ui/src/components/app/approvals
+      - phone/ui/src/components/ui/DateField.vue
+      - phone/ui/src/modules/approvals
+      - phone/ui/src/modules/users
+      - api/app/Modules/Core/Approvals
+      - api/app/Modules/Core/Users
+      - api/app/Modules/Kernel/Access/Permissions
+      - api/app/Modules/Kernel/Access/Roles
+      - api/app/Modules/Kernel/Users
+  organization:
+    name: The organization (notification rules, statuses, locations)
+    mode: connected
+    specs: [organization.spec.ts]
+    paths:
+      - phone/ui/src/components/app/approvals
+      - phone/ui/src/modules/approvals
+      - phone/ui/src/modules/locations
+      - phone/ui/src/modules/settings
+      - api/app/Modules/Core/Approvals
+      - api/app/Modules/Kernel/Content/Statuses
+      - api/app/Modules/Kernel/Messages/NotificationMappings
+      - api/app/Modules/Kernel/Organizations
+      - api/app/Modules/Kernel/Places
+      - api/app/Modules/Kernel/System/Settings
+      - api/app/Modules/Kernel/System/WorkflowStatuses
+  start:
+    name: The start of the app, and Help and guides
+    mode: connected
+    specs: [start.spec.ts, help.spec.ts]
+    paths:
+      - phone/brand
+      - phone/config/mobile-splashscreen.php
+      - phone/packages/splashscreen
+      - phone/resources/animations
+      - phone/scripts/brand.mjs
+      - phone/scripts/splash-lottie.mjs
+      - phone/scripts/svgpath.mjs
+      - phone/ui/index.html
+      - phone/ui/src/app/help
+      - phone/ui/src/app/motion
+      - phone/ui/src/components/app/brand
+      - phone/ui/src/modules/help
+  modules:
+    name: A product's modules, with a server (the example modules)
+    mode: connected
+    specs: [example-*.spec.ts]
+    paths:
+      - phone/ui/src/components/app/documents
+      - phone/ui/src/components/ui/AmountField.vue
+      - phone/ui/src/components/ui/AmountPad.vue
+      - phone/ui/src/components/ui/DateField.vue
+      - phone/ui/src/components/ui/MediaField.vue
+      - phone/ui/src/components/ui/PhotoGrid.vue
+      - phone/ui/src/components/ui/RecordPick.vue
+      - phone/ui/src/app/device/photo.ts
+      - phone/ui/src/app/forms.ts
+      - api/app/Modules/Custom
+      - api/app/Modules/Kernel/Content/Media
+      - tools/examples/*/api
+      - tools/examples/*/phone*
+  on-the-phone:
+    name: Data kept on the phone, with its backup (the example modules)
+    mode: phone
+    specs: [phone.spec.ts, help.spec.ts, phone-example-*.spec.ts]
+    paths:
+      - phone/app/Local
+      - phone/app/Models
+      - phone/config/local.php
+      - phone/database
+      - phone/ui/src/app/data
+      - phone/ui/src/app/forms.ts
+      - phone/ui/src/app/help
+      - phone/ui/src/components/app/documents
+      - phone/ui/src/components/ui/AmountField.vue
+      - phone/ui/src/components/ui/AmountPad.vue
+      - phone/ui/src/components/ui/PassphraseFields.vue
+      - phone/ui/src/components/ui/RecordPick.vue
+      - phone/ui/src/components/ui/RecoveryKey.vue
+      - phone/ui/src/modules/help
+      - phone/ui/src/modules/sync
+      - tools/examples/*/api
+      - tools/examples/*/phone*
+  sync:
+    name: Work without signal, sent later (the example modules)
+    mode: sync
+    specs: [sync-example-*.spec.ts]
+    paths:
+      - phone/app/Local
+      - phone/app/Models
+      - phone/config/local.php
+      - phone/database
+      - phone/ui/src/app/data
+      - phone/ui/src/app/device/photo.ts
+      - phone/ui/src/app/forms.ts
+      - phone/ui/src/app/sync
+      - phone/ui/src/components/ui/RecordPick.vue
+      - phone/ui/src/modules/sync
+      - api/app/Modules/Core/Offline
+      - api/app/Modules/Custom
+      - tools/examples/*/api
+      - tools/examples/*/phone*
+shared:
+  - phone
+  - api/app/Platform
+  - api/app/Providers
+  - api/bootstrap
+  - api/config
+  - api/composer.lock
+  - api/database
+  - api/routes
+  - web/tests/e2e/env.ts
+  - web/tests/e2e/start-api.mjs
+  - web/tests/e2e/totp.ts
+quiet:
+  - phone/ci.yml
+  - phone/database/factories
+  - phone/download-page
+  - phone/licenses
+  - phone/phpunit.xml
+  - phone/scripts/assert-release-safe.sh
+  - phone/scripts/ci.py
+  - phone/scripts/make-download-page.mjs
+  - phone/scripts/make-module.mjs
+  - phone/scripts/release.sh
+  - phone/scripts/shell-fingerprint.sh
+  - phone/scripts/trace.mjs
+  - phone/tests
+  - phone/ui/src/modules/design
+  - phone/ui/tests/e2e/lists.spec.ts
+  - phone/ui/tests/e2e/shell.spec.ts
+  - phone/ui/tests/e2e/playwright.config.ts
+  - phone/ui/tests/e2e/playwright.phone.config.ts
+  - phone/ui/tests/e2e/start-phone.mjs
+  - phone/ui/tests/unit

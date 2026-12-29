@@ -25,19 +25,25 @@ test('a user signs in on the phone and finds home, notifications and profile', a
   await expect(page.getByText('Rehema Mrema').first()).toBeVisible()
 
   // B4: the app log, kept on the phone: its start line, filters with counts, and Clear
-  await page.getByTestId('app-log-row').click()
-  const log = page.getByTestId('app-log')
-  await expect(log.getByTestId('log-counts')).toContainText('errors', { timeout: 20_000 })
-  await expect(log.getByTestId('log-line').filter({ hasText: 'interface' }).first()).toBeVisible() // once per start of the interface
-  await log.getByTestId('log-area-app').click()
-  await expect(log.getByTestId('log-line').first()).toContainText('app')
-  await log.getByTestId('log-level-E').click()
-  await expect(log.getByTestId('log-empty')).toContainText('Nothing matches')
-  await log.getByTestId('log-level-E').click()
-  await page.getByTestId('log-clear').click()
-  await page.getByText('The log on this phone is deleted').locator('xpath=ancestor::div[contains(@class,"z-[80]")]').getByRole('button', { name: 'Clear', exact: true }).click()
-  await expect(log.getByTestId('log-counts')).toContainText('1 entry, 0 errors') // only the line saying it was cleared
-  await expect(log.getByTestId('log-line')).toContainText('log cleared by the user')
+  // A product may hide the row: its run says so (E2E_HIDDEN_ROWS), so a row that goes missing by mistake still fails
+  if ((process.env.E2E_HIDDEN_ROWS ?? '').split(',').includes('log')) {
+    await expect(page.getByTestId('help-row')).toBeVisible() // the rows are drawn
+    await expect(page.getByTestId('app-log-row')).toHaveCount(0)
+  } else {
+    await page.getByTestId('app-log-row').click()
+    const log = page.getByTestId('app-log')
+    await expect(log.getByTestId('log-counts')).toContainText('errors', { timeout: 20_000 })
+    await expect(log.getByTestId('log-line').filter({ hasText: 'interface' }).first()).toBeVisible() // once per start of the interface
+    await log.getByTestId('log-area-app').click()
+    await expect(log.getByTestId('log-line').first()).toContainText('app')
+    await log.getByTestId('log-level-E').click()
+    await expect(log.getByTestId('log-empty')).toContainText('Nothing matches')
+    await log.getByTestId('log-level-E').click()
+    await page.getByTestId('log-clear').click()
+    await page.getByText('The log on this phone is deleted').locator('xpath=ancestor::div[contains(@class,"z-[80]")]').getByRole('button', { name: 'Clear', exact: true }).click()
+    await expect(log.getByTestId('log-counts')).toContainText('1 entry, 0 errors') // only the line saying it was cleared
+    await expect(log.getByTestId('log-line')).toContainText('log cleared by the user')
+  }
   // B5: Background health: in the app, the phone's own answers; in a browser it says it is for the app
   await page.goto('/kilima-retail/background-health')
   if (ON_EMULATOR) await expect(page.getByTestId('health-check')).toBeVisible({ timeout: 20_000 }) // the phone answered (Bootbox runs nothing in the background)

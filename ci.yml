@@ -23,13 +23,15 @@ jobs:
       run: bash tools/check-phone-tracker.sh "$CI_BASE"
   runner:
     name: The runner leaves out only changes of whitespace or comments, and finds a product's jobs in a larger repository
-    paths: [tools/ci]
+    paths: [tools/ci, phone/scripts, phone/ui/tests/e2e]
     steps:
     - name: Install the web (TypeScript, which tells a comment from code)
       working-directory: web
       run: npm ci
     - run: python3 tools/ci/test/only_comments_test.py
     - run: python3 tools/ci/test/folder_test.py
+    - name: A phone change runs the emulator groups that test it
+      run: python3 tools/ci/test/emulator_groups_test.py
   release:
     name: A release goes out only when its version, its changelog and the last release agree
     paths: [tools/release]
@@ -68,6 +70,10 @@ jobs:
         p="$out/example-tasks"; cp -al "$main/api/vendor" "$p/api/vendor"
         git -C "$p" init -q && git -C "$p" add -A && git -C "$p" -c user.name=check -c user.email=check@example.com commit -qm start
         (cd "$p/api" && cp .env.example .env && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan test tests/Conventions)
+    - name: Bootbox's later changes reach a product, wherever its folder is (new_product.py --take)
+      run: |
+        [ -f tools/new-product/test/take_test.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }
+        python3 tools/new-product/test/take_test.py
     - name: A product made from an older Bootbox migrates to this one (new_product.py --migrate)
       run: |
         [ -f tools/examples/migrate.sh ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
