@@ -133,7 +133,7 @@ class ProductMainRolesTest extends TestCase
         $own = PermissionsModel::query()->whereIn('module', array_keys(array_filter(ModuleRegistry::enabled(), fn (array $m) => ($m['manifest']['tier'] ?? '') === 'Custom')))->where('module', '!=', 'Storerooms')->pluck('name')->all();
         $this->assertEqualsCanonicalizing(['Users.list', 'Users.view', 'Notifications.list', 'Notifications.view', 'Storerooms.close'], array_values(array_diff($role('Admin'), $own)), 'the list, and everything of the product');
         $this->assertContains('Roles.edit', $role('Owner'), 'the Owner keeps everything');
-        $this->assertSame(['Notifications.list', 'Storerooms.list'], MainRoles::defaultPermissions('viewer'));
+        $this->assertSame(['Notifications.list', 'Storerooms.list'], array_values(array_diff(MainRoles::defaultPermissions('viewer'), $own)));
 
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/users/list', $this->asUserIn($admin, $this->org))->assertOk();

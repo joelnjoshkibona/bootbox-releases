@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.9.1 - 2026-12-30
+
+One test fixed; the apps work as in v1.9.0. Follows platform shell kit 2.49.0. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- `ProductMainRolesTest` failed in a product whose own modules give the Viewer permissions (`role_defaults`): it compared the Viewer's whole list. It now sets the product's own modules aside (#359).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and nothing to build again. A product whose tests pass on v1.9.0 can skip it.
+
+**Help pictures still out of date**
+
+38 pictures, by article; they never hold a release back and are retaken in a Help pictures pull request of their own (`node tools/help/build.js --stale` lists them).
+
+- Out of date: change-your-language (2), change-your-organization-settings (12), change-your-password (2), choose-your-notifications (6), keep-your-account-safe (4), read-your-home-page (4), switch-a-notification-off (2), switch-organization-or-start-one (6)
+
 ## v1.9.0 - 2026-12-30
 
 **Take this release if your server runs a queue worker: messages could be lost before it.** It also lets a product set its web address, a line under its name and its lists' starting view in one place. Follows platform shell kit 2.49.0 (was 2.48.0). **Generator contract 19** is unchanged: generated pages need no change.
