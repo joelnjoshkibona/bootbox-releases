@@ -1,6 +1,7 @@
 import { computed, reactive, type ComputedRef, type InjectionKey, type ShallowRef } from 'vue'
 import { getActivePinia } from 'pinia'
 import { useIsPhone } from '@/app/composables/useIsPhone'
+import { productSettings } from '@/app/product'
 import { useAuthStore } from '@/app/stores/auth'
 import type { MenuItem } from '@/components/ui/dropdown-menu'
 import type { ListColumn, ListView } from '@/components/app/list-card/types'
@@ -66,14 +67,17 @@ function owner(list: () => ViewedList): ComputedRef<string> {
   })
 }
 
-/** The view of a list: the user's choice, else cards on a phone and the list's own start (the fit table) elsewhere. */
+/** Where lists start on a wide screen: the product's view (src/product/settings.json), else the fit table. */
+const productView: ListView = isView(productSettings.list_view) ? productSettings.list_view : 'fit'
+
+/** The view of a list: the user's choice, else cards on a phone and elsewhere the list's own start, then the product's. */
 export function useListView(list: () => ViewedList) {
   const phone = useIsPhone()
   const at = owner(list)
   const key = computed(() => `${phone.value ? 'phone' : 'view'}|${at.value}`)
   const view = computed<ListView>(() => {
     const mine = at.value ? saved[key.value] : undefined
-    return isView(mine) ? mine : phone.value ? 'cards' : (list()?.view ?? 'fit')
+    return isView(mine) ? mine : phone.value ? 'cards' : (list()?.view ?? productView)
   })
   return { view, setView: (v: ListView) => at.value && keep(key.value, v) }
 }

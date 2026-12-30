@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { NewOrgDialog, OrgAvatar } from '@/components/app/org-switcher'
 import { Skeleton } from '@/components/app/states'
 import { toast } from '@/components/app/toast'
@@ -43,7 +44,7 @@ onMounted(load)
 const meta = (o: MyOrg) => {
   // a product's own main role has no translation: its name shows
   const role = te(`auth.roles.${o.role}`) ? t(`auth.roles.${o.role}`) : (o.role_name ?? o.role)
-  const address = t('orgSwitcher.address', { slug: o.slug })
+  const address = webAddress(o.slug)
   const when = usedWhen(o.last_used_at, t)
   return when ? t('auth.orgpick.metaUsed', { role, address, when }) : t('auth.orgpick.meta', { role, address })
 }

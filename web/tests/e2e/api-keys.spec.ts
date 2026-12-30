@@ -16,10 +16,10 @@ test.describe('API keys', () => {
     page.on('pageerror', (e) => problems.push(e.message))
 
     await page.goto(`/${OWNER.org}`)
-    await page.getByRole('button', { name: 'Account' }).click()
-    await page.getByRole('menuitem', { name: 'API keys' }).click()
+    await page.getByRole('button', { name: 'Account', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'API keys', exact: true }).click()
     await page.waitForURL(`**/${OWNER.org}/api-keys`)
-    await expect(page.getByRole('heading', { level: 2, name: 'API keys' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'API keys', exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'New key' }).click()
     const dialog = page.getByRole('dialog')

@@ -1622,7 +1622,7 @@ DS_COMPONENTS.push(
     name: 'Organization avatar · New organization',
     ui: 'app OrgAvatar, NewOrgDialog',
     tag: 'Navigation',
-    specs: [['Avatar', 'the organization\'s initial on its accent'], ['Dialog', 'Name, Address (bootbox.uzasystems.com/ + slug from the name until edited), brand color; the address is checked as they type']],
+    specs: [['Avatar', 'the organization\'s initial on its accent'], ['Dialog', 'Name, Address (the web address + slug from the name until edited), brand color; the address is checked as they type']],
     variants: 'avatar sm, md, lg; dialog checking, taken, error',
     used: 'Organization picker, dashboard, switcher; Create organization.',
   },

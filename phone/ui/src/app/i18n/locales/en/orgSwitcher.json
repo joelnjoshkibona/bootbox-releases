@@ -3,7 +3,6 @@
   "listLabel": "@:{'terms.organizations'}",
   "find": "Find @.lower:{'terms.organization'}",
   "heading": "Your @.lower:{'terms.organizations'}",
-  "address": "bootbox.uzasystems.com/{slug}",
   "forms": "{n} form | {n} forms",
   "create": "Create @.lower:{'terms.organization'}",
   "roles": {

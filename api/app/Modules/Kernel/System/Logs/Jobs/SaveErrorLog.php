@@ -19,7 +19,10 @@ class SaveErrorLog extends BaseQueueJob
 
     private const NOTIF_GLOBAL_DECAY = 3600; // global rate-limit decay window in seconds
 
-    public function __construct(protected array $data) {}
+    public function __construct(protected array $data)
+    {
+        $this->afterCommit = false; // a log needs no saved record, and a save that fails must keep its entry
+    }
 
     public function execute(): void
     {

@@ -24,6 +24,9 @@ class NotificationSeedsByKeyTest extends TestCase
         $theirs = NotificationActionsModel::query()->where('action_key', $seed['action_key'])->firstOrFail();
         NotificationMappingsModel::query()->where('notification_action_id', $theirs->id)->delete();
         $theirs->forceDelete();
+        // a product's own seeded action may sit there already: this test puts its own in its place
+        NotificationMappingsModel::query()->where('notification_action_id', $seed['id'])->delete();
+        NotificationActionsModel::query()->whereKey($seed['id'])->forceDelete();
         NotificationActionsModel::withoutEvents(fn () => NotificationActionsModel::create(['id' => $seed['id'], 'action_key' => 'stock.transferred', 'label' => 'Stock transferred', 'module' => 'Stock', 'is_active' => true, 'created_by_id' => 1]));
 
         (new NotificationActionsSeeder)->run();

@@ -42,7 +42,7 @@ You arrive on the same screen you were on if your role in the other organization
 :::
 
 1. Open the switcher and choose **Create organization** ③.
-2. Type its **Name** ①. The **Address** ② is filled in from the name, after bootbox.uzasystems.com/. You can change it; it is checked as you type, and if it says it is already used, try another.
+2. Type its **Name** ①. The **Address** ② is filled in from the name, after the web address you open the app at. You can change it; it is checked as you type, and if it says it is already used, try another.
 3. Pick a **Brand color**, then choose **Create organization** ③.
 
 You become its owner and are taken into it. It is separate from your other organizations: it starts with no users but you, so invite your team from **Users** (see [Invite a user](help:invite-a-user)). The option is not there while you are viewing the app as someone else.

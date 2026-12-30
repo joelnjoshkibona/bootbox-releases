@@ -9,7 +9,7 @@ export type OrgRole = 'owner' | 'admin' | 'editor' | 'viewer'
 export interface Org {
   id: string | number
   name: string
-  /** Path slug: bootbox.uzasystems.com/{slug}. */
+  /** Path slug: <web address>/{slug}. */
   slug: string
   /** Letter on the avatar; defaults to the first letter of the name. */
   initial?: string

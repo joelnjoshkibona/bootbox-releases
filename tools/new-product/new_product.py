@@ -495,7 +495,7 @@ FILE_LIST = 'bootbox-files.txt'
 def write_file_list(product_dir, files, parts):
     """The same files at creation and at each migration: lock files and the brand files each app makes are left out."""
     skip = {'README.md', 'CLAUDE.md', 'kit.json', 'product.json', FILE_LIST}
-    own_words = re.compile(r'(^|/)(lang/product/|src/product/(words/|languages\.json$))')  # the product's terms and its languages, written by the generator from its answers
+    own_words = re.compile(r'(^|/)(lang/product/|src/product/(words/|(languages|settings)\.json$))')  # the product's terms, its languages and its web address, written by the generator from its answers
     open(os.path.join(product_dir, FILE_LIST), 'w', encoding='utf-8').write(''.join(f'{x}\n' for x in sorted(set(files) - skip) if not own_words.search(x) and not migrate_skips(x, parts)))
 
 
@@ -1060,6 +1060,7 @@ def main():
     p.add_argument('--mark', metavar='SVG', help='the product\'s mark (one SVG drawn in currentColor), copied to each app\'s brand/mark.svg; without it the product starts with Bootbox\'s box')
     for term in TERMS:
         p.add_argument('--' + term, metavar='ONE,MANY,WITH_ARTICLE', help=f'what the product calls {"an" if term[0] in "aeiou" else "a"} {term}, e.g. "Depot, Depots, a depot"; left out, the platform\'s word')
+    p.add_argument('--address', metavar='HOST', help="the web address users open it at, shown before an organization's address: claims.example.com (default: the one the app is opened at)")
     p.add_argument('--languages', metavar='CODES', help='the languages it offers, its main one first, comma-separated: en or sw,en (default: every one Bootbox has)')
     p.add_argument('--data-mode', choices=MODES, help='the phone app\'s data mode')
     p.add_argument('--parts', help='api, web and/or phone, comma-separated; one part sits at the root')
@@ -1162,6 +1163,8 @@ def main():
             if forms is None:
                 sys.exit(f'--{term} is its three forms, comma-separated: one, many, with its article (got {value!r})')
             terms.update(zip(TERMS[term], forms))
+    if a.address and not re.fullmatch(r'[a-z0-9.-]+(:\d+)?', a.address):
+        sys.exit(f'--address is a host name without https:// or a path (got {a.address!r})')
     languages = [c.strip() for c in (a.languages or '').split(',') if c.strip()]
     have = {f.split('/')[2] for f in subprocess.check_output(['git', 'ls-files', 'api/lang/*/language.json'], cwd=ROOT, text=True).split()}
     if set(languages) - have or len(set(languages)) != len(languages):
@@ -1236,6 +1239,11 @@ def main():
         for part, path in (('api', ('lang', 'product')), ('web', ('src', 'product')), ('phone', ('ui', 'src', 'product'))):
             if part in parts:
                 write(at(part, *path, 'languages.json'), json.dumps(languages) + '\n')
+
+    if a.address:
+        for part, path in (('web', ('src', 'product')), ('phone', ('ui', 'src', 'product'))):
+            if part in parts:
+                write(at(part, *path, 'settings.json'), json.dumps({'address': a.address}, indent=2) + '\n')
 
     if a.mark:
         for part in ('web', 'phone'):

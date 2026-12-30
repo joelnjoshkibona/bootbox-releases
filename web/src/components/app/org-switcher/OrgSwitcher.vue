@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { Icon } from '@/components/ui/icon'
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
@@ -42,7 +43,7 @@ function create() {
     <PopoverTrigger as-child>
       <button type="button" :aria-label="t('orgSwitcher.trigger', { name: org.name })" aria-haspopup="listbox" :class="['flex w-full items-center gap-2 rounded-md p-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', collapsed && 'justify-center', open && 'bg-accent']">
         <OrgAvatar :org="org" />
-        <span v-if="!collapsed" class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ org.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ roleLabel(org) }} · {{ t('orgSwitcher.address', { slug: org.slug }) }}</span></span>
+        <span v-if="!collapsed" class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{{ org.name }}</span><span class="block truncate text-xs text-muted-foreground">{{ roleLabel(org) }} · {{ webAddress(org.slug) }}</span></span>
         <Icon v-if="!collapsed" name="ChevronsUpDown" :size="14" class="text-muted-foreground" />
       </button>
     </PopoverTrigger>

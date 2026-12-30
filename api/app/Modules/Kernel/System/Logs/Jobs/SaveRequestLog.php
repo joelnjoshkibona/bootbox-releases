@@ -9,7 +9,10 @@ class SaveRequestLog extends BaseQueueJob
 {
     protected string $queueJobTypeKey = 'log.request';
 
-    public function __construct(protected array $data) {}
+    public function __construct(protected array $data)
+    {
+        $this->afterCommit = false; // a log needs no saved record, and a save that fails must keep its entry
+    }
 
     public function execute(): void
     {

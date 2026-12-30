@@ -20,7 +20,7 @@ function withActions() {
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <Tooltip content="Copy responder link"><Button variant="outline" size="icon" aria-label="Copy link"><Icon name="Link" /></Button></Tooltip>
-    <Button variant="outline" @click="toast('Link copied', 'https://bootbox.uzasystems.com/f/cs-assessment-q4', 'Link')">Show toast</Button>
+    <Button variant="outline" @click="toast('Link copied', 'https://example.com/f/cs-assessment-q4', 'Link')">Show toast</Button>
     <Button variant="outline" @click="withActions">Toast with actions</Button>
   </div>
 </template>

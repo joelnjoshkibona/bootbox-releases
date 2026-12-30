@@ -9,6 +9,7 @@ import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu'
 import { Icon } from '@/components/ui/icon'
 import { Sheet } from '@/components/ui/sheet'
 import { Tooltip } from '@/components/ui/tooltip'
+import { productSubtitle } from '@/app/product'
 import { useTheme, type ThemePreference } from '@/app/composables/useTheme'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -64,7 +65,8 @@ const emit = defineEmits<{
   user: [item: MenuItem]
   'update:collapsed': [value: boolean]
 }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const subtitle = computed(() => productSubtitle(locale.value))
 const route = useRoute()
 const { preference, setTheme } = useTheme()
 
@@ -137,12 +139,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   <div class="flex min-h-screen">
     <!-- desktop sidebar -->
     <aside :class="['sticky top-0 hidden h-screen shrink-0 border-r bg-background transition-[width] duration-200 lg:block', rail ? 'w-16' : 'w-60']" :aria-label="t('shell.mainNav')">
-      <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14" /></span><span v-if="!rail" class="font-semibold tracking-tight">{{ t('shell.brand') }}</span></div>
+      <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14" /></span><span v-if="!rail" class="min-w-0"><span class="block truncate font-semibold leading-5 tracking-tight">{{ t('shell.brand') }}</span><span v-if="subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="subtitle">{{ subtitle }}</span></span></div>
       <div class="h-[calc(100vh-3.5rem)]"><SideNav :menus="menus" :permissions="permissions" :collapsed="rail" :current-route="current" :org="org" :orgs="orgs" :recent="recent" :footer="footer" :can-create-org="canCreateOrg" @navigate="onNavigate" @switch-org="onSwitch" @create-org="onCreate" @open-recent="emit('open-recent', $event)" @footer="emit('footer', $event)" /></div>
     </aside>
     <!-- phone / tablet sidebar -->
     <Sheet v-model:open="menuSheet" side="left" :title="t('shell.menu')" class="max-w-[300px] sm:max-w-[300px]">
-      <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14" /></span><span class="font-semibold">{{ t('shell.brand') }}</span></div>
+      <div class="flex h-14 items-center gap-2 border-b px-4"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground"><BrandMark :size="14" /></span><span class="min-w-0"><span class="block truncate font-semibold leading-5">{{ t('shell.brand') }}</span><span v-if="subtitle" data-testid="brand-subtitle" class="block truncate text-[11px] leading-4 text-muted-foreground" :title="subtitle">{{ subtitle }}</span></span></div>
       <div class="flex-1 overflow-auto"><SideNav :menus="menus" :permissions="permissions" :current-route="current" :org="org" :orgs="orgs" :recent="recent" :footer="footer" :can-create-org="canCreateOrg" @navigate="onNavigate" @switch-org="onSwitch" @create-org="onCreate" @open-recent="menuSheet = false; emit('open-recent', $event)" @footer="emit('footer', $event)" /></div>
     </Sheet>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { AccentPicker } from '@/components/app/accent-picker'
 import { DEFAULT_ACCENT, isAccent, isHexAccent, type AccentTokens } from '@/components/app/accent-swatches'
 import { FilePicker } from '@/components/app/media'
@@ -232,7 +233,7 @@ const zoneLabel = computed(() => server.value?.timezone_abbr ?? server.value?.ti
                   <Field id="w-n" :label="t('settingsPage.name')" :error="errors.name"><Input v-model="S.name" @blur="saveName" /></Field>
                   <div class="grid gap-1.5">
                     <label for="w-s" class="text-sm font-medium">{{ t('settingsPage.address') }}</label>
-                    <div class="flex h-9 items-center rounded-md border border-input text-sm shadow-sm"><span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ t('settingsPage.addressPrefix') }}</span><input id="w-s" v-model="S.slug" class="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none" @blur="askSlug" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()" /></div>
+                    <div class="flex h-9 items-center rounded-md border border-input text-sm shadow-sm"><span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ webAddress() }}</span><input id="w-s" v-model="S.slug" class="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none" @blur="askSlug" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()" /></div>
                     <p v-if="errors.slug" class="text-xs text-destructive">{{ errors.slug }}</p>
                   </div>
                   <Field class="sm:col-span-2" :label="t('settingsPage.timezone')" :error="errors.timezone"><Select :aria-label="t('settingsPage.timezone')" :model-value="server.timezone" :options="timezones" @update:model-value="(v) => save('timezone', { timezone: v }, t('settingsPage.whatTimezone'))" /></Field>

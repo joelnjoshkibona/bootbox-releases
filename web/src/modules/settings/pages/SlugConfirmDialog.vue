@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { Button } from '@/components/ui/button'
 import { AppDialog } from '@/components/ui/dialog'
 import { useI18n } from 'vue-i18n'
@@ -10,7 +11,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <AppDialog kind="confirm" :open="open" :title="t('settingsPage.slugTitle')" :description="t('settingsPage.slugBody', { old: `bootbox.uzasystems.com/${from}`, fresh: `bootbox.uzasystems.com/${to}` })" @update:open="emit('update:open', $event)">
+  <AppDialog kind="confirm" :open="open" :title="t('settingsPage.slugTitle')" :description="t('settingsPage.slugBody', { old: webAddress(from), fresh: webAddress(to) })" @update:open="emit('update:open', $event)">
     <template #footer>
       <Button @click="emit('confirm')">{{ t('settingsPage.slugConfirm') }}</Button>
     </template>

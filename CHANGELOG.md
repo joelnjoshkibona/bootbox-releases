@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.9.0 - 2026-12-30
+
+**Take this release if your server runs a queue worker: messages could be lost before it.** It also lets a product set its web address, a line under its name and its lists' starting view in one place. Follows platform shell kit 2.49.0 (was 2.48.0). **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **Messages are no longer lost on a server with a queue worker.** A job was handed over while its save was still open, so the worker could look for the notification before it was there, log "Notification not found" and give up; the notification stayed "queued". Approval messages, codes, invitations, announcements and exports are handed over this way. Every queue now waits until the save is done, and a save that fails sends nothing. Error and request logs still go at once (#357).
+- `NotificationSeedsByKeyTest` failed in a product with its own notification actions (#356).
+
+**New**
+
+- **A form's pickers open for whoever may fill it in.** A module names the modules its form picks in its `module.json`: `"picks": ["Projects"]`. Whoever may create or edit its records can then use those pickers without the other list's permission, and reads only what the picker shows (#354).
+- **What a product sets once**, in `web/src/product/settings.json`, all optional: `address` (the web address shown before an organization's), `subtitle` (one short line under the product's name in the sidebar) and `list_view` (the view every list starts in on a wide screen: `full`, `fit` or `cards`). The phone app reads `address` from `phone/ui/src/product/settings.json`. `new_product.py --address` writes both files (#355).
+
+**Changed**
+
+- The web address before an organization's was Bootbox's own, written in the words and in two dialogs. Without a setting it is now the one the app is opened at; on a phone, its server's (#355).
+- The browser tests for the account menu and API keys look for the exact names, so a product's own menu entries can't match them (#355).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web and the phone app again, and restart the queue worker (a deploy does).
+- **A product that keeps its own `api/config/queue.php`** sets `'after_commit' => true` on each connection there.
+- Messages lost before this release stay "queued" and are not sent again by themselves: a request that still waits can be reminded from its page.
+- A product that translated `orgSwitcher.address`, `newOrg.prefix` or `settingsPage.addressPrefix` to show its own address removes them and sets `address` instead.
+- `SelectController::PERMISSIONS` is gone; a product that filled it in names the picked modules in `picks`.
+
+**Help pictures still out of date**
+
+38 pictures, by article; they never hold a release back and are retaken in a Help pictures pull request of their own (`node tools/help/build.js --stale` lists them).
+
+- Out of date: change-your-language (2), change-your-organization-settings (12), change-your-password (2), choose-your-notifications (6), keep-your-account-safe (4), read-your-home-page (4), switch-a-notification-off (2), switch-organization-or-start-one (6)
+
 ## v1.8.1 - 2026-12-29
 
 The help shows today's screens again, and the checks take less time and memory. The apps work as in v1.8.0. Follows platform shell kit 2.48.0 (was 2.47.0). **Generator contract 19** is unchanged.

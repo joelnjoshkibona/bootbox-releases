@@ -4,7 +4,6 @@
   "name": "Name",
   "namePlaceholder": "Kilima Logistics",
   "address": "Address",
-  "prefix": "bootbox.uzasystems.com/",
   "taken": "That address is already used. Try another.",
   "color": "Brand color",
   "accents": {

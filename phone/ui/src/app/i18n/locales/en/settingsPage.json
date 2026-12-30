@@ -11,7 +11,6 @@
   "general": "General",
   "name": "@:{'terms.organization'} name",
   "address": "Address",
-  "addressPrefix": "bootbox.uzasystems.com/",
   "timezone": "Time zone",
   "branding": "Branding",
   "brandingBody": "Shown on sign-in and in invitations.",

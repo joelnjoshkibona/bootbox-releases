@@ -94,7 +94,7 @@ For phones in sync mode, two endpoints cover every module that opts in with `"sy
 | Fit table | the columns that fit whole; the others behind "+N more", which opens them under the row |
 | Cards | the name with the status at its right, two labeled lines and "Show N more"; with a number, the status (left) and the number (right) have a line of their own |
 
-A phone starts on cards and a wider screen on the fit table; `useListQuery(endpoint, { view: 'full' })` sets another start.
+A phone starts on cards and a wider screen on the fit table; `useListQuery(endpoint, { view: 'full' })` sets another start for one list, and `list_view` in `web/src/product/settings.json` for every list, the platform's included (chapter 9). <!-- guide-paths: allow (a product's own file) -->
 The same dialog is where each user hides and orders the columns and chooses comfortable rows (61px with the
 line under the name, 56px without) or compact ones (28px). `views.ts` remembers all of it in the browser, per user and per
 list (a list is known by its endpoint), and the view for phones apart. None of it is in the URL. A list of plain rows, with

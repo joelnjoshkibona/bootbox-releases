@@ -37,6 +37,24 @@ A new product is built one step at a time, and records each step as it goes. Fro
 
 The product's `CLAUDE.md` sets out how a step is built. The developer plans the step and codes it. Then the four agents run in the background on the step and its commit: they write the chapter, the help articles and the tests, and review the change. What they report is reproduced before it is fixed. `tools/guide/check.sh` stops a code change that doesn't carry its plan step, its tracker row and its chapter, and a guide page that is out of date with its chapters. In Bootbox, the same check stops the agents or the guide builder from drifting from the kit's when the kit is cloned beside it: copy the kit's again. These files are the product's own: taking Bootbox's later changes never touches them.
 
+## What a product sets once
+
+Two optional files in the product's own folders, which no update touches. Without them nothing changes: the address is the one the app is opened at (on a phone, its server's), there is no line, and lists start on the fit table.
+
+`web/src/product/settings.json`: <!-- guide-paths: allow (a product's own file) -->
+
+```json
+{
+  "address": "claims.example.com",
+  "subtitle": "Claims and policies",
+  "list_view": "full"
+}
+```
+
+- **`address`**: the web address shown before an organization's (create an organization, Settings, the switcher and the picker): a host name, without `https://` or a path. The phone app shows it too, from its own `phone/ui/src/product/settings.json` with the same `address`. A new product gets both from `new_product.py --address claims.example.com`. <!-- guide-paths: allow (a product's own file) -->
+- **`subtitle`**: one short line under the product's name in the sidebar, or one for each language: `{ "en": "Claims", "sw": "Madai" }`.
+- **`list_view`**: the view every list starts in on a wide screen, the platform's own included: `full`, `fit` or `cards`. A list that sets its own start keeps it, a phone starts on cards, and a user's own choice always wins.
+
 ## Building the product
 
 1. Write its first step in `docs/IMPLEMENTATION_PLAN.md`, design first, then build it.

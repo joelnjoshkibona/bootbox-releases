@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { Button } from '@/components/ui/button'
 import { AppDialog } from '@/components/ui/dialog'
 import { Icon } from '@/components/ui/icon'
@@ -9,7 +10,7 @@ import { AccentPicker } from '@/components/app/accent-picker'
 import { DEFAULT_ACCENT } from '@/components/app/accent-swatches'
 
 /*
- * "Create an organization" dialog (prototype NewOrgDialog). Name, Address (bootbox.uzasystems.com/ + a slug generated from the
+ * "Create an organization" dialog (prototype NewOrgDialog). Name, Address (the product's web address + a slug generated from the
  * name until the user edits it) and a brand color. The address is checked as they type (debounced); the button
  * enables when the name has 2+ characters and the address is free. The page creates the organization and enters it.
  */
@@ -93,7 +94,7 @@ function submit() {
       <div class="grid gap-1.5">
         <label for="no-s" class="text-sm font-medium">{{ t('newOrg.address') }}</label>
         <div :class="['flex h-9 items-center overflow-hidden rounded-md border text-sm shadow-sm', taken || error ? 'border-destructive' : 'border-input']">
-          <span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ t('newOrg.prefix') }}</span>
+          <span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ webAddress() }}</span>
           <input id="no-s" :value="N.slug" :aria-invalid="taken || !!error" class="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none" @input="N.touched = true; N.slug = slugify(($event.target as HTMLInputElement).value)" />
         </div>
         <p v-if="taken" class="text-xs text-destructive">{{ t('newOrg.taken') }}</p>

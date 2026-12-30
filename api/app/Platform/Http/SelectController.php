@@ -47,12 +47,6 @@ class SelectController
     ];
 
     /**
-     * Modules whose pickers are guarded by another permission than {Module}.list; a list means any one of them.
-     * A product adds its own here (e.g. 'TaskNotes' => 'Tasks.list').
-     */
-    public const PERMISSIONS = [];
-
-    /**
      * Pickers answered by their own handler (same envelope, own permission), e.g. 'OpenTasks' => [OpenTasksSelect::class,
      * 'Tasks.create']. The permission may be a list: any one of them.
      *
@@ -69,7 +63,7 @@ class SelectController
      *
      * SECURITY FEATURES:
      * - Requires auth:sanctum middleware (no unauthenticated access)
-     * - Checks user has {Module}.list permission
+     * - Checks user has {Module}.list, or may create or edit records of a module that picks this one (PickerAccess)
      * - Validates module is in whitelist
      * - Validates and sanitizes search input
      * - Rate limited to 60 requests per minute
@@ -122,12 +116,12 @@ class SelectController
             }
 
             // 2. CHECK PERMISSION (against the actual module, not the alias)
-            $permission = self::PERMISSIONS[$moduleName] ?? "{$moduleName}.list";
-            if (! collect((array) $permission)->contains(fn ($p) => Gate::allows('permission', [$p]))) {
+            $lists = PickerAccess::lists($moduleName);
+            if (! $lists && ! PickerAccess::picks($moduleName)) {
                 Log::warning('Permission denied for select module', [
                     'user_id' => auth()->id(),
                     'module' => $moduleName,
-                    'permission' => implode('|', (array) $permission),
+                    'permission' => implode('|', PickerAccess::permissions($moduleName)),
                     'ip' => $request->ip(),
                 ]);
 
@@ -204,9 +198,14 @@ class SelectController
             // 6. GET QUERY (with custom formatting if available), scoped to the user's locations
             // Priority: alias format override > format{RequestedName} > format{ModuleName} > default
             $formatMethodName = self::resolveFormatMethod($requestedName, $moduleName, $formatOverride);
+            // Someone who only picks these records reads them by the module's own label; the request names one when there is none.
+            $label = $request->input('label');
+            if (! $lists && self::resolveLabelColumn(null, $modelClass, (new $modelClass)->getTable()) !== null) {
+                $label = null;
+            }
             self::$picking = true;
             try {
-                $query = self::searchQuery($modelClass, $moduleName, $formatMethodName, $search, $request->input('label'));
+                $query = self::searchQuery($modelClass, $moduleName, $formatMethodName, $search, $label);
             } finally {
                 self::$picking = false;
             }
@@ -247,7 +246,7 @@ class SelectController
                 $includeItems = $includeQuery->whereIn('id', $ids)->get()->toArray();
             }
 
-            $labelColumn = $formatMethodName !== null ? 'name' : self::resolveLabelColumn($request->input('label'), $modelClass, (new $modelClass)->getTable());
+            $labelColumn = $formatMethodName !== null ? 'name' : self::resolveLabelColumn($label, $modelClass, (new $modelClass)->getTable());
 
             // 8. GET RESULTS: a page, or a keyset window after the cursor
             if ($cursorMode) {
@@ -283,9 +282,13 @@ class SelectController
             // Combine: include items first, then paginated items
             $allItems = array_merge($uniqueIncludeItems, $paginatedItems);
 
+            // Without the list permission a row is only what the picker shows, never the record's other columns. A module's
+            // own query (its ModuleSelect) already says which columns those are.
+            $shown = fn (array $item): array => $lists || $formatMethodName !== null ? $item : PickerAccess::shown($item);
+
             return Helpers::success([
-                'data' => array_map(fn ($item) => self::decorate($item, $labelColumn), $allItems),
-                'selected' => self::selectedItems($requestedIds, $modelClass, $formatMethodName, $labelColumn),
+                'data' => array_map(fn ($item) => $shown(self::decorate($item, $labelColumn)), $allItems),
+                'selected' => array_map($shown, self::selectedItems($requestedIds, $modelClass, $formatMethodName, $labelColumn)),
                 'meta' => $meta + [
                     'included_ids' => $ids,
                     'included_count' => count($uniqueIncludeItems),

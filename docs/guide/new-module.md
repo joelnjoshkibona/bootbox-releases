@@ -73,6 +73,8 @@ A form fills a choice (a status, a parent, a user) from that module's own list (
 
 A picker names what it lists after the module's own title ("No tasks yet.", from `tasks.title`); a different word goes in `apiSelect.modules.<module>.noun`.
 
+Name every module your form picks from in the API's `module.json`, `"picks": ["Users", "Locations"]`: a user who may create or edit the record can then choose one without holding that module's list permission (chapter 2).
+
 `ApiSelect` opens as a dialog in the middle of the screen (from the bottom on phones) with Clear and Save: choosing several is one change, made by Save, and closing it any other way changes nothing. One choice is saved on the click. Its footer counts the choices ("20 selected") and Show selected lists them alone, so it stays one line however many there are. A product that wants the list under the field instead, each choice saved as it is made, sets `apiSelectDefaults.presentation = 'popover'` (from `@/components/app/api-select`) once, before the app mounts. One picker can differ with its own `presentation`.
 
 Every picker ends with a create row (P169): **+ New task**, or **+ Create "Inspect the roof"** with text typed, for a

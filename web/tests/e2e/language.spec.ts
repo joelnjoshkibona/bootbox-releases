@@ -20,8 +20,8 @@ const token = (): string =>
 
 async function choose(page: Page, account: string, item: string) {
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/profile/language') && r.request().method() === 'PUT')
-  await page.getByRole('button', { name: account }).click()
-  await page.getByRole('menuitem', { name: item }).click()
+  await page.getByRole('button', { name: account, exact: true }).click()
+  await page.getByRole('menuitem', { name: item, exact: true }).click()
   expect((await saved).status()).toBe(200)
 }
 
@@ -43,7 +43,7 @@ test('the owner switches to Kiswahili from the avatar menu: kept on her profile,
   await curtainOpen(page)
 
   await choose(page, 'Account', 'Language: Kiswahili')
-  await expect(page.getByRole('button', { name: 'Akaunti' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Akaunti', exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sw')
   expect(chosen()).toBe('sw')
 
@@ -51,14 +51,14 @@ test('the owner switches to Kiswahili from the avatar menu: kept on her profile,
   await page.evaluate(() => localStorage.removeItem('bootbox.language'))
   await page.reload()
   await curtainOpen(page)
-  await expect(page.getByRole('button', { name: 'Akaunti' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Akaunti', exact: true })).toBeVisible()
 
   // the API answers in the user's language, even to a request that asks for English
   const headers = { Authorization: `Bearer ${token()}`, Accept: 'application/json', 'X-Organization': OWNER.org, 'Accept-Language': 'en' }
   expect((await (await request.get(`${API_ORIGIN}/api/profile`, { headers })).json()).message).toBe('Maelezo ya wasifu yamepatikana')
 
   await choose(page, 'Akaunti', 'Lugha: English')
-  await expect(page.getByRole('button', { name: 'Account' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   expect(chosen()).toBe('en')
   expect(problems).toEqual([])

@@ -3,7 +3,6 @@
   "listLabel": "@:{'terms.organizations'}",
   "find": "Tafuta @.lower:{'terms.organization'}",
   "heading": "@:{'terms.organizations'} yako",
-  "address": "bootbox.uzasystems.com/{slug}",
   "forms": "fomu {n} | fomu {n}",
   "create": "Unda @.lower:{'terms.organization'}",
   "roles": {

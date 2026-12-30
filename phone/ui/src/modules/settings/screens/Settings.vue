@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { webAddress } from '@/app/product'
 import { AccentPicker } from '@/components/app/accent-picker'
 import { DEFAULT_ACCENT, isAccent, type AccentTokens } from '@/components/app/accent-swatches'
 import { applyAccent } from '@/app/composables/useAccent'
@@ -129,7 +130,7 @@ async function saveSlug() {
   const next = F.slug.trim()
   if (!server.value || next === server.value.slug) return
   const from = server.value.slug
-  const yes = await ask({ title: t('settingsPage.slugTitle'), text: t('settingsPage.slugBody', { old: `bootbox.uzasystems.com/${from}`, fresh: `bootbox.uzasystems.com/${next}` }), action: t('settingsPage.slugConfirm'), cancel: t('settingsPage.slugCancel') })
+  const yes = await ask({ title: t('settingsPage.slugTitle'), text: t('settingsPage.slugBody', { old: webAddress(from), fresh: webAddress(next) }), action: t('settingsPage.slugConfirm'), cancel: t('settingsPage.slugCancel') })
   if (!yes) {
     F.slug = from
     return
@@ -214,7 +215,7 @@ const SECTION = 'mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wider 
               </div>
               <div>
                 <label for="set-slug" class="block text-sm font-medium">{{ t('settingsPage.address') }}</label>
-                <div class="mt-1.5 flex h-9 items-center rounded-md border border-input text-sm shadow-sm"><span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ t('settingsPage.addressPrefix') }}</span><input id="set-slug" v-model="F.slug" :disabled="!canEdit" autocapitalize="off" autocomplete="off" class="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none disabled:opacity-60" @blur="saveSlug" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()" /></div>
+                <div class="mt-1.5 flex h-9 items-center rounded-md border border-input text-sm shadow-sm"><span class="border-r bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">{{ webAddress() }}</span><input id="set-slug" v-model="F.slug" :disabled="!canEdit" autocapitalize="off" autocomplete="off" class="h-full w-0 min-w-0 flex-1 bg-transparent px-2 outline-none disabled:opacity-60" @blur="saveSlug" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()" /></div>
                 <ErrorLine :show="!!errors.slug">{{ errors.slug }}</ErrorLine>
               </div>
               <div>
