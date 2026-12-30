@@ -214,6 +214,7 @@ export function useFormDraft<P extends DraftPayload = DraftPayload>(o: FormDraft
   const pendingRestore = ref<DraftRecord | null>(null)
   const key = ref<string | null>(isEdit ? (recordUuid() ?? null) : null)
   const armed = ref(false)
+  let saves = 0 // how often the record itself was saved: a draft sent before that is not kept after it
 
   let draftUuid: string | null = null
   let initial = ''
@@ -285,15 +286,17 @@ export function useFormDraft<P extends DraftPayload = DraftPayload>(o: FormDraft
     if (!key.value) key.value = isEdit ? (recordUuid() ?? null) : newDraftKey()
     if (!key.value) return
     state.value = 'saving'
+    const sentIn = saves
     try {
       const res = await client.save({ module: o.module, module_group: moduleGroup, form_type: formType, record_key: key.value, payload: JSON.parse(now), title: o.title?.() })
+      if (sentIn !== saves) return void client.discard(res.uuid).catch(() => undefined)
       draftUuid = res.uuid
       lastSaved = now
       savedAt.value = Date.now()
       // Typing during the request keeps the form dirty (its timer is already running).
       state.value = snapshot() === now ? 'saved' : 'dirty'
     } catch {
-      state.value = 'error'
+      if (sentIn === saves) state.value = 'error'
     }
   }
 
@@ -343,6 +346,7 @@ export function useFormDraft<P extends DraftPayload = DraftPayload>(o: FormDraft
   }
 
   async function discardOnSuccess() {
+    saves++
     clearTimer()
     armed.value = false
     scope.stop()

@@ -102,6 +102,23 @@ describe('useFormDraft', () => {
     expect(client.save).toHaveBeenCalledTimes(1)
   })
 
+  it.each(['kept', 'refused'])('a draft still on its way when the record is saved does not stay behind (%s)', async (answer) => {
+    const form = reactive({ name: '' })
+    const client = memoryClient()
+    let answered = () => {}
+    client.save.mockImplementationOnce(() => new Promise((ok, no) => (answered = () => (answer === 'kept' ? ok({ uuid: 'd-late' }) : no(new Error('offline'))))))
+    const draft = useFormDraft({ module: 'Locations', getPayload: () => ({ ...form }), applyPayload: (p) => Object.assign(form, p), client })
+    await draft.arm()
+    form.name = 'Dodoma'
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(DRAFT_AUTOSAVE_MS)
+    await draft.discardOnSuccess() // the record was saved first
+    answered()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(draft.state.value).toBe('idle') // closing says nothing of a draft
+    if (answer === 'kept') expect(client.discard).toHaveBeenCalledWith('d-late')
+  })
+
   it('shows "Couldn\'t save draft" state when the server refuses', async () => {
     const form = reactive({ name: '' })
     const client = memoryClient()

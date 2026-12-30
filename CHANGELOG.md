@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.11.2 - 2026-12-30
+
+One fix in the web app. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- A form saved while its draft was still being sent could leave that draft behind, and say "Kept as a draft" on closing. The late draft is now deleted (#371).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web app again.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.1 - 2026-12-30
 
 One test fixed; the apps work as in v1.11.0. Follows platform shell kit 2.50.0. **Generator contract 19** is unchanged.
