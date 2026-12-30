@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.11.3 - 2026-12-30
+
+Fixes for making and updating a product; the apps work as in v1.11.2. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- A product with its own words for an organization or a location no longer fails tests that had Bootbox's words written in (#373).
+- With the Offline feature off, the end-to-end checks make no sync module and skip the phone's sync tests (#373).
+- `--migrate` leaves the product's tracker, plan, decisions and guide as they are, with no conflicts (#373).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and nothing to build again.
+- A product that changed these tests or its `ci.yml` itself may meet a conflict there: take Bootbox's version.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.2 - 2026-12-30
 
 One fix in the web app. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.

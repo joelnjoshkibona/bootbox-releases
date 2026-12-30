@@ -12,7 +12,7 @@ const type = async (el: HTMLInputElement, value: string) => {
   el.dispatchEvent(new Event('input'))
   await flushPromises()
 }
-const create = () => byText('Create organization') as HTMLButtonElement
+const create = () => byText(i18n.global.t('newOrg.submit')) as HTMLButtonElement
 const address = () => body().querySelector('#no-s') as HTMLInputElement
 
 beforeEach(() => vi.useFakeTimers())
@@ -114,10 +114,10 @@ describe('ViewAsDialog (prototype ViewAsDialog)', () => {
     const { w } = await mountIt()
     user('Neema Kimaro').click()
     await flushPromises()
-    expect(body().textContent).not.toContain('Start at location')
+    expect(body().textContent).not.toContain(i18n.global.t('viewAs.dialog.startAt'))
     user('Baraka Mushi').click()
     await flushPromises()
-    expect(body().textContent).toContain('Start at location')
+    expect(body().textContent).toContain(i18n.global.t('viewAs.dialog.startAt'))
     start().click()
     expect(w.emitted('start')).toEqual([[{ mode: 'user', user_uuid: 'p2', location_uuid: 'nz' }]])
     w.unmount()

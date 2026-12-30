@@ -221,7 +221,7 @@ describe('who is offered the create row', () => {
   it('the owner sees + New location with nothing typed; no row without the permission, nor while viewing as someone', async () => {
     await mountScreen()
     await startWarehouse()
-    expect((await typeInPicker(''))?.textContent?.trim()).toBe('New location')
+    expect((await typeInPicker(''))?.textContent?.trim()).toBe(i18n.global.t('locations.new.title'))
     closeAll()
     await flushPromises()
 

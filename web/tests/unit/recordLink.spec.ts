@@ -24,7 +24,7 @@ describe('RecordLink', () => {
     expect(s.text()).toContain('Arusha Branch')
     // a record outside the user's locations (the API marks it restricted) reads the same, with its own reason
     useAuthStore().permissions = ['Locations.view']
-    expect(link({ value: { id: 2, label: 'Moshi Branch', restricted: true } }).get('[data-link-state="denied"]').attributes('title')).toBe('It is outside your locations.')
+    expect(link({ value: { id: 2, label: 'Moshi Branch', restricted: true } }).get('[data-link-state="denied"]').attributes('title')).toBe(i18n.global.t('recordLink.restricted'))
     // a sample module with no permission of its own opts out
     expect(link({ value: { id: 1, label: 'Arusha Branch' }, permission: '' }).find('a').exists()).toBe(true)
   })

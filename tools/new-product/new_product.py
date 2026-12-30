@@ -639,7 +639,14 @@ def migrate(product_file, upto, paths, dry_run):
                 bootbox = {at_own(x, ps) for x in placed if x}
             return files, [x for x in files if x in bootbox]
 
-        base = snapshot(lambda: side(since, generator_at(since), paths, work), f'Bootbox {since[:8]}')
+        records = {}  # what the product's records were made as: both sides say the same, so the product's own always stay
+
+        def base_side():
+            _files, bootbox = side(since, generator_at(since), paths, work)
+            for x in set(product_records()) - set(bootbox):
+                if os.path.isfile(os.path.join(work, x)):
+                    records[x] = open(os.path.join(work, x), encoding='utf-8').read()
+        base = snapshot(base_side, f'Bootbox {since[:8]}')
         g('checkout', '-q', '-b', 'target')
         target_files, target_bootbox = set(), set()
 
@@ -647,6 +654,10 @@ def migrate(product_file, upto, paths, dry_run):
             files, bootbox = side(upto_sha, sys.modules[__name__], (), work)
             target_files.update(files)
             target_bootbox.update(bootbox)
+            for x, text in records.items():
+                os.makedirs(os.path.dirname(os.path.join(work, x)), exist_ok=True)
+                open(os.path.join(work, x), 'w', encoding='utf-8').write(text)
+            target_files.update(records)
         snapshot(target_side, f'Bootbox {upto_sha[:8]}')
         g('checkout', '-q', '-b', 'product', base)
 
@@ -991,6 +1002,13 @@ def commands_table(part):
     return found.group(0).rstrip().replace('docs/guide/', 'docs/bootbox/guide/')
 
 
+def product_records():
+    """The records under docs/ a new product starts with (and the guide's page made from them): from then on its own."""
+    records = os.path.join(HERE, 'templates', 'records')
+    found = [os.path.relpath(os.path.join(d, f), records) for d, _, files in os.walk(os.path.join(records, 'docs')) for f in files]
+    return [*found, 'docs/guide/index.html']
+
+
 def write_records(to, values):
     """The product's own records, from its first commit: the plan, the tracker, the decision log, the build guide (its
     chapters and its builder) and the four agents that write the guide, the help and the tests and review each step."""
@@ -1291,7 +1309,7 @@ def main():
     if added:
         say_added(added, False)
     if web or phone:
-        print('Then draw its icons and paint its default accent: npm run brand in ' + ' and in '.join(('the web app' if p == 'web' else 'the phone app') for p in parts if p in ('web', 'phone')) + ' (after npm ci there)')
+        print('Then draw its icons and paint its default accent: npm run brand in ' + ' and in '.join(('the web app' if p == 'web' else 'the phone app') for p in parts if p in ('web', 'phone')) + ' (after npm ci there, and before its unit tests: one checks the accent)')
     if not api:
         print(f'Then teach the adapter its server ({api_url}): src/backend/index.ts in each app; its modules are written by hand')
     else:

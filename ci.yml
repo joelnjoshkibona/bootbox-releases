@@ -83,6 +83,7 @@ jobs:
       run: |
         [ -f tools/new-product/test/take_test.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }
         python3 tools/new-product/test/take_test.py
+        python3 tools/new-product/test/records_test.py
     - name: A product made from an older Bootbox migrates to this one (new_product.py --migrate)
       run: |
         [ -f tools/examples/migrate.sh ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
@@ -91,6 +92,23 @@ jobs:
       run: |
         [ -f tools/examples/scenarios/check.py ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
         python3 tools/examples/scenarios/check.py
+  starter-words:
+    name: A product with its own words, and no Offline feature, passes the tests it starts with
+    paths: [tools/new-product]
+    steps:
+    - run: |
+        [ -f tools/new-product/new_product.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }
+        main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+        out="$(mktemp -d -p "$main/.." .starter-XXXXXX)"; trap 'rm -rf -- "$out"' EXIT
+        p="$out/example-tasks"
+        # Bootbox's own accent: another one needs npm run brand first
+        accent="$(python3 -c 'import json; print(json.load(open("web/brand/brand.json"))["accent"])')"
+        python3 tools/new-product/new_product.py --name "Example Tasks" --slug example-tasks --to "$p" --accent "$accent" --app-id com.example.tasks --data-mode connected --approvals on --reports on --announcements on --phone-releases on --offline off --location "Branch,Branches,a branch" --organization "Company,Companies,a company"
+        for d in api/vendor web/node_modules phone/ui/node_modules; do cp -al "$main/$d" "$p/$d"; done
+        git -C "$p" add -A && git -C "$p" -c user.name=check -c user.email=check@example.com commit -qm start
+        (cd "$p/api" && cp .env.example .env && touch database/testing_main.sqlite database/testing_logs.sqlite && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan test --parallel --processes=4)
+        (cd "$p/web" && npx vitest run)
+        (cd "$p/phone/ui" && npx vitest run)
   e2e:
     name: End to end (web against the API)
     paths: [api, web]
@@ -103,7 +121,7 @@ jobs:
       run: npm ci && npx playwright install chromium
     - name: Generate a module on both sides (the generators must make working code)
       run: |
-        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task --sync --keep-days=90)
+        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task $(grep -q '^MODULE_OFFLINE=false' .env || echo --sync --keep-days=90))
         (cd web && npm run make:module -- tasks --label Task)
     - name: The generated module's API tests
       working-directory: api
@@ -128,11 +146,13 @@ jobs:
       run: npm run test:e2e
     - name: Generate a Tasks module on both sides (the generators stay honest in every data mode)
       run: |
-        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task --sync --keep-days=90)
+        (cd api && php artisan bootbox:module Tasks --group=Work --label=Task $(grep -q '^MODULE_OFFLINE=false' .env || echo --sync --keep-days=90))
         (cd phone && npm run make:module -- tasks --label Task && npm run typecheck)
     - name: End to end, sync (the phone's own store and queue against the API)
       working-directory: phone/ui
-      run: E2E_GENERATED_TASKS=1 E2E_DATA_MODE=sync npm run test:e2e
+      run: |
+        if grep -q '^MODULE_OFFLINE=false' ../../api/.env; then echo "The Offline feature is off: no sync to check."; exit 0; fi
+        E2E_GENERATED_TASKS=1 E2E_DATA_MODE=sync npm run test:e2e
     - name: End to end, on the phone (no server; backup and restore)
       working-directory: phone/ui
       run: E2E_GENERATED_TASKS=1 E2E_DATA_MODE=phone npm run test:e2e

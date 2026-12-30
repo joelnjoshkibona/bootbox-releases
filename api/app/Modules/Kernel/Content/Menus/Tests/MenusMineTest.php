@@ -54,7 +54,7 @@ class MenusMineTest extends TestCase
         // the platform's entries; a product's own links and sections (Custom modules) are not part of this tree
         $product = $this->productTitles();
         $this->assertSame(
-            ['Dashboard', 'Users and access', 'Locations', 'Approvals', 'Calendar', 'Reports', 'System', 'Configuration'], // Calendar: the organization's calendar page
+            ['Dashboard', 'Users and access', __('menus.Locations'), 'Approvals', 'Calendar', 'Reports', 'System', 'Configuration'], // Calendar: the organization's calendar page
             array_values(array_diff(array_column($tree, 'title'), $product))
         );
         $this->assertSame(['id', 'title', 'icon', 'route', 'mode', 'animation', 'group_label', 'permission', 'permission_title', 'visible', 'children'], array_keys($tree[0]));

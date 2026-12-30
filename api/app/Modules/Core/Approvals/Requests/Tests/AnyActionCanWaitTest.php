@@ -244,7 +244,7 @@ class AnyActionCanWaitTest extends TestCase
 
         // Grace left while the request waited: it says so, and nothing is sent
         UserLocationsModel::withoutGlobalScopes()->where('user_id', $grace->id)->delete();
-        $this->assertSame('They are no longer a user of this organization.', $this->approve($second)['not_run_reason']);
+        $this->assertSame(__('users.resetLink.left'), $this->approve($second)['not_run_reason']);
         $this->assertFalse($pending($grace));
     }
 

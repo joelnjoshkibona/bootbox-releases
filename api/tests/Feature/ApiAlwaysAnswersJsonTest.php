@@ -38,9 +38,9 @@ class ApiAlwaysAnswersJsonTest extends TestCase
     {
         Route::post('/api/_test/missing-record', fn () => throw (new ModelNotFoundException)->setModel(UsersModel::class, [7]));
 
-        $response = $this->postJson('/api/_test/missing-record')->assertStatus(404)->assertJsonPath('message', "This record wasn't found, or it isn't at your location.");
+        $response = $this->postJson('/api/_test/missing-record')->assertStatus(404)->assertJsonPath('message', __('messages.not_found_here'));
         $this->assertStringNotContainsString('UsersModel', $response->getContent());
         // a route that does not exist keeps Laravel's own 404
-        $this->getJson('/api/no-such-route')->assertStatus(404)->assertJsonMissing(['message' => "This record wasn't found, or it isn't at your location."]);
+        $this->getJson('/api/no-such-route')->assertStatus(404)->assertJsonMissing(['message' => __('messages.not_found_here')]);
     }
 }

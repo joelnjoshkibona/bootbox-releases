@@ -109,6 +109,8 @@ It is a three-way merge:
 - **The target** is the same product as the generator at `--upto` (default `main`; a commit, a branch or a release's tag) makes it. `kit.json` then records the commit, never the tag.
 - **The third side** is the product as it is.
 
+The product's records (`docs/PROGRESS.md`, the plan, the decisions and its build guide) are its own from its first commit: `--migrate` never changes one it was made with.
+
 Git's rename detection carries Bootbox's files to their new places with their changes and keeps the product's edits. The product's own files in a moved folder follow it: `mobile/resources/spa/src/modules/orders/` becomes `phone/ui/src/modules/orders/`. <!-- guide-paths: allow (an example of a moved folder) -->
 
 It then:
