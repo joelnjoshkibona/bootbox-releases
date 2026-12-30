@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import type { MenuItem } from '@/components/ui/dropdown-menu'
 import { Icon } from '@/components/ui/icon'
 import { closeCurtain, openCurtain } from '@/app/composables/useCurtain'
+import { PageVeil } from '@/components/app/page-veil'
 import { defaultDraftsClient } from '@/app/composables/useDraft'
 import { backend } from '@/app/backend'
 import { closeAll, openModal } from '@/app/composables/useModal'
@@ -439,7 +440,7 @@ watch(
     </div>
     <template v-else>
       <ConnectionNotice v-if="connection.lost" variant="banner" class="mb-3" />
-      <RouterView :key="`${pageKey}:${connection.reloads}`" />
+      <PageVeil><RouterView :key="`${pageKey}:${connection.reloads}`" /></PageVeil>
     </template>
   </AppShell>
 </template>

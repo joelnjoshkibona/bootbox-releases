@@ -40,7 +40,7 @@ const on = 'bg-accent font-medium text-foreground'
 
 const cls = computed(() => {
   const v = props.variant
-  if (v === 'sub') return ['nav-sub mt-0.5 flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-sm', props.active ? on : idle]
+  if (v === 'sub') return ['nav-sub mt-0.5 flex min-h-8 w-full items-center gap-2.5 rounded-md px-2.5 py-1 text-sm leading-5', props.active ? on : idle]
   if (v === 'dropdown' || v === 'push') {
     return ['flex h-9 shrink-0 items-center gap-2.5 rounded-md px-2.5 text-sm', props.active ? 'font-medium text-foreground' : idle, props.active && v === 'push' ? 'bg-accent' : '']
   }

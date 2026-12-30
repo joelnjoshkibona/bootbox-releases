@@ -6,7 +6,7 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { animOf, groupsOf, isActive, isParent, labelOf, leafVisible, leaves, modeOf, parentOf, routeMatches, visibleMenus, type MenuNode } from '@/components/app/sidebar/menu'
+import { animOf, findLeaf, groupsOf, isActive, isParent, labelOf, leafVisible, leaves, modeOf, parentOf, visibleMenus, type MenuNode } from '@/components/app/sidebar/menu'
 import { NAV } from '@/components/app/sidebar/navState'
 import SidebarItem from '@/components/app/sidebar/SidebarItem.vue'
 
@@ -52,7 +52,9 @@ const { t } = useI18n()
 const shown = computed(() => visibleMenus(props.menus, props.permissions))
 const visLeaves = (m: MenuNode) => (m.children ?? []).filter((l) => leafVisible(l, props.permissions))
 const active = (m: MenuNode) => isActive(m, props.currentRoute)
-const here = (route?: string | null) => routeMatches(route, props.currentRoute)
+// a page can have an entry under another one's address (/partners/new beside /partners): only its own is marked, not both
+const opened = computed(() => findLeaf([...shown.value, ...props.footer], props.currentRoute)?.route)
+const here = (route?: string | null) => !!route && route === opened.value
 
 function go(route?: string | null) {
   NAV.flyout = null

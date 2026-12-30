@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { closeCurtain, curtain, openCurtain } from '@/app/composables/useCurtain'
 import { ref } from 'vue'
 
-// Plays the real page curtain once: close (440ms), hold, open (600ms). The router does this on every page change.
+// Plays the real page curtain once: close (440ms), hold, open (600ms). The router does this where the whole screen changes.
 const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const busy = ref(false)
 async function play() {

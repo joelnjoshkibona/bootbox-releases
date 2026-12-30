@@ -7,7 +7,7 @@ import { i18n } from '@/app/i18n'
 
 const menus: MenuNode[] = [
   { id: 'forms', title: 'Forms', icon: 'ClipboardList', route: '/forms', count: 8 },
-  { id: 'access', title: 'Users and access', icon: 'ShieldCheck', mode: 'dropdown', children: [{ id: 'roles', title: 'Roles', icon: 'Shield', route: '/roles', permission: 'Roles.list' }] },
+  { id: 'access', title: 'Users and access', icon: 'ShieldCheck', mode: 'dropdown', children: [{ id: 'roles', title: 'Roles', icon: 'Shield', route: '/roles', permission: 'Roles.list' }, { id: 'new-role', title: 'New role', icon: 'Plus', route: '/roles/new', permission: 'Roles.list' }] },
   { id: 'secret', title: 'Secret', icon: 'Lock', mode: 'dropdown', children: [{ id: 'x', title: 'X', route: '/x', permission: 'X.list' }] },
 ]
 const org = { id: 'k', name: 'Kilima Retail', slug: 'kilima-retail', role: 'owner', accent: 'teal', formCount: 8 }
@@ -29,6 +29,12 @@ describe('AppShell + SideNav', () => {
     await router.push('/roles/4')
     await flushPromises()
     expect(NAV.open).toBe('access') // navigating opens the dropdown that holds the page
+    const marked = () => w.findAll('[aria-current=page]').map((b) => b.text())
+    expect(marked()).toContain('Roles')
+    await router.push('/roles/new')
+    await flushPromises()
+    expect(marked()).toContain('New role') // its own entry, and not the list it is under as well
+    expect(marked()).not.toContain('Roles')
     expect(w.find('#page').exists()).toBe(true)
     await w.findAll('button').find((b) => b.text().startsWith('Forms'))!.trigger('click')
     expect(w.emitted('navigate')?.[0]).toEqual(['/forms'])

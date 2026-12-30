@@ -136,8 +136,16 @@ their source), and a cell slot a module draws should not add one either. A row e
 on it opens the record, and the name is its link for the keyboard and for screen readers. A datetime keeps its time:
 `when()` from `app/lib/dates`. Quick tabs show only the tabs that fit whole, and always the open one; More lists them all.
 
-Page widths are three classes; a page never sets its own `max-w-[…]`. `page-wide` (a list, a report) takes the whole width
-beside the sidebar, `page-detail` (a record's page, the dashboard) stops at 1600px, and `page-narrow` (reading) at 860px.
+Page widths are three classes; a page never sets its own `max-w-[…]`. `page-wide` (a list, a report) and `page-detail` (a
+record's page, the dashboard) take the whole width beside the sidebar, and `page-narrow` (reading) stops at 860px.
+
+A full table that ends its page ends at the foot of the screen: its rows scroll and the page does not, so there is one
+scrollbar. `useFillScreen` measures it from the page, so a page adds nothing for it. A list with other cards under it, or in
+a dialog, keeps its own height.
+
+Between two pages the menu stays and the new page rises in; nothing waits for an animation. When the next page takes longer
+than 120ms, a veil lies over the page being left (`usePageVeil`). The curtain plays only when the whole screen changes: the
+first load, sign-in and out, another organization, View as (`web/src/app/router/curtain.ts`).
 
 An empty list that nothing narrows (no search, filter or quick tab) offers its first record on the empty state too, as
 well as the toolbar's New; a search that finds nothing says so, with no button. The scaffold writes all of this, and

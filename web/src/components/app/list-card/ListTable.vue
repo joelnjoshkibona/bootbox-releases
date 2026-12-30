@@ -5,8 +5,9 @@ import { Icon } from '@/components/ui/icon'
 import { useIsPhone } from '@/app/composables/useIsPhone'
 import { ListCell } from '@/components/app/list-card/ListCell'
 import ListTick from '@/components/app/list-card/ListTick.vue'
-import type { ListRowsProps } from '@/components/app/list-card/types'
+import type { ListCardList, ListRowsProps } from '@/components/app/list-card/types'
 import { atRight, cellText, useListRows } from '@/components/app/list-card/useListRows'
+import { useFillScreen } from '@/components/app/list-card/useFillScreen'
 import { fitColumns, tableColumns, type FitResult } from '@/components/app/list-card/views'
 
 /*
@@ -19,7 +20,7 @@ const props = defineProps<ListRowsProps<T> & { fit?: boolean; compact?: boolean 
 const emit = defineEmits<{ open: [row: T] }>()
 const slots = useSlots()
 const { t } = useI18n()
-/** A text wider than this wraps (px); in the full table, twice this. */
+/** A text wider than this wraps (px); in the full table, twice this. A name takes its whole column when the table has width to spare. */
 const LONG = 420
 /** The arrow column of compact rows (px). */
 const ARROW = 32
@@ -35,14 +36,30 @@ const cols = computed(() => tableColumns(props.columns, { asColumn: asColumn.val
 
 const root = ref<HTMLElement | null>(null)
 const room = ref(0)
+/** The room inside the name's cell, as the browser shared the width out. */
+const nameRoom = ref(0)
+const fill = useFillScreen(root, () => !props.fit && !phone.value)
+/* another page of rows starts at its first */
+watch(
+  () => (props.list as ListCardList | undefined)?.page?.value,
+  () => root.value?.scrollTo?.({ top: 0 }),
+)
 const widths = ref<Record<string, number> | null>(null)
+function inName(): number {
+  const id = root.value?.querySelector<HTMLElement>('thead th.lt-id')
+  if (!id) return 0
+  const pad = getComputedStyle(id)
+  return Math.max(LONG, Math.floor(id.getBoundingClientRect().width - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight)) - 1)
+}
 function measure() {
   const el = root.value
   if (!el?.clientWidth) return
   const w: Record<string, number> = {}
   el.querySelectorAll<HTMLElement>('thead th[data-k]').forEach((th) => (w[th.dataset.k!] = Math.ceil(th.getBoundingClientRect().width)))
+  nameRoom.value = inName()
   room.value = el.clientWidth
   widths.value = w
+  if (!props.fit) void nextTick(() => (nameRoom.value = Math.max(nameRoom.value, inName()))) // a name on one line makes its column wider once more
 }
 function again() {
   widths.value = null
@@ -56,8 +73,9 @@ onMounted(() => {
   ro = new ResizeObserver(() => {
     const w = root.value?.clientWidth ?? 0
     if (!w) return
-    if (widths.value) room.value = w
-    else measure()
+    if (!widths.value) measure()
+    else if (props.fit) room.value = w
+    else if (w !== room.value) again()
   })
   ro.observe(root.value)
 })
@@ -67,7 +85,7 @@ watch(() => JSON.stringify([props.fit, props.compact, batchOn.value, cols.value.
 
 const layout = computed<FitResult<T>>(() => {
   const w = widths.value
-  if (!props.fit || !w) return { live: cols.value, folded: [], nameMax: 0 }
+  if (!props.fit || !w) return { live: cols.value, folded: [], nameMax: w ? nameRoom.value : 0 }
   return fitColumns(cols.value, w, room.value, { fixed: (w.__act ?? 0) + (w.__tick ?? 0), whenFolded: props.compact ? ARROW : 0, nameFirst: phone.value ? (slots.icon ? ICON : 0) : undefined })
 })
 const shows = (r: T) => layout.value.folded.length > 0 && isOpen(r)
@@ -83,7 +101,7 @@ function leave(el: Element, done: () => void) {
 </script>
 
 <template>
-  <div ref="root" :class="['lt', fit ? 'lt-fit' : 'lt-full', fit && !widths && 'lt-read', compact ? 'lt-compact' : 'lt-roomy']" data-list-rows :data-view-is="fit ? 'fit' : 'full'">
+  <div ref="root" :class="['lt', fit ? 'lt-fit' : 'lt-full', fit && !widths && 'lt-read', compact ? 'lt-compact' : 'lt-roomy']" :style="fill === null ? undefined : { maxHeight: `${fill}px` }" data-list-rows :data-view-is="fit ? 'fit' : 'full'">
     <table>
       <thead>
         <tr data-list-head>

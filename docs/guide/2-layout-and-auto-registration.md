@@ -338,7 +338,7 @@ forms: {
 | Setting | What it does |
 | --- | --- |
 | `opens: 'page'` | `openForm` goes to the form's own address: `/:org/invoices/create`, or `/:org/invoices/<uuid>/edit` with the record as `prefill.id` (`openForm('invoices.edit', { prefill: { id: row.uuid } })`; the form reads it from `context.prefill.id`). The routes are made from this entry |
-| `width` | `md` 760px (the default), `lg` 960px or `xl` 1100px |
+| `width` | `md` 760px (the default), `lg` or `xl` the whole width |
 | `bare` | The form draws its own cards; without it, one card holds the form |
 
 The settings follow the address (`?lock[customer_id]=…`), so a reload and a copied link keep them, and an old `?form=` link

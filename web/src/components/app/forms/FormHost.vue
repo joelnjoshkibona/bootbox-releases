@@ -51,7 +51,7 @@ const router = useRouter()
 /* the page of a form that opens as a page; none in a dialog and after Open full page */
 const frame = inject(formPageFrame, null)
 let leaving = false
-const WIDTHS = { md: 'max-w-[760px]', lg: 'max-w-[960px]', xl: 'max-w-[1100px]' }
+const WIDTHS = { md: 'max-w-[760px]', lg: 'max-w-none', xl: 'max-w-none' }
 const pageWidth = computed(() => WIDTHS[frame?.value?.width ?? 'md'])
 
 const keep = props.draft ? keepDraftOnClose(props.draft) : null

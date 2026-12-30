@@ -20,11 +20,10 @@ body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-seri
 *{border-color:hsl(var(--border))}
 [v-cloak]{display:none}
 .tnum{font-variant-numeric:tabular-nums}
-/* Page widths, centered. A list or a report (page-wide) takes the whole width beside the sidebar; a record's page and the
-   dashboard (page-detail) stop at 1600px, where their cards would start to look empty; reading (help, notifications) stays narrow. */
+/* Page widths, centered. Lists, reports (page-wide), a record's page and the dashboard (page-detail) take the
+   whole width beside the sidebar; reading (help, notifications) stays narrow. */
 .page-narrow,.page-detail,.page-wide{margin-inline:auto;width:100%}
 .page-narrow{max-width:860px}
-.page-detail{max-width:1600px}
 /* The sign-in brand panel: the accent in light; in dark the accent's deep curtain shade with its light text, never the bright
    dark-mode accent (a glaring light-blue half screen). Its contents keep using primary / primary-foreground. */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}}
@@ -73,6 +72,7 @@ body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-seri
 :is(.lt-detail,.lc-lines) dt{color:hsl(var(--muted-foreground));flex-shrink:0}:is(.lt-detail,.lc-lines) dd{min-width:0;text-align:right;overflow-wrap:anywhere}
 .lt-full{overflow:auto;max-height:calc(100dvh - 11rem);overscroll-behavior-x:contain}
 .lt-full th{top:0}
+@media (min-width:1024px){main:has(.lt-full){padding-bottom:16px}}
 .lt-full .lt-id{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 hsl(var(--border))}.lt-full th.lt-id{z-index:3}
 .lt-full .lt-act{position:sticky;right:0;z-index:1;box-shadow:-1px 0 0 hsl(var(--border))}.lt-full th.lt-act{z-index:3}
 @media (max-width:639px){.lt :is(th,td){padding-inline:8px}.lt :is(th,td):first-child{padding-left:12px}.lt :is(th,td):last-child{padding-right:12px}.lt-full .lt-id>div{max-width:44vw!important}.lt-full .lt-act{position:static;box-shadow:none}.lt .lt-detail>td.lt-under{padding-left:16px}}

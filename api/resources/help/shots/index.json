@@ -824,9 +824,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:1b69e57783bd50fd7730d8e1b5ac3fe4e8ece4989b6a52cfd6117240ea235dbc",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-language-1__app-light.png": {
       "article": "change-your-language",
@@ -839,9 +839,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:1b69e57783bd50fd7730d8e1b5ac3fe4e8ece4989b6a52cfd6117240ea235dbc",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-1__desktop-dark.png": {
       "article": "change-your-organization-settings",
@@ -853,9 +853,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-1__desktop-light.png": {
       "article": "change-your-organization-settings",
@@ -867,9 +867,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-1__phone-dark.png": {
       "article": "change-your-organization-settings",
@@ -881,9 +881,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-1__phone-light.png": {
       "article": "change-your-organization-settings",
@@ -895,9 +895,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:9a62bb65c0d2da2f846be2caa4d200a077873a7ea2eaa023eed0c69831c546c4",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-2__desktop-dark.png": {
       "article": "change-your-organization-settings",
@@ -909,9 +909,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-2__desktop-light.png": {
       "article": "change-your-organization-settings",
@@ -923,9 +923,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-2__phone-dark.png": {
       "article": "change-your-organization-settings",
@@ -937,9 +937,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-2__phone-light.png": {
       "article": "change-your-organization-settings",
@@ -951,9 +951,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:02e50fa1552bdd6550b13cb8d5ee7131f3492aeaa8d647ebd06a157bec41f50b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-3__app-dark.png": {
       "article": "change-your-organization-settings",
@@ -965,9 +965,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:a8c8c53b513427cc6fcc177c3183c36bb6401644c4318b76372984874ebdea5b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-3__app-light.png": {
       "article": "change-your-organization-settings",
@@ -979,9 +979,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:a8c8c53b513427cc6fcc177c3183c36bb6401644c4318b76372984874ebdea5b",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-4__app-dark.png": {
       "article": "change-your-organization-settings",
@@ -993,9 +993,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:c1de4ade47a08542bbcd8ab37f995e1e9c3834c7d9804a715496184a228679de",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-organization-settings-4__app-light.png": {
       "article": "change-your-organization-settings",
@@ -1007,9 +1007,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:c1de4ade47a08542bbcd8ab37f995e1e9c3834c7d9804a715496184a228679de",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-password-1__app-dark.png": {
       "article": "change-your-password",
@@ -1022,9 +1022,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:536736cc15949e72ed0c883c22065689f11bbc4a1347030be8e21d074a3a7a3a",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "change-your-password-1__app-light.png": {
       "article": "change-your-password",
@@ -1037,9 +1037,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:536736cc15949e72ed0c883c22065689f11bbc4a1347030be8e21d074a3a7a3a",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "check-that-scheduled-tasks-run-1__desktop-dark.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1303,9 +1303,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "choose-your-notifications-1__desktop-light.png": {
       "article": "choose-your-notifications",
@@ -1317,9 +1317,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "choose-your-notifications-1__phone-dark.png": {
       "article": "choose-your-notifications",
@@ -1331,9 +1331,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "choose-your-notifications-1__phone-light.png": {
       "article": "choose-your-notifications",
@@ -1345,9 +1345,9 @@
       "sources": [
         "web/src/modules/settings"
       ],
-      "fingerprint": "sha256:28f388f63b3a118369f0f3d293810ae9c525ad47ebf5c454a9ef5ea95ef9eabe",
+      "fingerprint": "sha256:b1a1d4912c70918497b27877b23ed3140851f56d3b8b2f1fee5d916d6add61bf",
       "steps": "sha256:ab059ea13edc3f3b315333c121c2a9c77004c7f1afed0e167eda68c6c4567328",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "choose-your-notifications-2__app-dark.png": {
       "article": "choose-your-notifications",
@@ -1359,9 +1359,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:487f131c47adb0f4d33c3449b413a2d94330470d6240f57bc6674ed1d3ac0eba",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "choose-your-notifications-2__app-light.png": {
       "article": "choose-your-notifications",
@@ -1373,9 +1373,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:487f131c47adb0f4d33c3449b413a2d94330470d6240f57bc6674ed1d3ac0eba",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "create-a-role-1__desktop-dark.png": {
       "article": "create-a-role",
@@ -1948,9 +1948,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:809931cc997ccc902ed9d70bd038fb90d48f1df9c28f0e34892f2b179509a46b",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "keep-your-account-safe-1__app-light.png": {
       "article": "keep-your-account-safe",
@@ -1963,9 +1963,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:809931cc997ccc902ed9d70bd038fb90d48f1df9c28f0e34892f2b179509a46b",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "keep-your-account-safe-2__app-dark.png": {
       "article": "keep-your-account-safe",
@@ -1978,9 +1978,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:2cf65a84b6bc9440c9cb6bfc60c123dadc1e00cb8c89f34e1892bc36e57c7829",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "keep-your-account-safe-2__app-light.png": {
       "article": "keep-your-account-safe",
@@ -1993,9 +1993,9 @@
         "phone/ui/src/modules/auth",
         "phone/ui/src/modules/profile"
       ],
-      "fingerprint": "sha256:ba674106df26e0287a4c784c8f728d624987e211591f9a6caf61abd69edaa964",
+      "fingerprint": "sha256:40a2abf8578c683dc55573dcdc9f5ca8ed2e6ca66763c63a0173801f1897b7c9",
       "steps": "sha256:2cf65a84b6bc9440c9cb6bfc60c123dadc1e00cb8c89f34e1892bc36e57c7829",
-      "commit": "6e1ea7a73c544665b164b3e7748f3b29aa9a9153"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "keep-your-unfinished-work-1__desktop-dark.png": {
       "article": "keep-your-unfinished-work",
@@ -2344,9 +2344,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "read-your-home-page-1__desktop-light.png": {
       "article": "read-your-home-page",
@@ -2359,9 +2359,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "read-your-home-page-1__phone-dark.png": {
       "article": "read-your-home-page",
@@ -2374,9 +2374,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "read-your-home-page-1__phone-light.png": {
       "article": "read-your-home-page",
@@ -2389,9 +2389,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:b55f1de54e26017df73f36a1b412a3f27b7c4af4ab6355f6f75abd930ae6c60a",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "read-your-notifications-1__desktop-dark.png": {
       "article": "read-your-notifications",
@@ -3215,9 +3215,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:08fc46003ed6997cd7206b5a0f1565c02640ba912e036e0d23d3f8546fa89a0a",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-a-notification-off-2__app-light.png": {
       "article": "switch-a-notification-off",
@@ -3229,9 +3229,9 @@
       "sources": [
         "phone/ui/src/modules/settings"
       ],
-      "fingerprint": "sha256:e5555486b463a2cd23716520cb61ea75bf29fee132a2beafbcbe1cc78b833a29",
+      "fingerprint": "sha256:666a60fd8540bfd48b3ad3ca35a3f8748b4a303eebc5a323c2c712c5bca114b5",
       "steps": "sha256:08fc46003ed6997cd7206b5a0f1565c02640ba912e036e0d23d3f8546fa89a0a",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-1__desktop-dark.png": {
       "article": "switch-organization-or-start-one",
@@ -3244,9 +3244,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:f70c0ebf9d460c38c9b09a70548df7f0b6d72449a378c81551ad86b6fdaa6189",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-1__desktop-light.png": {
       "article": "switch-organization-or-start-one",
@@ -3259,9 +3259,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:f70c0ebf9d460c38c9b09a70548df7f0b6d72449a378c81551ad86b6fdaa6189",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-2__phone-dark.png": {
       "article": "switch-organization-or-start-one",
@@ -3274,9 +3274,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:91a481fc2ce27c45b3f41b664402d026c3d6259cd0ae2f408faf38532da6ae98",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-2__phone-light.png": {
       "article": "switch-organization-or-start-one",
@@ -3289,9 +3289,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:91a481fc2ce27c45b3f41b664402d026c3d6259cd0ae2f408faf38532da6ae98",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-3__desktop-dark.png": {
       "article": "switch-organization-or-start-one",
@@ -3304,9 +3304,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:d2e5fd50f80b3bb6fff4e8251ec50a9e61d96646938121e5a54e26d89b808a36",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "switch-organization-or-start-one-3__desktop-light.png": {
       "article": "switch-organization-or-start-one",
@@ -3319,9 +3319,9 @@
         "web/src/modules/auth",
         "web/src/modules/dashboard"
       ],
-      "fingerprint": "sha256:642bffcf23e10eaf6f16bb6f7e4cfcadc3ccb6fde63598add214d5c766fbf64d",
+      "fingerprint": "sha256:7793e924b216359c8957fd10478298bc84d19edac74ad43b0765cf368f5c369b",
       "steps": "sha256:d2e5fd50f80b3bb6fff4e8251ec50a9e61d96646938121e5a54e26d89b808a36",
-      "commit": "439aff067187795a7b81781b2f58fc7f1cfddb48"
+      "commit": "ce761b48666c57275917959d51443c6cce034d33"
     },
     "total-and-group-a-report-1__desktop-dark.png": {
       "article": "total-and-group-a-report",

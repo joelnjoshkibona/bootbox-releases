@@ -470,7 +470,7 @@ export const DS_COMPONENTS: DsComponent[] = [
     "ui": "ProductLoader",
     "tag": "Display",
     "specs": [
-      ["Page change", "brand/loader-page.svg, square at 56px, in place of the ring and the mark tile"],
+      ["Into and out of the app", "brand/loader-page.svg, square at 56px, in place of the ring and the mark tile"],
       ["First load", "brand/loader-boot.svg (else the page loader), up to 150px wide: the boot curtain and the phone splash"],
       ["Color", "currentColor (the curtain's text) and its opacities; cut-outs in var(--cut) (the curtain)"],
       ["Motion", "CSS inside the SVG; stopped under reduced motion; none set: the ring and the mark"]
@@ -1255,9 +1255,9 @@ DS_COMPONENTS.push(
     name: 'Page curtain',
     ui: 'app PageCurtain + useCurtain',
     tag: 'Feedback',
-    specs: [['Halves', 'two halves slide in from the sides, 440ms close, 600ms open, cubic-bezier(.7,0,.3,1)'], ['Color', '--curtain (bright teal, dark text; deep green, light text in dark mode)'], ['Loader', 'spinner ring + logo + "Opening {page}…", shown only if the next page takes over 300ms'], ['Plays', 'first load (closed in index.html) and every page change, sidebar included'], ['Never', 'between sign-in steps, between tabs, or with reduced motion']],
-    variants: 'first load ("Loading Bootbox…"), page change ("Opening Dashboard…")',
-    used: 'Router: every page change.',
+    specs: [['Halves', 'two halves slide in from the sides, 440ms close, 600ms open, cubic-bezier(.7,0,.3,1)'], ['Color', '--curtain (bright teal, dark text; deep green, light text in dark mode)'], ['Loader', 'spinner ring + logo + "Opening {page}…", shown only if the next page takes over 300ms'], ['Plays', 'first load (closed in index.html), sign-in and out, another organization, View as'], ['Between pages', 'no curtain: the menu stays, the page rises in (10px, 220ms), and a half transparent veil shows a wait over 120ms (PageVeil)'], ['Never', 'between sign-in steps, between tabs, or with reduced motion']],
+    variants: 'first load ("Loading Bootbox…"), into the app ("Opening Dashboard…")',
+    used: 'Router: wherever the whole screen changes.',
   },
   {
     name: 'Modal host',

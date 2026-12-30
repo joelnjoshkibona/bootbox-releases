@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.10.0 - 2026-12-30
+
+Moving between pages is quicker, and list pages have one scrollbar. Follows platform shell kit 2.50.0 (was 2.49.0). **Generator contract 19** is unchanged: generated pages need no change.
+
+**Changed, on the web**
+
+- **No curtain between two pages of an organization.** The menu stays usable, the next page loads from the press and rises in, and a light veil shows over the old page only when the wait is longer than 120 ms. The curtain still plays on the first load, at sign-in and sign-out, for another organization and for View as (#362, #363).
+- **One scrollbar on a list page:** a full table ends at the foot of the screen, so its rows scroll and the page does not (#362).
+- **More width:** record pages, the dashboard and form pages of width `lg` and `xl` take the whole width beside the sidebar, and a name takes its whole column before it wraps (#362).
+
+**Fixed**
+
+- The sidebar marks one entry, the closest. It marked two when one entry's address lay under another's (#362).
+
+**Help**
+
+- The 38 pictures that v1.9.0 and v1.9.1 left out of date are taken again (#361).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web app again, and the phone app for its new help pictures.
+- A page with its own `max-w-[…]` keeps it. A page that relied on `page-detail` stopping at 1600px sets its own width.
+- A browser test that waits for the curtain between two pages of an organization waits for the page instead.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.9.1 - 2026-12-30
 
 One test fixed; the apps work as in v1.9.0. Follows platform shell kit 2.49.0. **Generator contract 19** is unchanged.
