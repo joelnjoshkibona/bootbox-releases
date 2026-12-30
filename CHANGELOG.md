@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.11.1 - 2026-12-30
+
+One test fixed; the apps work as in v1.11.0. Follows platform shell kit 2.50.0. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- The phone app's start test on the emulator (`start.spec.ts`) could fail on a busy computer, which took too few screenshots of the opening screen. It now starts the app again, up to three times, until it has seen enough (#369).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and nothing to build again.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.0 - 2026-12-30
 
 The developer is told when a server is slow because PHP has no room for the app's code. Follows platform shell kit 2.50.0. **Generator contract 19** is unchanged: generated pages need no change.

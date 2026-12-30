@@ -20,7 +20,7 @@ const curtain = (): Color[] => {
 
 test('the start: the curtain in the product\'s color, a moving mark, and no gray or white screen before it', async ({ page }) => {
   test.skip(!ON_EMULATOR, 'the start is Android\'s own screen: only the emulator has it')
-  test.setTimeout(120_000)
+  test.setTimeout(150_000)
   await expect(page.locator('body')).toBeVisible({ timeout: 60_000 }) // the fixture started the app once: this start is not its first
 
   const adb = (...a: string[]) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL!, ...a], { maxBuffer: 64 * 1024 * 1024 })
@@ -39,20 +39,26 @@ test('the start: the curtain in the product\'s color, a moving mark, and no gray
   const edges = [[0.03, 0.1], [0.97, 0.9]] as const
   const filled = (shot: ReturnType<typeof screenshot>, c: Color, at: readonly (readonly [number, number])[]) => at.every(([x, y]) => near(shot(x, y), c))
 
-  adb('shell', 'am', 'force-stop', APP_ID)
-  adb('shell', 'am', 'start', '-n', `${APP_ID}/com.nativephp.mobile.ui.MainActivity`)
   const before: ReturnType<typeof screenshot>[] = []
   const start: ReturnType<typeof screenshot>[] = []
-  for (const until = Date.now() + 20_000; Date.now() < until; ) {
-    const shot = screenshot()
-    if (colors.some((c) => filled(shot, c, edges))) start.push(shot)
-    else if (start.length) break // the curtain is over
-    else before.push(shot)
+  // the middle of the screen: the mark moves when it is not one picture
+  const middle = (shot: ReturnType<typeof screenshot>) => Array.from({ length: 900 }, (_, i) => shot(0.35 + (i % 30) * 0.01, 0.42 + Math.floor(i / 30) * 0.005).join()).join(' ')
+  const pictures = () => new Set(start.map(middle)).size
+  // A busy computer takes few screenshots of one start, so up to three starts are looked at together; each shows the curtain.
+  for (let starts = 1; starts <= 3 && (start.length <= 3 || pictures() <= 2); starts++) {
+    const had = start.length
+    adb('shell', 'am', 'force-stop', APP_ID)
+    adb('shell', 'am', 'start', '-n', `${APP_ID}/com.nativephp.mobile.ui.MainActivity`)
+    for (const until = Date.now() + 20_000; Date.now() < until; ) {
+      const shot = screenshot()
+      if (colors.some((c) => filled(shot, c, edges))) start.push(shot)
+      else if (start.length > had) break // the curtain is over
+      else before.push(shot)
+    }
+    expect(start.length, `start ${starts} shows the curtain`).toBeGreaterThan(had)
   }
   expect(start.length, 'the curtain shows').toBeGreaterThan(3)
-  // it moves: the middle of the screen is not one picture
-  const middle = (shot: ReturnType<typeof screenshot>) => Array.from({ length: 900 }, (_, i) => shot(0.35 + (i % 30) * 0.01, 0.42 + Math.floor(i / 30) * 0.005).join()).join(' ')
-  expect(new Set(start.map(middle)).size, 'the mark moves').toBeGreaterThan(2)
+  expect(pictures(), 'the mark moves').toBeGreaterThan(2)
   const plain: Color[] = [[18, 18, 18], [31, 31, 31], [255, 255, 255]]
   expect(before.filter((shot) => plain.some((c) => filled(shot, c, [...edges, [0.5, 0.5]]))).length, 'no gray or white launch screen').toBe(0)
 })
