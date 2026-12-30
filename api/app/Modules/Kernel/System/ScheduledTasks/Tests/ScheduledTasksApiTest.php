@@ -6,6 +6,7 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\System\ScheduledTasks\ScheduledTaskRunsModel;
 use App\Modules\Kernel\System\ScheduledTasks\Services\CronDescription;
+use App\Modules\Kernel\System\ScheduledTasks\Services\PhpCacheHealth;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Carbon;
@@ -148,6 +149,30 @@ class ScheduledTasksApiTest extends TestCase
         Carbon::setTestNow('2026-10-13 12:07:00');
         $stale = $this->get_('/api/scheduled-tasks/health')->json('data');
         $this->assertSame([true, 7], [$stale['stale'], $stale['minutes_since']]);
+    }
+
+    public function test_health_warns_when_php_has_no_room_left_for_the_apps_code(): void
+    {
+        $server = fn (?array $status) => $this->app->instance(PhpCacheHealth::class, new class($status) extends PhpCacheHealth
+        {
+            public function __construct(private ?array $status) {}
+
+            protected function status(): ?array
+            {
+                return $this->status;
+            }
+        });
+        $status = fn (bool $full, int $mb, int $keys) => ['opcache_enabled' => true, 'cache_full' => $full, 'memory_usage' => ['used_memory' => $mb * 1048576, 'free_memory' => 0, 'wasted_memory' => 0], 'opcache_statistics' => ['num_cached_scripts' => 9000, 'max_cached_keys' => $keys]];
+        $cache = fn () => $this->get_('/api/scheduled-tasks/health')->assertOk()->json('data.php_cache');
+
+        $server($status(true, 128, 16229));
+        $this->assertSame(['full' => true, 'memory_mb' => 128, 'files' => 9000, 'max_files' => 16229, 'settings' => "opcache.memory_consumption=256\nopcache.interned_strings_buffer=32\nopcache.max_accelerated_files=32458"], $cache());
+        $server($status(true, 256, 32531));
+        $this->assertStringContainsString('opcache.memory_consumption=512', $cache()['settings'], 'never what is already too small');
+        $server($status(false, 128, 16229));
+        $this->assertFalse($cache()['full']);
+        $server(null);
+        $this->assertNull($cache(), 'a server that does not tell');
     }
 
     public function test_upcoming_describes_the_schedule_and_reports_the_last_run(): void

@@ -67,6 +67,12 @@
     "cronLabel": "Crontab entry",
     "ok": "Scheduler last ran {when}"
   },
+  "phpCache": {
+    "title": "PHP has no room left for the app's code",
+    "body": "It keeps the compiled code in {mb} MB, shared by all sites on this PHP, and that is full. Each request compiles part of the app again, so every page is slow.",
+    "help": "Put these lines in php.ini and restart PHP. This affects every site on this PHP version.",
+    "label": "php.ini settings"
+  },
   "upcoming": {
     "title": "Upcoming",
     "hint": "What the scheduler runs next, soonest first.",

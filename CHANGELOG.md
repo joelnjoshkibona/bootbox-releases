@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.11.0 - 2026-12-30
+
+The developer is told when a server is slow because PHP has no room for the app's code. Follows platform shell kit 2.50.0. **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- **A warning on the Scheduled tasks page when PHP's opcache is full.** Each request then compiles part of the app again, so every page is slow. The warning gives the `php.ini` lines to use, and only the developer sees it. `GET /api/scheduled-tasks/health` answers the same in `php_cache`, which is `null` when the server doesn't tell (#366).
+
+**Guide and help**
+
+- The deploy chapter says how much room PHP's opcache needs and what to do when every page is slow (#365).
+- The pictures of the Scheduled tasks article are up to date (#367).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web app again.
+- **On a server with several sites, set the three opcache lines of the deploy chapter now** (`docs/guide/11-deploying.md`): PHP's defaults are too small for them. On one such server a list took 0.17 s in place of 0.56 s.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.10.0 - 2026-12-30
 
 Moving between pages is quicker, and list pages have one scrollbar. Follows platform shell kit 2.50.0 (was 2.49.0). **Generator contract 19** is unchanged: generated pages need no change.

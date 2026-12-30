@@ -51,6 +51,8 @@ export interface SchedulerHealth {
   stale: boolean
   threshold_seconds: number
   checked_at: string
+  /** Null when the server doesn't tell. */
+  php_cache: { full: boolean; memory_mb: number; files: number; max_files: number; settings: string } | null
 }
 
 registerStatusMap('scheduledRun', {

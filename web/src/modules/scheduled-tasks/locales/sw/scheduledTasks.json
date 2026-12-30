@@ -67,6 +67,12 @@
     "cronLabel": "Mstari wa crontab",
     "ok": "Kipanga ratiba kiliendesha mara ya mwisho {when}"
   },
+  "phpCache": {
+    "title": "PHP haina nafasi zaidi ya msimbo wa programu",
+    "body": "Huhifadhi msimbo uliotayarishwa katika MB {mb}, zinazotumiwa na tovuti zote za PHP hii, na zimejaa. Kila ombi huandaa upya sehemu ya programu, hivyo kila ukurasa ni wa polepole.",
+    "help": "Weka mistari hii kwenye php.ini kisha uwashe PHP upya. Hii inagusa kila tovuti inayotumia toleo hili la PHP.",
+    "label": "Mipangilio ya php.ini"
+  },
   "upcoming": {
     "title": "Zijazo",
     "hint": "Kile ambacho kipanga ratiba kitaendesha, cha karibu kwanza.",

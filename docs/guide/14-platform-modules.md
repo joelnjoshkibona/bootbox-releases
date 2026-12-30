@@ -443,7 +443,7 @@ Slow or retryable work (sending a notification, building a report, writing a log
 
 The server runs commands on a timer (pruning, archiving, reminders). This module records every run of them with status, duration, output and error, shows what is coming next, and warns when the scheduler has stopped running. A developer uses it to see that a nightly job really ran.
 
-- **Screens:** web `/:org/scheduled-tasks` (health banner, upcoming runs, run history) and `/:org/scheduled-tasks/:id` (one run); menu System > Monitoring > Scheduled Tasks. Phone: none.
+- **Screens:** web `/:org/scheduled-tasks` (health banner, a warning when PHP's opcache is full, upcoming runs, run history) and `/:org/scheduled-tasks/:id` (one run); menu System > Monitoring > Scheduled Tasks. Phone: none.
 - **Its data:** `scheduled_task_runs` on the logs connection: uuid, task_key (`command:<name>`, or `<type>:<uuid>` for a module's own runs), task_type, reference_id, cron_expression, status running/completed/failed, started_at, completed_at, duration_ms, output, error_message.
 - **A product uses it by:**
   - declaring a command in the module's module.json: `"schedule": [{ "command": "tasks:remind", "frequency": "dailyAt", "at": "08:00", "without_overlapping": true, "note": "…" }]` (a Laravel schedule method as `frequency`, or a `cron` expression). `AppScheduleDefinition::define()` reads every enabled module's entries, and each firing is recorded automatically. A product does not edit `routes/console.php` for this.

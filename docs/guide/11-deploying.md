@@ -33,6 +33,16 @@ chown -R www:www .                      # WEB_USER
 
 Deploy once more (`composer run deploy`) so the queue starts and the site comes up.
 
+**Give PHP's opcache enough room.** It keeps the compiled code in memory, for all sites that share one PHP-FPM together. PHP's defaults (128 MB, 10,000 files) are too small for a server with several sites: the API with its packages has over 12,000 files. When the cache is full, every request compiles part of the app again. On one such server a list took 0.56 s, and 0.17 s after this change in `php.ini`:
+
+```
+opcache.memory_consumption=256
+opcache.interned_strings_buffer=32
+opcache.max_accelerated_files=30000
+```
+
+Restart PHP-FPM afterwards; it affects every site on that PHP version. When the cache is full, the developer's Scheduled tasks page says so and gives the lines to use (`php_cache` in `GET /api/scheduled-tasks/health`). It asks the PHP that answers the site: `php` on the command line has a cache of its own.
+
 **Never run `php artisan db:migrate --fresh` on a server.** It wipes every table without asking. The deploy never does.
 
 ## Every deploy after that
@@ -84,5 +94,6 @@ The Logs, Queue and Scheduled tasks pages, and the reports on sign-ins and user 
 ## When something goes wrong
 
 - **Logs**: `storage/logs/laravel-*.log` and `storage/logs/queue.log`; the app's own Logs and Queue pages work too. An entry that is no longer on the Logs page may be archived (below).
+- **Every page is slow**, also with little data: PHP's opcache may be full: the Scheduled tasks page then says so ("Give PHP's opcache enough room", above).
 - **The site shows "Service unavailable"** after a failed deploy: run `php artisan up` in `SITE_DIR/system`.
 - **Roll back**: push a revert to main and deploy, or unzip an earlier upload from `SITE_DIR/backups` into `SITE_DIR/system` and run `php artisan optimize:clear && php artisan up`. A migration that already ran stays: restore the dump `DB_BACKUP` made, or write a migration that undoes it, never `--fresh`.

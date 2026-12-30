@@ -15,6 +15,7 @@ import { payload } from '@/app/lib/payload'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import PhpCacheBanner from '@/modules/scheduled-tasks/pages/PhpCacheBanner.vue'
 import SchedulerHealthBanner from '@/modules/scheduled-tasks/pages/SchedulerHealthBanner.vue'
 import { formatDuration, relativeWhen, stamp, type ScheduledRun, type SchedulerHealth, type UpcomingTask } from '@/modules/scheduled-tasks/pages/scheduledTasks'
 import UpcomingCard from '@/modules/scheduled-tasks/pages/UpcomingCard.vue'
@@ -108,6 +109,7 @@ onBeforeUnmount(() => timer && clearInterval(timer))
     </div>
 
     <SchedulerHealthBanner v-if="health" :health="health" :now="now" />
+    <PhpCacheBanner v-if="health?.php_cache?.full" :cache="health.php_cache" />
     <UpcomingCard v-if="upcoming" :tasks="upcoming" :now="now" />
     <p v-if="sideFailed && !health && !upcoming" class="flex items-center gap-2 text-sm text-destructive" role="alert"><Icon name="CircleAlert" :size="15" />{{ t('scheduledTasks.loadFailed') }}<Button variant="outline" size="sm" @click="loadSide">{{ t('scheduledTasks.retry') }}</Button></p>
 

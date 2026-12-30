@@ -35,5 +35,6 @@ The server does some work on a timer, such as clearing out old records or sendin
 This page only shows what ran: you cannot start or retry a task here. A task that failed runs again at its next time, so fix the cause and check that run.
 
 - The top of the page and the **Upcoming** list update every minute.
+- If the page also warns that **PHP has no room left for the app's code**, every page is slow because of how the server is set up. Give whoever looks after the server the lines under **php.ini settings**.
 - Runs move to **Logs**, under **Archives**, after 90 days.
 - Work that a user's action starts, such as an email, is on the [Queue](help:see-and-retry-background-work) page.

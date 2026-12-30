@@ -1051,9 +1051,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-1__desktop-light.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1065,9 +1065,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-1__phone-dark.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1079,9 +1079,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-1__phone-light.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1093,9 +1093,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:069573c2b5d3f234d024053815d7c0945c7dec4225dc02c02438e924a406987e",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-2__desktop-dark.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1107,9 +1107,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:dd05f8aee9bc6a95abc8eaffff3f3224455fb28594feb193fa11a456735c9131",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-2__desktop-light.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1121,9 +1121,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:dd05f8aee9bc6a95abc8eaffff3f3224455fb28594feb193fa11a456735c9131",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-2__phone-dark.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1135,9 +1135,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:57924503874de8f279c723ce08c1ed9dc3670a097490a7de02a153b80f9567f9",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "check-that-scheduled-tasks-run-2__phone-light.png": {
       "article": "check-that-scheduled-tasks-run",
@@ -1149,9 +1149,9 @@
       "sources": [
         "web/src/modules/scheduled-tasks"
       ],
-      "fingerprint": "sha256:8f42f509065ee1558a10e70f970a56ee4821a4d8a243a91a7607135dc0de524f",
+      "fingerprint": "sha256:13c8423a7de11874fc80ddab8ac6a347b760a76935bbef2f816d446fed5eece6",
       "steps": "sha256:57924503874de8f279c723ce08c1ed9dc3670a097490a7de02a153b80f9567f9",
-      "commit": "540bd1cc89e808c85c7f176087e857b402967c13"
+      "commit": "58ce09974b950d1863b90e0637d9bf8e8cd000ec"
     },
     "choose-how-notifications-reach-you-1__desktop-dark.png": {
       "article": "choose-how-notifications-reach-you",

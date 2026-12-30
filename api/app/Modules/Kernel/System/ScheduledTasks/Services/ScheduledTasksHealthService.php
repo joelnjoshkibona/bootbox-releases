@@ -10,6 +10,7 @@ use Illuminate\Console\Scheduling\Schedule;
  * GET /scheduled-tasks/health (ScheduledTasks.list): is the scheduler running? It is when some task started within the
  * last STALE_AFTER_SECONDS: tasks that run every minute exist, so a healthy cron leaves a run at least that often. The
  * server's cron entry (`php artisan schedule:run` every minute) is what feeds it, and it is the usual thing to be missing.
+ * With it, the other thing a server is often set up without: enough room for PHP's compiled code (PhpCacheHealth).
  */
 class ScheduledTasksHealthService
 {
@@ -35,6 +36,7 @@ class ScheduledTasksHealthService
             'stale' => $everyMinute !== [] && ($seconds === null || $seconds > self::STALE_AFTER_SECONDS),
             'threshold_seconds' => self::STALE_AFTER_SECONDS,
             'checked_at' => $now->toIso8601String(),
+            'php_cache' => app(PhpCacheHealth::class)->read(),
             'every_minute_tasks' => array_map(fn (array $task) => $task + ['last_run_at' => $lastRuns[$task['task_key']]['started_at'] ?? null], $everyMinute),
         ], 'Scheduler health fetched successfully');
     }
