@@ -6,6 +6,7 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Places\LocationTypes\LocationTypesModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Support\ApplicationException;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -250,5 +251,28 @@ class TrashCrudTest extends TestCase
         $this->postJson("/api/trash/LocationTypes/{$type->uuid}/restore")->assertStatus(422)->assertJsonPath('message', 'Its number is used by another record.');
         $this->assertSoftDeleted($type);
         LocationTypesModel::flushEventListeners();
+    }
+
+    public function test_a_record_is_neither_restored_to_nor_saved_with_a_parent_in_the_trash(): void
+    {
+        [$parent, $child] = [LocationTypesModel::factory()->create(['name' => 'Shops']), LocationTypesModel::factory()->create(['name' => 'Kiosks'])];
+        ModuleRegistry::flush();
+        $all = ModuleRegistry::all();
+        $all['LocationTypes']['manifest']['refers_to'] = ['LocationTypes' => ['location_types' => 'created_by_id']]; // any column that holds an id
+        (new \ReflectionProperty(ModuleRegistry::class, 'all'))->setValue(null, $all);
+        $child->forceFill(['created_by_id' => $parent->id])->saveQuietly();
+        $child->delete();
+        $parent->delete();
+        $restore = fn ($type) => $this->postJson("/api/trash/LocationTypes/{$type->uuid}/restore");
+
+        $restore($child)->assertStatus(422)->assertJsonPath('message', 'It belongs to "Shops", which is in the trash. Restore that first.');
+        $this->assertSoftDeleted($child);
+        $chosen = fn () => validator(['type' => $parent->id], ['type' => 'exists_in_org:location_types,id'])->passes();
+        $this->assertFalse($chosen());
+
+        $restore($parent)->assertOk();
+        $restore($child)->assertOk();
+        $this->assertTrue($chosen());
+        ModuleRegistry::flush();
     }
 }

@@ -10,6 +10,8 @@ use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\System\Logs\ActivityLogsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\ModuleResolver;
+use Illuminate\Support\Facades\Gate;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -208,5 +210,32 @@ class OrganizationActivityTest extends TestCase
         };
         $this->assertTrue($visible('owner'));
         $this->assertFalse($visible('editor'));
+    }
+
+    public function test_a_column_the_model_hides_from_the_reader_is_not_in_the_entry_either(): void
+    {
+        $costs = new class extends RolesModel
+        {
+            public function getHidden(): array
+            {
+                return Gate::allows('permission', ['Roles.delete']) ? [] : ['cost'];
+            }
+        };
+        $cache = new \ReflectionProperty(ModuleResolver::class, 'modelCache');
+        $before = $cache->getValue();
+        $cache->setValue(null, ['Roles' => $costs::class] + $before);
+        $entry = $this->log($this->mlimani, ['action' => 'update', 'old_data' => json_encode(['name' => 'A', 'cost' => 5]), 'new_data' => json_encode(['name' => 'B', 'cost' => 9])]);
+        $owner = $this->makeUserIn($this->mlimani, 'owner');
+        $read = fn () => $this->get_("/api/activity/{$entry->uuid}/view", $this->asUserIn($owner, $this->mlimani))->assertOk()->json('data');
+
+        try {
+            $this->assertSame(['name', 'cost'], array_column($read()['changes'], 'field'));
+            CurrentOrganization::instance()->run($this->mlimani, fn () => MainRoles::saveSet(RolesModel::find(MainRoles::idFor('owner')), ['ActivityLogs.list', 'ActivityLogs.view'], null));
+            app(EffectivePermissionService::class)->bump();
+            $seen = $read();
+        } finally {
+            $cache->setValue(null, $before);
+        }
+        $this->assertSame([['name'], ['name' => 'A'], ['name' => 'B']], [array_column($seen['changes'], 'field'), $seen['old_data'], $seen['new_data']]);
     }
 }

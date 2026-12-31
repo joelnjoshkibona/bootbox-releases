@@ -19,6 +19,7 @@
   "restored": "Restored: {name}",
   "restoredWith": "With {list}.",
   "restoredAlone": "It is back where it was.",
+  "notRestored": "Not restored: {name}",
   "restoreFailed": "It could not be restored. Try again.",
   "purgeTitle": "Delete for good?",
   "emptyTrashTitle": "Empty the trash?",

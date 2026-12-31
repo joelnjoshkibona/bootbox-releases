@@ -7,6 +7,7 @@ use App\Modules\Core\Work\Imports\Services\ImportFile;
 use App\Modules\Core\Work\Imports\Tests\Fixture\ImportThingsModel;
 use App\Modules\Core\Work\Reports\ReportsModel;
 use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
+use App\Modules\Kernel\Access\Auth\Services\Auth\PhoneAsStored;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
@@ -298,5 +299,27 @@ class ImportsTest extends TestCase
         $this->assertNull($view['rows']['run']);
         $this->decide($view['rows']['next']['uuid'], 'approve');
         $this->assertSame(['large', 2], [ImportThingsModel::query()->where('name', 'Kettle')->value('kind'), ImportThingsModel::query()->count()]);
+    }
+
+    public function test_a_row_never_writes_over_someone_with_the_same_name_and_another_phone(): void
+    {
+        $this->registerFixture(['fields' => [
+            ['key' => 'notes', 'label' => 'things.notes', 'normalize' => PhoneAsStored::class], // holds a phone here
+            ['key' => 'name', 'label' => 'things.name', 'required' => true],
+            ['key' => 'kind', 'label' => 'things.kind', 'choices' => ['small', 'large']],
+            ['key' => 'location_id', 'label' => 'things.location', 'required' => true, 'by' => ['name', 'code']],
+        ], 'match' => ['notes', 'name']]);
+        foreach (['Juma Ally' => '+255754000222', 'Zawadi' => null, 'Omari' => '+255754000333'] as $name => $phone) {
+            ImportThingsModel::query()->create(['name' => $name, 'notes' => $phone, 'kind' => 'small', 'location_id' => $this->arusha->id]);
+        }
+        $read = $this->read($this->csv("name,notes,kind,location_id\nJuma Ally,0754000111,large,ARU\nZawadi,0754000444,large,ARU\nOmari Said,0754 000 333,large,ARU\n"));
+        $plan = ['token' => $read['token'], 'mapping' => ['name' => 'name', 'notes' => 'notes', 'kind' => 'kind', 'location_id' => 'location_id'], 'exists' => 'update', 'wrong' => 'skip'];
+
+        $run = $this->postJson('/api/imports/ImportThings/start', $plan, $this->as)->assertStatus(202)->json('data');
+
+        $result = $this->getJson("/api/reports/runs/{$run['uuid']}", $this->as)->assertOk()->json('data.result');
+        $this->assertSame([2, 1], [$result['updated'], $result['wrong']]); // another Juma Ally: here a name is unique, so the row says so
+        $this->assertSame(['Juma Ally' => 'small', 'Zawadi' => 'large', 'Omari Said' => 'large'], ImportThingsModel::query()->orderBy('id')->pluck('kind', 'name')->all());
+        $this->assertSame('+255754000222', ImportThingsModel::query()->where('name', 'Juma Ally')->value('notes'));
     }
 }

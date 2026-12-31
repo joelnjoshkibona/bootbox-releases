@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 final class ModuleImport
 {
     /**
-     * @param  list<array{key: string, label: string, required: bool, by: list<string>, refers: ?string, choices: mixed}>  $fields
+     * @param  list<array{key: string, label: string, required: bool, by: list<string>, refers: ?string, choices: mixed, normalize: ?string}>  $fields
      * @param  list<string>  $match
      */
     private function __construct(
@@ -47,6 +47,7 @@ final class ModuleImport
                 'by' => array_values(array_map('strval', (array) ($f['by'] ?? []))),
                 'refers' => isset($references[$key]['module']) ? (string) $references[$key]['module'] : null,
                 'choices' => $f['choices'] ?? null,
+                'normalize' => isset($f['normalize']) ? (string) $f['normalize'] : null,
             ];
         }
         $model = $info['namespace']."\\{$module}Model";
@@ -80,7 +81,7 @@ final class ModuleImport
         return self::scoped($this->model());
     }
 
-    /** @return ?array{key: string, label: string, required: bool, by: list<string>, refers: ?string, choices: mixed} */
+    /** @return ?array{key: string, label: string, required: bool, by: list<string>, refers: ?string, choices: mixed, normalize: ?string} */
     public function field(string $key): ?array
     {
         foreach ($this->fields as $f) {
@@ -90,6 +91,14 @@ final class ModuleImport
         }
 
         return null;
+    }
+
+    /** A match field's value the way the module stores it ("0754 000 111" is kept as "+255754000111"), else as typed. */
+    public function asStored(string $key, mixed $value): mixed
+    {
+        $class = $this->field($key)['normalize'] ?? null;
+
+        return $class !== null && is_string($value) ? (app($class)->normalize($value) ?? $value) : $value;
     }
 
     /** A module's records the user may see, as a module's own lists show them. */

@@ -1,5 +1,36 @@
 # Changelog
 
+## v1.13.2 - 2026-12-31
+
+Fixes: two saves at the same moment on MySQL, imports, the trash and the activity log. **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **Two saves at the same moment could both take the last goods on MySQL.** A save validates first, and on MySQL's default that first read fixed what its later reads saw: after waiting its turn for a locked record it still added up the old figures (10 in stock, six saves of 8 at once: all six went through). The main connection now reads what is committed (`isolation_level` in `api/app/Platform/config.php`) (#399).
+- **An import could write over another record.** With `match` on two fields, a record found by the later one is left alone when it holds another value for an earlier one the row fills. A match field can name a `normalize` class; the Users import uses one, so a phone typed with spaces finds its user (#400).
+- **A record could come back from the trash without its parent.** A restore is refused while a declared parent (`refers_to`) is still in the trash, naming it, and Trash now shows the server's reason instead of "Try again" (#400).
+- **An activity entry showed columns the model hides from its reader** (#400).
+- A platform test no longer fails in a product whose module declares `refers_to` Locations (#400).
+
+**New**
+
+- `SavesAtTheSameMomentTest`: six processes save at once on a private MySQL (`composer run test:mysql`). It is the pattern for a product's own same-moment tests (#399).
+
+**Guide and help**
+
+- Chapter 8 (same-moment tests on MySQL), chapter 11 (the isolation level and binary logging) (#399); `match` and `normalize` in new-module.md, `refers_to` in chapter 2 (#400).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+- A product that set its own isolation level for this can drop it.
+- `exists_in_org` no longer accepts a record that is in the trash: a form that sends the unchanged id of a deleted record again is now refused.
+- A MySQL server set to statement-based binary logging refuses writes under READ COMMITTED; MySQL 8 and MariaDB as installed are not.
+
+**Help pictures still out of date**
+
+74 files of 26 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `restore-from-trash-1`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.13.1 - 2026-12-31
 
 Fixes: uploads keep working after a package update, and Bootbox's own tests pass in a product that hides Editor or Viewer. **Generator contract 19** is unchanged: generated pages need no change.

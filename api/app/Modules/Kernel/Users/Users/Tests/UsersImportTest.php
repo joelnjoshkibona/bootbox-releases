@@ -92,4 +92,15 @@ class UsersImportTest extends TestCase
         $editor = $this->makeUserIn($this->org, 'editor');
         $this->withHeaders($this->asUserIn($editor, $this->org))->get('/api/imports/Users/template')->assertForbidden();
     }
+
+    public function test_a_phone_typed_as_people_type_it_finds_the_user_it_belongs_to(): void
+    {
+        $this->needsModule('Imports');
+        $omari = $this->makeUserIn($this->org, 'viewer', [], null, ['name' => 'Omari', 'phone' => '+255700024688']);
+
+        $run = $this->import("Name,Phone,Main role,Location\nOmari Said,0700 024 688,Admin,ARU\n", ['exists' => 'update', 'wrong' => 'skip']);
+
+        $this->assertSame([0, 1, 0], [$run['result']['done'], $run['result']['updated'], $run['result']['wrong']]);
+        $this->assertSame('Omari Said', $omari->refresh()->name);
+    }
 }

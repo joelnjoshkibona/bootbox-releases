@@ -54,6 +54,10 @@ return [
         'prefix' => '',
         'strict' => true,
         'engine' => null,
+        // A save reads what is committed, each time it reads. On MySQL's own default (REPEATABLE READ) a save's first
+        // plain read fixes what its later ones see: after validating, it would wait its turn for a locked record and
+        // then still add up the figures from before its turn, so two saves at once could both take the last goods.
+        'isolation_level' => 'READ COMMITTED',
         'options' => $mysqlOptions,
     ],
 

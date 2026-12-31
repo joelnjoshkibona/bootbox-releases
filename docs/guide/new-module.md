@@ -207,7 +207,10 @@ fill, and nothing else is imported:
 - `by` is for a declared reference (`references` in the same file): the columns a cell may name the record by,
   matched exactly, ignoring case. A name that matches two records is never guessed.
 - `choices` is `"workflow"` (the module's statuses, by label or code) or a list of values.
-- `match` lists the fields that find an existing record, which the user may then skip or update.
+- `match` lists the fields that find an existing record, which the user may then skip or update, the strongest first
+  (`["code", "name"]`). A record found by a later field is left alone when it holds another value for an earlier one the row fills.
+- `normalize` on a match field names a class whose `normalize(string): ?string` gives the value as the module stores it
+  (`App\Modules\Kernel\Access\Auth\Services\Auth\PhoneAsStored` for a phone number).
 - `create` and `edit` name the services a row goes through when the module's own create and edit are not the right
   door. Users names `UsersImportService`, which invites a new user as Add user does, and updates only the name and
   phone of an existing one. Its fields are then that service's inputs, not columns.

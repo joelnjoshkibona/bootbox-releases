@@ -37,7 +37,8 @@ class RequestsReferToLocationsTest extends LocationsTestCase
     public function test_switched_off_they_count_for_nothing(): void
     {
         config(['modules.switches.approvals' => false]);
-        $this->assertSame([], References::to('Locations'));
+        // only the approvals' own tables leave: a product's module may point at locations too
+        $this->assertNotContains('requests', array_column(References::to('Locations'), 'table'));
     }
 
     public function test_every_declared_reference_is_a_real_column(): void

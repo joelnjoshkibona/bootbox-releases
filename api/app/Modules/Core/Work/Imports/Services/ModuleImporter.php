@@ -104,9 +104,10 @@ final class ModuleImporter
         $data = $fixedValues + $data;
 
         $existing = null;
+        $stronger = []; // the match fields before this one that the row fills, and that found nothing
         foreach ($import->match as $m) {
             if (isset($data[$m]) && $data[$m] !== '') {
-                $value = $data[$m];
+                $value = $import->asStored($m, $data[$m]);
                 $found = $import->query()->when(is_string($value), // a name or an email, as typed: case ignored
                     fn ($q) => $q->whereRaw('LOWER('.$q->getModel()->qualifyColumn($m).') = ?', [mb_strtolower($value)]),
                     fn ($q) => $q->where($q->getModel()->qualifyColumn($m), $value))->limit(2)->get();
@@ -114,9 +115,17 @@ final class ModuleImporter
                     return ['kind' => 'wrong', 'why' => __('imports.matchesTwo', ['field' => ModuleImport::label($import->field($m)), 'value' => (string) $data[$m]])];
                 }
                 $existing = $found->first();
+                foreach ($existing === null ? [] : $stronger as $s => $given) {
+                    $kept = (string) $existing->getAttribute($s);
+                    if ($kept !== '' && mb_strtolower($kept) !== mb_strtolower((string) $given)) {
+                        $existing = null; // the same name with another phone is someone else: never written over
+                        break;
+                    }
+                }
                 if ($existing !== null) {
                     break;
                 }
+                $stronger[$m] = $value;
             }
         }
         if ($existing !== null && $exists === 'skip') {

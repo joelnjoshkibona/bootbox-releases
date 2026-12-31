@@ -17,6 +17,7 @@ import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { emptyTrash, purgeRecord, restoreRecord, withText, type TrashModule, type TrashRow } from '@/modules/trash/pages/trash'
 import { NotSavedYet } from '@/app/lib/held'
+import { ApiError } from '@/app/lib/apiError'
 
 /*
  * /:org/trash (prototype TrashPage in parts_system.js): every deleted record the user may see, from every module
@@ -89,7 +90,10 @@ async function restore(r: TrashRow) {
     for (const x of w) announceChange({ module: x.module, id: null, change: 'created' })
     LS.load()
   } catch (e) {
-    if (!(e instanceof NotSavedYet)) toast(t('trash.restoreFailed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (e instanceof NotSavedYet) return
+    // the module's own reason (its parent is in the trash too, its name is taken), in the server's words
+    if (e instanceof ApiError && e.status === 422 && e.message) toast(t('trash.notRestored', { name: r.label }), { description: e.message, tone: 'danger', icon: 'CircleAlert' })
+    else toast(t('trash.restoreFailed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = null
   }

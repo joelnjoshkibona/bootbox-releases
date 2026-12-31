@@ -19,6 +19,7 @@
   "restored": "Imerejeshwa: {name}",
   "restoredWith": "Pamoja na {list}.",
   "restoredAlone": "Imerudi ilipokuwa.",
+  "notRestored": "Haijarejeshwa: {name}",
   "restoreFailed": "Haikuweza kurejeshwa. Jaribu tena.",
   "purgeTitle": "Futa kabisa?",
   "emptyTrashTitle": "Safisha taka?",

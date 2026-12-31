@@ -26,6 +26,27 @@ class References
     }
 
     /**
+     * What the rows of one table point at, as declared by the modules that keep them.
+     *
+     * @return list<array{module: string, column: string}>
+     */
+    public static function from(string $table): array
+    {
+        $found = [];
+        foreach (ModuleRegistry::enabled() as $declaring) {
+            foreach ((array) ($declaring['manifest']['refers_to'] ?? []) as $module => $columns) {
+                foreach ((array) $columns as $of => $column) {
+                    if ($of === $table) {
+                        $found[] = ['module' => (string) $module, 'column' => (string) $column];
+                    }
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
      * Each declared reference to one record that is in use, with its count (rows in the trash do not count).
      *
      * @return list<array{module: string, table: string, count: int}>

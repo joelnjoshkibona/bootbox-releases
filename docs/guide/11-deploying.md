@@ -2,6 +2,8 @@
 
 One Linux server runs everything: nginx, PHP 8.4-FPM, MySQL or MariaDB, a queue worker under supervisor and Laravel's scheduler. Laravel serves both the API (`/api`) and the web build (every other path returns `public/index.html`). The layout is the aaPanel one: a site root `SITE_DIR` (for example `/www/wwwroot/app.example.com`), the API unzipped into `SITE_DIR/system`, and nginx's root `SITE_DIR/system/public`. Deploys run `composer run deploy` in `api/` from your machine (`api/scripts/deploy.sh`); the server's own files are in `api/deploy/`. Everything for the deploy lives in the API's folder, so an API taken alone deploys the same way, headless.
 
+The main database connection reads what is committed (`isolation_level` READ COMMITTED, set in `api/app/Platform/config.php`), so a save that waited its turn for a locked record adds up today's figures, not the ones from before its turn. It needs nothing on a server with MySQL 8 or MariaDB as installed (row-based or mixed binary logging); a server set to statement-based binary logging refuses writes under it.
+
 ## Before the first deploy (on your machine)
 
 1. **The domain**: an A record (or Cloudflare proxy) pointing at the server, with a certificate.

@@ -20,9 +20,9 @@ class OrganizationActivityViewService
         return Helpers::success([
             ...app(OrganizationActivityListService::class)->present($log, $user),
             'type' => $log->type,
-            'old_data' => $this->asObject(ActivityLogsPresenter::decode($log->old_data)),
-            'new_data' => $this->asObject(ActivityLogsPresenter::decode($log->new_data)),
-            'changes' => ActivityLogsPresenter::changes($log),
+            'old_data' => $this->asObject(ActivityLogsPresenter::readable($log, $log->old_data)),
+            'new_data' => $this->asObject(ActivityLogsPresenter::readable($log, $log->new_data)),
+            'changes' => array_values(array_filter(ActivityLogsPresenter::changes($log), fn ($c) => ! in_array($c['field'], ActivityLogsPresenter::hidden($log), true))),
         ], 'Record fetched successfully');
     }
 

@@ -2,11 +2,13 @@
 
 namespace App\Modules\Kernel\System\Trash\Services;
 
+use App\Platform\Modules\References;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\AppLog;
 use App\Platform\Support\BatchOutcome;
 use App\Platform\Support\Helpers;
 use App\Platform\Support\Refusals;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -40,6 +42,9 @@ class TrashRestoreService
             foreach ($companions as [, $other]) {
                 $other->restore();
             }
+            foreach ([$record, ...array_column($companions, 1)] as $restored) {
+                $this->refuseWithoutItsParent($restored);
+            }
             DB::commit();
             AppLog::info('Trash', 'restore', 'A record was restored from the trash', ['record_module' => $key, 'uuid' => $uuid, 'with' => count($companions), 'user_id' => Auth::id()]);
 
@@ -58,6 +63,19 @@ class TrashRestoreService
             AppLog::error('Trash', 'restore.failed', 'A record could not be restored', ['record_module' => $key, 'uuid' => $uuid] + AppLog::reason($e));
 
             return Helpers::error(__('messages.restore_failed'), 500);
+        }
+    }
+
+    /** A record never comes back pointing at one that is still in the trash (its item without its category). */
+    private function refuseWithoutItsParent(Model $record): void
+    {
+        foreach (References::from($record->getTable()) as ['module' => $module, 'column' => $column]) {
+            $class = TrashModuleResolver::resolve($module);
+            $id = $record->getAttribute($column);
+            $parent = $class && $id ? $class::withoutGlobalScopes()->whereNotNull('deleted_at')->find($id) : null;
+            if ($parent !== null) {
+                throw new ApplicationException(__('messages.restore_parent_first', ['parent' => $this->records->label($parent)]));
+            }
         }
     }
 

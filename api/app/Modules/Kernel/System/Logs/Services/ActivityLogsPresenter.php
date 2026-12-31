@@ -3,6 +3,7 @@
 namespace App\Modules\Kernel\System\Logs\Services;
 
 use App\Modules\Kernel\System\Logs\ActivityLogsModel;
+use App\Platform\Modules\ModuleResolver;
 use Illuminate\Support\Str;
 
 /**
@@ -53,6 +54,27 @@ class ActivityLogsPresenter
         $decoded = is_string($value) ? json_decode($value, true) : $value;
 
         return is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * The columns the record's model hides from this reader now (a cost only some may see): who saved the record may
+     * have seen more than who reads its history.
+     *
+     * @return list<string>
+     */
+    public static function hidden(ActivityLogsModel $log): array
+    {
+        $class = ModuleResolver::resolve(Str::beforeLast((string) $log->module, 'Model'));
+
+        return $class ? (new $class)->getHidden() : [];
+    }
+
+    /** Logged data as this reader may see it. */
+    public static function readable(ActivityLogsModel $log, mixed $data): ?array
+    {
+        $data = self::decode($data);
+
+        return $data === null ? null : array_diff_key($data, array_flip(self::hidden($log)));
     }
 
     /**
