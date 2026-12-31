@@ -131,11 +131,13 @@ const asked = computed<[string, string][]>(() => {
     const v = (p.view ?? {}) as { filters?: Record<string, { value?: unknown }>; params?: { sort?: string; order?: string }; scope?: string[] }
     const own = Object.keys(v.filters ?? {}).filter((k) => k !== 'search' && !(v.scope ?? []).includes(k))
     const term = v.filters?.search?.value
+    // a list exported as it stands has no sort: the server then sends `params: []`, and an array's `sort` is a function
+    const sort = typeof v.params?.sort === 'string' ? v.params.sort : ''
     return [
       [t('reports.run.list'), String(p.file ?? '')],
       [t('reports.run.format'), t(`reports.export.${String(p.format ?? 'csv')}`)],
       [t('reports.run.filters'), own.length || term ? [...own.map(fieldName), ...(term ? [`“${String(term)}”`] : [])].join(', ') : t('reports.run.none')],
-      [t('reports.run.sort'), v.params?.sort ? `${fieldName(v.params.sort)}${v.params.order === 'desc' ? ' ↓' : ' ↑'}` : t('reports.run.none')],
+      [t('reports.run.sort'), sort ? `${fieldName(sort)}${v.params?.order === 'desc' ? ' ↓' : ' ↑'}` : t('reports.run.none')],
       [t('reports.run.asked'), when(run.value?.created_at ?? null)],
       finished,
     ]

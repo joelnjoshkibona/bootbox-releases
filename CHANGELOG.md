@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.14.1 - 2026-12-31
+
+One fix for v1.14.0, and every help picture is up to date. **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **The page of a list export opened blank** (My exports and reports, then an export of a list with no sort). The server sends an unsorted list's settings as empty lists, and the page read one as a field's name (#410).
+
+**Guide and help**
+
+- Every out-of-date help picture is retaken: 74 files of 26 pictures, and the Trash article's (#411).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+
 ## v1.14.0 - 2026-12-31
 
 Trash offers a restored record's page, a module says how long its deleted records are kept, and a table that cannot carry a deleted mark keeps its records aside. Follows platform shell kit 2.55.1 (was 2.54.0). **Generator contract 19** is unchanged: generated pages need no change.

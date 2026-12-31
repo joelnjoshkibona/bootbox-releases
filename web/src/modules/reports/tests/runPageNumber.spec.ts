@@ -37,6 +37,15 @@ describe('a run page', () => {
     const own = await page({ ...RUN, status: 'failed', finished_at: '2026-12-10T09:01:00Z' })
     expect(own.find('[data-testid="run-again"]').exists()).toBe(true)
   })
+  it('a list exported as it stands opens: the server sends its empty filters and sort as lists', async () => {
+    const w = await page({
+      ...RUN, type: 'list', status: 'completed', title: 'Arusha Branch - users', finished_at: '2026-12-10T09:01:00Z',
+      params: { file: 'Arusha Branch - users.csv', format: 'csv', view: { filters: [], params: [], scope: [] } },
+    } as unknown as ReportRun)
+    expect(w.find('[data-testid="run-number"]').text()).toBe('JOB-0041')
+    expect(w.text()).toContain('Arusha Branch - users.csv')
+  })
+
   it('an import shows the rows imported and the rows that were not, each with why, and can\'t be run again', async () => {
     const w = await page({
       ...RUN, type: 'import', kind: 'import', status: 'completed', title: 'new users.csv', params: { file: 'new users.csv' }, finished_at: '2026-12-10T09:01:00Z',
