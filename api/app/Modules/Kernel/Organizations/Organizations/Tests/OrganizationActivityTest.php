@@ -229,7 +229,7 @@ class OrganizationActivityTest extends TestCase
         $read = fn () => $this->get_("/api/activity/{$entry->uuid}/view", $this->asUserIn($owner, $this->mlimani))->assertOk()->json('data');
 
         try {
-            $this->assertSame(['name', 'cost'], array_column($read()['changes'], 'field'));
+            $this->assertEqualsCanonicalizing(['name', 'cost'], array_column($read()['changes'], 'field')); // MySQL hands a JSON object's keys back in its own order
             CurrentOrganization::instance()->run($this->mlimani, fn () => MainRoles::saveSet(RolesModel::find(MainRoles::idFor('owner')), ['ActivityLogs.list', 'ActivityLogs.view'], null));
             app(EffectivePermissionService::class)->bump();
             $seen = $read();

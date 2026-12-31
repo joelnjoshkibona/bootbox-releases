@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.13.4 - 2026-12-31
+
+A test fix for v1.13.2. **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- The platform's activity test passes on MySQL: it compared an entry's changed fields in order, and MySQL hands a JSON object's keys back in its own order (#404).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+
+**Help pictures still out of date**
+
+74 files of 26 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `restore-from-trash-1`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.13.3 - 2026-12-31
 
 One fix for v1.13.2. **Generator contract 19** is unchanged: generated pages need no change.
