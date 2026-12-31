@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { one } from './db'
 import { API_ORIGIN, GENERATED_TASKS, OWNER, OWNER_STATE } from './env'
+import { saying } from './said'
 
 /*
  * Lists never cut text, in any of their three views. The owner reads the core lists at a desk (1200px: the fit table and
@@ -17,7 +18,7 @@ const TASK = 'Count every shelf in the back store before the Monday morning deli
 const LISTS: [string, RegExp][] = [
   [`permissions?search=${GROUP}`, /Permissions/],
   ['users', /Users/],
-  ['locations', /Locations/],
+  ['locations', saying('terms.locations')],
   ['roles', /Roles/],
   ...(GENERATED_TASKS ? ([['tasks', /Tasks/]] as [string, RegExp][]) : []),
 ]

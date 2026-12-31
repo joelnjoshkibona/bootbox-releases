@@ -1,5 +1,6 @@
 import { closeKeyboard, expect, test, type Page } from './phone-test'
 import { ADMIN, OWNER, openAs } from './signIn'
+import { said } from './said'
 import { API_ORIGIN, API_PORT } from '../../../../web/tests/e2e/env'
 
 /*
@@ -65,13 +66,13 @@ test('the Owner looks after the notification rules, the statuses and the locatio
   const list = page.getByTestId('locations')
   await expect(list.locator('[data-location="KR-01"]')).toContainText('Arusha Branch')
   await page.getByTestId('location-new').click()
-  const form = sheet(page, 'New location')
+  const form = sheet(page, said('locations.new'))
   await form.getByTestId('location-name').fill('Moshi Kiosk')
   await form.getByTestId('location-code').fill('KR-77')
   await form.getByTestId('location-inside').click()
   await sheet(page, 'Inside').getByRole('option', { name: 'Arusha Branch' }).click()
   await form.getByTestId('location-save').click()
-  await expect(page.getByText('Location created').first()).toBeVisible()
+  await expect(page.getByText(said('locations.created')).first()).toBeVisible()
   const top = page.getByTestId('location-page').getByTestId('record-top')
   await expect(top).toContainText('Moshi Kiosk')
   await expect(top).toContainText('In Arusha Branch')
@@ -101,7 +102,7 @@ test('the Owner looks after the notification rules, the statuses and the locatio
   await expect(page.getByTestId('location-delete')).toHaveCount(1)
   await page.getByTestId('location-delete').click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByText('Location deleted').first()).toBeVisible()
+  await expect(page.getByText(said('locations.deleted')).first()).toBeVisible()
   const tree = async () => ((await call(owner, 'GET', '/locations/list?params[tree]=1')).data.data as { name: string; uuid: string }[])
   expect((await tree()).some((l) => l.name === 'Moshi Kiosk')).toBe(false)
 

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { one } from './db'
 import { API_ORIGIN, moduleOn, OWNER, OWNER_STATE } from './env'
 import { submitSignIn } from './signIn'
+import { said } from './said'
 
 /*
  * Accept a user invitation on the real app and the real API. An owner invites a user by phone; with no SMS
@@ -50,7 +51,7 @@ test('a user invited by phone opens the link, sets a password and signs in', asy
   await expect(invitee.getByLabel('Email, phone or username')).toHaveValue(`+255${phone.slice(1)}`)
   await invitee.getByLabel('Password', { exact: true }).fill('Str0ng!Passw0rd')
   await submitSignIn(invitee)
-  await expect(invitee.getByRole('heading', { name: /Two-step verification|Choose an organization|Set up/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(invitee.getByRole('heading', { name: new RegExp(`Two-step verification|${said('auth.orgpick.title')}|Set up`) }).first()).toBeVisible({ timeout: 30_000 })
 
   // The link works once.
   await invitee.goto(new URL(link).pathname + new URL(link).search)

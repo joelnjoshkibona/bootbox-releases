@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { moduleOn, VIEWER_STATE, OWNER, OWNER_STATE } from './env'
+import { said, saying } from './said'
 
 /*
  * Bootbox's core, end to end on the real app and the real API: every core screen opens for the owner with no error
@@ -24,7 +25,7 @@ test.describe('the owner', () => {
     ...(moduleOn('dashboard') ? ([['', /Good (morning|afternoon|evening)/]] as [string, RegExp][]) : []),
     ['users', /Users/],
     ['roles', /Roles/],
-    ['locations', /Locations/],
+    ['locations', saying('terms.locations')],
     ['approvals', /Approvals|Inbox/],
     ['delegations', /Delegations/],
     ['approval-workflows', /workflows/i],
@@ -51,7 +52,7 @@ test.describe('the owner', () => {
   test('the sidebar lists the core sections', async ({ page }) => {
     await page.goto(`/${ORG}`)
     const sidebar = page.getByRole('complementary', { name: 'Main navigation' })
-    for (const name of [...(moduleOn('dashboard') ? ['Dashboard'] : []), 'Users and access', 'Locations', 'Approvals', ...(moduleOn('reports') ? ['Reports'] : []), 'System', 'Configuration']) {
+    for (const name of [...(moduleOn('dashboard') ? ['Dashboard'] : []), 'Users and access', said('terms.locations'), 'Approvals', ...(moduleOn('reports') ? ['Reports'] : []), 'System', 'Configuration']) {
       await expect(sidebar.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 20_000 })
     }
   })

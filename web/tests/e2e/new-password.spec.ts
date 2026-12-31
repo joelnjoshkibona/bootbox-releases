@@ -3,6 +3,7 @@ import { clearRateLimits, one } from './db'
 import { OWNER, OWNER_STATE } from './env'
 import { addUser } from './server'
 import { signInToOrganization, submitSignIn } from './signIn'
+import { said } from './said'
 
 /*
  * An administrator sends a user a link to set a new password, on the real app and the real API. Juma is an Admin made for
@@ -28,7 +29,7 @@ test('the owner sends a user a reset link, and the user sets a new password with
   await owner.getByRole('button', { name: 'More actions' }).click()
   const items = owner.getByRole('menuitem')
   // right before Remove from the organization, and not red
-  await expect(items).toHaveText(['Send a reset link', 'Remove from the organization'])
+  await expect(items).toHaveText(['Send a reset link', said('users.remove.menu')])
   await expect(items.first()).not.toHaveClass(/text-destructive/)
   await items.first().click()
   const dialog = owner.getByRole('dialog')
@@ -78,7 +79,7 @@ test('the owner sends a user a reset link, and the user sets a new password with
   await page.getByLabel('Email, phone or username').fill(ADMIN.email)
   await page.getByLabel('Password', { exact: true }).fill(ADMIN.password)
   await submitSignIn(page)
-  await expect(page.getByRole('heading', { name: /Two-step verification|Choose an organization|Set up/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('heading', { name: new RegExp(`Two-step verification|${said('auth.orgpick.title')}|Set up`) }).first()).toBeVisible({ timeout: 30_000 })
 
   // the link works once
   await page.goto(link.pathname + link.search)

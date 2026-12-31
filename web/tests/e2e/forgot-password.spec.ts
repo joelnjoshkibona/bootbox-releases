@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { clearRateLimits } from './db'
 import { addUser } from './server'
 import { submitSignIn } from './signIn'
+import { said } from './said'
 
 /*
  * Forgot password on the real app and the real API: the code goes out (the e2e API's fixed code), and the same screen
@@ -47,7 +48,7 @@ test('a forgotten password is reset with the emailed code, on one screen', async
   await page.getByLabel('Email, phone or username').fill(NEEMA.email)
   await page.getByLabel('Password', { exact: true }).fill('N3w!Password')
   await submitSignIn(page)
-  await expect(page.getByRole('heading', { name: /Two-step verification|Choose an organization|Set up/ }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('heading', { name: new RegExp(`Two-step verification|${said('auth.orgpick.title')}|Set up`) }).first()).toBeVisible({ timeout: 30_000 })
 
   await guest.close()
   expect(problems).toEqual([])

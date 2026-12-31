@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response } from '@playwright/test'
 import { totp } from './totp'
+import { said } from './said'
 
 /*
  * Signing staff in through the real sign-in pages, waiting as a user would when the server says not yet. Every spec signs in
@@ -42,7 +43,7 @@ export async function typeTotpUntilAccepted(page: Page): Promise<void> {
 
 /** typeTotpUntilAccepted with any code: the emailed one (a fixed 123456 locally) is typed the same way. */
 export async function typeCodeUntilAccepted(page: Page, code: () => string): Promise<void> {
-  const chooser = page.getByRole('heading', { name: 'Choose an organization' })
+  const chooser = page.getByRole('heading', { name: said('auth.orgpick.title') })
   const signedIn = async () => (await chooser.isVisible()) || !new URL(page.url()).pathname.startsWith('/login')
   await expect(page.getByRole('heading', { name: 'Two-step verification' })).toBeVisible({ timeout: 30_000 })
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -75,7 +76,7 @@ export async function signInWithCode(page: Page, who: { username: string; passwo
 /** signInWithCode, then the organization: picked on the chooser, or opened straight away when the owner chose that. */
 export async function signInToOrganization(page: Page, who: { username: string; password: string; code?: string }, org: { slug: string; name: string }): Promise<void> {
   await signInWithCode(page, who)
-  const chooser = page.getByRole('heading', { name: 'Choose an organization' })
+  const chooser = page.getByRole('heading', { name: said('auth.orgpick.title') })
   const inside = new RegExp(`^/${org.slug}(/|$)`)
   await expect.poll(async () => (await chooser.isVisible()) || inside.test(new URL(page.url()).pathname), { timeout: 30_000 }).toBe(true)
   if (await chooser.isVisible()) await page.getByText(org.name).first().click()

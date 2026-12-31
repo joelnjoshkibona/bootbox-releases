@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { one } from './db'
 import { OWNER, OWNER_STATE } from './env'
 import { curtainOpen } from './curtain'
+import { said } from './said'
 
 /*
  * The record dialog and related links on the real app and API: a related link opens the record's own details page in a record dialog; dialogs
@@ -103,7 +104,7 @@ test('editing a location in its dialog saves; closing a changed form keeps a dra
   const hours = top(page).getByLabel('Opening hours')
   await hours.fill('Mon–Sat 08:00–18:00')
   await top(page).getByRole('button', { name: 'Save changes' }).click()
-  await expect(page.getByText('Location saved').first()).toBeVisible()
+  await expect(page.getByText(said('locations.details.saved')).first()).toBeVisible()
   await expect(top(page).getByText('Mon–Sat 08:00–18:00')).toBeVisible()
   await expect(dialogs(page)).toHaveCount(1) // saving keeps the dialog
   expect(location('Arusha Branch').opening_hours).toBe('Mon–Sat 08:00–18:00')

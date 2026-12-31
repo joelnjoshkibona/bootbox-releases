@@ -6,6 +6,7 @@ import { API_ORIGIN, OWNER, VIEWER, moduleOn } from './env'
 import { onServer } from './server'
 import { signInWithCode } from './signIn'
 import { totp } from './totp'
+import { said } from './said'
 
 /*
  * An organization that asks every user to use an authenticator app. Kilima Retail's Owner switches it on; Rehema, who
@@ -59,7 +60,7 @@ test('a user without an authenticator app sets one up before the organization op
 
   // Rehema signs in as always (password, emailed code) and opens Kilima Retail: the step comes first
   await signInWithCode(page, VIEWER)
-  const chooser = page.getByRole('heading', { name: 'Choose an organization' })
+  const chooser = page.getByRole('heading', { name: said('auth.orgpick.title') })
   if (await chooser.isVisible()) await page.getByText(ORG.name).first().click()
   const step = page.getByTestId('two-step-required')
   await expect(page.getByRole('heading', { name: 'Set up two-step verification' })).toBeVisible({ timeout: 30_000 })

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { OWNER, OWNER_STATE } from './env'
+import { saying } from './said'
 
 /*
  * The pickers in the browser. A phone whose keyboard covers the page without shrinking it (Safari on an iPhone): a picker and its results stay above
@@ -45,7 +46,7 @@ test.describe('A picker in a form', () => {
     await form.getByRole('textbox').first().fill('Neema Kimaro')
     await form.getByRole('combobox').last().click()
     const picker = page.getByTestId('api-select-dialog')
-    await expect(picker.getByPlaceholder(/locations/i)).toBeVisible() // named after what it lists
+    await expect(picker.getByPlaceholder(saying('terms.locations'))).toBeVisible() // named after what it lists
     await expect(picker.getByRole('option').first()).toBeVisible()
     await picker.locator('input').first().press('Escape')
     await expect(picker).toBeHidden()

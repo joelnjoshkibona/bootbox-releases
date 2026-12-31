@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { curtainOpen } from './curtain'
 import { one } from './db'
 import { API_ORIGIN, OWNER, OWNER_STATE } from './env'
+import { said, saying } from './said'
 
 /*
  * A user's record page on the real app and API: a row of the Users list opens it; the Overview shows the profile and
@@ -27,7 +28,7 @@ test('a Users row opens the user’s record page: Overview, Locations, History',
   await expect(overview.locator('[data-section=profile]')).toContainText('rehema.mrema@kilimaretail.example')
   await expect(overview.locator('[data-section=access]')).toContainText('Viewer')
 
-  await page.getByRole('tab', { name: /Locations/ }).click()
+  await page.getByRole('tab', { name: saying('terms.locations') }).click()
   await expect(page.getByTestId('user-locations')).toContainText('Arusha Branch')
   await expect(page.getByTestId('user-locations')).toContainText('Primary')
 
@@ -50,7 +51,7 @@ test.describe('Removing a user', () => {
 
     await page.goto(`/${OWNER.org}/users/${user.uuid}`)
     await page.getByRole('button', { name: 'More actions' }).click()
-    await page.getByRole('menuitem', { name: 'Remove from the organization' }).click()
+    await page.getByRole('menuitem', { name: said('users.remove.menu') }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByRole('button', { name: 'Remove', exact: true })).toBeDisabled()
     await dialog.getByRole('textbox').fill('YES')

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { one } from './db'
 import { OWNER, OWNER_STATE } from './env'
 import { curtainOpen } from './curtain'
+import { said } from './said'
 
 /*
  * Create from a picker on the real app and API. Amina adds a warehouse under a zone that isn't there yet: she types the
@@ -33,7 +34,7 @@ test('a parent the picker lacks is created on top and picked, the warehouse keep
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/${ORG}/locations`)
   await curtainOpen(page)
-  await page.getByRole('button', { name: 'New location' }).first().click()
+  await page.getByRole('button', { name: said('locations.new.title') }).first().click()
 
   const forms = page.locator('[data-testid=app-dialog][data-kind=form]')
   const warehouse = forms.first()
@@ -64,7 +65,7 @@ test('a parent the picker lacks is created on top and picked, the warehouse keep
   await expect(picker.getByRole('option', { name: /Kilima Retail/ })).toBeVisible()
   await expect(picker.getByTestId('picker-create')).toHaveCount(0)
   await picker.getByRole('option', { name: /Kilima Retail/ }).click()
-  await zone.getByRole('button', { name: 'Create location' }).click()
+  await zone.getByRole('button', { name: said('locations.new.submit') }).click()
 
   // picked in the field that asked; the warehouse as she typed it; the list behind has the zone
   await expect(forms).toHaveCount(1)
@@ -76,7 +77,7 @@ test('a parent the picker lacks is created on top and picked, the warehouse keep
   expect(made.parent_id).toBe(located('Kilima Retail')!.id)
 
   // the warehouse is made under the new zone
-  await warehouse.getByRole('button', { name: 'Create location' }).click()
+  await warehouse.getByRole('button', { name: said('locations.new.submit') }).click()
   await expect(forms).toHaveCount(0)
   await expect.poll(() => located('Iringa Warehouse')?.parent_id).toBe(made.id)
   expect(problems).toEqual([])

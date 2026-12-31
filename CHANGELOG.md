@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.11.5 - 2026-12-31
+
+Bootbox's own browser tests pass in a product with its own words; the apps work as in v1.11.4. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- The browser tests of the web and the phone no longer fail in a product that renames a location or an organization. They name such a text by its key, `said('locations.new.submit')`, and a unit test fails on the word written in (#379).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and nothing to build again.
+- A product that changed these tests to its own word may meet a conflict there: take Bootbox's version.
+- A browser test of the product's own that looks for the word "location" or "organization" now fails `endToEndWords.spec.ts`: name the text by its key.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.4 - 2026-12-31
 
 The server answers in the user's language. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
