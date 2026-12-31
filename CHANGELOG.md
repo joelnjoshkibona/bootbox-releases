@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.13.1 - 2026-12-31
+
+Fixes: uploads keep working after a package update, and Bootbox's own tests pass in a product that hides Editor or Viewer. **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **Uploads after `composer update`.** Laravel 13.50 refuses a request where one name holds both text and a file, and cleaning a request's text copied its files among the text: every upload checked with `$request->validate()` was answered with 422 "The file failed to upload." (#396).
+- The tests a product starts with pass when it leaves Editor or Viewer out with `role_choices` (#397).
+
+**New**
+
+- `TEST_PHONE=<model or address> python3 tools/ci/full.py` tries the phone app on that real phone whenever it is connected, beside the product's own app there, and on the emulator when it is not (#395).
+
+**Guide and help**
+
+- "The phone app on a real phone" in chapter 8 (#395), and `OffersThePlatformsRoles` for a product's own tests in new-module.md (#397).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+- **Take this release before you run `composer update`**: without it, uploads stop on Laravel 13.50.
+
+**Help pictures still out of date**
+
+70 files of 25 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.13.0 - 2026-12-31
 
 A refused save says why, a product chooses which main roles are offered, and a product's own rules on users, roles and locations are heard. Follows platform shell kit 2.54.0 (was 2.51.0). **Generator contract 19** is unchanged: generated pages need no change.

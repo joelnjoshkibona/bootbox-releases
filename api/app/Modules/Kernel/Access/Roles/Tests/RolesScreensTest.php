@@ -6,12 +6,14 @@ use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** Roles as list + details: counts and KPIs, holders, catalog, staged save, duplicate, scoping. */
 class RolesScreensTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private function as(array $headers): static

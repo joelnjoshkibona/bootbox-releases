@@ -45,7 +45,7 @@ test.describe('Removing a user', () => {
     const token = await page.evaluate(() => localStorage.getItem('bootbox.token'))
     const branch = one<{ uuid: string }>("select uuid from locations where name = 'Arusha Branch'")!
     const email = 'leaving@kilimaretail.example'
-    const invited = await page.request.post(`${API_ORIGIN}/api/users/invite`, { headers: { Authorization: `Bearer ${token}`, 'X-Organization': OWNER.org, Accept: 'application/json' }, data: { contact: email, main_role: 'viewer', locations: [branch.uuid] } })
+    const invited = await page.request.post(`${API_ORIGIN}/api/users/invite`, { headers: { Authorization: `Bearer ${token}`, 'X-Organization': OWNER.org, Accept: 'application/json' }, data: { contact: email, main_role: 'admin', locations: [branch.uuid] } })
     expect(invited.ok(), await invited.text()).toBe(true)
     const user = one<{ id: number; uuid: string }>(`select id, uuid from users where email = '${email}'`)!
 

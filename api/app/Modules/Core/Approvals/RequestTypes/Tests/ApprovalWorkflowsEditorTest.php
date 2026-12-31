@@ -6,12 +6,14 @@ use App\Modules\Core\Approvals\RequestTypes\RequestTypesModel;
 use App\Modules\Core\Approvals\RequestTypeSteps\RequestTypeStepsModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use Tests\Support\ApprovalDoubles\SampleActionDouble;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksWithApprovals;
 use Tests\TestCase;
 
 /** Configuration › Approval workflows: rows, capacity, save, switch on, actions, approver options, preview. */
 class ApprovalWorkflowsEditorTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksWithApprovals;
 
     protected function setUp(): void

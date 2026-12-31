@@ -48,7 +48,7 @@ class SanitizeInputMiddleware
 
     public function handle(Request $request, Closure $next)
     {
-        $request->replace($this->clean($request->all()));
+        $request->replace($this->clean($request->input())); // never all(): it copies the files among the text
 
         return $next($request);
     }

@@ -8,12 +8,14 @@ use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\Hash;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** An administrator's reach ends at their organization, at the Owner, and at an account other organizations use too. */
 class WhomAnAdministratorMayChangeTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $orgA;

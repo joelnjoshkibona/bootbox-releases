@@ -7,12 +7,14 @@ use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Support\Search\GlobalSearchService;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** GET /search: each searchable module's own select search, grouped, permission- and organization-scoped. */
 class GlobalSearchTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $org;

@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use ReflectionClass;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -36,6 +37,7 @@ use Tests\TestCase;
  */
 class AnyActionCanWaitTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $org;

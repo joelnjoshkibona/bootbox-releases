@@ -24,7 +24,7 @@ test('a user invited by phone opens the link, sets a password and signs in', asy
   const phone = `07${String(Date.now()).slice(-8)}`
   const invited = await page.request.post(`${API_ORIGIN}/api/users/invite`, {
     headers: { Authorization: `Bearer ${token}`, 'X-Organization': OWNER.org, Accept: 'application/json' },
-    data: { contact: phone, main_role: 'viewer', locations: [root.uuid] },
+    data: { contact: phone, main_role: 'admin', locations: [root.uuid] },
   })
   expect(invited.status()).toBe(201)
   const link = (await invited.json()).data.invite_link as string

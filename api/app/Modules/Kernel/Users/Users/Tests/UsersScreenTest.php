@@ -12,12 +12,14 @@ use App\Modules\Kernel\Users\Users\Mail\UserInvitationMail;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** Users screen: list columns and filters, invite by email or phone, the main role. */
 class UsersScreenTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $orgA;

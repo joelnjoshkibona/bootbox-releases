@@ -7,6 +7,7 @@ use App\Platform\Forms\RecordFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\ProductRoleDoubles\ProductModules;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ use Tests\TestCase;
  */
 class UsersDeclaredFieldsTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     protected function setUp(): void

@@ -32,6 +32,15 @@ class ProductModules extends ModuleRegistry
         MainRoles::forget();
     }
 
+    /** Every main role is offered, whatever the product's own modules choose */
+    public static function withoutRoleChoices(): void
+    {
+        foreach (array_keys(self::all()) as $key) {
+            unset(static::$all[$key]['manifest']['role_choices']);
+        }
+        MainRoles::forget();
+    }
+
     public static function reset(): void
     {
         self::flush();

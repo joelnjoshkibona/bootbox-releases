@@ -13,6 +13,7 @@ use App\Modules\Kernel\Users\Users\Services\UsersImportRoles;
 use App\Modules\Kernel\Users\Users\Services\UsersListService;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleRegistry;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\ProductRoleDoubles\ProductModules;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
@@ -24,6 +25,7 @@ use Tests\TestCase;
  */
 class ProductMainRolesTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $org;

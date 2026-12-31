@@ -10,12 +10,14 @@ use App\Modules\Kernel\System\Logs\ActivityLogsModel;
 use App\Modules\Kernel\Users\UserDeviceTokens\UserDeviceTokensModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use Illuminate\Support\Facades\Mail;
+use Tests\Support\OffersThePlatformsRoles;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
 /** View as is read-only, audited, and bound to the admin's own token. */
 class ViewAsTest extends TestCase
 {
+    use OffersThePlatformsRoles;
     use WorksInOrganizations;
 
     private LocationsModel $org;

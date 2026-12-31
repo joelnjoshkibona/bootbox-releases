@@ -5,7 +5,7 @@ import { moduleOn, OWNER, OWNER_STATE } from './env'
 /*
  * Import on the Users list, on the real app and the real API: the file's columns are matched by their labels, the
  * check finds a row with no way to sign in, the owner skips it, and the run invites the other user at the branch
- * named by its code. The run's page gives the wrong row back.
+ * named by its code. Both rows are Admins: a product may leave Editor or Viewer out. The run's page gives the wrong row back.
  */
 test.skip(!moduleOn('reports'), 'an import is a run of Reports, which is switched off (MODULE_REPORTS)')
 test.use({ storageState: OWNER_STATE })
@@ -19,7 +19,7 @@ test('the owner imports users from a file: one invited at the branch, the wrong 
   await page.getByTestId('list-more').click()
   await page.getByRole('menuitem', { name: 'Import from a file' }).click()
   const dialog = page.getByRole('dialog')
-  const csv = `Name,Email,Main role,Location\nZawadi ${stamp},zawadi.${stamp}@kilima.test,Editor,KR-01\nNobody ${stamp},,Viewer,KR-01\n`
+  const csv = `Name,Email,Main role,Location\nZawadi ${stamp},zawadi.${stamp}@kilima.test,Admin,KR-01\nNobody ${stamp},,Admin,KR-01\n`
   await dialog.locator('input[type=file]').first().setInputFiles({ name: `staff ${stamp}.csv`, mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await expect(dialog.getByTestId('import-file')).toContainText('2 rows')
   await dialog.getByTestId('import-next').click()

@@ -34,7 +34,7 @@ jobs:
     - run: python3 tools/ci/test/folder_test.py
     - run: python3 tools/ci/test/together_test.py
     - name: The full run steps aside for a merge's checks
-      run: python3 tools/ci/test/full_run_test.py
+      run: python3 tools/ci/test/full_run_test.py && python3 tools/ci/test/full_run_phone_test.py
     - name: A phone change runs the emulator groups that test it
       run: python3 tools/ci/test/emulator_groups_test.py
   release:
@@ -93,8 +93,9 @@ jobs:
         [ -f tools/examples/scenarios/check.py ] || { echo "No tools/examples here (a product): skipped."; exit 0; }
         python3 tools/examples/scenarios/check.py
   starter-words:
-    name: A product with its own words, and no Offline feature, passes the tests it starts with
-    # a test with the word location or organization written in fails only here, so every change to the tests runs it
+    name: A product with its own words and main roles, and no Offline feature, passes the tests it starts with
+    # a test with the word location or organization written in, or one that gives Editor or Viewer to a user where the
+    # product leaves them out, fails only here, so every change to the tests runs it
     paths: [tools/new-product, api, web/tests/unit, phone/ui/tests/unit]
     steps:
     - run: |
@@ -105,6 +106,8 @@ jobs:
         # Bootbox's own accent: another one needs npm run brand first
         accent="$(python3 -c 'import json; print(json.load(open("web/brand/brand.json"))["accent"])')"
         python3 tools/new-product/new_product.py --name "Example Tasks" --slug example-tasks --to "$p" --accent "$accent" --app-id com.example.tasks --data-mode connected --approvals on --reports on --announcements on --phone-releases on --offline off --location "Branch,Branches,a branch" --organization "Company,Companies,a company"
+        mkdir -p "$p/api/app/Modules/Custom/Sales/Tills"
+        echo '{ "key": "Tills", "tier": "Custom", "group": "Sales", "description": "Who sells at a till.", "main_roles": { "cashier": { "name": "Cashier", "description": "Sells at a till.", "base": "viewer" } }, "role_choices": { "hide": ["editor", "viewer"], "invite": "cashier" } }' > "$p/api/app/Modules/Custom/Sales/Tills/module.json"
         for d in api/vendor web/node_modules phone/ui/node_modules; do cp -al "$main/$d" "$p/$d"; done
         git -C "$p" add -A && git -C "$p" -c user.name=check -c user.email=check@example.com commit -qm start
         (cd "$p/api" && cp .env.example .env && touch database/testing_main.sqlite database/testing_logs.sqlite && APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan test --parallel --processes=4)

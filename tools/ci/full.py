@@ -17,6 +17,9 @@ beside the repository; the logs are in ~/.cache/ci-runs/full-run,
 a failed step's as <step>-failed.log.
 
 The emulator needs ANDROID_HOME (or ANDROID_SDK_ROOT); EMULATOR_AVD names the device (default: the one with the newest Android).
+TEST_PHONE names a real phone (its model, or its address or serial in `adb devices`): the phone app is then tried on it whenever
+it is connected, over USB or Wi-Fi, and on the emulator when it is not. No other phone is ever used. The app under test has an
+id of its own (the product's with "test" after it), so the product's app on that phone, and its data, stay as they are.
 """
 import argparse, fcntl, json, os, re, shutil, signal, socket, subprocess, sys, time
 
@@ -36,6 +39,8 @@ STEP_MB, EMULATOR_MB = 6000, 9500  # free memory a step needs, and one with the 
 PHONE_MB = 3072  # the emulated phone's own memory, whatever its device says (Android Studio gives a new one up to 6 GB)
 LOW_MB, LOW_FOR = 1500, 8  # less than this free for so many seconds: the step stops and waits, before the system stops things
 SERIAL_PORT = 5554
+# a real phone's screen stays on while the tests touch it, on its charger or not: with it off the app stops drawing
+SCREEN_ON = {('global', 'stay_on_while_plugged_in'): '7', ('system', 'screen_off_timeout'): '1800000'}
 
 
 def say(text):
@@ -50,14 +55,38 @@ def free_mb():
 
 
 class Emulator:
-    """The Android emulator, started for the phone steps and stopped whenever the full run steps aside."""
+    """The Android emulator, started for the phone steps and stopped whenever the full run steps aside; or the real phone
+    TEST_PHONE names, while it is connected."""
 
     def __init__(self):
         sdk = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or ''
         self.adb, self.bin = os.path.join(sdk, 'platform-tools', 'adb'), os.path.join(sdk, 'emulator', 'emulator')
-        self.there = bool(sdk) and os.path.exists(self.adb) and os.path.exists(self.bin)
+        self.wanted, self.phone, self.awake, self.said = os.environ.get('TEST_PHONE', ''), None, None, None
+        self.there = bool(sdk) and os.path.exists(self.adb) and (os.path.exists(self.bin) or bool(self.wanted))
         self.serial, self.process = f'emulator-{SERIAL_PORT}', None
         self.env = {'ANDROID_HOME': sdk, 'ANDROID_SDK_ROOT': sdk, 'ANDROID_SERIAL': self.serial, 'PATH': f'{os.path.dirname(self.adb)}:{os.environ["PATH"]}'}
+
+    def look(self):
+        """Uses the phone TEST_PHONE names when it is connected, else the emulator. Says which when that changes."""
+        if not self.wanted:
+            return
+        try:
+            listed = subprocess.run([self.adb, 'devices', '-l'], capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL).stdout
+        except subprocess.TimeoutExpired:
+            listed = ''
+        rows = [line.split() for line in listed.splitlines()[1:]]
+        found = next((r[0] for r in rows if len(r) > 1 and r[1] == 'device' and (r[0] == self.wanted or f'model:{self.wanted}' in r)), None)
+        words = f'the phone app is tried on {self.wanted} ({found})' if found else f'{self.wanted} is not connected: the phone app is tried on the emulator'
+        if words != self.said:
+            say(words)
+        if found != self.phone:
+            self.stop()
+        self.said, self.phone, self.serial = words, found, found or f'emulator-{SERIAL_PORT}'
+        self.env['ANDROID_SERIAL'] = self.serial
+
+    def lost(self):
+        """Whether the phone went away during a step: what failed then says nothing about the app."""
+        return bool(self.phone) and not self.up()
 
     def ask(self, *args):
         try:
@@ -78,10 +107,20 @@ class Emulator:
 
     def start(self):
         """'ok', 'aside' (a merge's checks came first), 'busy' (someone else's emulator) or 'failed'."""
+        if self.phone:
+            if self.awake is None:
+                self.awake = {k: self.ask('shell', 'settings', 'get', *k) for k in SCREEN_ON}
+                for k, v in SCREEN_ON.items():
+                    self.ask('shell', 'settings', 'put', *k, v)
+            self.ask('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+            self.ask('shell', 'wm', 'dismiss-keyguard')  # a phone with a PIN stays locked: the tests then fail, and say so
+            return 'ok' if self.up() else 'failed'
         if self.process and self.up():
             return 'ok'
         if self.up() or self.ask('get-state'):
             return 'busy'
+        if not os.path.exists(self.bin):
+            return 'failed'
         avd = os.environ.get('EMULATOR_AVD') or self.newest()
         for _ in range(4):  # a start that is not online after 50 s hangs: stopped and tried again
             self.process = subprocess.Popen([self.bin, '-avd', avd, '-port', str(SERIAL_PORT), '-no-window', '-no-audio', '-no-snapshot', '-no-boot-anim', '-memory', str(PHONE_MB)],
@@ -101,6 +140,11 @@ class Emulator:
         return 'failed'
 
     def stop(self):
+        if self.awake is not None:
+            for k, v in self.awake.items():
+                if v.isdigit():
+                    self.ask('shell', 'settings', 'put', *k, v)
+            self.awake = None
         if self.process:
             self.ask('emu', 'kill')
             stop_group(self.process, 20)
@@ -154,6 +198,13 @@ def tidy():
     subprocess.run(['git', 'worktree', 'prune'], cwd=ROOT)
 
 
+def own_app_id(path):
+    """The app under test has an id of its own: installing it first removes the app of that id, with all its data."""
+    if os.path.exists(path):
+        text = open(path).read()
+        open(path, 'w').write(re.sub(r'^(NATIVEPHP_APP_ID=)(["\']?)([\w.]+)', r'\1\2\3test', text, flags=re.M))
+
+
 def prepare(ref):
     os.makedirs(AREA, exist_ok=True)
     if not os.path.exists(os.path.join(TREE, '.git')):
@@ -168,6 +219,7 @@ def prepare(ref):
     for env in ('api/.env', 'phone/.env'):
         if os.path.exists(os.path.join(ROOT, env)):
             shutil.copy2(os.path.join(ROOT, env), os.path.join(TREE, env))
+    own_app_id(os.path.join(TREE, 'phone/.env'))
     native = os.path.join(ROOT, 'phone/nativephp')
     if os.path.isdir(native) and not os.path.isdir(os.path.join(TREE, 'phone/nativephp')):
         built = {os.path.join(native, 'android/app/build'), os.path.join(native, 'android/laravel')}
@@ -214,10 +266,12 @@ def run_step(name, command, on_emulator, emulator):
     """True, False, or None when it was stopped (a merge, a release, too little memory) and has to run again."""
     if first_in_line():
         return None
-    if not on_emulator:
+    if on_emulator:
+        emulator.look()
+    else:
         emulator.stop()  # nothing uses it now: its memory is free for this step
     if not (on_emulator and emulator.process):
-        need = EMULATOR_MB if on_emulator else STEP_MB
+        need = EMULATOR_MB if on_emulator and not emulator.phone else STEP_MB
         if free_mb() < need:
             say(f'{name} waits for {need} MB of free memory')
         while free_mb() < need:
@@ -253,6 +307,9 @@ def run_step(name, command, on_emulator, emulator):
                 if process.poll() is None:
                     stop_group(process)
         stop_servers()
+        if process.returncode != 0 and on_emulator and emulator.lost():
+            say(f'{name} stopped: {emulator.wanted} is no longer connected')
+            return None
         return process.returncode == 0
     finally:
         os.remove(MARK)
