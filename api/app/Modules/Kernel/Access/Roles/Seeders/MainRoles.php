@@ -86,6 +86,9 @@ class MainRoles
     /** @var array<string, array{0: string, 1: string, 2: string[]|string}>|null */
     private static ?array $declared = null;
 
+    /** @var array{hide: string[], invite: string}|null */
+    private static ?array $choices = null;
+
     /** @var string|null the module list the cache was built from */
     private static ?string $declaredFor = null;
 
@@ -115,6 +118,7 @@ class MainRoles
         if (self::$declared === null || self::$declaredFor !== $signature) {
             self::$declared = self::declaredRoles($enabled);
             self::$declaredFor = $signature;
+            self::$choices = null;
         }
 
         return self::ROLES + self::$declared;
@@ -171,12 +175,68 @@ class MainRoles
     {
         self::$declared = null;
         self::$declaredFor = null;
+        self::$choices = null;
     }
 
     /** The product main roles' keys, in declaration order. */
     public static function productKeys(?array $modules = null): array
     {
         return array_values(array_diff(array_keys(self::roles($modules)), array_keys(self::ROLES)));
+    }
+
+    /**
+     * Which main roles a user may be given, and the one an invitation starts with. A product with main roles of its own may
+     * leave the platform's Editor or Viewer out; one module says it in its module.json:
+     *
+     *   "role_choices": { "hide": ["editor"], "invite": "coordinator" }
+     *
+     * Every picker leaves a hidden role out and the server refuses to give it; a user who holds it keeps it. Without
+     * "invite" an invitation starts with Editor, else Viewer, else the product's first role.
+     *
+     * @param  array<string, array>|null  $modules  ModuleRegistry entries (default: the enabled modules)
+     * @return array{hide: string[], invite: string}
+     */
+    public static function choices(?array $modules = null): array
+    {
+        $roles = self::roles($modules); // first: it forgets the choices when the enabled modules changed
+        if ($modules === null && self::$choices !== null) {
+            return self::$choices;
+        }
+        $said = null;
+        $from = null;
+        foreach ($modules ?? ModuleRegistry::enabled() as $moduleKey => $module) {
+            if (! isset($module['manifest']['role_choices'])) {
+                continue;
+            }
+            if ($from !== null) {
+                throw new \RuntimeException("role_choices: set by both module {$from} and module {$moduleKey}");
+            }
+            $from = $moduleKey;
+            $said = (array) $module['manifest']['role_choices'];
+        }
+        $hide = array_values(array_unique((array) ($said['hide'] ?? [])));
+        foreach ($hide as $key) {
+            if (! in_array($key, [RolesModel::EDITOR, RolesModel::VIEWER], true)) {
+                throw new \RuntimeException("role_choices in module {$from}: 'hide' lists ".json_encode($key).' (editor or viewer)');
+            }
+        }
+        $invite = $said['invite'] ?? null;
+        if ($invite !== null && (! is_string($invite) || ! isset($roles[$invite]) || $invite === RolesModel::OWNER || in_array($invite, $hide, true))) {
+            throw new \RuntimeException("role_choices in module {$from}: 'invite' is ".json_encode($invite).', not a main role an invitation can start with');
+        }
+        $invite ??= array_values(array_diff([RolesModel::EDITOR, RolesModel::VIEWER, ...array_keys(array_diff_key($roles, self::ROLES)), RolesModel::ADMIN], $hide))[0];
+        $out = ['hide' => $hide, 'invite' => $invite];
+        if ($modules === null) {
+            self::$choices = $out;
+        }
+
+        return $out;
+    }
+
+    /** @return string[] the keys of the main roles a user may be given, in order; $held is the role they have, which stays a choice */
+    public static function offered(?string $held = null): array
+    {
+        return array_values(array_diff(array_keys(self::roles()), array_diff(self::choices()['hide'], [$held])));
     }
 
     /** Whether a key is a main role (the platform's or a product's). */

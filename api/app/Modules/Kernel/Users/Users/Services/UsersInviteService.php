@@ -31,7 +31,7 @@ class UsersInviteService
     {
         $valid = validator($data, [
             'contact' => ['required', 'string', 'max:255'],
-            'main_role' => ['required', 'string', 'in:'.implode(',', array_keys(MainRoles::roles()))],
+            'main_role' => ['required', 'string', 'in:'.implode(',', MainRoles::offered())],
             'locations' => ['required', 'array', 'min:1'],
             'locations.*' => ['required', 'distinct'],
             ...DeclaredFields::rules('Users'), // fields other modules add to a user (module.json record_fields)

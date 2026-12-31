@@ -133,7 +133,7 @@ class RequestTypesWorkflowService
         $custom = RolesModel::query()->where('organization_id', $organizationId)->where('role_type', '!=', 'system')
             ->where('status_id', StatusesModel::ACTIVE)->orderBy('name')->get(['uuid', 'name'])
             ->map(fn ($r) => ['kind' => 'role', 'id' => $r->uuid, 'label' => $r->name])->values()->all();
-        $main = array_map(fn ($key) => ApprovalRouting::mainChip($key), array_merge([RolesModel::OWNER, RolesModel::ADMIN, RolesModel::EDITOR], MainRoles::productKeys()));
+        $main = array_map(fn ($key) => ApprovalRouting::mainChip($key), array_values(array_intersect(array_merge([RolesModel::OWNER, RolesModel::ADMIN, RolesModel::EDITOR], MainRoles::productKeys()), MainRoles::offered())));
         // The permissions of the gated actions: an approver "with Tasks.close" is someone who may do it themselves.
         $gated = array_keys(array_filter(ApprovalActions::all(), fn ($action) => ! $action instanceof ModuleOperationApproval)); // an operation is no permission of its own
         $perms = array_map(fn ($name) => ['kind' => 'perm', 'id' => $name, 'label' => __('Anyone with :permission', ['permission' => $name])], $gated);

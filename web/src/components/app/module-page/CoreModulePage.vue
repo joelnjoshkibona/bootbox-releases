@@ -145,8 +145,8 @@ defineExpose({ openDelete, closeDelete })
     <div :class="['grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity', dim && 'pointer-events-none opacity-60']">
       <TabPanel :name="tab" class="grid grid-cols-[minmax(0,1fr)] gap-4">
         <ActivityHistoryCard v-if="isHistory && endpoint" :endpoint="endpoint" :fetcher="activityFetcher" />
-        <component :is="extraTab.component" v-else-if="extraTab && extraTab.child" :key="`${extraTab.key}:${uuid ?? ''}`" :parent="{ ...extraTab.child, key: extraTab.key, uuid: uuid ?? '', label: title ?? '' }" />
-        <component :is="extraTab.component" v-else-if="extraTab" :key="`${extraTab.key}:${uuid ?? ''}`" :record-id="uuid" :record="record" />
+        <component :is="extraTab.component" v-else-if="extraTab && extraTab.child" :key="`${extraTab.key}:${ownId ?? ''}`" :parent="{ ...extraTab.child, key: extraTab.key, uuid: ownId ?? '', label: title ?? '' }" />
+        <component :is="extraTab.component" v-else-if="extraTab" :key="`${extraTab.key}:${ownId ?? ''}`" :record-id="ownId ?? undefined" :record="record" />
         <slot v-else :tab="tab" />
       </TabPanel>
     </div>

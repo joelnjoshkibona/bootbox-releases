@@ -2,7 +2,8 @@ import type { Filters, SortOrder } from '@/components/app/list-toolbar/types'
 import { toast } from '@/components/app/toast'
 import { toListRequest, type ListScope } from '@/app/composables/useListQuery'
 import { i18n } from '@/app/i18n'
-import { API_URL, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { API_URL, ApiError, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { refusal } from '@/app/lib/refused'
 
 /*
  * Export and Copy link for a ListCard (prototype exportList / downloadCsv / copyLink). A server list's Export is
@@ -46,7 +47,7 @@ function saveFile(blob: Blob, name: string): void {
 }
 
 const saved = (name: string) => toast(t('listCard.fileSaved'), name, 'Download')
-const failed = (name: string) => toast(t('listCard.downloadFailed'), { description: name, icon: 'TriangleAlert', tone: 'danger' })
+const failed = (name: string, why = '') => toast(t('listCard.downloadFailed'), { description: why || name, icon: 'TriangleAlert', tone: 'danger' })
 
 /** Saves a CSV file in the browser and toasts its name. */
 export function downloadCsv(name: string, rows: unknown[][]): void {
@@ -111,7 +112,7 @@ export async function exportListFile(path: string, list: ExportableList, fallbac
       body: JSON.stringify(exportQuery(list)),
     })
     if (res.status === 401 && apiContext.token) apiHooks.onUnauthorized?.()
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (!res.ok) throw new ApiError(res.status, refusal(res.status, await res.json().catch(() => null)) ?? '')
     if (res.status === 202) {
       const run = ((await res.json()) as { data?: { uuid: string; title?: string } }).data
       if (!run?.uuid) throw new Error('no run')
@@ -122,8 +123,8 @@ export async function exportListFile(path: string, list: ExportableList, fallbac
     saveFile(await res.blob(), name)
     saved(name)
     return name
-  } catch {
-    failed(name)
+  } catch (e) {
+    failed(name, e instanceof ApiError ? e.message : '')
     return null
   }
 }

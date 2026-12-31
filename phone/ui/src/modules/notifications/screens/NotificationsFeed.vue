@@ -11,6 +11,7 @@ import Header from '@/components/ui/Header.vue'
 import ListState from '@/components/ui/ListState.vue'
 import Seg from '@/components/ui/Seg.vue'
 import { whenText } from '@/modules/home/screens/when'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Notifications: what the platform told this user, newest first, Unread or All, with Read all in the header.
@@ -65,8 +66,8 @@ async function readAll() {
     toast(t('notifications.nothingUnread'), '', 'CheckCheck')
     void bell.load().catch(() => undefined)
     await load()
-  } catch {
-    toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     reading.value = false
   }

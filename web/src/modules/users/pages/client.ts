@@ -17,6 +17,10 @@ export interface MainRoleOption {
   ownerOnly?: boolean
   /** View as may preview it (every main role but the owner). */
   previewable?: boolean
+  /** False: the product leaves it out of the pickers; a user who holds it keeps it. */
+  offered?: boolean
+  /** An invitation starts with it. */
+  invite?: boolean
 }
 
 /** GET /roles/main row. */
@@ -26,6 +30,8 @@ interface MainRoleRow {
   description: string
   owner_only: boolean
   previewable: boolean
+  offered?: boolean
+  invite?: boolean
 }
 
 /**
@@ -97,7 +103,7 @@ export const kitUsersClient: UsersClient = {
     try {
       const res = (await api('/roles/main')) as MainRoleRow[] | { data?: MainRoleRow[] }
       const rows = Array.isArray(res) ? res : (res.data ?? []) // an array answer stays wrapped in { data }
-      return rows.map((r) => ({ key: r.key, label: roleLabel(r.key, r.name), description: r.description, ownerOnly: r.owner_only, previewable: r.previewable }))
+      return rows.map((r) => ({ key: r.key, label: roleLabel(r.key, r.name), description: r.description, ownerOnly: r.owner_only, previewable: r.previewable, offered: r.offered, invite: r.invite }))
     } catch {
       return MAIN_ROLES.map((key) => ({ key, label: t(`users.roles.${key}`), ownerOnly: key === 'owner', previewable: key !== 'owner' }))
     }
@@ -111,6 +117,9 @@ export function usersClient(): UsersClient {
 
 const roles = ref<MainRoleOption[]>([])
 let loading: Promise<MainRoleOption[]> | null = null
+
+/** The main roles a user may be given; `held` is the role they have now, which stays a choice. */
+export const offeredRoles = (all: MainRoleOption[], held?: string) => all.filter((r) => r.offered !== false || r.key === held)
 
 /** The main roles, loaded once per page load; `label(key)` names one (the key itself until they arrive). */
 export function useMainRoles() {

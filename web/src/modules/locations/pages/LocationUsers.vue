@@ -25,6 +25,7 @@ import AssignDialog from '@/modules/locations/pages/AssignDialog.vue'
 import AssignSheet from '@/modules/locations/pages/AssignSheet.vue'
 import { usersColumns } from '@/modules/locations/pages/columns'
 import { locationsApi, type LocationView, type UsersResponse, type UserRow } from '@/modules/locations/pages/lib'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Users tab (prototype LocationPage USERS): the users list scoped to this location, one ListCard: its own
@@ -155,7 +156,7 @@ async function remove(a: UserRow, ask = true): Promise<void> {
   } catch (e) {
     // switched on since this page loaded
     if (ask && e instanceof ApiError && e.status === 409) return askToRemove(a)
-    toast(e instanceof ApiError ? e.message : t('locations.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('locations.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
   }
 }
 
@@ -165,7 +166,7 @@ async function startViewAs(a: UserRow) {
     toast(t('locations.users.viewingAs', { name: a.user.name }), t('locations.users.viewingAsHelp'), 'Eye')
     void router.push(orgPath(orgs.slug ?? '', ''))
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('locations.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('locations.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
   }
 }
 

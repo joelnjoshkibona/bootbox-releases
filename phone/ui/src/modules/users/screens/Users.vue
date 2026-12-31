@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMainRoles } from '@/modules/users/pages/mainRoles'
 import type { UserRow } from '@/modules/users/pages/types'
 import { useOrgStore } from '@/app/stores/org'
 import { computed, onMounted, ref } from 'vue'
@@ -29,6 +30,7 @@ import { Icon } from '@/components/ui/icon'
  * `seen` on the line; `role`, `invited` as pills), which other modules add to or hide (extendModule('Users', { list })).
  */
 const { t } = useI18n()
+const { roleOf } = useMainRoles()
 const { can } = useMe()
 const orgs = useOrgStore()
 
@@ -43,7 +45,7 @@ const columns = computed(() =>
     [
       { key: 'contact', place: 'line', text: (u) => u.email || u.phone },
       { key: 'seen', place: 'line', text: seen },
-      { key: 'role', place: 'pill', text: (u) => (u.main_role ? t(`users.roles.${u.main_role.key}`) : t('users.panel.none')) },
+      { key: 'role', place: 'pill', text: (u) => roleOf(u) ?? t('users.panel.none') },
       { key: 'invited', place: 'pill', tone: 'warning', text: (u) => (u.two_factor === 'pending' ? t('users.invited') : '') },
     ],
     modules,

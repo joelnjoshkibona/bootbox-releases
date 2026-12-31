@@ -22,6 +22,7 @@ import ReportColumnsDialog from '@/modules/reports/pages/ReportColumnsDialog.vue
 import ReportGroupDialog from '@/modules/reports/pages/ReportGroupDialog.vue'
 import ReportSaveViewDialog from '@/modules/reports/pages/ReportSaveViewDialog.vue'
 import { categoryLabel, cleanState, columnWidth, defaultChart, defaultState, formatCell, groupKeyOf, isNumeric, openingView, orderedColumns, quickTabs, totalOf, type AggregateResult, type Aggregate, type ChartState, type ColumnState, type ExportFormat, type GroupRow, type GroupsResult, type QuickCounts, type ReportDefinition, type ReportField, type ReportView, type ViewState } from '@/modules/reports/pages/report'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * The report viewer (a list page, so it works like every other list): the saved views, the chart builder on top, then one
@@ -166,8 +167,8 @@ async function removeView() {
     views.value = views.value.filter((x) => x.uuid !== v.uuid)
     current.value = null
     toast(t('reports.views.deleted'), v.name, 'Trash2')
-  } catch {
-    toast(t('reports.views.deleteFailed'), { description: v.name, icon: 'TriangleAlert', tone: 'danger' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('reports.views.deleteFailed'), { description: v.name, icon: 'TriangleAlert', tone: 'danger' })
   }
 }
 
@@ -337,7 +338,7 @@ async function exportView(it: MenuItem) {
       actions: [{ label: t('reports.export.open'), onClick: () => void router.push(orgPath(slug, `/reports/runs/${run.uuid}`)) }],
     })
   } catch (e) {
-    toast(t('reports.export.failed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
+    if (!(e instanceof NotSavedYet)) toast(t('reports.export.failed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
   } finally {
     exporting.value = false
   }

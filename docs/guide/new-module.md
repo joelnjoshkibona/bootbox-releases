@@ -202,6 +202,8 @@ fill, and nothing else is imported:
 
 - `label` is a key of the web's words, the same one the list's column uses. The API reads it from the exported
   strings (`node web/scripts/export-strings.mjs`).
+- `choices` is a fixed list, `"workflow"`, or a class whose `options()` answers `[{ id, label }]`, for choices decided when the
+  file is read (the main roles a users file may give).
 - `by` is for a declared reference (`references` in the same file): the columns a cell may name the record by,
   matched exactly, ignoring case. A name that matches two records is never guessed.
 - `choices` is `"workflow"` (the module's statuses, by label or code) or a list of values.
@@ -236,6 +238,8 @@ A product whose users do different jobs adds main roles of its own (P110: an id 
 ```
 
 The role is seeded like the platform's four (shared, `role_type` system), so a user holds it as their one main role (P13) and an organization may edit its own copy. It starts from `base`: the Viewer's own set (`viewer`, the default, so the user still sees notifications, reports and requests), the Editor's (`editor`) or nothing (`none`). A module's `role_defaults` give only its own permissions; a role that needs another module's too lists them in `permissions`, e.g. `"permissions": ["Settings.list"]` for a role that keeps the module's Settings tab (with that tab's `editPermission`). Platform tools (Menus, Logs, Queue, Scheduled tasks) are never given. `GET /roles/main` lists every main role, the platform's then the product's, for the pickers. A repeated key or name, a platform key, or a `role_defaults` key no module declares fails when the app starts; `Kernel/Access/Roles/Tests/ProductMainRolesTest.php` shows the whole path with a temporary module.
+
+A product whose roles replace the platform's Editor or Viewer leaves those out of every role picker and says which role an invitation starts with (P183): `"role_choices": { "hide": ["editor"], "invite": "coordinator" }`, in one module. A user who already holds a hidden role keeps it.
 
 **A module added to a running product.** The next seed (every deploy runs `db:migrate --seed`, chapter 11) gives each main role what the new module's `role_defaults` give it: the shared Editor, Viewer and the product's own main roles gain the module's permissions they list, Owner and Admin hold all of them (an Admin whose platform permissions the product sets, `core_permissions`, holds every permission of the product's modules), and an organization's own copy of a main role gains what its shared row gained, keeping its edits. Only permissions **new in that seed** are given: the seed compares the catalog before and after the modules seed (`SystemSeeder`), so a permission that already existed and is missing from a role was taken away and stays away, and a new one an organization takes away after it arrived is not given back. So adding a name to `role_defaults` for a permission that is already seeded reaches a fresh database only; on a running one, an organization's admin gives it on the role screen. `Kernel/Access/Roles/Tests/ModuleAddedLaterTest.php` follows the deploy with a module added later. A module gives away only its own permissions; `tests/Conventions/ModuleRoleDefaultsTest.php` holds that. The platform's menu and role tests count a product's links, sections and defaults as the product's, so giving the Viewer read access to a product module does not break them.
 

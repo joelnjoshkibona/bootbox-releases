@@ -19,6 +19,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { roleIcon } from '@/modules/roles/pages/roleIcon'
 import { duplicateRole, type RoleKpis, type RoleRow } from '@/modules/roles/pages/roles'
 import { usePreviewRole } from '@/modules/roles/pages/usePreviewRole'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * /:org/roles (prototype RolesPage): KPIs, then one ListCard: toolbar, All / Main / Custom quick tabs (the
@@ -87,8 +88,8 @@ async function onMenu(r: RoleRow, it: MenuItem) {
       const copy = await duplicateRole(r.uuid)
       toast(t('roles.duplicated'), t('roles.duplicatedBody', { name: copy.name }), 'Copy')
       open(copy)
-    } catch {
-      toast(t('roles.duplicateFailed'), { tone: 'danger', icon: 'CircleAlert' })
+    } catch (e) {
+      if (!(e instanceof NotSavedYet)) toast(t('roles.duplicateFailed'), { tone: 'danger', icon: 'CircleAlert' })
     }
   }
 }

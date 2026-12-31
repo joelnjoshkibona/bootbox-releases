@@ -3,7 +3,8 @@ import { toast } from '@/components/app/toast'
 import { selectRows } from '@/app/lib/selectRows'
 import { ApiError, api } from '@/app/lib/api'
 import { payload } from '@/app/lib/payload'
-import { MAIN_ROLES, type InviteResult, type MainRoleKey } from '@/modules/users/pages/types'
+import { useMainRoles } from '@/modules/users/pages/mainRoles'
+import type { InviteResult, MainRoleKey } from '@/modules/users/pages/types'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDraft } from '@/app/draft/useDraft'
@@ -25,7 +26,8 @@ const emit = defineEmits<{ close: []; invited: [r: InviteResult] }>()
 const { t } = useI18n()
 
 const contact = ref('')
-const role = ref<MainRoleKey>('editor')
+const { load, offered, starting, nameOf } = useMainRoles()
+const role = ref<MainRoleKey>(starting.value)
 const places = ref<{ value: string; label: string }[]>([])
 const picked = ref<string[]>([])
 const sending = ref(false)
@@ -34,13 +36,18 @@ const errors = ref<Record<string, string>>({})
 const link = ref('')
 const copied = ref(false)
 
-const tabs = computed(() => MAIN_ROLES.filter((r) => r !== 'owner' || props.isOwner).map((r) => ({ id: r, label: t(`users.roles.${r}`) })))
+const tabs = computed(() => offered(props.isOwner).map((r) => ({ id: r.key, label: nameOf(r) })))
+/* the server's list arrives after the sheet opens: it moves only a role nobody picked, or one no longer offered */
+watch([starting, tabs], ([start], [was]) => {
+  if (role.value === was || !tabs.value.some((r) => r.id === role.value)) role.value = start
+})
 const canSend = computed(() => contact.value.trim() !== '' && picked.value.length > 0 && !sending.value)
 
 watch(() => props.open, async (o) => {
   if (!o) return
   contact.value = ''
-  role.value = 'editor'
+  role.value = starting.value
+  void load()
   failure.value = ''
   errors.value = {}
   link.value = ''
@@ -110,7 +117,9 @@ async function copy() {
         <input v-model="contact" type="text" autocomplete="off" autocapitalize="off" inputmode="email" :placeholder="t('phone.users.contactPh')" :aria-label="t('users.inviteDialog.contact')" :class="INPUT" />
         <ErrorLine :show="!!errors.contact">{{ errors.contact }}</ErrorLine>
       </div>
-      <Seg v-model="role" :tabs="tabs" @update:model-value="role = $event as MainRoleKey" />
+      <Seg v-if="tabs.length <= 4" v-model="role" :tabs="tabs" />
+      <!-- a product with more roles: they wrap, so each name stays whole -->
+      <div v-else class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('users.panel.mainRole')"><button v-for="r in tabs" :key="r.id" type="button" role="radio" :aria-checked="role === r.id" :class="['press h-9 rounded-md px-4 text-sm font-medium', role === r.id ? 'bg-primary text-primary-foreground' : 'border bg-background']" @click="role = r.id">{{ r.label }}</button></div>
       <ErrorLine :show="!!errors.main_role">{{ errors.main_role }}</ErrorLine>
       <p class="text-xs text-muted-foreground">{{ t('users.inviteDialog.roleHelp') }}</p>
       <div v-if="places.length > 1">

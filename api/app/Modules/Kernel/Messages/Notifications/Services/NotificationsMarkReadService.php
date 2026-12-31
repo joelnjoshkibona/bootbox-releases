@@ -6,6 +6,7 @@ use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Modules\Kernel\Messages\Notifications\NotificationsModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -68,6 +69,7 @@ class NotificationsMarkReadService
             return Helpers::error($e->getMessage(), 422, $e->getData());
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error($e->getMessage(), 500);
         }

@@ -13,6 +13,7 @@ import { back, go, hasPage, orgPath } from '@/app/lib/nav'
 import { useMe } from '@/app/lib/session'
 import { useRecord } from '@/app/lib/useRecord'
 import { useOrgStore } from '@/app/stores/org'
+import { useMainRoles } from '@/modules/users/pages/mainRoles'
 import type { UserRow } from '@/modules/users/pages/types'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -30,6 +31,7 @@ import Row from '@/components/ui/Row.vue'
 import SettingsRow from '@/components/ui/SettingsRow.vue'
 import MainRoleSheet from './MainRoleSheet.vue'
 import { activityLine, cannotRemove, userLike, userPlaces, whenText, type ActivityRow, type UserPlace } from './userBits'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * A user's page (prototype UserPage), from a row of Users or a request about them: the record top (name, email, main role,
@@ -42,6 +44,9 @@ import { activityLine, cannotRemove, userLike, userPlaces, whenText, type Activi
  * button is off. The website's user page, with the same rules.
  */
 const { t, locale } = useI18n()
+const { load: loadRoles, roles: mainRoles, roleOf, saysOf } = useMainRoles()
+void loadRoles() // what a product's own role is for
+const roleSays = computed(() => { const k = u.value?.main_role?.key; const r = mainRoles.value.find((x) => x.key === k); return r ? saysOf(r) || undefined : undefined })
 const route = useRoute()
 const { auth, can } = useMe()
 const orgs = useOrgStore()
@@ -118,7 +123,7 @@ async function sendNow() {
     if (e instanceof ApiError && e.status === 409) {
       resetHeld.value = true // switched on since the phone heard: ask instead
       await askToReset()
-    } else toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.resetLink.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    } else if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.resetLink.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = false
   }
@@ -153,7 +158,7 @@ watch(uuid, () => {
 
 const twoStep = computed(() => (u.value ? t(`users.twoStep.${u.value.two_factor}Label`) : ''))
 const invited = computed(() => u.value?.two_factor === 'pending')
-const roleName = computed(() => (u.value?.main_role ? t(`users.roles.${u.value.main_role.key}`) : t('users.panel.none')))
+const roleName = computed(() => roleOf(u.value) ?? t('users.panel.none'))
 const facts = computed<TopFact[]>(() => (u.value ? [{ icon: 'UserCog', text: roleName.value }, { icon: 'ShieldCheck', text: twoStep.value }, { icon: 'Clock', text: invited.value ? t('users.invited') : (u.value.last_active_at ? t('users.activeAgo', { when: whenText(u.value.last_active_at, t).toLowerCase() }) : t('phone.usersAndApprovals.user.neverSignedIn')) }] : []))
 const open = (href: string) => (window.location.href = href)
 const actions = computed<TopAction[]>(() => {
@@ -177,7 +182,7 @@ async function resend() {
     await api(`/users/${x.uuid}/resend-invitation`, { method: 'POST' })
     toast(t('phone.usersAndApprovals.user.resent'), t('phone.usersAndApprovals.user.resentBody', { contact: x.email || x.phone || x.name }), 'Send')
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.user.resendFailed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.user.resendFailed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = false
   }
@@ -194,7 +199,7 @@ async function removeNow() {
     if (e instanceof ApiError && e.status === 409) {
       held.value = true // switched on since the phone heard: ask instead
       await askToRemove()
-    } else toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.remove.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    } else if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.remove.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = false
   }
@@ -250,7 +255,7 @@ async function remove() {
           </div>
 
           <div class="overflow-hidden rounded-xl border bg-card">
-            <SettingsRow icon="UserCog" :title="t('users.panel.mainRole')" :sub="u.main_role ? t(`phone.usersAndApprovals.roleSays.${u.main_role.key}`) : undefined" :value="roleName" :no-chev="!roleOpens" data-row="mainrole" @click="roleOpens && (roleSheet = true)" />
+            <SettingsRow icon="UserCog" :title="t('users.panel.mainRole')" :sub="roleSays" :value="roleName" :no-chev="!roleOpens" data-row="mainrole" @click="roleOpens && (roleSheet = true)" />
           </div>
 
           <Card :title="t('phone.users.signIn')" icon="KeyRound">

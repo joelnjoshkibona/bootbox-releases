@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useMainRoles, usersClient } from '@/modules/users/pages/client'
+import { offeredRoles, useMainRoles, usersClient } from '@/modules/users/pages/client'
 import { ApiSelect } from '@/components/app/api-select'
 import { DraftBanner, DraftStatus } from '@/components/app/drafts'
 import { FormHost, useFormContext } from '@/components/app/forms'
@@ -43,9 +43,16 @@ const { roles } = useMainRoles()
 /* the fields other modules add to a user (extendModule('Users', { form })), after the locations */
 const hidden = hiddenFields('Users', modules)
 const declared = computed(() => collectExtraFields('Users').filter((x) => (!x.feature || useAuthStore().feature(x.feature)) && !hidden.has(x.key)))
-const F = reactive({ contact: String(fc.start('contact', '')), role: String(fc.start('main_role', 'editor')), locations: [] as (string | number)[], extra: Object.fromEntries(declared.value.map((x) => [x.key, fc.start(x.key, null)])) as Record<string, unknown> })
-// The kit's default is Editor; with a backend's own roles, its first one until the user picks.
-watch(roles, (r) => { if (r.length && !r.some((x) => x.key === F.role)) F.role = r[0].key }, { immediate: true })
+const F = reactive({ contact: String(fc.start('contact', '')), role: String(fc.start('main_role', '')), locations: [] as (string | number)[], extra: Object.fromEntries(declared.value.map((x) => [x.key, fc.start(x.key, null)])) as Record<string, unknown> })
+// An invitation starts with the role the server says (Editor unless the product chose another); with a backend that says none, Editor, else its first.
+watch(
+  roles,
+  (all) => {
+    const r = offeredRoles(all)
+    if (r.length && !r.some((x) => x.key === F.role)) F.role = (r.find((x) => x.invite) ?? r.find((x) => x.key === 'editor') ?? r[0]).key
+  },
+  { immediate: true },
+)
 /* a half-typed invitation is kept as a draft. */
 const draft = useFormDraft({
   module: 'Users',
@@ -67,7 +74,7 @@ const link = ref('')
 const copied = ref(false)
 
 // Users.manageRoles: only an owner can make an owner; the server enforces it, the option is disabled here.
-const roleOptions = computed(() => roles.value.map((r) => ({ value: r.key, label: r.label, disabled: !!r.ownerOnly && !props.isOwner })))
+const roleOptions = computed(() => offeredRoles(roles.value).map((r) => ({ value: r.key, label: r.label, disabled: !!r.ownerOnly && !props.isOwner })))
 const canSend = computed(() => F.contact.trim() !== '' && F.locations.length > 0 && !sending.value)
 
 async function send() {

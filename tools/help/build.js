@@ -24,6 +24,9 @@
  *                                                  (users). Each implies --shots, removes nothing and leaves every other
  *                                                  entry as it was; given together, with --only-stale too, a picture must
  *                                                  match them all
+ *   node tools/help/build.js --new-fingerprints    once, after this tool's definition of a fingerprint changed: each
+ *                                                  entry's fingerprint again, from its screen as it was when it was
+ *                                                  taken. No picture changes
  *   --phone URL --phone-state FILE                 with --shots, also the pictures of the phone sections, from the
  *                                                  running phone app (its interface served in a browser, connected)
  *   --org SLUG                                     the organization the routes open in (default: demo)
@@ -35,7 +38,7 @@
  * The manifest, <out>/shots/index.json, says for each picture what it was taken from: the route, the app (web or
  * phone), its module folders, their fingerprint and the commit. A picture is out of date when the
  * fingerprint of its screen's sources today is not the one it was taken with. A change to the shared folders (components,
- * the frame, the styles) lists no picture: one line says they changed. The platform shell kit defines it
+ * the frame, the styles) lists no picture: one line says they changed; nor does a change to a screen's logic alone. The platform shell kit defines it
  * in its decisions, and its own help builder computes the same: see sourcesFor() and fingerprint() below.
  *
  * A route is a route of the app inside the organization ("users", "reports") or a link ("#/locations/<uuid>?tab=users"
@@ -357,17 +360,94 @@ function filesUnder(rel) {
   return fs.readdirSync(abs).flatMap(n => filesUnder(rel + '/' + n));
 }
 /**
- * sha256 over one line per file, "<sha256 of the file, CRLF read as LF>  <path>\n", the files sorted by the bytes of
- * their UTF-8 path (LC_ALL=C sort): the same files give the same fingerprint on any machine and in the kit's tool.
+ * What a source file draws, so that a change to its logic alone (a condition, an import, a comment) lists no picture:
+ *   .vue           each <template> with its comments, listeners (@click="…") and extra spaces left out, each <style>, and
+ *                  the texts of each <script>
+ *   .ts .js .mjs   its texts: every string and template literal, in order (a label, an icon, a column, a class), without
+ *                  the names of the files it imports
+ *   anything else  the whole file (words, styles, pictures)
+ */
+function textsOf(code) {
+  const out = [], word = /[\w$)\]}]/;
+  let i = 0, before = '';
+  const skip = q => { let s = ''; i++; while (i < code.length && code[i] !== q) { if (code[i] === '\\') s += code[i++]; s += code[i++] ?? ''; } i++; return s; };
+  const read = until => {   // until: the '}' that closes a ${…} of a template literal, or the end
+    let depth = 0;
+    while (i < code.length) {
+      const c = code[i], two = code.slice(i, i + 2);
+      if (two === '//') { while (i < code.length && code[i] !== '\n') i++; continue; }
+      if (two === '/*') { const e = code.indexOf('*/', i + 2); i = e < 0 ? code.length : e + 2; continue; }
+      if (c === "'" || c === '"') {
+        const file = /(?:\bfrom|\bimport|\bimport\s*\(|\brequire\s*\()$/.test(before.slice(-20).trimEnd());
+        const s = skip(c); if (!file) out.push(s); before = 'x'; continue;
+      }
+      if (c === '`') {
+        i++; let s = '';
+        while (i < code.length && code[i] !== '`') {
+          if (code[i] === '\\') { s += code[i++]; s += code[i++] ?? ''; continue; }
+          if (code.slice(i, i + 2) === '${') { out.push(s); s = ''; i += 2; before = ''; read('}'); i++; continue; }
+          s += code[i++];
+        }
+        i++; out.push(s); before = 'x'; continue;
+      }
+      if (c === '/' && (!word.test(before.trimEnd().slice(-1)) || /\b(return|typeof|case|in|of)\s*$/.test(before))) {   // a regular expression
+        let set = false; i++;
+        while (i < code.length && code[i] !== '\n' && (set || code[i] !== '/')) { if (code[i] === '\\') i++; else if (code[i] === '[') set = true; else if (code[i] === ']') set = false; i++; }
+        i++; before = 'x'; continue;
+      }
+      if (until && c === '{') depth++;
+      if (until && c === '}') { if (!depth) return; depth--; }
+      before = (before + c).slice(-40); i++;
+    }
+  };
+  read('');
+  return out.filter(s => s.trim()).join('\n');
+}
+function drawn(file, src) {
+  if (/\.(ts|js|mjs)$/.test(file)) return textsOf(src);
+  if (!/\.vue$/.test(file)) return src;
+  const parts = [];
+  const rest = src.replace(/<script\b(?:"[^"]*"|[^">])*>([\s\S]*?)<\/script>/g, (_, code) => (parts.push(textsOf(code)), ''))
+    .replace(/<!--[\s\S]*?-->/g, '').replace(/\s(?:@|v-on:)[\w:.\-[\]]+(?:="[^"]*")?/g, '').replace(/\s+/g, ' ').trim();
+  return parts.join('\n') + '\n' + rest;
+}
+/**
+ * sha256 over one line per file, "<sha256 of what the file draws, CRLF read as LF>  <path>\n", the files sorted by the
+ * bytes of their UTF-8 path (LC_ALL=C sort): the same files give the same fingerprint on any machine and in every copy of
+ * this tool. `files` and `read` are the working copy's unless given (--new-fingerprints reads them at a commit).
  */
 const fpCache = new Map();
+function fingerprintOf(sources, files, read) {
+  const list = [...new Set(files)].filter(f => !skipped(f)).sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));
+  const sha = (x, enc) => crypto.createHash('sha256').update(x, enc).digest('hex');
+  const text = f => read(f).toString('latin1').replace(/\r(\n|$)/g, '$1');
+  return 'sha256:' + sha(list.map(f => sha(drawn(f, text(f)), 'latin1') + '  ' + f + '\n').join(''), 'utf8');
+}
 function fingerprint(sources) {
   const key = sources.join('\n');
-  if (fpCache.has(key)) return fpCache.get(key);
-  const files = [...new Set(sources.flatMap(filesUnder))].filter(f => !skipped(f)).sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));
-  const lines = files.map(f => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC_ROOT, f), 'latin1').replace(/\r(\n|$)/g, '$1'), 'latin1').digest('hex') + '  ' + f + '\n').join('');
-  const fp = 'sha256:' + crypto.createHash('sha256').update(lines, 'utf8').digest('hex');
-  fpCache.set(key, fp); return fp;
+  if (!fpCache.has(key)) fpCache.set(key, fingerprintOf(sources, sources.flatMap(filesUnder), f => fs.readFileSync(path.join(SRC_ROOT, f))));
+  return fpCache.get(key);
+}
+/**
+ * --new-fingerprints: once, after this tool's definition of a fingerprint changed: each entry's fingerprint again, from its
+ * sources as they were at its own commit. An entry whose commit git does not have keeps its own, and is listed until retaken.
+ */
+function newFingerprints() {
+  if (!fs.existsSync(MANIFEST)) return console.log('no manifest: no picture has been taken with this tool');
+  const m = readManifest(), done = new Map(); let n = 0, kept = 0;
+  const git = (...a) => execFileSync('git', ['-C', SRC_ROOT, ...a], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+  for (const e of Object.values(m.shots)) {
+    const key = [e.commit, ...e.sources].join('\n');
+    if (!done.has(key)) {
+      try {
+        const files = e.sources.length ? git('ls-tree', '-r', '--name-only', '-z', e.commit, '--', ...e.sources).toString('utf8').split('\0').filter(Boolean) : (git('cat-file', '-e', e.commit), []);
+        done.set(key, fingerprintOf(e.sources, files, f => git('show', `${e.commit}:./${f}`)));
+      } catch (x) { done.set(key, null); }
+    }
+    if (done.get(key)) { e.fingerprint = done.get(key); n++; } else kept++;
+  }
+  writeManifest(m);
+  console.log(`${n} fingerprints computed again${kept ? `, ${kept} left as they were (git does not have their commit)` : ''}`);
 }
 function commitNow() {
   try { return execFileSync('git', ['-C', SRC_ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'unknown'; }
@@ -542,6 +622,7 @@ async function shoot(arts, want = () => true, taken = []) {
 (async () => {
   let arts;
   try { arts = readArticles(); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }
+  if (has('new-fingerprints')) { newFingerprints(); return; }
   if (STALE) { report(staleList(arts)); return; }
   let asked;
   if (SHOTS) try { asked = picked(arts); } catch (e) { console.error('✗ ' + e.message); process.exit(1); }

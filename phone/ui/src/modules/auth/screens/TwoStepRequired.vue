@@ -16,6 +16,7 @@ import RecoveryCodes from '../components/RecoveryCodes.vue'
 import SetupKey from '../components/SetupKey.vue'
 import { useTwoStepSetup } from '../pages/useTwoStepSetup'
 import AuthShell from './AuthShell.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /**
  * The organization requires an authenticator app and this user, signed in with a password, has none: this full screen
@@ -70,8 +71,8 @@ async function open(o: MyOrg) {
     await orgs.enter(o.slug)
     choosing.value = false
     await router.replace(`/${o.slug}`)
-  } catch {
-    toast(t('account.required.openFailed'), '', 'CircleAlert')
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('account.required.openFailed'), '', 'CircleAlert')
   } finally {
     opening.value = null
   }

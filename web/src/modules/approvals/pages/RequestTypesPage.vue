@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { approvalsApi, type Workflow, type WorkflowAction, type WorkflowStep } from '@/modules/approvals/pages/approvals'
 import WorkflowEditorSheet from '@/modules/approvals/pages/WorkflowEditorSheet.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * /:org/approval-workflows (prototype RequestTypesPage): everything a user can do to a record, by module, one row each
@@ -92,7 +93,7 @@ async function toggle(a: WorkflowAction, on: boolean) {
     if (on) toast(t('workflows.on'), t('workflows.onBody', { name, steps: a.workflow.steps.map((s) => s.name).join(', ') }), 'Workflow')
     else toast(t('workflows.off'), a.workflow.open_count ? t('workflows.offOpen', { name, n: a.workflow.open_count }, a.workflow.open_count) : t('workflows.offBody', { name }), 'Workflow')
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('workflows.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('workflows.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = null
   }

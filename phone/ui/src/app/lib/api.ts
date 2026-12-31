@@ -1,5 +1,6 @@
 import { ApiError } from '@/app/lib/apiError'
 import { isHeld, type Held } from '@/app/lib/held'
+import { refusal, SaveRefused } from '@/app/lib/refused'
 import { IS_APP } from '@/app/lib/native'
 import { logRequest, newRequestId } from '@/app/lib/requestLog'
 import { isTwoStepRefusal } from '@/app/lib/twoStepOwed'
@@ -36,7 +37,9 @@ export const apiHooks: {
   check: ((status: number, json: unknown) => ApiError | null) | null
   /** a save that waits for approval (app/lib/held.ts): asks the user, and sends it again with their note when they want it asked for. */
   onHeld: ((held: Held, send: (note: string) => Promise<unknown>) => Promise<unknown>) | null
-} = { onUnauthorized: null, onTwoStepRequired: null, onWrite: null, onNetwork: null, contextHeaders: null, check: null, onHeld: null }
+  /** a save the server refuses with a reason of its own (app/lib/refused.ts): shows the user its message. */
+  onRefused: ((message: string) => void) | null
+} = { onUnauthorized: null, onTwoStepRequired: null, onWrite: null, onNetwork: null, contextHeaders: null, check: null, onHeld: null, onRefused: null }
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api'
 
@@ -76,7 +79,8 @@ export function apiHeaders(accept = 'application/json'): Record<string, string> 
   return headers
 }
 
-export async function api<T = unknown>(path: string, options: { method?: string; query?: Query; body?: unknown; signal?: AbortSignal; raw?: boolean } = {}): Promise<T> {
+/** `quiet`: a write the user did not ask for (a draft, a read mark, a sync), so a refusal of it says nothing. */
+export async function api<T = unknown>(path: string, options: { method?: string; query?: Query; body?: unknown; signal?: AbortSignal; raw?: boolean; quiet?: boolean } = {}): Promise<T> {
   const qs = options.query ? toQuery(options.query) : ''
   const headers = apiHeaders()
   const method = (options.method ?? 'GET').toUpperCase()
@@ -117,6 +121,12 @@ export async function api<T = unknown>(path: string, options: { method?: string;
   const asking = !!(options.body && typeof options.body === 'object' && '_approval' in options.body)
   if (apiHooks.onHeld && !asking && isHeld(res.status, json?.data)) {
     return apiHooks.onHeld(json.data, (note) => api(path, { ...options, body: { ...(options.body as object | undefined), _approval: { note } } })) as Promise<T>
+  }
+  // before signing in there is nothing to save: those screens keep their own words
+  const refused = method !== 'GET' && !options.quiet && apiContext.token ? refusal(res.status, json) : null
+  if (refused && apiHooks.onRefused) {
+    apiHooks.onRefused(refused)
+    throw new SaveRefused(refused)
   }
   if (!res.ok) {
     const failed5xx = res.status >= 500

@@ -11,6 +11,7 @@ import { languages } from '@/app/i18n'
 import { forgetWorkflow, inLanguage, type Tone, type WorkflowStatus } from '@/app/lib/workflowStatuses'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Settings › Statuses: each workflow a module declares, its statuses renamed, translated, recolored and reordered.
@@ -68,7 +69,7 @@ async function save(row: WorkflowStatus, body: Partial<Pick<WorkflowStatus, 'lab
     adopt(await patch(row, body))
     toast(t('settingsPage.saved'), t('settingsPage.statuses.savedBody', { what }), 'Check')
   } catch (e) {
-    toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
+    if (!(e instanceof NotSavedYet)) toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
     await loadRows()
   }
 }
@@ -96,7 +97,7 @@ async function move(i: number, by: -1 | 1) {
     adopt(next)
     toast(t('settingsPage.saved'), t('settingsPage.statuses.savedBody', { what: t('settingsPage.statuses.order') }), 'Check')
   } catch (e) {
-    toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
+    if (!(e instanceof NotSavedYet)) toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
     await loadRows()
   } finally {
     busy.value = false
@@ -109,7 +110,7 @@ async function reset() {
     adopt((await api<{ data: WorkflowStatus[] }>(`/workflow-statuses/${picked.value}/reset`, { method: 'POST' })).data)
     toast(t('settingsPage.statuses.resetDone'), t('settingsPage.statuses.resetBody'), 'RotateCcw')
   } catch (e) {
-    toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
+    if (!(e instanceof NotSavedYet)) toast(t('settingsPage.statuses.notSaved'), reason(e), 'CircleAlert')
   } finally {
     busy.value = false
   }

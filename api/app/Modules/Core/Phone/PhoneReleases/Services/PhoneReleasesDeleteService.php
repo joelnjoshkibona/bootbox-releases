@@ -7,6 +7,7 @@ use App\Modules\Core\Phone\PhoneReleases\PhoneReleasesModel;
 use App\Modules\Kernel\Content\Media\Services\MediaService;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,7 @@ class PhoneReleasesDeleteService
             return Helpers::error($e->getMessage(), 422, $e->getData());
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error($e->getMessage(), 500);
         }

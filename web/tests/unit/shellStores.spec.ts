@@ -87,7 +87,7 @@ describe('notifications store: the bell', () => {
     expect(n.unread).toBe(11) // before the network answers
     expect(n.items[0].read_at).not.toBeNull()
     await done
-    expect(mockApi).toHaveBeenLastCalledWith('/notifications/n1/mark-read', { method: 'PUT' })
+    expect(mockApi).toHaveBeenLastCalledWith('/notifications/n1/mark-read', { method: 'PUT', quiet: true })
     await n.markRead('n1') // already read: the count never goes down twice
     expect(n.unread).toBe(11)
   })

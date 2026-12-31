@@ -12,6 +12,7 @@ import Pill from '@/components/ui/Pill.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { deviceRows, othersOf, usedWhen, type DeviceRow } from '../pages/account'
+import { NotSavedYet } from '@/app/lib/held'
 
 /**
  * Profile › Trusted devices (prototype TrustedDevices): the phones and browsers that skip the sign-in code for 30 days,
@@ -71,8 +72,8 @@ async function run(work: () => Promise<void>) {
   busy.value = true
   try {
     await work()
-  } catch {
-    toast(t('account.devices.failed'), '', 'CircleAlert')
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('account.devices.failed'), '', 'CircleAlert')
   } finally {
     busy.value = false
     await load()

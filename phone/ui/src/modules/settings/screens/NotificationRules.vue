@@ -11,6 +11,7 @@ import ListState from '@/components/ui/ListState.vue'
 import Sheet from '@/components/ui/Sheet.vue'
 import Toggle from '@/components/ui/Toggle.vue'
 import { CHANNELS, channelWords, rulesApi, sendsBy, type Rule } from './organization'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Settings › Notification rules (prototype NotifRules; website Notifications › Rules, Notifications.manage): every
@@ -51,9 +52,9 @@ async function flip(rule: Rule, on: boolean) {
   try {
     await rulesApi.set(rule.key, on)
     toast(on ? t('orgSettings.rules.on') : t('orgSettings.rules.off'), rule.label, on ? 'Bell' : 'BellOff')
-  } catch {
+  } catch (e) {
     rule.on = before
-    toast(t('orgSettings.rules.failed'), rule.label, 'CircleAlert')
+    if (!(e instanceof NotSavedYet)) toast(t('orgSettings.rules.failed'), rule.label, 'CircleAlert')
   } finally {
     busy.value = null
   }

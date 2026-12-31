@@ -14,6 +14,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { usedWhen } from '@/modules/auth/pages/usedWhen'
+import { NotSavedYet } from '@/app/lib/held'
 
 // Organization picker (prototype AuthView, orgpick step). Always shown after sign-in unless the user chose to
 // open their last organization every time. Picking one tells the server (open_last) and goes to /{slug}.
@@ -55,8 +56,8 @@ async function pick(o: MyOrg) {
   err.value = ''
   try {
     await orgs.enter(o.slug, rememberOrg.value)
-  } catch {
-    err.value = t('auth.orgpick.enterFailed')
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) err.value = t('auth.orgpick.enterFailed')
     opening.value = null
     return
   }
@@ -84,7 +85,7 @@ function openNewOrg() {
         toast(t('auth.orgpick.welcome', { name }), t('newOrg.createdBody'), 'Building2')
         await router.push(`/${created.slug}`)
       } catch (e) {
-        state.error = e instanceof ApiError && e.status === 422 ? (e.errors.slug?.[0] ?? e.message) : t('newOrg.failed')
+        if (!(e instanceof NotSavedYet)) state.error = e instanceof ApiError && e.status === 422 ? (e.errors.slug?.[0] ?? e.message) : t('newOrg.failed')
       } finally {
         state.submitting = false
       }

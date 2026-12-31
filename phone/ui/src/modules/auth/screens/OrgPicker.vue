@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Btn from '@/components/ui/Btn.vue'
 import AuthShell from './AuthShell.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /** Which organization (phone kit OrgPicker): shown after sign-in unless they chose to open the last one every time. */
 const { t, te } = useI18n()
@@ -40,8 +41,8 @@ async function pick(o: MyOrg) {
   try {
     await orgs.enter(o.slug, remember.value)
     await router.replace(`/${o.slug}`)
-  } catch {
-    err.value = t('auth.orgpick.enterFailed')
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) err.value = t('auth.orgpick.enterFailed')
     opening.value = null
   }
 }

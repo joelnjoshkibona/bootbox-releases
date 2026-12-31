@@ -4,7 +4,8 @@ import { fileNameFrom } from '@/components/app/list-card'
 import { toast } from '@/components/app/toast'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
-import { API_URL, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { API_URL, ApiError, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { refusal } from '@/app/lib/refused'
 import { intl } from '@/app/i18n'
 import { logsClient, monthName, type LogArchiveRow } from '@/app/lib/logs'
 import { fileSize } from '@/app/lib/numbers'
@@ -34,11 +35,11 @@ async function download(r: LogArchiveRow) {
   try {
     const res = await fetch(`${API_URL}${path}`, { headers: apiHeaders('*/*') })
     if (res.status === 401 && apiContext.token) apiHooks.onUnauthorized?.()
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (!res.ok) throw new ApiError(res.status, refusal(res.status, await res.json().catch(() => null)) ?? '')
     downloadFile(await res.blob(), fileNameFrom(res.headers.get('Content-Disposition')) ?? `${r.log}-${r.month}.jsonl.gz`)
     toast(t('logs.archives.downloaded'), name(r), 'Download')
-  } catch {
-    toast(t('logs.archives.downloadFailed'), { description: name(r), icon: 'TriangleAlert', tone: 'danger' })
+  } catch (e) {
+    toast(t('logs.archives.downloadFailed'), { description: (e instanceof ApiError && e.message) || name(r), icon: 'TriangleAlert', tone: 'danger' })
   } finally {
     busy.value = null
   }

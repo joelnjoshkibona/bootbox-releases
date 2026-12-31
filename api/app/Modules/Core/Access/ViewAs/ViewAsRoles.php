@@ -11,10 +11,10 @@ class ViewAsRoles
 {
     public const PREVIEWABLE = [RolesModel::ADMIN, RolesModel::EDITOR, RolesModel::VIEWER];
 
-    /** The main roles a role preview may start from: the platform's (not Owner) and every product main role. */
+    /** The main roles a role preview may start from: the platform's (not Owner, nor one the product leaves out) and every product main role. */
     public static function previewable(): array
     {
-        return array_values(array_merge(self::PREVIEWABLE, MainRoles::productKeys()));
+        return array_values(array_intersect(array_merge(self::PREVIEWABLE, MainRoles::productKeys()), MainRoles::offered()));
     }
 
     /** @return string[] permission names */

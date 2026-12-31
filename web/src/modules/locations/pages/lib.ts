@@ -206,7 +206,7 @@ export const kitLocationsClient: LocationsClient = {
   removeAssignment: async (assignmentKey) => void (await api(`/user-locations/${assignmentKey}`, { method: 'DELETE' })),
   previewAssignment: async (assignmentKey, body, signal) => {
     // The list answers `{ data: [...] }`; payload() leaves an array `data` wrapped.
-    const raw = await api<{ data?: PreviewRow[] } | PreviewRow[]>(`/user-locations/${assignmentKey}/permissions-preview`, { method: 'POST', body, signal })
+    const raw = await api<{ data?: PreviewRow[] } | PreviewRow[]>(`/user-locations/${assignmentKey}/permissions-preview`, { method: 'POST', quiet: true, body, signal })
     const rows = Array.isArray(raw) ? raw : raw?.data
     return Array.isArray(rows) ? rows : []
   },

@@ -6,8 +6,11 @@ use App\Modules\Kernel\Access\Auth\Permissions\EffectivePermissionService;
 use App\Modules\Kernel\Access\Permissions\PermissionsModel;
 use App\Modules\Kernel\Access\Roles\RolesModel;
 use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
+use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
+use App\Modules\Kernel\Users\Users\Services\UsersImportRoles;
+use App\Modules\Kernel\Users\Users\Services\UsersListService;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleRegistry;
 use Tests\Support\ProductRoleDoubles\ProductModules;
@@ -141,6 +144,65 @@ class ProductMainRolesTest extends TestCase
         $this->getJson('/api/roles/list', $this->asUserIn($admin, $this->org))->assertForbidden();
         $this->app['auth']->forgetGuards();
         $this->postJson('/api/users/invite', ['contact' => 'new@example.com', 'main_role' => 'viewer', 'locations' => [$this->org->uuid]], $this->asUserIn($admin, $this->org))->assertForbidden();
+    }
+
+    public function test_a_product_leaves_editor_out_and_who_holds_it_keeps_it(): void
+    {
+        $editor = $this->makeUserIn($this->org, RolesModel::EDITOR);
+        $viewer = $this->makeUserIn($this->org, RolesModel::VIEWER);
+        ProductModules::add('Storerooms', [
+            'main_roles' => ['probe_keeper' => ['name' => 'Probe keeper']],
+            'role_choices' => ['hide' => ['editor'], 'invite' => 'probe_keeper'],
+        ]);
+        MainRoles::forget();
+        $as = $this->asUserIn($this->owner, $this->org);
+
+        $rows = collect($this->getJson('/api/roles/main', $as)->assertOk()->json('data'))->keyBy('key');
+        $this->assertSame([false, false], [$rows['editor']['offered'], $rows['editor']['previewable']]);
+        $this->assertSame('Editor', $rows['editor']['name'], 'still named, for who holds it');
+        $this->assertTrue($rows['admin']['offered']);
+        $this->assertSame(['probe_keeper'], $rows->where('invite', true)->keys()->all());
+
+        // the server refuses to give it, by an invitation and by a change
+        $this->postJson('/api/users/invite', ['contact' => 'new@example.com', 'main_role' => 'editor', 'locations' => [$this->org->uuid]], $as)->assertStatus(422)->assertJsonValidationErrors('main_role');
+        $this->putJson("/api/users/{$viewer->uuid}/main-role", ['main_role' => 'editor'], $as)->assertStatus(422)->assertJsonValidationErrors('main_role');
+
+        // who holds it keeps it: saved again nothing changes, the Users filter still finds them, and they may be given another
+        $this->putJson("/api/users/{$editor->uuid}/main-role", ['main_role' => 'editor'], $as)->assertOk()->assertJsonPath('data.main_role.key', 'editor');
+        $filter = fn () => collect(collect(app(UsersListService::class)->filterFields())->firstWhere('key', 'main_role')['options'])->pluck('value')->all();
+        CurrentOrganization::instance()->set($this->org);
+        $this->assertContains('editor', $filter());
+        $this->putJson("/api/users/{$editor->uuid}/main-role", ['main_role' => 'probe_keeper'], $as)->assertOk()->assertJsonPath('data.main_role.key', 'probe_keeper');
+        CurrentOrganization::instance()->set($this->org);
+        $this->assertNotContains('editor', $filter());
+    }
+
+    public function test_an_import_gives_the_roles_the_product_offers(): void
+    {
+        $this->assertSame(['admin', 'editor', 'viewer', 'probe_keeper'], array_values(array_intersect(array_column(app(UsersImportRoles::class)->options(), 'id'), ['owner', 'admin', 'editor', 'viewer', 'probe_keeper'])));
+        ProductModules::add('Storerooms', ['main_roles' => ['probe_keeper' => ['name' => 'Probe keeper']], 'role_choices' => ['hide' => ['editor']]]);
+        MainRoles::forget();
+        $this->assertNotContains('editor', array_column(app(UsersImportRoles::class)->options(), 'id'));
+    }
+
+    public function test_role_choices_that_cannot_hold_fail_loudly(): void
+    {
+        $this->assertSame('editor', MainRoles::choices($this->modules())['invite']);
+        $this->assertSame('viewer', MainRoles::choices($this->modules(['role_choices' => ['hide' => ['editor']]]))['invite']);
+        foreach ([
+            [[['role_choices' => ['hide' => ['admin']]]], "'hide' lists \"admin\""],
+            [[['role_choices' => ['invite' => 'nobody']]], "'invite' is \"nobody\""],
+            [[['role_choices' => ['invite' => 'owner']]], "'invite' is \"owner\""],
+            [[['role_choices' => ['hide' => ['editor'], 'invite' => 'editor']]], "'invite' is \"editor\""],
+            [[['role_choices' => []], ['role_choices' => []]], 'set by both module M0 and module M1'],
+        ] as [$manifests, $message]) {
+            try {
+                MainRoles::choices($this->modules(...$manifests));
+                $this->fail("expected: {$message}");
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
     }
 
     public function test_core_permissions_that_cannot_hold_fail_loudly(): void

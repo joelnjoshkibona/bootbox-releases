@@ -6,6 +6,7 @@ use App\Modules\Kernel\Content\Media\MediaModel;
 use App\Modules\Kernel\Content\Media\Services\MediaDeleteCheckService;
 use App\Platform\Support\AppLog;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,7 @@ class TrashForceDeleteService
 
             return Helpers::success(null, __('messages.force_deleted', ['resource' => 'Record']));
         } catch (\Throwable $e) {
+            Refusals::rethrow($e);
             AppLog::error('Trash', 'erase.failed', 'A record could not be deleted for good', ['record_module' => $key, 'uuid' => $uuid] + AppLog::reason($e));
 
             return Helpers::error(__('messages.force_delete_failed'), 500);

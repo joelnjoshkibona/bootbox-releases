@@ -9,6 +9,7 @@ import { useOrgStore } from '@/app/stores/org'
 import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { NotSavedYet } from '@/app/lib/held'
 
 /**
  * The access decision for /:org/<menu route>, shared by the generic ModulePage and every real page added as an
@@ -57,8 +58,8 @@ export function useMenuAccess(segment?: MaybeRefOrGetter<string | undefined>) {
       await api('/access-requests', { method: 'POST', body: { permission: leaf.permission, page: leaf.title } })
       requested.value = true
       toast(t('states.noAccess.sentTitle'), t('states.noAccess.sentBody', { org: orgs.current?.name ?? '' }), 'Send')
-    } catch {
-      toast(t('states.noAccess.sendFailed'), { tone: 'danger', icon: 'CircleAlert' })
+    } catch (e) {
+      if (!(e instanceof NotSavedYet)) toast(t('states.noAccess.sendFailed'), { tone: 'danger', icon: 'CircleAlert' })
     } finally {
       requesting.value = false
     }

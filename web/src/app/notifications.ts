@@ -23,7 +23,7 @@ export const notificationsApi = {
     const r = (await api(`/my-notifications?limit=${limit}`, { signal })) as Mine
     return { items: Array.isArray(r?.data) ? r.data : [], unread: typeof r?.unread === 'number' ? r.unread : 0 }
   },
-  read: async (uuid: string) => api(`/notifications/${uuid}/mark-read`, { method: 'PUT' }),
+  read: async (uuid: string) => api(`/notifications/${uuid}/mark-read`, { method: 'PUT', quiet: true }),
   readAll: async () => api('/my-notifications/mark-all-read', { method: 'PUT' }),
   settings: async (signal?: AbortSignal) => payload<MySettings>(await api('/my-notification-settings', { signal })),
   saveSettings: async (body: { email: boolean; sms: boolean; push: boolean }) => payload<MySettings>(await api('/my-notification-settings', { method: 'PUT', body })),

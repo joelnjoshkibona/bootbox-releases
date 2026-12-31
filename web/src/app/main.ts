@@ -15,6 +15,7 @@ import { i18n } from '@/app/i18n'
 import { setLanguage, startingLanguage } from '@/app/i18n/language'
 import { watchKeyboard } from '@/app/lib/keyboard'
 import { router } from '@/app/router'
+import { startSayRefused } from '@/app/lib/sayRefused'
 import { startAskToSave } from '@/components/app/approvals/askToSave'
 
 // the language this browser chose, else its own, else English; the profile's choice replaces it after sign-in
@@ -22,6 +23,7 @@ setLanguage(startingLanguage())
 
 // a save that waits for approval is asked for, from any form
 startAskToSave()
+startSayRefused()
 
 createApp(App).use(createPinia()).use(router).use(i18n).mount('#app')
 

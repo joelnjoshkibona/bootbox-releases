@@ -58,7 +58,7 @@ type Envelope<T> = { data: T }
 
 export const apiDraftsClient: DraftsClient = {
   async save(body) {
-    const res = await api<Envelope<{ uuid: string }>>('/drafts/save', { method: 'POST', body })
+    const res = await api<Envelope<{ uuid: string }>>('/drafts/save', { method: 'POST', quiet: true, body })
     return res.data
   },
   async find(query) {
@@ -74,7 +74,7 @@ export const apiDraftsClient: DraftsClient = {
     return res.data?.drafts ?? []
   },
   async discard(uuid) {
-    await api(`/drafts/${encodeURIComponent(uuid)}`, { method: 'DELETE' })
+    await api(`/drafts/${encodeURIComponent(uuid)}`, { method: 'DELETE', quiet: true })
   },
 }
 

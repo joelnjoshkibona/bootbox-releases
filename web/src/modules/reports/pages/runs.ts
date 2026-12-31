@@ -1,7 +1,8 @@
 import { fileNameFrom } from '@/components/app/list-card/exportList'
 import { registerStatusMap } from '@/components/app/status-pill/types'
 import { toast } from '@/components/app/toast'
-import { API_URL, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { API_URL, ApiError, apiContext, apiHeaders, apiHooks } from '@/app/lib/api'
+import { refusal } from '@/app/lib/refused'
 import { downloadFile } from '@/app/lib/shareFile'
 import { reportsClient } from '@/modules/reports/pages/client'
 import type { ReportRun } from '@/modules/reports/pages/report'
@@ -35,11 +36,11 @@ export async function downloadRun(run: ReportRun, t: (key: string) => string): P
   try {
     const res = await fetch(`${API_URL}${reportsClient.runDownloadPath(run.uuid)}`, { headers: apiHeaders('*/*') })
     if (res.status === 401 && apiContext.token) apiHooks.onUnauthorized?.()
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (!res.ok) throw new ApiError(res.status, refusal(res.status, await res.json().catch(() => null)) ?? '')
     const file = fileNameFrom(res.headers.get('Content-Disposition')) ?? name
     downloadFile(await res.blob(), file)
     toast(t('reports.run.downloaded'), file, 'Download')
-  } catch {
-    toast(t('reports.run.downloadFailed'), { description: name, icon: 'TriangleAlert', tone: 'danger' })
+  } catch (e) {
+    toast(t('reports.run.downloadFailed'), { description: (e instanceof ApiError && e.message) || name, icon: 'TriangleAlert', tone: 'danger' })
   }
 }

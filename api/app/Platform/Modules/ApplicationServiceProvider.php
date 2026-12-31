@@ -239,8 +239,15 @@ class ApplicationServiceProvider extends ServiceProvider
      */
     protected function bustEffectivePermissionsOnChange(): void
     {
-        $bump = fn () => app(EffectivePermissionService::class)->bump();
-        $changed = fn (array $columns) => fn ($model) => ($model->wasRecentlyCreated || $model->wasChanged($columns)) && $bump();
+        // Nothing is returned: a listener that answers false stops the event, and a product's own listener after it is never called.
+        $bump = function (): void {
+            app(EffectivePermissionService::class)->bump();
+        };
+        $changed = fn (array $columns) => function ($model) use ($columns, $bump): void {
+            if ($model->wasRecentlyCreated || $model->wasChanged($columns)) {
+                $bump();
+            }
+        };
 
         RolesModel::saved($changed(['permissions', 'status_id', 'deleted_at', 'organization_id']));
         UserLocationsModel::saved($changed(['role_id', 'roles', 'granted_permissions', 'denied_permissions', 'is_primary', 'location_id', 'deleted_at', 'user_id']));

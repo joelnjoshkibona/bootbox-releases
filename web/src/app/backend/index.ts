@@ -28,7 +28,7 @@ export const kitBackend: Backend = {
     await api('/auth/otp/resend', { method: 'POST', body: { login_token: step.login_token } })
   },
   async logout() {
-    await api('/auth/logout', { method: 'POST' })
+    await api('/auth/logout', { method: 'POST', quiet: true })
   },
   async profile(): Promise<ProfileAnswer> {
     const res = payload<{ user?: AuthUser; permissions?: string[]; view_as?: ViewAsCurrent | null; acting_as?: ActingAsCurrent[] } & Partial<AuthUser>>(await api('/profile'))

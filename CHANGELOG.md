@@ -1,5 +1,42 @@
 # Changelog
 
+## v1.13.0 - 2026-12-31
+
+A refused save says why, a product chooses which main roles are offered, and a product's own rules on users, roles and locations are heard. Follows platform shell kit 2.54.0 (was 2.51.0). **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- **A refused save says why.** A server that refuses a save with a `403 { reason, message }` has its message shown by the app itself, on the web and the phone, for every form, delete and action. The form stays open (#387).
+- **The main roles offered.** A product with main roles of its own leaves Editor or Viewer out of every role picker and chooses the role an invitation starts with: `role_choices` in one module's `module.json`. A user who holds a hidden role keeps it (#392).
+- **A users import gives a product's own roles**, and an import field's `choices` may be a class with `options()` (#392).
+
+**Fixed**
+
+- The phone app offers a product's own main roles and shows their names. It kept a list of the platform's four, so a product's role could not be given there and showed as `users.roles.<key>` (#392).
+- A product's `saved` listener on roles, users' locations, permissions and locations is called; the platform's own listener stopped it before (#390).
+- A refusal thrown while saving (a validation error, a 403) keeps its own answer in twelve services that turned it into a 500: role and location permissions, location access, settings, trash, notifications, phone releases (#390).
+- A tab a product adds to Users or Roles gets the record's id on their pages (#389).
+- The check of each part on its own passes again: the sign-in's drawings are listed (#393).
+
+**Changed**
+
+- The line "Protected by…" under the web's sign-in form is gone (#388).
+- A help picture is out of date when what its screen draws changed, not its logic: one change to logic had listed 200 of 248 (#391).
+
+**Guide and help**
+
+- "Refusing a save for a reason of your own" in chapter 7 (#387), `role_choices` in chapters 2 and 14 and in new-module.md (#392), what makes a picture out of date in `docs/help/README.md` (#391).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web and phone apps again.
+- **A listener of yours that was silently skipped now runs.** Look at your `saved` listeners on `RolesModel`, `UserLocationsModel`, `PermissionsModel` and `LocationsModel`, and take out what you added to work around it, so nothing is done twice.
+- A product with help pictures of its own runs `node tools/help/build.js --new-fingerprints` once: it brings `shots/index.json` up to the new rule without taking a picture.
+
+**Help pictures still out of date**
+
+70 files of 25 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.12.0 - 2026-12-31
 
 A product chooses how its sign-in looks. Follows platform shell kit 2.51.0 (was 2.50.1). **Generator contract 19** is unchanged: generated pages need no change.
@@ -26,7 +63,7 @@ A product chooses how its sign-in looks. Follows platform shell kit 2.51.0 (was 
 
 **Help pictures still out of date**
 
-Two, of one step (light and dark): "Switch organization or start one", step 3.
+None: ten were listed after the release and, taken again, look the same.
 
 ## v1.11.6 - 2026-12-31
 

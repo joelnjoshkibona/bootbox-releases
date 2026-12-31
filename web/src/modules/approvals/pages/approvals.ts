@@ -205,7 +205,7 @@ export const approvalsApi = {
   actions: async () => items<WorkflowAction>(await api('/request-types/actions')),
   approverOptions: async () => items<ApproverGroup>(await api('/request-types/approver-options')),
   preview: async (steps: WorkflowStep[], locationUuid: string | null, signal?: AbortSignal) =>
-    data<{ steps: StepPreview[] }>(await api('/request-types/preview', { method: 'POST', body: { steps: steps.map(stepBody), location_uuid: locationUuid }, signal })).steps,
+    data<{ steps: StepPreview[] }>(await api('/request-types/preview', { method: 'POST', quiet: true, body: { steps: steps.map(stepBody), location_uuid: locationUuid }, signal })).steps,
   saveWorkflow: async (w: Workflow) =>
     data<Workflow>(await api(w.uuid ? `/request-types/${w.uuid}/edit` : '/request-types/create', { method: w.uuid ? 'PUT' : 'POST', body: { ...w, steps: w.steps.map(stepBody) } })),
   setActionActive: async (code: string, active: boolean) => data<Workflow>(await api(`/request-types/actions/${code}/active`, { method: 'POST', body: { active } })),

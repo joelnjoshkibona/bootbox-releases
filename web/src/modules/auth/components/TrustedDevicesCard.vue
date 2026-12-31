@@ -7,6 +7,7 @@ import { accountSecurityApi, type TrustedDevice } from '@/app/lib/accountSecurit
 import { formatStamp } from '@/app/lib/queue'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Trusted devices on Profile: the browsers and phones the user chose to remember at sign-in, which skip the second step
@@ -32,8 +33,8 @@ async function forget(id?: number) {
     await (id === undefined ? accountSecurityApi.forgetAllDevices() : accountSecurityApi.forgetDevice(id))
     toast(id === undefined ? t('auth.devices.allForgotten') : t('auth.devices.forgotten'), '', 'ShieldOff')
     await load()
-  } catch {
-    toast(t('auth.profile.failed'), '', 'CircleAlert')
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('auth.profile.failed'), '', 'CircleAlert')
   } finally {
     busy.value = false
   }

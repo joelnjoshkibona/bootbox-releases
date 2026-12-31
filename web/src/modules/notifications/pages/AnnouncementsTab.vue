@@ -12,6 +12,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { announcementsApi, type Announcement, type RoleOption } from '@/modules/notifications/pages/notificationsAdmin'
 import SendAnnouncementDialog from '@/modules/notifications/pages/SendAnnouncementDialog.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Notifications > Announcements (prototype NotificationsPage, tab announcements; the Announcements module, shown only
@@ -58,7 +59,7 @@ async function sendDraft(a: Announcement) {
     await announcementsApi.sendDraft(a.uuid)
     sent(false, to(a))
   } catch (e) {
-    toast(e instanceof ApiError && e.message ? e.message : t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError && e.message ? e.message : t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     sending.value = ''
   }

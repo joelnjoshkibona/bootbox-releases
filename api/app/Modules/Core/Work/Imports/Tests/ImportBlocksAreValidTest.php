@@ -78,8 +78,8 @@ class ImportBlocksAreValidTest extends TestCase
                 }
             }
             $choices = $f['choices'] ?? null;
-            if ($choices !== null && ! ($choices === 'workflow' ? defined("{$model}::WORKFLOW") : is_array($choices) && $choices !== [])) {
-                $out[] = "{$key}: field \"{$k}\" has choices that are neither the module's workflow nor a list";
+            if ($choices !== null && ! ($choices === 'workflow' ? defined("{$model}::WORKFLOW") : (is_array($choices) && $choices !== []) || (is_string($choices) && method_exists($choices, 'options')))) {
+                $out[] = "{$key}: field \"{$k}\" has choices that are neither the module's workflow, a list, nor a class with options()";
             }
         }
         foreach ((array) ($block['match'] ?? []) as $m) {

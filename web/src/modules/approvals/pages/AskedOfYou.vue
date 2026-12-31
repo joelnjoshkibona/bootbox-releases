@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fmtDay } from '@/modules/approvals/pages/ago'
 import { approvalsApi, type Delegation } from '@/modules/approvals/pages/approvals'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * the delegations asked of the signed-in user (requested, not over): who asks, when, why; Accept or Decline.
@@ -39,7 +40,7 @@ async function answer(d: Delegation, accept: boolean) {
     rows.value = rows.value.filter((r) => r.uuid !== d.uuid)
     emit('answered', done)
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('delegations.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('delegations.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = null
   }

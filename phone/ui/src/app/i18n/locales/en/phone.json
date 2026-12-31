@@ -66,9 +66,6 @@
     "title": "Not in the app yet",
     "text": "This page is not drawn for the phone yet."
   },
-  "auth": {
-    "protected": "Protected by rate limits and two-step verification."
-  },
   "ended": {
     "title": "Session ended",
     "text": "You were signed out. Nothing you saved is lost. Sign in to carry on."

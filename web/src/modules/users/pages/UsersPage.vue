@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useMainRoles, usersClient } from '@/modules/users/pages/client'
+import { offeredRoles, useMainRoles, usersClient } from '@/modules/users/pages/client'
 import { backend } from '@/app/backend'
 import { Avatar } from '@/components/app/avatar'
 import { declaredSorts, ListCard, ListRows, ListShare, RowActions, useBatch, useDeclaredList, type ListColumn } from '@/components/app/list-card'
@@ -71,8 +71,8 @@ const canManageRoles = computed(() => auth.can('Users.manageRoles'))
 const canViewAs = computed(() => backend().capabilities.viewAs && auth.feature('view_as') && auth.can('Users.impersonate'))
 
 const { roles, label: roleLabel } = useMainRoles()
-const roleOptions = computed(() => roles.value.map((r) => ({ value: r.key, label: r.label })))
-const roleMenu = (u: UserRow): MenuItem[] => roles.value.map((r) => ({ id: r.key, label: r.label, checked: r.key === roleOf(u) }))
+const roleOptions = (u: UserRow) => offeredRoles(roles.value, roleOf(u)).map((r) => ({ value: r.key, label: r.label }))
+const roleMenu = (u: UserRow): MenuItem[] => offeredRoles(roles.value, roleOf(u)).map((r) => ({ id: r.key, label: r.label, checked: r.key === roleOf(u) }))
 /** two-step status only where the backend has two-step verification. */
 const twoFactor = backend().capabilities.twoFactor
 /** Roles picked but not yet confirmed by the server (shown at once, reverted on error). */
@@ -129,8 +129,8 @@ async function startViewAs(u: UserRow) {
     // View as opens on the Dashboard.
     await router.push(orgPath(slug.value, '/'))
     toast(t('viewAs.viewing', { name: current.name }), t('viewAs.toast.viewingBody'), 'Eye')
-  } catch {
-    toast(t('users.viewAsFailed'), { tone: 'danger', icon: 'CircleAlert' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('users.viewAsFailed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     void openCurtain()
   }
@@ -182,7 +182,7 @@ async function startViewAs(u: UserRow) {
                 <button type="button" class="inline-flex h-7 items-center gap-1 rounded-full border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground hover:bg-accent" :aria-label="t('users.roleOf', { name: row.name })" data-role-chip>{{ roleLabel(roleOf(row)) }}<Icon name="ChevronDown" :size="12" /></button>
               </template>
             </DropdownMenu>
-            <Select v-else size="sm" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" class="min-w-28" @update:model-value="changeRole(row, $event)" />
+            <Select v-else size="sm" :aria-label="t('users.roleOf', { name: row.name })" :model-value="roleOf(row)" :options="roleOptions(row)" :disabled="roleOf(row) === 'owner' || !canManageRoles" align="end" class="min-w-28" @update:model-value="changeRole(row, $event)" />
           </template>
           <template #actions="{ row }"><RowActions :actions="declared.actions" :row="row" :name="row.name" :list="list" /></template>
         </ListRows>

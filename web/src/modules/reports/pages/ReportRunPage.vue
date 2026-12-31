@@ -18,6 +18,7 @@ import { reportsClient } from '@/modules/reports/pages/client'
 import { fileSize } from '@/app/lib/numbers'
 import { type ReportRun } from '@/modules/reports/pages/report'
 import { daysLeft, downloadRun, formatIcon, isWorking, type RunPageClient } from '@/modules/reports/pages/runs'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * An export's page (the run's page, for report exports): the header with the report and view, the format and the
@@ -173,7 +174,7 @@ async function again() {
     toast(t('reports.export.started'), t('reports.export.startedBody'), 'Clock')
     await router.push(orgPath(slug.value, `/reports/runs/${next.uuid}`))
   } catch (e) {
-    toast(t('reports.export.failed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
+    if (!(e instanceof NotSavedYet)) toast(t('reports.export.failed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
   } finally {
     busy.value = false
   }
@@ -185,7 +186,7 @@ async function cancel() {
     run.value = await client().cancelRun(run.value.uuid)
     toast(t('reports.run.canceled'), run.value.title, 'CircleX')
   } catch (e) {
-    toast(t('reports.run.cancelFailed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
+    if (!(e instanceof NotSavedYet)) toast(t('reports.run.cancelFailed'), { description: e instanceof ApiError ? e.message : '', icon: 'TriangleAlert', tone: 'danger' })
     void load(true)
   } finally {
     busy.value = false

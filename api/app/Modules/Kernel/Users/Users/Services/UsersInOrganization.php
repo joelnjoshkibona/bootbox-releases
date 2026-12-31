@@ -70,9 +70,15 @@ class UsersInOrganization
 
     public static function ownerCount(): int
     {
+        return self::countHolding(RolesModel::OWNER);
+    }
+
+    /** How many users of the current organization have this main role. */
+    public static function countHolding(string $key): int
+    {
         return UserLocationsModel::withoutGlobalScopes()->whereNull('deleted_at')->where('is_primary', true)
             ->whereIn('location_id', Organizations::locationIdsIn((int) CurrentOrganization::instance()->id()))
-            ->where('role_id', MainRoles::idFor(RolesModel::OWNER))->count();
+            ->where('role_id', MainRoles::idFor($key))->count();
     }
 
     public static function actor(): ?UsersModel

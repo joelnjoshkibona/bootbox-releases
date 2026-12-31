@@ -9,6 +9,7 @@ import { useApprovalGate } from '@/components/app/approvals/useApprovalGate'
 import { approvalGateClient } from '@/components/app/record-actions/approvalGateClient'
 import { ApiError } from '@/app/lib/api'
 import { checkDelete, deleteRecord, isConfirmed, type DeleteCheck, type DeleteDependency } from '@/components/app/delete-dialog/deleteCheck'
+import { NotSavedYet } from '@/app/lib/held'
 
 /**
  * Delete gate (prototype DeleteDialog). With `module` + `uuid` it runs the backend's delete check on open
@@ -80,7 +81,7 @@ async function onDelete() {
   } catch (e) {
     // switched on since the dialog opened: check again, which turns it into a request
     if (e instanceof ApiError && e.status === 409) await runCheck()
-    else deleteError.value = t('deleteDialog.deleteFailed')
+    else if (!(e instanceof NotSavedYet)) deleteError.value = t('deleteDialog.deleteFailed')
   } finally {
     deleting.value = false
   }

@@ -42,7 +42,13 @@ section's), the screen's module folders and their fingerprint, and the commit. T
 whose `routes.ts` declares the shot's routes (`web/src/modules/<m>`, `phone/ui/src/modules/<m>`; for the home page, `#/`,
 the ones that declare an empty path). It also records what the article asked for (`steps`: the steps before the picture and
 its markers, not their words). A picture is **out of date** when that fingerprint or those steps changed, or it has no entry;
+
 **missing** when a shot has no picture; **unused** when no shot uses it.
+
+The fingerprint is of what those files **draw**: templates (without listeners and comments), styles, words, and the texts in
+their scripts (labels, icons, columns). A change to logic, imports or comments lists nothing. After an update that changes
+this definition, `node tools/help/build.js --new-fingerprints` computes the manifest's fingerprints again from the commit each
+picture was taken at; no picture changes.
 
 A change to **shared parts** (`web/src/components`, `web/src/app/frame`, `web/src/app/styles`; `phone/ui/src/components`,
 `phone/ui/src/app/layout`, `phone/ui/src/app/styles`) lists no picture, though some may then show the older look: `--stale`

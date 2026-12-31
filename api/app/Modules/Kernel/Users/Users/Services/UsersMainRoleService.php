@@ -17,7 +17,6 @@ class UsersMainRoleService
 {
     public function execute(array $data, string $uuid): array
     {
-        $validData = validator($data, ['main_role' => ['required', 'string', 'in:'.implode(',', array_keys(MainRoles::roles()))]])->validate();
         $user = UsersModel::applyRecordScope(UsersModel::query())->where('uuid', $uuid)->first();
         $row = $user ? UsersInOrganization::primaryRow($user->id) : null;
         if (! $user || ! $row) {
@@ -27,6 +26,7 @@ class UsersMainRoleService
         $actor = UsersInOrganization::actor();
         $actorIsOwner = $actor && UsersInOrganization::isOwner($actor->id);
         $current = UsersInOrganization::mainRoleKey($user->id);
+        $validData = validator($data, ['main_role' => ['required', 'string', 'in:'.implode(',', MainRoles::offered($current))]])->validate();
         $target = $validData['main_role'];
 
         if (($current === 'owner' || $target === 'owner') && ! $actorIsOwner) {

@@ -12,7 +12,7 @@ import { productSubtitle, signInLook } from '@/app/product'
 
 /**
  * Sign-in layout (prototype AuthView): brand panel from lg (its middle is BrandPanel.vue, or what a module puts in the `signIn.brand` slot), theme menu top right, the step in the middle (fades
- * between steps), the rate-limit note at the bottom. Login, two-step, forgot password and the organization picker
+ * between steps). Login, two-step, forgot password and the organization picker
  * render inside it as child routes. A product chooses where the form is, what is behind it and its own drawings
  * (docs/guide/13-branding.md): centered, the form is the whole screen, without the brand panel.
  */
@@ -61,7 +61,6 @@ const tagline = computed(() => productSubtitle(locale.value))
           </div>
         </div>
         <SignInLine at="foot" :class="['-mx-4 sm:-mx-8', beside && 'lg:hidden', !onBrand && 'text-primary']" />
-        <p class="relative text-center text-xs text-muted-foreground">{{ t('auth.footer') }}</p>
       </main>
     </div>
   </div>

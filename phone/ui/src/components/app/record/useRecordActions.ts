@@ -12,6 +12,7 @@ import { modules as allModules, type RecordAction } from '@/app/modules'
 import { useApprovalGate } from '@/components/app/approvals/useApprovalGate'
 import ActionSheet from '@/components/app/record/ActionSheet.vue'
 import { approvalGateClient } from '@/components/app/record/approvalGateClient'
+import { NotSavedYet } from '@/app/lib/held'
 
 /** What the composable needs of the module's workflow (useWorkflow): a status by its code. */
 interface Statuses {
@@ -161,7 +162,7 @@ export function useRecordActions<T extends { uuid: string }>(o: RecordActionsOpt
         o.onDone(done)
       }
     } catch (e) {
-      toast(word(a), e instanceof ApiError ? e.message : e instanceof Error ? e.message : t('phone.common.loadFailed'), 'CircleAlert')
+      if (!(e instanceof NotSavedYet)) toast(word(a), e instanceof ApiError ? e.message : e instanceof Error ? e.message : t('phone.common.loadFailed'), 'CircleAlert')
     }
   }
 

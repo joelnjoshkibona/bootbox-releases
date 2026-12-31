@@ -28,7 +28,7 @@ class UsersImportService
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:255'],
-            'main_role' => ['required', 'string', 'in:admin,editor,viewer'],
+            'main_role' => ['required', 'string', 'in:'.implode(',', array_column(app(UsersImportRoles::class)->options(), 'id'))],
             'location_id' => ['required', 'integer'],
         ], [], ['main_role' => __('users.importMainRole'), 'location_id' => __('users.importLocation')])->validate();
         if (empty($valid['email']) && empty($valid['phone'])) {

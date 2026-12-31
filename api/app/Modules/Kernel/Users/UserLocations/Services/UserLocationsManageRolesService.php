@@ -6,6 +6,7 @@ use App\Modules\Kernel\Access\Roles\Rules\CustomRoleId;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -48,6 +49,7 @@ class UserLocationsManageRolesService
             return Helpers::error($e->getMessage(), 422, $e->getData());
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error(__('Failed to update location roles: :reason', ['reason' => $e->getMessage()]), 500);
         }

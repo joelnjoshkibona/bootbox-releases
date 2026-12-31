@@ -93,14 +93,17 @@ describe('extra tabs on another module\'s details page', () => {
     expect(ok).toContain('notes')
   })
 
-  it('are drawn by CoreModulePage with the record id and the record', async () => {
+  it.each([
+    ['named by the page', { uuid: 'aru', record: { name: 'Arusha Branch' } }],
+    ['only on the record (Users, Roles)', { record: { uuid: 'aru', name: 'Arusha Branch' } }],
+  ])('are drawn by CoreModulePage with the record id and the record: the id %s', async (_where, shown) => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Page }] })
     await router.push('/')
     useAuthStore().permissions = ['TestNotes.list']
     const Host = defineComponent({
       setup() {
         const tabs = useExtraTabs('TestPlaces', own)
-        return () => h(CoreModulePage, { tabs: tabs.value, activeTab: 'notes', recordModule: 'TestPlaces', uuid: 'aru', record: { name: 'Arusha Branch' }, title: 'Arusha Branch' }, { default: ({ tab }: { tab: string }) => h('p', { 'data-own': tab }, tab) })
+        return () => h(CoreModulePage, { tabs: tabs.value, activeTab: 'notes', recordModule: 'TestPlaces', ...shown, title: 'Arusha Branch' }, { default: ({ tab }: { tab: string }) => h('p', { 'data-own': tab }, tab) })
       },
     })
     const w = mount(Host, { global: { plugins: [i18n, router] } })

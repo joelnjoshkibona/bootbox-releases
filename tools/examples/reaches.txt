@@ -32,3 +32,4 @@ phone/ui/src/app/styles/base.css  # not a reach: ../../../../brand from phone/ui
 phone/ui/tests/unit/brandMark.spec.ts  # not a reach: it reads base.css's import of the phone's own brand/ as text
 phone/ui/tsconfig.json  # not a reach: ../brand and ../vendor from phone/ui are the phone's own
 phone/ui/vite.config.ts  # not a reach: ../brand and ../vendor from phone/ui are the phone's own
+web/src/components/app/brand/drawings.ts  # its own web/brand (glob: none is fine)

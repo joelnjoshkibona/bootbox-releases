@@ -72,17 +72,34 @@ e3="$(entry two-pictures-3__app-dark.png)"
 for want in '"shot":3,"view":"phone","app":"phone","route":"profile"' '"sources":["phone/ui/src/modules/profile"]'; do
   grep -qF "$want" <<<"$e3" || fail "the phone picture's entry lacks $want:" "$e3"
 done
-# the fingerprint, computed the way the kit defines it, by other tools: sha256sum over "<sha256>  <path>" lines in byte
-# order, CRLF read as LF, tests, test and spec files, dotfiles and the builder's own outputs left out
-fp() { echo "sha256:$(cd "$repo" && find "$@" -type f ! -path '*/tests/*' ! -path '*/__tests__/*' ! -path '*/node_modules/*' ! -path '*/.*' \
-    ! -name '*.test.*' ! -name '*.spec.*' ! -name parts_help_data.js ! -name kit.json | LC_ALL=C sort \
-  | while read -r f; do printf '%s  %s\n' "$(sed 's/\r$//' "$f" | sha256sum | cut -c1-64)" "$f"; done | sha256sum | cut -c1-64)"; }
-f1="$(fp web/src/modules/users)"
+# the fingerprint, computed the way the kit defines it, by other tools: sha256sum over "<sha256 of what the file draws>
+# <path>" lines in byte order, CRLF read as LF; tests, test and spec files and dotfiles left out. What each file draws is
+# written out here.
+line() { printf '%s  %s\n' "$(printf "$2" | sha256sum | cut -c1-64)" "$1"; }
+sum() { echo "sha256:$(sha256sum | cut -c1-64)"; }
+f1="$({ line web/src/modules/users/pages/UsersPage.vue '\n<template>Users</template>'; line web/src/modules/users/routes.ts 'users\nusers\nusers/:uuid\nuser'; } | sum)"
 grep -qF "\"fingerprint\":\"$f1\"" <<<"$e1" || fail "the web picture's fingerprint is not the one the kit defines ($f1):" "$e1"
-f3="$(fp phone/ui/src/modules/profile)"
+f3="$({ line phone/ui/src/modules/profile/routes.ts 'profile\nprofile'; line phone/ui/src/modules/profile/screens/Profile.vue '\n<template>Profile</template>'; } | sum)"
 grep -qF "\"fingerprint\":\"$f3\"" <<<"$e3" || fail "the phone picture's fingerprint is not the one the kit defines ($f3):" "$e3"
 out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "fresh pictures were listed:" "$out"
 echo "✓ each picture records its route, app, sources, fingerprint and commit, as the kit defines them"
+
+# a change to a screen's logic, imports, comments or spacing lists nothing; a text in its script does. A manifest of whole-file
+# fingerprints is brought up to date from each entry's own commit
+page="$repo/web/src/modules/users/pages/UsersPage.vue"; cp "$page" "$tmp/page"
+printf "<script setup lang=\"ts\" generic=\"T extends A<string>\">\nimport { save } from '@/save'\nconst cols = ['Name', \`At \${place('x')}\`]\n</script>\n<template>\n  <Table :cols=\"cols\" @open=\"go\" />\n</template>\n" > "$page"
+shots --only two-pictures-1 >/dev/null || fail "the page with a script was not taken"
+g add -A; g commit -qm 'a script'; shots --only two-pictures-1 >/dev/null
+printf "<script setup lang=\"ts\" generic=\"T extends A<string>\">\n// it's new: 'not a text'\nimport { save } from '@/other'\nimport { quiet } from \"@/quiet\"\nconst cols = ['Name', \`At \${place('x')}\`]\nif (!/['\"]/.test(a) && b / c) save(quiet)\n</script>\n<template>\n  <!-- a table -->\n  <Table :cols=\"cols\" @open=\"quiet(go)\" />\n\n</template>\n" > "$page"
+out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "a change to a screen's logic alone listed its picture:" "$out"
+sed -i "s/'Name'/'Name', 'Phone'/" "$page"
+out="$(run --stale)"; grep -qE 'stale +two-pictures-1__' <<<"$out" || fail "a new column in a script did not list its picture:" "$out"
+sed -i "s/, 'Phone'//" "$page"; sed -i 's/"fingerprint": "sha256:/"fingerprint": "sha256:00/' "$m"
+grep -qE 'stale +two-pictures-1__' <<<"$(run --stale)" || fail "a fingerprint of another definition was not listed"
+out="$(run --new-fingerprints)" || fail "--new-fingerprints failed:" "$out"
+out="$(run --stale)"; grep -qF 'Every help picture is up to date' <<<"$out" || fail "--new-fingerprints did not bring the manifest up to date:" "$out"
+cp "$tmp/page" "$page"; shots --only two-pictures-1 >/dev/null; g add -A; g commit -qm 'as it was'; shots --shots >/dev/null
+echo "✓ a change to a screen's logic alone lists nothing; new fingerprints are computed from each picture's own commit"
 
 # a change to another module, a test, a shared word or the phone's help data leaves every picture current
 printf 'changed\n' >> "$repo/web/src/modules/roles/routes.ts"

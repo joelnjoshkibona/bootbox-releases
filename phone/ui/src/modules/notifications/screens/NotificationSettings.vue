@@ -8,6 +8,7 @@ import { useMe } from '@/app/lib/session'
 import { useRecord } from '@/app/lib/useRecord'
 import Header from '@/components/ui/Header.vue'
 import Toggle from '@/components/ui/Toggle.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Notification settings (the website's NotificationSettingsSheet): how requests and alerts reach ME. In-app is
@@ -35,9 +36,9 @@ async function set(key: 'email' | 'sms' | 'push', on: boolean) {
   try {
     const saved = await notificationsApi.saveSettings(next)
     if (saved && typeof saved.email === 'boolean') R.set({ ...before, ...saved })
-  } catch {
+  } catch (e) {
     R.set(before)
-    toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
   }
 }
 </script>

@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import Av from '@/components/ui/Av.vue'
 import Btn from '@/components/ui/Btn.vue'
 import Pill from '@/components/ui/Pill.vue'
+import { NotSavedYet } from '@/app/lib/held'
 
 /**
  * A delegation asked of the user (prototype DelegAsk), decided on the spot: who asks, from when until when, why; Decline
@@ -31,7 +32,7 @@ async function answer(accept: boolean) {
     toast(accept ? t('phone.usersAndApprovals.delegations.accepted', { name: props.d.from.name, day: day(props.d.starts) }) : t('phone.usersAndApprovals.delegations.declined', { name: props.d.from.name }), '', accept ? 'Check' : 'X')
     emit('answered', done)
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.delegations.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('phone.usersAndApprovals.delegations.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = false
   }

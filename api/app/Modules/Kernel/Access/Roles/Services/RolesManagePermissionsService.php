@@ -8,6 +8,7 @@ use App\Modules\Kernel\Access\Roles\Seeders\MainRoles;
 use App\Platform\Actions\ActionGate;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -47,6 +48,7 @@ class RolesManagePermissionsService
             return Helpers::error(__('messages.not_found', ['resource' => 'Role']), 404);
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error(__('Failed to update role permissions: :reason', ['reason' => $e->getMessage()]), 500);
         }

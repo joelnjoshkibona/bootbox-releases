@@ -61,6 +61,14 @@ class UsersListService
      */
     protected static array $searchableFields = ['name', 'username', 'email', 'phone'];
 
+    /** @return string[] the roles a user may be given, and one the product leaves out while someone here still holds it */
+    private function rolesToFilter(): array
+    {
+        $held = array_filter(MainRoles::choices()['hide'], fn (string $key) => UsersInOrganization::countHolding($key) > 0);
+
+        return array_merge(MainRoles::offered(), $held);
+    }
+
     /**
      * The filter fields the list UI offers: `search` first, short fixed sets as
      * `select`, anything that grows as `select_paginated` over its module's /select endpoint.
@@ -71,7 +79,7 @@ class UsersListService
     {
         return [
             ['key' => 'search', 'label' => 'Search', 'type' => 'text'],
-            ['key' => 'main_role', 'label' => 'Main role', 'type' => 'select', 'options' => collect(MainRoles::roles())->map(fn ($r, $key) => ['value' => $key, 'label' => $r[0]])->values()],
+            ['key' => 'main_role', 'label' => 'Main role', 'type' => 'select', 'options' => collect(MainRoles::roles())->only($this->rolesToFilter())->map(fn ($r, $key) => ['value' => $key, 'label' => $r[0]])->values()],
             ['key' => 'status_id', 'label' => 'Status', 'type' => 'select', 'options' => StatusesModel::query()->select(['id', 'name'])->get()],
             ['key' => 'primary_location', 'label' => 'Primary location', 'type' => 'select_paginated', 'module' => 'Locations', 'below' => true],
             ['key' => 'two_factor', 'label' => 'Two-step verification', 'type' => 'select', 'options' => [['value' => 'on', 'label' => 'On'], ['value' => 'pending', 'label' => 'Pending'], ['value' => 'off', 'label' => 'Off']]],

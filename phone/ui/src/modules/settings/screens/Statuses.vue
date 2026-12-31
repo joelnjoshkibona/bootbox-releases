@@ -18,6 +18,7 @@ import Label from '@/components/ui/Label.vue'
 import ListState from '@/components/ui/ListState.vue'
 import Sheet from '@/components/ui/Sheet.vue'
 import { TONE_NAMES, statusForm, statusPatch, statusesApi, type StatusForm, type Workflow } from './organization'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Settings › Statuses (prototype Statuses; website Settings › Statuses): each workflow's statuses, grouped by what they
@@ -100,7 +101,7 @@ async function reset() {
     for (const g of groups.value) adopt(g.workflow.key, await statusesApi.reset(g.workflow.key))
     toast(t('orgSettings.statuses.resetDone'), t('orgSettings.statuses.resetBody'), 'RotateCcw')
   } catch (e) {
-    toast(t('orgSettings.statuses.notSaved'), e instanceof ApiError ? e.message : '', 'CircleAlert')
+    if (!(e instanceof NotSavedYet)) toast(t('orgSettings.statuses.notSaved'), e instanceof ApiError ? e.message : '', 'CircleAlert')
     void load()
   } finally {
     busy.value = false

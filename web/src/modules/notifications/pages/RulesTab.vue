@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { rulesApi, type Rule } from '@/modules/notifications/pages/notificationsAdmin'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * Notifications > Rules (prototype NotificationsPage, tab rules; Notifications.manage): every notification the
@@ -40,9 +41,9 @@ async function set(rule: Rule, on: boolean) {
   try {
     await rulesApi.set(rule.key, on)
     toast(on ? t('notifications.rules.on') : t('notifications.rules.off'), rule.label, on ? 'Bell' : 'BellOff')
-  } catch {
+  } catch (e) {
     rule.on = before
-    toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(t('notifications.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = null
   }

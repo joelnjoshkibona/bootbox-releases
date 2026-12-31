@@ -24,6 +24,7 @@ import RecordTop from '@/components/ui/RecordTop.vue'
 import Row from '@/components/ui/Row.vue'
 import { RequestChanges, RequestRows } from '@/components/app/approvals'
 import { ModuleSlot } from '@/components/app/module-slot'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * One request (prototype has none; the website's RequestPage): what is asked, who asked and when, the steps with
@@ -110,7 +111,7 @@ async function complete() {
     R.set(v)
     settled()
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     working.value = false
   }
@@ -123,7 +124,7 @@ async function remind() {
     R.set(await approvalsApi.remind(x.uuid))
     toast(t('requests.page.reminded'), t('requests.page.remindedBody'), 'AlarmClock')
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     working.value = false
   }
@@ -137,7 +138,7 @@ async function cancel() {
     R.set(await approvalsApi.cancel(x.uuid))
     toast(t('requests.page.canceled'), x.number, 'Ban')
   } catch (e) {
-    toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     working.value = false
   }

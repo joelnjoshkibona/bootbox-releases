@@ -35,7 +35,7 @@ export const kitBackend: Backend = {
     await api('/auth/otp/resend', { method: 'POST', body: { login_token: step.login_token } })
   },
   async logout() {
-    await api('/auth/logout', { method: 'POST' })
+    await api('/auth/logout', { method: 'POST', quiet: true })
   },
   async workflowStatuses(workflow: string) {
     return (await api<{ data?: WorkflowStatus[] }>('/workflow-statuses', { query: { workflow } })).data ?? []
@@ -47,7 +47,7 @@ export const kitBackend: Backend = {
     return { user, permissions: Array.isArray(list) ? list : [], view_as: res.view_as ?? (user.view_as as ViewAsCurrent | null | undefined) ?? null }
   },
   async saveLanguage(code: string) {
-    await api('/profile/language', { method: 'PUT', body: { language: code } })
+    await api('/profile/language', { method: 'PUT', quiet: true, body: { language: code } })
   },
   async checkForm(module, lock, hide) {
     const res = await api<{ data: { locked?: Record<string, never>; hidden?: Record<string, never> } }>(`/${module.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}/create/check`, { query: { lock, hide } })
@@ -104,19 +104,19 @@ export const kitBackend: Backend = {
     return Array.isArray(r?.data) ? r.data : []
   },
   async markNotificationRead(uuid: string) {
-    await api(`/notifications/${uuid}/mark-read`, { method: 'PUT' })
+    await api(`/notifications/${uuid}/mark-read`, { method: 'PUT', quiet: true })
   },
   async registerDevice(token: string, deviceName: string) {
-    await api('/device-tokens/register', { method: 'POST', body: { token, platform: 'android', device_name: deviceName } })
+    await api('/device-tokens/register', { method: 'POST', quiet: true, body: { token, platform: 'android', device_name: deviceName } })
   },
   async removeDevice(token: string) {
-    await api('/device-tokens/remove', { method: 'DELETE', body: { token } })
+    await api('/device-tokens/remove', { method: 'DELETE', quiet: true, body: { token } })
   },
   async appVersion() {
     return payload<AppVersion>(await api('/app/version', { query: { _: Date.now() } }))
   },
   async syncPush(changes: unknown[]) {
-    return payload<{ results: { status: string }[] }>(await api('/sync/push', { method: 'POST', body: { changes } }))
+    return payload<{ results: { status: string }[] }>(await api('/sync/push', { method: 'POST', quiet: true, body: { changes } }))
   },
   async syncChanges(since: string | null) {
     return payload<{ changes: unknown[]; cursor: string; has_more: boolean }>(await api('/sync/changes', { query: since ? { since } : {} }))

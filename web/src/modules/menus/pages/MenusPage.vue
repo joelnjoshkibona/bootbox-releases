@@ -117,9 +117,9 @@ async function onReorder(order: SortOrderEntry[]) {
     await api('/menus/reorder', { method: 'POST', body: { entries: order.map((o) => ({ id: o.id, parent_id: o.parent_id, position: o.position, group_label: o.group_label ?? null })) } })
     toast(t('menusPage.orderSaved'), t('menusPage.orderSavedBody'), 'GripVertical')
     void sidebar.load()
-  } catch {
+  } catch (e) {
     items.value = prev
-    toast(t('menusPage.orderFailed'), { tone: 'danger', icon: 'CircleAlert' })
+    if (!(e instanceof NotSavedYet)) toast(t('menusPage.orderFailed'), { tone: 'danger', icon: 'CircleAlert' })
   }
 }
 

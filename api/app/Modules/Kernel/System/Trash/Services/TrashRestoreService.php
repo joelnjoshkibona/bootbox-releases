@@ -6,6 +6,7 @@ use App\Platform\Support\ApplicationException;
 use App\Platform\Support\AppLog;
 use App\Platform\Support\BatchOutcome;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,6 +54,7 @@ class TrashRestoreService
             return Helpers::error($e->getMessage(), 422);
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
             AppLog::error('Trash', 'restore.failed', 'A record could not be restored', ['record_module' => $key, 'uuid' => $uuid] + AppLog::reason($e));
 
             return Helpers::error(__('messages.restore_failed'), 500);

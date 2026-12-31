@@ -12,6 +12,7 @@ use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Rules\AccessibleLocation;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -139,6 +140,7 @@ class UsersLocationAssignmentService
             return Helpers::error(__('messages.not_found', ['resource' => 'User']), 404);
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error(__('messages.location_assign_failed'), 500);
         }
@@ -185,6 +187,7 @@ class UsersLocationAssignmentService
             return Helpers::error(__('messages.not_found', ['resource' => 'User']), 404);
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error(__('messages.location_unassign_failed'), 500);
         }
@@ -243,6 +246,7 @@ class UsersLocationAssignmentService
             return Helpers::error(__('messages.not_found', ['resource' => 'User']), 404);
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error(__('messages.primary_location_failed'), 500);
         }
@@ -274,6 +278,8 @@ class UsersLocationAssignmentService
         } catch (ModelNotFoundException $e) {
             return Helpers::error(__('messages.not_found', ['resource' => 'User']), 404);
         } catch (\Exception $e) {
+            Refusals::rethrow($e);
+
             return Helpers::error(__('messages.user_locations_failed'), 500);
         }
     }

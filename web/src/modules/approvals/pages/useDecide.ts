@@ -5,6 +5,7 @@ import { ApiError } from '@/app/lib/api'
 import { useI18n } from 'vue-i18n'
 import { approvalsApi, toApprovalRequest, type RequestView } from '@/modules/approvals/pages/approvals'
 import { announceChange, moduleKeyOf, moduleOfPath } from '@/app/dialogs/changes'
+import { NotSavedYet } from '@/app/lib/held'
 
 /** A request approved and carried out changed its record: what is open of that module refreshes. */
 function announceCarriedOut(before: RequestView, after: RequestView): void {
@@ -51,7 +52,7 @@ export function useDecide() {
           announceCarriedOut(before, after)
           done(after)
         } catch (e) {
-          toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
+          if (!(e instanceof NotSavedYet)) toast(e instanceof ApiError ? e.message : t('requests.toast.failed'), { tone: 'danger', icon: 'CircleAlert' })
         }
       },
     })

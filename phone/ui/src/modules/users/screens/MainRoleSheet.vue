@@ -3,7 +3,8 @@ import { toast } from '@/components/app/toast'
 import { ApiError, api } from '@/app/lib/api'
 import { NotSavedYet } from '@/app/lib/held'
 import { useAuthStore } from '@/app/stores/auth'
-import { MAIN_ROLES, type MainRoleKey, type UserRow } from '@/modules/users/pages/types'
+import { useMainRoles } from '@/modules/users/pages/mainRoles'
+import type { MainRoleKey, UserRow } from '@/modules/users/pages/types'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@/components/ui/icon'
@@ -22,14 +23,16 @@ const emit = defineEmits<{ close: []; changed: [] }>()
 const { t } = useI18n()
 
 const auth = useAuthStore()
+const { load, offered, nameOf, saysOf, roles } = useMainRoles()
 const role = ref<MainRoleKey>('viewer')
 const busy = ref(false)
 const failure = ref('')
 watch(() => [props.open, props.user?.uuid], () => {
   role.value = props.user?.main_role?.key ?? 'viewer'
   failure.value = ''
+  if (props.open) void load()
 })
-const options = computed(() => MAIN_ROLES.filter((r) => r !== 'owner' || props.isOwner))
+const options = computed(() => offered(props.isOwner, props.user?.main_role?.key))
 
 async function save() {
   const u = props.user
@@ -39,7 +42,7 @@ async function save() {
   failure.value = ''
   try {
     await api(`/users/${u.uuid}/main-role`, { method: 'PUT', body: { main_role: role.value } })
-    toast(t('users.roleSaved'), t('users.roleSavedBody', { name: u.name, role: t(`users.roles.${role.value}`) }), 'ShieldCheck')
+    toast(t('users.roleSaved'), t('users.roleSavedBody', { name: u.name, role: nameOf(roles.value.find((r) => r.key === role.value) ?? { key: role.value, name: role.value }) }), 'ShieldCheck')
     emit('changed')
     emit('close')
   } catch (e) {
@@ -54,9 +57,9 @@ async function save() {
 <template>
   <Sheet :open="open" :title="t('users.panel.mainRole')" :sub="user?.name" @close="emit('close')">
     <div v-if="user" class="space-y-2 px-4 pb-4" role="radiogroup" :aria-label="t('users.roleOf', { name: user.name })">
-      <button v-for="r in options" :key="r" type="button" role="radio" :aria-checked="role === r" :data-role="r" :class="['press flex w-full items-start gap-3 rounded-xl border p-3.5 text-left', role === r ? 'border-primary bg-primary/10' : '']" @click="role = r">
-        <Icon :name="role === r ? 'CircleCheck' : 'Circle'" :size="20" :class="role === r ? 'text-primary' : 'text-muted-foreground'" />
-        <span class="min-w-0"><span class="block text-sm font-semibold">{{ t(`users.roles.${r}`) }}</span><span class="block text-xs text-muted-foreground">{{ t(`phone.usersAndApprovals.roleSays.${r}`) }}</span></span>
+      <button v-for="r in options" :key="r.key" type="button" role="radio" :aria-checked="role === r.key" :data-role="r.key" :class="['press flex w-full items-start gap-3 rounded-xl border p-3.5 text-left', role === r.key ? 'border-primary bg-primary/10' : '']" @click="role = r.key">
+        <Icon :name="role === r.key ? 'CircleCheck' : 'Circle'" :size="20" :class="role === r.key ? 'text-primary' : 'text-muted-foreground'" />
+        <span class="min-w-0"><span class="block text-sm font-semibold">{{ nameOf(r) }}</span><span class="block text-xs text-muted-foreground">{{ saysOf(r) }}</span></span>
       </button>
       <ErrorLine :show="!!failure">{{ failure }}</ErrorLine>
     </div>

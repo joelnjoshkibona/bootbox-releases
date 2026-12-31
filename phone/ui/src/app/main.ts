@@ -15,6 +15,7 @@ import { startKeyboard } from '@/app/device/keyboard'
 import { startAppVersionChecks } from '@/app/lib/appUpdate'
 import { startBundleChecks } from '@/app/lib/appBundle'
 import { startRemoveOrAsk } from '@/app/lib/removeOrAsk'
+import { startSayRefused } from '@/app/lib/sayRefused'
 import { startSaveOrAsk } from '@/app/lib/saveOrAsk'
 import App from './App.vue'
 import { i18n } from './i18n'
@@ -30,6 +31,7 @@ startKeyboard()
 // a delete, or a save, that waits for approval is asked for, from any screen
 startRemoveOrAsk()
 startSaveOrAsk()
+startSayRefused()
 
 createApp(App).use(createPinia()).use(router).use(i18n).mount('#app')
 

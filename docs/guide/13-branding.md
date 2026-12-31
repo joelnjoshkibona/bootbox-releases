@@ -46,7 +46,7 @@ A product chooses among the kit's sign-in layouts, and every sign-in screen foll
 | --- | --- |
 | `layout` | `right` or `left`: the form beside the brand panel; `center`: the form alone in the middle; `card`: the same on a see-through card |
 | `ground` | behind a centered form: `brand` (the brand color) or `plain` (the page's own background) |
-| `line` | the product's line drawing: `foot` (thin, above the foot note), `fill` (large, behind everything) or `off` |
+| `line` | the product's line drawing: `foot` (thin, at the foot of the screen), `fill` (large, behind everything) or `off` |
 
 The drawings are files in `web/brand/`, each one SVG in `currentColor`; `npm run brand` refuses one with colors, images, links or a script of its own: <!-- guide-paths: allow (a product's own file) -->
 

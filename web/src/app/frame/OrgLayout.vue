@@ -38,6 +38,7 @@ import { useI18n } from 'vue-i18n'
 import { languages } from '@/app/i18n'
 import { setLanguage } from '@/app/i18n/language'
 import { useRoute, useRouter } from 'vue-router'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * /:org layout (prototype ShellView): the app shell on real data. The route guard has already loaded the profile,
@@ -195,7 +196,7 @@ const ownUserItems = computed<MenuItem[]>(() => [
 async function chooseLanguage(code: string) {
   setLanguage(code, { keep: true })
   try {
-    await api('/profile/language', { method: 'PUT', body: { language: code } })
+    await api('/profile/language', { method: 'PUT', quiet: true, body: { language: code } })
   } catch {
     /* kept in this browser; the profile learns it the next time it is chosen */
   }
@@ -278,7 +279,7 @@ function openNewOrg() {
         handle.close()
         await switchTo(created.slug, created.name)
       } catch (e) {
-        state.error = e instanceof ApiError && e.status === 422 ? (e.errors.slug?.[0] ?? e.message) : t('newOrg.failed')
+        if (!(e instanceof NotSavedYet)) state.error = e instanceof ApiError && e.status === 422 ? (e.errors.slug?.[0] ?? e.message) : t('newOrg.failed')
       } finally {
         state.submitting = false
       }
@@ -325,8 +326,8 @@ function openViewAs() {
         await router.push(orgPath(slug.value, '/'))
         if (current.mode === 'role') toast(t('viewAs.toast.previewing', { name: current.name }), t('viewAs.toast.previewBody'), 'ScanEye')
         else toast(t('viewAs.viewing', { name: current.name }), t('viewAs.toast.viewingBody'), 'Eye')
-      } catch {
-        state.error = t('viewAs.dialog.failed')
+      } catch (e) {
+        if (!(e instanceof NotSavedYet)) state.error = t('viewAs.dialog.failed')
       } finally {
         state.starting = false
         void openCurtain()
@@ -343,8 +344,8 @@ async function exitViewAs() {
     const back = await viewAsStore.exit()
     await router.push(back && back.startsWith(`/${slug.value}`) ? back : orgPath(slug.value, '/'))
     toast(t('viewAs.toast.exited'), '', 'EyeOff')
-  } catch {
-    toast(t('viewAs.toast.exitFailed'), { tone: 'danger', icon: 'CircleAlert' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('viewAs.toast.exitFailed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     void openCurtain()
   }

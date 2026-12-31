@@ -21,8 +21,8 @@ export interface UserRow {
   reset_link_expires_at?: string | null
 }
 
-export type MainRoleKey = 'owner' | 'admin' | 'editor' | 'viewer'
-export const MAIN_ROLES: MainRoleKey[] = ['owner', 'admin', 'editor', 'viewer']
+/** A main role's key: the platform's four, or a product's own (GET /roles/main). */
+export type MainRoleKey = 'owner' | 'admin' | 'editor' | 'viewer' | (string & {})
 
 export interface InviteResult {
   user: UserRow

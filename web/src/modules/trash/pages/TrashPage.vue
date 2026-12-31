@@ -16,6 +16,7 @@ import { useAuthStore } from '@/app/stores/auth'
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { emptyTrash, purgeRecord, restoreRecord, withText, type TrashModule, type TrashRow } from '@/modules/trash/pages/trash'
+import { NotSavedYet } from '@/app/lib/held'
 
 /*
  * /:org/trash (prototype TrashPage in parts_system.js): every deleted record the user may see, from every module
@@ -87,8 +88,8 @@ async function restore(r: TrashRow) {
     announceChange({ module: r.module, id: r.uuid, change: 'created' })
     for (const x of w) announceChange({ module: x.module, id: null, change: 'created' })
     LS.load()
-  } catch {
-    toast(t('trash.restoreFailed'), { tone: 'danger', icon: 'CircleAlert' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(t('trash.restoreFailed'), { tone: 'danger', icon: 'CircleAlert' })
   } finally {
     busy.value = null
   }
@@ -113,8 +114,8 @@ async function purge() {
       const kept = res?.data?.kept ?? 0
       toast(t('trash.emptied'), kept ? t('trash.emptiedKept', { n: deleted, kept }) : t('trash.emptiedBody', { n: deleted }, deleted), 'Trash2')
     }
-  } catch {
-    toast(row ? t('trash.purgeFailed') : t('trash.emptyFailed'), { tone: 'danger', icon: 'CircleAlert' })
+  } catch (e) {
+    if (!(e instanceof NotSavedYet)) toast(row ? t('trash.purgeFailed') : t('trash.emptyFailed'), { tone: 'danger', icon: 'CircleAlert' })
   }
   LS.load()
 }

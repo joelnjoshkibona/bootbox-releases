@@ -5,6 +5,7 @@ namespace App\Modules\Kernel\System\Settings\Services;
 use App\Modules\Kernel\System\Settings\SettingsModel;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\Helpers;
+use App\Platform\Support\Refusals;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -48,6 +49,7 @@ class SettingsEditService
             return Helpers::error($e->getMessage(), 422, $e->getData());
         } catch (\Exception $e) {
             DB::rollBack();
+            Refusals::rethrow($e);
 
             return Helpers::error($e->getMessage(), 500);
         }

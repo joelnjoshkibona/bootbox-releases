@@ -57,7 +57,7 @@
       { "key": "name", "label": "users.import.name", "required": true },
       { "key": "email", "label": "users.import.email" },
       { "key": "phone", "label": "users.import.phone" },
-      { "key": "main_role", "label": "users.import.mainRole", "required": true, "choices": ["admin", "editor", "viewer"] },
+      { "key": "main_role", "label": "users.import.mainRole", "required": true, "choices": "App\\Modules\\Kernel\\Users\\Users\\Services\\UsersImportRoles" },
       { "key": "location_id", "label": "terms.location", "required": true, "by": ["name", "code"] }
     ],
     "match": ["email", "phone"]

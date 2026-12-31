@@ -8,6 +8,21 @@
 
 A refusal is `status: false` with the HTTP code (`403`, `404`, `409`, `422`); validation answers `422` with `errors: { field: ["message"] }`, already in the user's language.
 
+### Refusing a save for a reason of your own
+
+Permissions say what a user may do. A product can have another reason to refuse a save: the copy is read only, or the feature is outside the organization's package. Answer it with a `reason` and the sentence for the user, in their language, for example from a middleware the product's provider adds with `ApiMiddleware::after()` (chapter 2):
+
+```php
+return response()->json(['status' => false, 'code' => 403, 'reason' => 'read_only', 'message' => __('shop.read_only')], 403);
+```
+
+The web and the phone show that sentence themselves for every save, delete and action (`app/lib/refused.ts` in each): "Nothing was changed" and your message. The form stays open, and no screen adds "Try again". A product writes nothing for it on the web or the phone.
+
+- Without a `reason`, a 403 is the form's to show, as before.
+- Let reads and signing in through: the message is only for writes of a signed-in user.
+- What the user did not ask for (a draft, a read mark, a sync) says nothing. A write of your own like that is sent with `api(path, { …, quiet: true })`.
+- The save fails with `SaveRefused`, which is a `NotSavedYet`: a form of yours that shows its own message for a failure returns on it first, as for a save that waits for approval ([new-module.md](new-module.md)).
+
 ## The list contract (P87)
 
 `GET /api/<module>/list` takes:

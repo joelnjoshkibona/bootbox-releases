@@ -48,6 +48,10 @@ final class ImportResolver
                 ->map(fn ($s) => ['id' => (int) $s->id, 'label' => $s->labelIn(App::getLocale())])->values()->all();
         }
 
+        if (is_string($field['choices']) && class_exists($field['choices'])) { // choices the product decides: a class with options()
+            return app($field['choices'])->options();
+        }
+
         return array_map(fn ($v) => ['id' => (string) $v, 'label' => (string) $v], array_values((array) $field['choices']));
     }
 
