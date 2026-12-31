@@ -28,7 +28,7 @@ class TrashForceDeleteService
         }
         [$key, $class] = $resolved;
 
-        $record = $this->records->find($class, $uuid);
+        $record = $this->records->find($class, $uuid, $key);
         if (! $record) {
             return Helpers::error('Record not found in trash', 404);
         }
@@ -49,19 +49,25 @@ class TrashForceDeleteService
         }
     }
 
-    /** Empty trash: every deleted record the caller may see. */
+    /** Empty trash: every deleted record the caller may see, but those their module keeps until deleted one by one. */
     public function emptyTrash(): array
     {
         $deleted = 0;
         $kept = 0;
+        $left = 0;
         foreach ($this->records->modules() as $key => $class) {
-            foreach ($this->records->query($class)->lazyById(200) as $record) {
+            if ($this->records->keepDays($key) === null) {
+                $left += $this->records->query($class, $key)->count();
+
+                continue;
+            }
+            foreach ($this->records->query($class, $key)->lazyById(200) as $record) {
                 $this->refusal($record) === null && $this->tryErase($record, $key) ? $deleted++ : $kept++;
             }
         }
-        AppLog::info('Trash', 'empty', 'The trash was emptied', ['deleted' => $deleted, 'kept' => $kept, 'user_id' => Auth::id()]);
+        AppLog::info('Trash', 'empty', 'The trash was emptied', ['deleted' => $deleted, 'kept' => $kept, 'kept_until_deleted' => $left, 'user_id' => Auth::id()]);
 
-        return Helpers::success(['deleted' => $deleted, 'kept' => $kept], $kept ? __(':deleted record(s) deleted for good, :kept kept.', ['deleted' => $deleted, 'kept' => $kept]) : __(':deleted record(s) deleted for good.', ['deleted' => $deleted]));
+        return Helpers::success(['deleted' => $deleted, 'kept' => $kept, 'kept_until_deleted' => $left], $kept ? __(':deleted record(s) deleted for good, :kept kept.', ['deleted' => $deleted, 'kept' => $kept]) : __(':deleted record(s) deleted for good.', ['deleted' => $deleted]));
     }
 
     /** Why this record may not go for good, or null. */

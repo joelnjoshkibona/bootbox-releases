@@ -14,7 +14,8 @@ export interface TrashRow {
   uuid: string
   label: string
   deleted_at: string | null
-  days_left: number
+  /** null: its module keeps it until someone deletes it for good. */
+  days_left: number | null
   warn: boolean
   deleted_by: { id: number; name: string | null } | null
   with: TrashWith[]
@@ -35,4 +36,4 @@ const path = (r: Pick<TrashRow, 'module' | 'uuid'>) => `/trash/${encodeURICompon
 
 export const restoreRecord = (r: TrashRow) => api<{ data?: { with?: TrashWith[] } }>(`${path(r)}/restore`, { method: 'POST' })
 export const purgeRecord = (r: TrashRow) => api(`${path(r)}/force-delete`, { method: 'DELETE' })
-export const emptyTrash = () => api<{ data?: { deleted?: number; kept?: number } }>('/trash/empty', { method: 'DELETE' })
+export const emptyTrash = () => api<{ data?: { deleted?: number; kept?: number; kept_until_deleted?: number } }>('/trash/empty', { method: 'DELETE' })

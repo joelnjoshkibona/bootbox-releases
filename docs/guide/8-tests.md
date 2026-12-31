@@ -2,6 +2,37 @@
 
 **What gets a test.** A test follows a user's workflow or a business rule ("a sale recorded offline syncs and the stock is right"), never a single control ("the button can be pressed"). A fix is proven with a throwaway test; keep it only if the bug could return unnoticed and would block work or affect money, data or access.
 
+**Where a test goes: the cheapest place that can catch the bug.**
+
+| What is being proven | Where | How |
+| --- | --- | --- |
+| a rule and its cases ("a payment above the balance is refused") | the API | one test with a table of cases: both sides of each condition, and the value on the limit |
+| a calculation, or the logic of one screen (a total, which button shows) | a unit test (`vitest`, or a PHP unit test) | the function or the component alone |
+| a whole task, start to end ("an invoice is made, approved and paid") | the browser, once | the real web app on the real API; never once per case |
+| what only a phone shows (the app starts, the lock, the camera, working offline, sync) | the phone app | on the emulator or a real phone |
+| two users at the same moment (the last item sold twice, two approvals at once) | the API, on the database engine production uses (MySQL) | never on a screen: a screen cannot make two saves meet |
+
+An `if` in a rule has two sides, and each side needs a case. They are rows of one table in the API test, not two browser tests:
+
+```php
+#[DataProvider('payments')]
+public function test_a_payment_is_taken_only_within_the_balance(int $balance, int $pays, bool $taken): void { … }
+
+public static function payments(): array
+{
+    return [
+        'below the balance' => [1000, 400, true],
+        'exactly the balance' => [1000, 1000, true],   // the value on the limit
+        'above the balance' => [1000, 1001, false],
+        'nothing' => [1000, 0, false],
+    ];
+}
+```
+
+The browser then pays one invoice once, to prove the screens are joined up; it does not try 1001. Each test makes its own data and checks the result (the balance, the stock, who has access), not the message shown.
+
+**Three lanes, each alone.** The API, the web app and the phone app are tested apart, and none needs another to have run: `python3 tools/ci/run.py --lane api`, `--lane web`, `--lane phone` (`--list` shows each job's lane). The web and the phone lanes each start their own copy of the API with a database of their own, so a failure in one says nothing about the others, and all three may run at once.
+
 **What runs when.**
 
 | When | Run |

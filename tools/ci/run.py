@@ -385,6 +385,7 @@ def main():
     p.add_argument('--ref', default='HEAD', help='the commit to check (default: HEAD)')
     p.add_argument('--base', help="what the change checks compare with (default: the remote's main branch)")
     p.add_argument('--changed', action='store_true', help='only the jobs that check what changed since --base')
+    p.add_argument('--lane', help="only one lane's jobs: api, web or phone (a part's own jobs, and the root's that say `lane:`); each runs alone")
     p.add_argument('--list', action='store_true', help='list the jobs and stop')
     a = p.parse_args()
 
@@ -409,13 +410,21 @@ def main():
         sys.exit(f'No ci.yml with jobs in {a.ref} ({ref[:10]}) here: commit it first')
     if a.list:
         for key, (folder, job) in jobs.items():
-            print(f'{key:14} {job.get("name", key)}{f"  ({folder}/ci.yml)" if folder else ""}')
+            print(f'{key:14} {job.get("name", key)}{f"  ({folder}/ci.yml)" if folder else ""}{f"  [{job.get('lane') or folder}]" if job.get('lane') or folder else ''}')
         return 0
     unknown = [j for j in a.jobs if j not in jobs]
     if unknown:
         sys.exit(f'No such job: {", ".join(unknown)} (--list names them)')
     if a.changed and a.jobs:
         sys.exit('Name the jobs or say --changed, not both')
+    if a.lane:
+        # a lane is a part's own jobs and the root's jobs that say they belong to it; none needs another lane to have run
+        lanes = {key: job.get('lane') or folder for key, (folder, job) in jobs.items()}
+        if a.jobs or a.changed:
+            sys.exit('Name the jobs, say --changed or say --lane: one of them')
+        a.jobs = [key for key, lane in lanes.items() if lane == a.lane]
+        if not a.jobs:
+            sys.exit(f'No lane {a.lane} here: {", ".join(sorted({l for l in lanes.values() if l}))}')
     if a.changed:
         # -z: a name with a space or an accent arrives as it is; --no-renames: a moved file counts in both places
         files = [f for f in subprocess.check_output(['git', 'diff', '--name-only', '--no-renames', '-z', f'{base}...{ref}'], cwd=ROOT, text=True).split('\0') if f]

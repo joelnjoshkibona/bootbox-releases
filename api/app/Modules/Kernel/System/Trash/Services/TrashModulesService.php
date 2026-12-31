@@ -14,7 +14,7 @@ class TrashModulesService
     {
         $modules = [];
         foreach ($this->records->modules() as $key => $class) {
-            $modules[] = ['key' => $key, 'label' => Str::headline($key), 'count' => $this->records->query($class)->count()];
+            $modules[] = ['key' => $key, 'label' => Str::headline($key), 'count' => $this->records->query($class, $key)->count()];
         }
 
         return Helpers::success($modules, __('messages.list_retrieved', ['resource' => 'Trash modules']));

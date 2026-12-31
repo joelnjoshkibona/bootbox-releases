@@ -2,6 +2,7 @@
 #
 #   python3 tools/ci/run.py               every job (these and each part's ci.yml), on HEAD; changes compared with origin/main
 #   python3 tools/ci/run.py api web       some jobs;  --list names them;  --base <ref> compares with another commit
+#   python3 tools/ci/run.py --lane web    one lane alone: api, web or phone (--list shows each job's lane)
 #   python3 tools/ci/run.py --changed     before merging: only the jobs whose `paths` the branch changed (no `paths`: always)
 #   composer run ci / npm run ci          in a part: that part's own jobs (api/ci.yml, web/ci.yml, phone/ci.yml)
 #
@@ -115,6 +116,7 @@ jobs:
         (cd "$p/phone/ui" && npx vitest run)
   e2e:
     name: End to end (web against the API)
+    lane: web
     paths: [api, web]
     steps:
     - name: Install the API
@@ -138,6 +140,7 @@ jobs:
       run: E2E_GENERATED_TASKS=1 npm run test:e2e:halves
   phone-e2e:
     name: Phone app end to end (against the API)
+    lane: phone
     paths: [phone]
     steps:
     - name: Install (the phone interface has its own packages; its end-to-end tests start the API with the web's)

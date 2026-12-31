@@ -5,7 +5,9 @@ namespace App\Modules\Kernel\System\Trash\Services;
 use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Organizations\Organizations\Traits\BelongsToOrganization;
 use App\Modules\Kernel\System\Logs\ActivityLogsModel;
+use App\Modules\Kernel\System\Trash\TrashKeptModel;
 use App\Modules\Kernel\Users\Users\UsersModel;
+use App\Platform\Modules\ModuleRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +16,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 /**
- * what the caller may see in the trash, across every module whose model soft-deletes.
+ * what the caller may see in the trash, across every module whose model soft-deletes or whose records are kept aside
+ * (read through TrashKeptModel, one class for all of them: its queries are narrowed to the module here).
  *
  * A module's deleted records are visible to someone who may list that module ({Module}.list) and only within the
  * current organization; rows shared by every organization (organization_id NULL) and modules that are not
@@ -69,7 +72,7 @@ class TrashRecordsService
         if ($this->isDeveloper()) {
             return true;
         }
-        if (! in_array(BelongsToOrganization::class, class_uses_recursive($class), true)) {
+        if (! in_array(BelongsToOrganization::class, class_uses_recursive(TrashModuleResolver::own($key) ?? $class), true)) {
             return false;
         }
 
@@ -77,9 +80,12 @@ class TrashRecordsService
     }
 
     /** The deleted records of a module the caller may see. */
-    public function query(string $class): Builder
+    public function query(string $class, ?string $key = null): Builder
     {
         $query = $class::onlyTrashed();
+        if ($class === TrashKeptModel::class) {
+            $query->where('module', $key ?? throw new \LogicException('Records kept aside are asked for by module'));
+        }
         if ($this->isDeveloper()) {
             return $query;
         }
@@ -89,9 +95,19 @@ class TrashRecordsService
         return $org === null ? $query->whereRaw('1 = 0') : $query->where($column, $org);
     }
 
-    public function find(string $class, string $uuid): ?Model
+    public function find(string $class, string $uuid, ?string $key = null): ?Model
     {
-        return $this->query($class)->where('uuid', $uuid)->first();
+        return $this->query($class, $key)->where('uuid', $uuid)->first();
+    }
+
+    /** The name a record's deletes carry in the activity log: its own model's. */
+    private function logName(Model|string $of, ?string $key = null): string
+    {
+        if ($of instanceof TrashKeptModel) {
+            return $of->model;
+        }
+
+        return class_basename($of === TrashKeptModel::class ? (string) TrashModuleResolver::own((string) $key) : $of);
     }
 
     public function label(Model $record): string
@@ -106,14 +122,34 @@ class TrashRecordsService
         return Str::headline(class_basename($record)).' '.Str::limit((string) $record->getAttribute('uuid'), 8, '');
     }
 
-    public function daysLeft(Model $record): int
+    /**
+     * The days a module's records stay in the trash: 30, or what its module.json says (`"trash": { "keep_days": 90 }`);
+     * null (`"keep_days": null`) keeps them until someone deletes them for good, one by one.
+     */
+    public function keepDays(string $module): ?int
     {
-        $deleted = $record->getAttribute('deleted_at');
-        if (! $deleted) {
+        $declared = ModuleRegistry::enabled()[$module]['manifest']['trash'] ?? [];
+        if (! is_array($declared) || ! array_key_exists('keep_days', $declared)) {
             return self::KEEP_DAYS;
         }
+        $days = $declared['keep_days'];
+        if ($days !== null && (! is_int($days) || $days < 1)) {
+            throw new \LogicException("{$module}'s module.json: trash.keep_days is a number of days (1 or more) or null, not ".json_encode($days));
+        }
 
-        return max(0, self::KEEP_DAYS - (int) floor($deleted->diffInSeconds(now(), true) / 86400));
+        return $days;
+    }
+
+    /** The days left before the record goes for good; null for one that is kept until deleted. */
+    public function daysLeft(Model $record, ?string $module = null): ?int
+    {
+        $keep = $module === null ? self::KEEP_DAYS : $this->keepDays($module);
+        $deleted = $record->getAttribute('deleted_at');
+        if ($keep === null || ! $deleted) {
+            return $keep;
+        }
+
+        return max(0, $keep - (int) floor($deleted->diffInSeconds(now(), true) / 86400));
     }
 
     /**
@@ -126,7 +162,7 @@ class TrashRecordsService
         $modules = $this->modules();
         $records = [];
         foreach ($modules as $key => $class) {
-            foreach ($this->query($class)->orderByDesc('deleted_at')->limit(self::PER_MODULE)->get() as $record) {
+            foreach ($this->query($class, $key)->orderByDesc('deleted_at')->limit(self::PER_MODULE)->get() as $record) {
                 $records[] = [$key, $record];
             }
         }
@@ -137,7 +173,10 @@ class TrashRecordsService
             $inTrash[$key.'|'.$record->uuid] = true;
         }
         $companions = $this->companionLogs($deletes);
-        $classToKey = array_flip(array_map('class_basename', $modules));
+        $classToKey = [];
+        foreach ($modules as $k => $class) {
+            $classToKey[$this->logName($class, $k)] = $k;
+        }
         $names = DB::table('users')->whereIn('id', collect($deletes)->pluck('user_id')->filter()->unique()->all())->pluck('name', 'id');
 
         $rows = [];
@@ -151,7 +190,7 @@ class TrashRecordsService
                 }
                 $with[$otherKey] = ($with[$otherKey] ?? 0) + 1;
             }
-            $days = $this->daysLeft($record);
+            $days = $this->daysLeft($record, $key);
             $rows[] = [
                 'module' => $key,
                 'module_label' => Str::headline($key),
@@ -159,7 +198,7 @@ class TrashRecordsService
                 'label' => $this->label($record),
                 'deleted_at' => $record->deleted_at?->toIso8601String(),
                 'days_left' => $days,
-                'warn' => $days < self::WARN_DAYS,
+                'warn' => $days !== null && $days < self::WARN_DAYS,
                 'deleted_by' => $log && $log['user_id'] ? ['id' => (int) $log['user_id'], 'name' => $names[$log['user_id']] ?? null] : null,
                 'with' => collect($with)->map(fn ($n, $k) => ['module' => $k, 'module_label' => Str::headline($k), 'count' => $n])->values()->all(),
             ];
@@ -183,7 +222,7 @@ class TrashRecordsService
         }
         $byBasename = [];
         foreach ($this->modules() as $k => $class) {
-            $byBasename[class_basename($class)] = [$k, $class];
+            $byBasename[$this->logName($class, $k)] = [$k, $class];
         }
         $out = [];
         foreach ($this->companionLogs($deletes)[$log['request_id']] ?? [] as [$basename, $uuid]) {
@@ -191,7 +230,7 @@ class TrashRecordsService
             if ($otherKey === null || ($otherKey === $key && $uuid === $record->uuid)) {
                 continue;
             }
-            if ($other = $this->find($class, $uuid)) {
+            if ($other = $this->find($class, $uuid, $otherKey)) {
                 $out[] = [$otherKey, $other];
             }
         }
@@ -209,7 +248,7 @@ class TrashRecordsService
     {
         $out = [];
         foreach (collect($records)->groupBy(fn ($r) => $r[0]) as $key => $group) {
-            $basename = class_basename($group->first()[1]);
+            $basename = $this->logName($group->first()[1]);
             foreach ($group->chunk(500) as $chunk) {
                 $uuids = $chunk->map(fn ($r) => (string) $r[1]->uuid)->values()->all();
                 $logs = ActivityLogsModel::query()->where('action', 'delete')->where('module', $basename)

@@ -7,6 +7,8 @@
     "retrieved": ":resource imepatikana kwa mafanikio",
     "list_retrieved": "Orodha ya :resource imepatikana",
     "restore_parent_first": "Ni ya \":parent\", ambayo iko kwenye taka. Irejeshe hiyo kwanza.",
+    "restore_value_taken": "Haiwezi kurudi kama ilivyokuwa: thamani iliyokuwa nayo sasa inatumiwa na rekodi nyingine.",
+    "restore_needs_missing": "Haiwezi kurudi kama ilivyokuwa: rekodi inayoihitaji haipo tena.",
     "restored": ":resource imerejeshwa kwa mafanikio",
     "activity_list_retrieved": "Orodha ya shughuli imepatikana",
     "activity_not_found": "Rekodi ya shughuli haikupatikana",

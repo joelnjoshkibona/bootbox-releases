@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { announceChange } from '@/app/dialogs/changes'
+import { linkTo } from '@/app/dialogs/linkTo'
+import { recordModule } from '@/app/recordModules'
+import { AppDialog } from '@/components/ui/dialog'
+import { useRouter } from 'vue-router'
 import { backend } from '@/app/backend'
 import { DeleteDialog } from '@/components/app/delete-dialog'
 import { ListCard, ListRows, useQuickFilter, type ListColumn, type QuickTab } from '@/components/app/list-card'
@@ -23,13 +27,17 @@ import { ApiError } from '@/app/lib/apiError'
  * /:org/trash (prototype TrashPage in parts_system.js): every deleted record the user may see, from every module
  * that soft-deletes, as one ListCard: module quick tabs (the `module` filter), who deleted it and when, the days left
  * before it goes for good (a warning under a week) and what was deleted with it. Restore (Trash.restore) puts it back
- * with what went with it; Delete for good and Empty trash (Trash.purge) are behind the YES gate. Records go for good
- * after 30 days (trash:purge, a scheduled task).
+ * with what went with it, then offers the record's own page (what is left to do with it is done there, never here);
+ * one that cannot come back yet says why, in its module's words. Delete for good and Empty trash (Trash.purge) are
+ * behind the YES gate. Records go for good after 30 days (trash:purge, a scheduled task), or after what their module
+ * says: one kept until deleted is left alone by Empty trash and the clean-up.
  */
 const { t, locale } = useI18n()
 const auth = useAuthStore()
 
 const modules = ref<TrashModule[]>([])
+const counts = reactive({ canEmpty: 0, kept: 0 })
+const router = useRouter()
 const LS = useListQuery<TrashRow>('/trash/list', {
   noun: t('trash.noun'),
   sorts: [
@@ -42,8 +50,9 @@ const LS = useListQuery<TrashRow>('/trash/list', {
   defaultOrder: 'desc',
   perPage: 25,
   fetcher: async (endpoint, query, signal) => {
-    const res = (await backend().list<TrashRow>(endpoint, query, signal)) as ListResponse<TrashRow> & { modules?: TrashModule[] }
+    const res = (await backend().list<TrashRow>(endpoint, query, signal)) as ListResponse<TrashRow> & { modules?: TrashModule[]; can_empty?: number; kept_until_deleted?: number }
     modules.value = res.modules ?? []
+    Object.assign(counts, { canEmpty: res.can_empty ?? 0, kept: res.kept_until_deleted ?? 0 })
     return res
   },
 })
@@ -63,7 +72,7 @@ const when = (iso: string | null) => {
   return t(`trash.when.${p.key}`, 'n' in p ? { n: p.n } : {})
 }
 const deletedBy = (r: TrashRow) => t('trash.deletedBy', { name: r.deleted_by?.name ?? t('trash.someone'), when: when(r.deleted_at) })
-const left = (r: TrashRow) => (r.days_left < 1 ? t('trash.leftToday') : t('trash.left', { n: r.days_left }, r.days_left))
+const left = (r: TrashRow) => (r.days_left === null ? t('trash.kept') : r.days_left < 1 ? t('trash.leftToday') : t('trash.left', { n: r.days_left }, r.days_left))
 
 const columns = computed<ListColumn<TrashRow>[]>(() => [
   { key: 'label', label: t('trash.columns.record'), identity: true, priority: 1, sort: 'label', text: (r) => r.label },
@@ -84,7 +93,10 @@ async function restore(r: TrashRow) {
   try {
     const res = await restoreRecord(r)
     const w = res?.data?.with ?? []
-    toast(t('trash.restored', { name: r.label }), w.length ? t('trash.restoredWith', { list: withText(t, w) }) : t('trash.restoredAlone'), 'Undo2')
+    const page = recordModule(r.module)
+    // its own page is offered when it has one the user may open; else the message says it is back
+    if (page && (!page.permission || auth.can(page.permission))) Object.assign(R, { open: true, row: r, with: w.length ? t('trash.restoredWith', { list: withText(t, w) }) : '' })
+    else toast(t('trash.restored', { name: r.label }), w.length ? t('trash.restoredWith', { list: withText(t, w) }) : t('trash.restoredAlone'), 'Undo2')
     // back in its module: what is open of it shows it again
     announceChange({ module: r.module, id: r.uuid, change: 'created' })
     for (const x of w) announceChange({ module: x.module, id: null, change: 'created' })
@@ -97,6 +109,14 @@ async function restore(r: TrashRow) {
   } finally {
     busy.value = null
   }
+}
+
+/* After a restore: open the record, or stay. */
+const R = reactive<{ open: boolean; row: TrashRow | null; with: string }>({ open: false, row: null, with: '' })
+function openRestored() {
+  const r = R.row
+  R.open = false
+  if (r) void router.push(linkTo({ record: r.module, id: r.uuid }))
 }
 
 /* The YES gate: one record (Delete for good) or the whole trash (Empty trash). */
@@ -116,7 +136,9 @@ async function purge() {
       const res = await emptyTrash()
       const deleted = res?.data?.deleted ?? 0
       const kept = res?.data?.kept ?? 0
-      toast(t('trash.emptied'), kept ? t('trash.emptiedKept', { n: deleted, kept }) : t('trash.emptiedBody', { n: deleted }, deleted), 'Trash2')
+      const waits = res?.data?.kept_until_deleted ?? 0
+      const said = kept ? t('trash.emptiedKept', { n: deleted, kept }) : t('trash.emptiedBody', { n: deleted }, deleted)
+      toast(t('trash.emptied'), waits ? `${said} ${t('trash.emptiedWaits', { n: waits }, waits)}` : said, 'Trash2')
     }
   } catch (e) {
     if (!(e instanceof NotSavedYet)) toast(row ? t('trash.purgeFailed') : t('trash.emptyFailed'), { tone: 'danger', icon: 'CircleAlert' })
@@ -147,7 +169,7 @@ const filtered = computed(() => LS.activeCount.value > 0 || !!LS.search.value)
     </div>
     <ListCard v-else v-model:quick="quick" :list="LS" :tabs="tabs">
       <template #actions>
-        <Button v-if="canPurge && LS.rows.value.length" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15" /><span class="hidden sm:inline">{{ t('trash.empty') }}</span></Button>
+        <Button v-if="canPurge && counts.canEmpty" size="sm" variant="outline" class="text-destructive" @click="askEmpty"><Icon name="Trash2" :size="15" /><span class="hidden sm:inline">{{ t('trash.empty') }}</span></Button>
       </template>
       <ListRows v-if="LS.rows.value.length" :list="LS" :rows="LS.rows.value" :columns="columns" :row-key="(r) => `${r.module}:${r.uuid}`" :clickable="false" :base-meta="baseMeta">
         <template #icon><span class="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground"><Icon name="Trash2" :size="16" /></span></template>
@@ -163,6 +185,12 @@ const filtered = computed(() => LS.activeCount.value > 0 || !!LS.search.value)
       <EmptyState v-else-if="!LS.loading.value" variant="list" icon="Trash2" :title="t('trash.emptyTitle')" :description="t('trash.emptyHint')" />
     </ListCard>
 
-    <DeleteDialog v-model:open="D.open" :title="D.row ? t('trash.purgeTitle') : t('trash.emptyTrashTitle')" :name="D.row ? D.row.label : t('trash.everything')" :deps="dialogDeps" @confirm="purge" />
+    <DeleteDialog v-model:open="D.open" :title="D.row ? t('trash.purgeTitle') : t('trash.emptyTrashTitle')" :name="D.row ? D.row.label : counts.kept ? t('trash.everythingWithDays') : t('trash.everything')" :deps="dialogDeps" @confirm="purge" />
+    <AppDialog :open="R.open" :title="t('trash.restoredTitle', { name: R.row?.label ?? '' })" :description="R.with ? `${R.with} ${t('trash.openIt')}` : t('trash.openIt')" @update:open="R.open = $event">
+      <template #footer>
+        <Button variant="outline" data-testid="trash-stay" @click="R.open = false">{{ t('trash.stay') }}</Button>
+        <Button data-testid="trash-open" @click="openRestored"><Icon name="ArrowUpRight" :size="14" />{{ t('trash.open') }}</Button>
+      </template>
+    </AppDialog>
   </div>
 </template>

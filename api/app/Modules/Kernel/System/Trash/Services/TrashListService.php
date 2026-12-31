@@ -18,6 +18,8 @@ class TrashListService
     public function execute(array $data, ?string $module = null): array
     {
         $rows = collect($this->records->rows());
+        $canEmpty = $rows->whereNotNull('days_left')->count(); // what Empty trash would take
+        $keptUntilDeleted = $rows->count() - $canEmpty;
         $modules = $rows->groupBy('module')->map(fn ($g, $k) => ['value' => $k, 'label' => $g->first()['module_label'], 'count' => $g->count()])->values();
 
         if ($module !== null) {
@@ -39,7 +41,7 @@ class TrashListService
         $sort = $data['params']['sort'] ?? 'deleted_at';
         $desc = ($data['params']['order'] ?? 'desc') === 'desc';
         $rows = match ($sort) {
-            'days_left' => $rows->sortBy([['deleted_at', $desc ? 'desc' : 'asc']]),
+            'days_left' => $rows->sortBy(fn ($r) => $r['days_left'] ?? PHP_INT_MAX, SORT_REGULAR, $desc), // kept until deleted: last of the soonest
             'label', 'module_label' => $rows->sortBy(fn ($r) => Str::lower($r[$sort]), SORT_NATURAL, $desc),
             default => $rows->sortBy('deleted_at', SORT_REGULAR, $desc),
         };
@@ -62,6 +64,8 @@ class TrashListService
             ],
             'modules' => $modules->all(),
             'keep_days' => TrashRecordsService::KEEP_DAYS,
+            'can_empty' => $canEmpty,
+            'kept_until_deleted' => $keptUntilDeleted,
             'filterFields' => [
                 ['key' => 'module', 'label' => 'Module', 'type' => 'select', 'options' => $modules->map(fn ($m) => ['value' => $m['value'], 'label' => $m['label']])->all()],
                 ['key' => 'deleted_by', 'label' => 'Deleted by', 'type' => 'select', 'options' => $deleters->map(fn ($p) => ['value' => $p['id'], 'label' => $p['name'] ?? '#'.$p['id']])->all()],

@@ -7,6 +7,8 @@
     "retrieved": ":resource retrieved successfully",
     "list_retrieved": ":resource list retrieved",
     "restore_parent_first": "It belongs to \":parent\", which is in the trash. Restore that first.",
+    "restore_value_taken": "It cannot come back as it was: a value it held is now used by another record.",
+    "restore_needs_missing": "It cannot come back as it was: a record it needs is no longer there.",
     "restored": ":resource restored successfully",
     "activity_list_retrieved": "Activity list retrieved",
     "activity_not_found": "Activity entry not found",

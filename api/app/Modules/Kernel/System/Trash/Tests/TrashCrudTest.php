@@ -5,9 +5,12 @@ namespace App\Modules\Kernel\System\Trash\Tests;
 use App\Modules\Kernel\Organizations\Organizations\CurrentOrganization;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\Places\LocationTypes\LocationTypesModel;
+use App\Modules\Kernel\System\Trash\Services\TrashModuleResolver;
+use App\Modules\Kernel\System\Trash\Services\TrashRecordsService;
 use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Support\ApplicationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\WorksInOrganizations;
@@ -274,5 +277,67 @@ class TrashCrudTest extends TestCase
         $restore($child)->assertOk();
         $this->assertTrue($chosen());
         ModuleRegistry::flush();
+    }
+
+    public function test_a_module_keeps_its_records_for_its_own_days_or_until_someone_deletes_them(): void
+    {
+        $old = LocationTypesModel::factory()->create(['name' => 'Old kiosk']);
+        $old->delete();
+        $old->forceFill(['deleted_at' => now()->subDays(400)])->saveQuietly();
+        $days = fn () => collect($this->getJson('/api/trash/list')->assertOk()->json('data.data'))->firstWhere('uuid', $old->uuid);
+
+        $this->keeps(['keep_days' => 500]);
+        $this->assertSame([100, false], [$days()['days_left'], $days()['warn']]);
+
+        $this->keeps(['keep_days' => null]);
+        $this->assertSame([null, false], [$days()['days_left'], $days()['warn']]);
+        $this->assertSame(1, $this->getJson('/api/trash/list')->json('data.kept_until_deleted'));
+        $this->artisan('trash:purge')->assertSuccessful();
+        $this->deleteJson('/api/trash/empty')->assertOk()->assertJsonPath('data.kept_until_deleted', 1);
+        $this->assertNotNull(LocationTypesModel::withTrashed()->find($old->id), 'kept until deleted: neither the clean-up nor Empty trash takes it');
+
+        $this->deleteJson("/api/trash/location-types/{$old->uuid}/force-delete")->assertOk();
+        $this->assertNull(LocationTypesModel::withTrashed()->find($old->id));
+
+        $this->keeps(['keep_days' => 0]);
+        $this->expectExceptionMessage('trash.keep_days is a number of days');
+        app(TrashRecordsService::class)->keepDays('LocationTypes');
+    }
+
+    public function test_what_the_modules_declare_about_their_trash_holds(): void
+    {
+        foreach (array_keys(ModuleRegistry::enabled()) as $key) {
+            app(TrashRecordsService::class)->keepDays($key);
+        }
+
+        $this->assertSame([], TrashModuleResolver::missing());
+    }
+
+    public function test_a_restored_location_is_back_under_its_parent(): void
+    {
+        $org = $this->makeOrganization('Kilima North');
+        $branch = $this->makeBranch($org, 'Mbeya Kiosk');
+        $under = fn () => DB::table(LocationsModel::CLOSURE_TABLE)->where(['ancestor_id' => $org->id, 'descendant_id' => $branch->id])->exists();
+        $this->assertTrue($under());
+
+        CurrentOrganization::instance()->run($org->id, fn () => $branch->delete());
+        $this->assertFalse($under());
+
+        $this->withHeaders(['X-Organization' => $org->slug])->postJson("/api/trash/locations/{$branch->uuid}/restore")->assertOk();
+        $this->assertTrue($under(), 'a restored location is under its organization again, so its users can open it');
+    }
+
+    /** What LocationTypes' module.json says under "trash", for this test. */
+    private function keeps(array $trash): void
+    {
+        (new class extends ModuleRegistry
+        {
+            public static function say(array $trash): void
+            {
+                self::all();
+                self::$all['LocationTypes']['manifest']['trash'] = $trash;
+            }
+        })::say($trash);
+        $this->beforeApplicationDestroyed(fn () => ModuleRegistry::flush());
     }
 }

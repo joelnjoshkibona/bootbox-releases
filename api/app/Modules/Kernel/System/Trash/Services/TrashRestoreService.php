@@ -2,6 +2,7 @@
 
 namespace App\Modules\Kernel\System\Trash\Services;
 
+use App\Modules\Kernel\System\Trash\TrashKeptModel;
 use App\Platform\Modules\References;
 use App\Platform\Support\ApplicationException;
 use App\Platform\Support\AppLog;
@@ -30,7 +31,7 @@ class TrashRestoreService
         }
         [$key, $class] = $resolved;
 
-        $record = $this->records->find($class, $uuid);
+        $record = $this->records->find($class, $uuid, $key);
         if (! $record) {
             return Helpers::error('Record not found in trash', 404);
         }
@@ -69,10 +70,16 @@ class TrashRestoreService
     /** A record never comes back pointing at one that is still in the trash (its item without its category). */
     private function refuseWithoutItsParent(Model $record): void
     {
-        foreach (References::from($record->getTable()) as ['module' => $module, 'column' => $column]) {
+        // a record kept aside is back as the row it was: its table and its values are the copy's
+        [$table, $values] = $record instanceof TrashKeptModel ? [$record->record_table, $record->record] : [$record->getTable(), $record->getAttributes()];
+        foreach (References::from($table) as ['module' => $module, 'column' => $column]) {
             $class = TrashModuleResolver::resolve($module);
-            $id = $record->getAttribute($column);
-            $parent = $class && $id ? $class::withoutGlobalScopes()->whereNotNull('deleted_at')->find($id) : null;
+            $id = $values[$column] ?? null;
+            $parent = match (true) {
+                ! $class || ! $id => null,
+                $class === TrashKeptModel::class => TrashKeptModel::onlyTrashed()->where(['module' => $module, 'record_id' => $id])->first(),
+                default => $class::withoutGlobalScopes()->whereNotNull('deleted_at')->find($id),
+            };
             if ($parent !== null) {
                 throw new ApplicationException(__('messages.restore_parent_first', ['parent' => $this->records->label($parent)]));
             }

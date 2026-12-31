@@ -3,7 +3,7 @@
   "tier": "Kernel",
   "group": "System",
   "enabled": true,
-  "description": "Deleted records of every module that soft-deletes: restore them, or delete them for good after 30 days",
+  "description": "Deleted records of every module that soft-deletes or keeps them aside: restore them, or delete them for good after 30 days",
   "menu": [
     {
       "title": "Trash",

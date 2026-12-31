@@ -232,6 +232,12 @@ class LocationsModel extends BaseModel
                 ->delete();
             app(EffectivePermissionService::class)->bump();
         });
+
+        // back from the trash: its place in the tree comes back with it, or it is under no one and closed to everyone
+        static::restored(function (self $location) {
+            $location->rebuildClosures();
+            app(EffectivePermissionService::class)->bump();
+        });
     }
 
     /** A slug no other organization uses: the name slugged, with -2, -3... on a clash. */

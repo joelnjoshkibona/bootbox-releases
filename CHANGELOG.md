@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.14.0 - 2026-12-31
+
+Trash offers a restored record's page, a module says how long its deleted records are kept, and a table that cannot carry a deleted mark keeps its records aside. Follows platform shell kit 2.55.1 (was 2.54.0). **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- **After a restore, Trash asks whether to open the record.** "Open it" leads to the record's own page, "Stay in Trash" stays. What is left to do with a restored record is an action on its own page: Trash knows no module's rules (#406).
+- **A module says how long its deleted records are kept**: `"trash": { "keep_days": 90 }` in its `module.json`, or `"keep_days": null` to keep them until someone deletes them one by one. Those rows say "Kept until deleted", and Empty trash and `trash:purge` leave them alone (#406).
+- **Records kept aside.** A module whose table cannot carry a deleted mark (another system reads it) declares `"trash": { "keeps": "aside", "with": { "<table>": "<column>" } }`: its record is really deleted with the rows that point at it, a copy is kept, and Trash lists, restores and deletes it for good like any other. A `keeper` class adds what a module needs beyond that (#408).
+- **One command per test lane**: `python3 tools/ci/run.py --lane api`, `--lane web` or `--lane phone`. Each lane runs alone (#407).
+
+**Fixed**
+
+- **A location restored from the trash was closed to everyone** ("Not one of your locations"): a delete took it out of the tree and a restore did not put it back (#406).
+
+**Guide and help**
+
+- Where each kind of test goes, in the guide's chapter 8, a new product's `CLAUDE.md` and its tester agent: a rule's cases in the API as one table, a calculation in a unit test, a whole task once in the browser, the phone only for what a browser cannot show, two users at the same moment in the API on MySQL (#407).
+- The help article "Bring back something you deleted" tells of the question after a restore and of a record that cannot come back yet.
+
+**For a product made before this release**
+
+- Run the migrations: one new table, `trash_kept`. No new .env settings and no new packages.
+- Nothing changes for a module that declares nothing, but the question after a restore.
+
+**Help pictures still out of date**
+
+74 files of 26 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `restore-from-trash-1`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.13.4 - 2026-12-31
 
 A test fix for v1.13.2. **Generator contract 19** is unchanged: generated pages need no change.

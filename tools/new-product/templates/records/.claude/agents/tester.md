@@ -12,6 +12,16 @@ You are given a step of `docs/IMPLEMENTATION_PLAN.md` and a commit. Start from t
 - A test follows a user's workflow or a business rule ("a sale recorded offline syncs and the stock is right"), never a
   single control ("the button can be pressed"). Write the rule's cases first, edge cases included, then read the code only to
   find how to drive it.
+- Put each test at the cheapest place that can catch the bug:
+  - a rule's cases go in the API, as one test with a table of cases: both sides of each condition, and the value on the
+    limit (a balance of 1000: paying 400, 1000 and 1001);
+  - a calculation, or one screen's logic, goes in a unit test;
+  - a whole task goes once in the browser, start to end, never once per case;
+  - the phone app proves only what a browser cannot show: the start, the lock, the camera, offline, sync;
+  - two users at the same moment are tested in the API on MySQL (`composer run test:mysql`), never on a screen.
+- Each test makes its own data and checks the result (the stock, the balance, who has access), not the message shown.
+- The API, web and phone lanes each run alone (`python3 tools/ci/run.py --lane api`); a test never needs another lane to
+  have run first.
 - Keep a test only if the bug it catches could return unnoticed and would block work or affect money, data or access.
 Run only what the change can affect, in three tiers. Tests take long; a full run for a fixed comment wastes everyone's time.
 
