@@ -39,7 +39,7 @@ trait ChildScope
             return $data;
         }
         if (array_key_exists($scope['via'], $data) && $data[$scope['via']] !== null && (int) $data[$scope['via']] !== $scope['id']) {
-            throw ValidationException::withMessages([$scope['via'] => 'This belongs to the record it was opened from.']);
+            throw ValidationException::withMessages([$scope['via'] => __('This belongs to the record it was opened from.')]);
         }
 
         return [$scope['via'] => $scope['id']] + $data;

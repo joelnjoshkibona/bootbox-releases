@@ -108,7 +108,7 @@ class LogsController extends Controller
     {
         $archive = LogArchivesModel::query()->where('uuid', $uuid)->firstOrFail();
         $disk = Storage::disk($archive->disk);
-        abort_unless($disk->exists($archive->path), 410, 'This file is no longer there.');
+        abort_unless($disk->exists($archive->path), 410, __('This file is no longer there.'));
 
         return $disk->download($archive->path, basename($archive->path), ['Content-Type' => 'application/gzip']);
     }

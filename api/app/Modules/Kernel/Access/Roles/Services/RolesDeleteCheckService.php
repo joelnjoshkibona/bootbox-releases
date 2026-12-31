@@ -20,13 +20,13 @@ class RolesDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $record = ($query ?? RolesModel::query())->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -54,7 +54,7 @@ class RolesDeleteCheckService
                 'name' => 'is_system',
                 'count' => 1,
                 'label' => 'System Role',
-                'message' => 'This is a system role and cannot be deleted.',
+                'message' => __('messages.system_role'),
             ];
         }
 
@@ -89,7 +89,7 @@ class RolesDeleteCheckService
                 'name' => 'users',
                 'count' => $usersCount,
                 'label' => 'Assigned Users',
-                'message' => "{$usersCount} user(s) are assigned to this role. Remove users from this role first.",
+                'message' => __('messages.has_users', ['count' => $usersCount]),
             ];
         }
 

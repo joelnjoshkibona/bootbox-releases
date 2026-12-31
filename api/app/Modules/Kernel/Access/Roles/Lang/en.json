@@ -1,0 +1,8 @@
+{
+    ":permission is a platform permission and cannot be given to an organization role.": ":permission is a platform permission and cannot be given to @:{'terms.anOrganization'} role.",
+    ":users user holds it at :places location.": ":users user holds it at :places @.lower:{'terms.location'}.",
+    ":users user holds it at :places locations.": ":users user holds it at :places @.lower:{'terms.locations'}.",
+    ":users users hold it at :places location.": ":users users hold it at :places @.lower:{'terms.location'}.",
+    ":users users hold it at :places locations.": ":users users hold it at :places @.lower:{'terms.locations'}.",
+    "A main role cannot be given as a location role. Set it as the user's main role instead.": "A main role cannot be given as @:{'terms.aLocation'} role. Set it as the user's main role instead."
+}

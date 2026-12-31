@@ -149,10 +149,10 @@ class LocationsUsersService
         $organizationId = (int) CurrentOrganization::instance()->id();
         $orgRows = $this->orgRows((int) $user->id);
         if ($orgRows->isEmpty() || in_array((int) $user->id, [(int) UsersModel::DEVELOPER, (int) UsersModel::SYSTEM], true)) {
-            throw ValidationException::withMessages(['user_uuid' => ["This user doesn't belong to the organization. Invite them first."]]);
+            throw ValidationException::withMessages(['user_uuid' => [__("This user doesn't belong to the organization. Invite them first.")]]);
         }
         if ($orgRows->contains('location_id', $location->id)) {
-            throw ValidationException::withMessages(['user_uuid' => ['This user is already assigned here.']]);
+            throw ValidationException::withMessages(['user_uuid' => [__('This user is already assigned here.')]]);
         }
         $roleIds = $this->resolveRoles($valid['roles'] ?? []);
 
@@ -194,7 +194,7 @@ class LocationsUsersService
 
         $touchesPermissions = array_key_exists('granted_permissions', $valid) || array_key_exists('denied_permissions', $valid);
         if ($touchesPermissions && ! Gate::allows('permission', ['Users.managePermissions'])) {
-            abort(403, 'You do not have the required permission: Users.managePermissions');
+            abort(403, __('You do not have the required permission: :permission', ['permission' => 'Users.managePermissions']));
         }
 
         $changes = ['updated_by_id' => Auth::id()];
@@ -214,7 +214,7 @@ class LocationsUsersService
                 $changes['is_primary'] = true;
             } elseif ($makePrimary === false && $row->is_primary) {
                 // A user always keeps one primary location: turning it off here is not a thing (turn another on instead).
-                throw ValidationException::withMessages(['is_primary' => ['Choose another location as primary instead.']]);
+                throw ValidationException::withMessages(['is_primary' => [__('Choose another location as primary instead.')]]);
             }
             // One save, one activity-log entry with before and after.
             $row->update($changes);
@@ -231,7 +231,7 @@ class LocationsUsersService
     {
         $row = $this->assignment($uuid);
         if ($this->orgRows((int) $row->user_id)->where('id', '!=', $row->id)->isEmpty()) {
-            throw ValidationException::withMessages(['user' => ['This is their only location in the organization. Remove them from the organization instead.']]);
+            throw ValidationException::withMessages(['user' => [__('This is their only location in the organization. Remove them from the organization instead.')]]);
         }
 
         return app(UserRemovalService::class)->execute($row);
@@ -255,7 +255,7 @@ class LocationsUsersService
         ])->validate();
         $user = $this->userFrom($valid);
         if ($this->orgRows((int) $user->id)->isEmpty()) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
         $existing = $this->orgRows((int) $user->id)->firstWhere('location_id', $location->id);
 
@@ -326,7 +326,7 @@ class LocationsUsersService
     {
         $location = LocationsModel::query()->where('uuid', $uuid)->first();
         if (! $location) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
         LocationsAccess::assertReach((int) $location->id);
 
@@ -339,7 +339,7 @@ class LocationsUsersService
         $row = UserLocationsModel::query()->with(['user', 'location'])->where('uuid', $uuid)
             ->whereIn('location_id', Organizations::locationIdsIn((int) CurrentOrganization::instance()->id()))->first();
         if (! $row || ! $row->location) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
         LocationsAccess::assertReach((int) $row->location_id);
 
@@ -428,7 +428,7 @@ class LocationsUsersService
             $role = RolesModel::query()->where('role_type', 'custom')
                 ->where(fn ($q) => $q->where('uuid', (string) $value)->when(is_numeric($value), fn ($q2) => $q2->orWhere('id', (int) $value)))->first();
             if (! $role) {
-                throw ValidationException::withMessages(['roles' => ['Only custom roles of this organization can be given per location.']]);
+                throw ValidationException::withMessages(['roles' => [__('Only custom roles of this organization can be given per location.')]]);
             }
             $ids[] = (int) $role->id;
         }

@@ -193,7 +193,7 @@ class SettingsGroupService
         }
 
         if (! empty($errors)) {
-            throw new ApplicationException('Validation failed for some settings', $errors);
+            throw new ApplicationException(__('Validation failed for some settings'), $errors);
         }
 
         // Return the freshly saved group

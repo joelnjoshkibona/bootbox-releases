@@ -101,19 +101,19 @@ class PhoneReleasesCreateService
         // it as an inline error on the right field (apk_file/ota_file match
         // PhoneReleasesCreateForm.vue's :error="errors.apk_file"/"errors.ota_file").
         if (! $apkFile || ! $apkFile->isValid()) {
-            throw new ApplicationException('A valid APK file is required', ['apk_file' => 'A valid APK file is required']);
+            throw new ApplicationException(__('A valid APK file is required'), ['apk_file' => __('A valid APK file is required')]);
         }
         if ($apkFile->getClientOriginalExtension() !== 'apk') {
-            throw new ApplicationException('APK file must have .apk extension', ['apk_file' => 'APK file must have .apk extension']);
+            throw new ApplicationException(__('APK file must have .apk extension'), ['apk_file' => __('APK file must have .apk extension')]);
         }
 
         // OTA is optional but must be valid ZIP if provided
         if ($otaFile) {
             if (! $otaFile->isValid()) {
-                throw new ApplicationException('OTA file is invalid', ['ota_file' => 'OTA file is invalid']);
+                throw new ApplicationException(__('OTA file is invalid'), ['ota_file' => __('OTA file is invalid')]);
             }
             if ($otaFile->getClientOriginalExtension() !== 'zip') {
-                throw new ApplicationException('OTA file must be a ZIP archive', ['ota_file' => 'OTA file must be a ZIP archive']);
+                throw new ApplicationException(__('OTA file must be a ZIP archive'), ['ota_file' => __('OTA file must be a ZIP archive')]);
             }
         }
 
@@ -146,8 +146,8 @@ class PhoneReleasesCreateService
 
         if (! is_array($entries) || empty($entries)) {
             throw new ApplicationException(
-                'At least one changelog entry is required',
-                ['changelog_entries' => 'At least one changelog entry is required']
+                __('At least one changelog entry is required'),
+                ['changelog_entries' => __('At least one changelog entry is required')]
             );
         }
 
@@ -157,14 +157,14 @@ class PhoneReleasesCreateService
 
             if (! in_array($type, PhoneReleasesModel::CHANGELOG_ENTRY_TYPES, true)) {
                 throw new ApplicationException(
-                    "Changelog entry #{$i} has an invalid type",
-                    ['changelog_entries' => "Changelog entry #{$i} has an invalid type"]
+                    __('Changelog entry #:number has an invalid type', ['number' => $i]),
+                    ['changelog_entries' => __('Changelog entry #:number has an invalid type', ['number' => $i])]
                 );
             }
             if (! is_string($description) || trim($description) === '') {
                 throw new ApplicationException(
-                    "Changelog entry #{$i} needs a description",
-                    ['changelog_entries' => "Changelog entry #{$i} needs a description"]
+                    __('Changelog entry #:number needs a description', ['number' => $i]),
+                    ['changelog_entries' => __('Changelog entry #:number needs a description', ['number' => $i])]
                 );
             }
         }
@@ -175,11 +175,11 @@ class PhoneReleasesCreateService
     protected function process(array $validated, UploadedFile $apkFile, ?UploadedFile $otaFile, array $changelogEntries): array
     {
         if (PhoneReleasesModel::where('version', $validated['version'])->exists()) {
-            throw new ApplicationException('A release with this version already exists');
+            throw new ApplicationException(__('A release with this version already exists'));
         }
 
         if (PhoneReleasesModel::where('version_code', $validated['version_code'])->exists()) {
-            throw new ApplicationException('A release with this version code already exists');
+            throw new ApplicationException(__('A release with this version code already exists'));
         }
 
         // Upload APK via Media module
@@ -222,7 +222,7 @@ class PhoneReleasesCreateService
         $result = $zip->open($zipFile->getRealPath());
 
         if ($result !== true) {
-            throw new ApplicationException('Could not open OTA ZIP file');
+            throw new ApplicationException(__('Could not open OTA ZIP file'));
         }
 
         $hasEnv = $zip->locateName('.env') !== false;
@@ -239,11 +239,11 @@ class PhoneReleasesCreateService
         $zip->close();
 
         if (! $hasEnv) {
-            throw new ApplicationException('OTA ZIP must contain a .env file');
+            throw new ApplicationException(__('OTA ZIP must contain a .env file'));
         }
 
         if (! $hasVendor) {
-            throw new ApplicationException('OTA ZIP must contain a vendor/ directory');
+            throw new ApplicationException(__('OTA ZIP must contain a vendor/ directory'));
         }
     }
 }

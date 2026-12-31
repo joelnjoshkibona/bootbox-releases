@@ -35,7 +35,7 @@ class NotificationSubscriptionsEditService
             $model = $baseQuery->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 $notFoundCode = method_exists(NotificationSubscriptionsModel::class, 'isLocationBearing') && NotificationSubscriptionsModel::isLocationBearing() ? 422 : 404;
-                abort($notFoundCode, 'Record not found');
+                abort($notFoundCode, __('Record not found'));
             }
             $inlineData = [];
 

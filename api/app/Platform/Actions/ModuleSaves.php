@@ -54,8 +54,8 @@ final class ModuleSaves
         $noun = ModuleDeletes::noun($module);
 
         return ((array) (ModuleRegistry::enabled()[$module]['manifest'][$key] ?? [])) + ($key === self::CREATE
-            ? ['label' => "Create {$noun}", 'effect' => ucfirst($noun).' is created.', 'approval' => null]
-            : ['label' => "Change {$noun}", 'effect' => 'The change is saved.', 'approval' => null]);
+            ? ['label' => __('Create :noun', ['noun' => $noun]), 'effect' => __(':noun is created.', ['noun' => ucfirst($noun)]), 'approval' => null]
+            : ['label' => __('Change :noun', ['noun' => $noun]), 'effect' => __('The change is saved.'), 'approval' => null]);
     }
 
     /** @return array{0: string, 1: string}|null [module, create|edit] a service (or a product's own version of it) saves for */

@@ -61,7 +61,7 @@ class MenusReorderService
             }
             if ((int) $entry['parent_id'] === (int) $entry['id']) {
                 throw new ApplicationException(
-                    'A menu entry cannot be its own parent.',
+                    __('A menu entry cannot be its own parent.'),
                     ['field' => 'parent_id', 'code' => 'CYCLE']
                 );
             }
@@ -69,7 +69,7 @@ class MenusReorderService
             $model = MenusModel::find($entry['id']);
             if ($model && $model->wouldCreateCycle((int) $entry['parent_id'])) {
                 throw new ApplicationException(
-                    "Cannot move menu entry #{$entry['id']} under itself or one of its own children.",
+                    __('Cannot move this menu entry under itself or one of its own children.'),
                     ['field' => 'parent_id', 'code' => 'CYCLE']
                 );
             }
@@ -98,7 +98,7 @@ class MenusReorderService
                 continue;
             }
             if (($parents[$parentId] ?? null) !== null || $modes->get($id) !== null || in_array($id, $parents, true)) {
-                throw new ApplicationException('Menus have two levels, and a parent stays at the top level.', ['field' => 'parent_id', 'code' => 'DEPTH']);
+                throw new ApplicationException(__('Menus have two levels, and a parent stays at the top level.'), ['field' => 'parent_id', 'code' => 'DEPTH']);
             }
         }
     }

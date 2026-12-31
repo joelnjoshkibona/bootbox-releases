@@ -32,19 +32,19 @@ class ContactChangeConfirmService extends BaseService
         $key = ContactChangeStartService::CACHE_PREFIX.$user->id;
         $pending = Cache::get($key);
         if (! $pending) {
-            throw new ApplicationException('The code has expired. Start the change again.');
+            throw new ApplicationException(__('The code has expired. Start the change again.'));
         }
 
         if (! Hash::check(trim($valid['code']), $pending['code'])) {
             $pending['attempts']++;
             $pending['attempts'] >= self::ATTEMPTS ? Cache::forget($key) : Cache::put($key, $pending, now()->addMinutes(ContactChangeStartService::MINUTES));
-            throw ValidationException::withMessages(['code' => [$pending['attempts'] >= self::ATTEMPTS ? 'Too many wrong codes. Start the change again.' : 'That code is not right.']]);
+            throw ValidationException::withMessages(['code' => [$pending['attempts'] >= self::ATTEMPTS ? __('Too many wrong codes. Start the change again.') : __('That code is not right.')]]);
         }
         Cache::forget($key);
 
         $field = $pending['field'];
         if (UsersModel::query()->where($field, $pending['value'])->whereKeyNot($user->id)->exists()) {
-            throw new ApplicationException('Another account already uses that '.($field === 'email' ? 'email address' : 'phone number').'.');
+            throw new ApplicationException($field === 'email' ? __('Another account already uses that email address.') : __('Another account already uses that phone number.'));
         }
 
         $before = [$field => $user->{$field}];

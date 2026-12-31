@@ -1,0 +1,7 @@
+{
+    "A key can only be given permissions you hold on routes open to keys.": "Ufunguo unaweza kupewa tu ruhusa ulizonazo kwenye njia zilizo wazi kwa funguo.",
+    "Call this with an API key.": "Piga hapa kwa ufunguo wa API.",
+    "This API key is not known.": "Ufunguo huu wa API haujulikani.",
+    "This route is not open to API keys.": "Njia hii haiko wazi kwa funguo za API.",
+    "Too many requests with this API key: wait a minute.": "Maombi mengi mno kwa ufunguo huu wa API: subiri dakika moja."
+}

@@ -17,7 +17,7 @@ class UserInThisOrganization implements ValidationRule
             ->whereIn('location_id', LocationsModel::query()->select('id'))
             ->exists();
         if (! $user) {
-            $fail('The selected :attribute does not work in this organization.');
+            $fail(__('The selected :attribute does not work in this organization.'));
         }
     }
 }

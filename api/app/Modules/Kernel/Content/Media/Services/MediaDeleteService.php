@@ -45,7 +45,7 @@ class MediaDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? MediaModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();
@@ -96,8 +96,8 @@ class MediaDeleteService
                 }
             } catch (\Exception $e) {
                 throw new ApplicationException(
-                    'Failed to delete file from storage: '.$e->getMessage(),
-                    ['file' => 'File deletion failed']
+                    __('The file could not be deleted: :reason', ['reason' => $e->getMessage()]),
+                    ['file' => __('File deletion failed')]
                 );
             }
         }
@@ -109,8 +109,8 @@ class MediaDeleteService
             throw $e;
         } catch (\Exception $e) {
             throw new ApplicationException(
-                'Failed to delete media record: '.$e->getMessage(),
-                ['database' => 'Record deletion failed']
+                __('The file could not be deleted: :reason', ['reason' => $e->getMessage()]),
+                ['database' => __('Record deletion failed')]
             );
         }
 

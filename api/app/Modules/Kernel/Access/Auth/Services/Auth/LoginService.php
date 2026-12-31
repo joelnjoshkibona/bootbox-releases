@@ -66,7 +66,7 @@ class LoginService
         $user = LoginIdentifier::findUser($data['username']);
 
         $invalid = ValidationException::withMessages([
-            'username' => ['The provided credentials are incorrect.'],
+            'username' => [__('The provided credentials are incorrect.')],
         ]);
 
         $attemptsKey = 'login_failures:'.($user ? "user:{$user->id}" : 'id:'.sha1(mb_strtolower(trim($data['username']))));
@@ -74,7 +74,7 @@ class LoginService
         $lockoutMinutes = max(1, (int) SettingsModel::getSetting('lockout_duration', 15));
 
         if ((int) Cache::get($attemptsKey, 0) >= $maxAttempts) {
-            throw $this->failure('Too many failed attempts. Try again later.', 0, $lockoutMinutes, true);
+            throw $this->failure(__('Too many failed attempts. Try again later.'), 0, $lockoutMinutes, true);
         }
 
         if (! $user) {
@@ -157,10 +157,10 @@ class LoginService
         Cache::put($key, $count, now()->addMinutes($lockoutMinutes));
 
         if ($count >= $max) {
-            return $this->failure('Too many failed attempts. Try again later.', 0, $lockoutMinutes, true);
+            return $this->failure(__('Too many failed attempts. Try again later.'), 0, $lockoutMinutes, true);
         }
 
-        return $this->failure('The provided credentials are incorrect.', $max - $count, $lockoutMinutes, false);
+        return $this->failure(__('The provided credentials are incorrect.'), $max - $count, $lockoutMinutes, false);
     }
 
     /** A 422 whose body also carries attempts_left and lockout_minutes, so the UI can say "4 tries left before a 15-minute lock". */

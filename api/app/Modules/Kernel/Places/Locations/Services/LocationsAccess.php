@@ -38,7 +38,7 @@ class LocationsAccess
     public static function assertReach(int $locationId): void
     {
         if (! self::canReach($locationId)) {
-            abort(403, 'This location is outside your assigned locations.');
+            abort(403, __('This location is outside your assigned locations.'));
         }
     }
 }

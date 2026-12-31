@@ -42,7 +42,7 @@ class ApiKeysController
             'scopes.*' => ['string', Rule::in(ApiKeys::scopesFor($user))],
             'rate_limit' => ['nullable', 'integer', 'min:1', 'max:600'],
             'expires_at' => ['nullable', 'date', 'after:today'],
-        ], ['scopes.*.in' => 'A key can only be given permissions you hold on routes open to keys.']);
+        ], ['scopes.*.in' => __('A key can only be given permissions you hold on routes open to keys.')]);
 
         $secret = ApiKeys::SECRET_PREFIX.Str::random(44);
         $key = DB::transaction(function () use ($user, $valid, $secret) {

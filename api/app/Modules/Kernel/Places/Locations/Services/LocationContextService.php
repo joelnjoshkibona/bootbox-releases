@@ -365,7 +365,7 @@ class LocationContextService
     public function assertCanAccessRecord(Model $record, ?UsersModel $user = null): void
     {
         if (! $this->canAccessRecord($record, $user)) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
     }
 

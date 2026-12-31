@@ -129,7 +129,7 @@ class ReportViewerController extends Controller
                 return response()->json(Helpers::error($e->getMessage(), 403), 403);
             }
         }
-        abort_if($run->type !== ReportViewRunService::TYPE, 422, 'Only an export can be run again here.');
+        abort_if($run->type !== ReportViewRunService::TYPE, 422, __('Only an export can be run again here.'));
         $this->report((string) ($run->params['report'] ?? ''));
 
         return response()->json(Helpers::success(app(ReportViewRunService::class)->start($run->params, (int) Auth::id()), 'We will let you know when it is ready', 202), 202);

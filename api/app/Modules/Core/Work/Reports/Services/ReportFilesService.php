@@ -59,7 +59,7 @@ final class ReportFilesService
         $name = (string) ($run->result['rows_file']['name'] ?? $run->result['file'] ?? ''); // an import's file is its rows that did not go in
         if ($run->file_path) {
             $disk = Storage::disk(self::DISK);
-            abort_unless($disk->exists($run->file_path), 410, 'This file is no longer kept.');
+            abort_unless($disk->exists($run->file_path), 410, __('This file is no longer kept.'));
 
             return $disk->download($run->file_path, $name !== '' ? $name : basename($run->file_path));
         }

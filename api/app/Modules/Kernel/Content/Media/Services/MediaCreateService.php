@@ -175,10 +175,10 @@ class MediaCreateService
                 ],
             ],
             [
-                'file.required' => 'The file field is required.',
-                'file.file' => 'The file must be a valid file.',
-                'file.max' => 'The file size must not exceed '.intdiv($this->maxKilobytes(), 1024).'MB.',
-                'file.mimetypes' => 'This file type is not allowed.',
+                'file.required' => __('The file field is required.'),
+                'file.file' => __('The file must be a valid file.'),
+                'file.max' => __('The file can be at most :size MB.', ['size' => intdiv($this->maxKilobytes(), 1024)]),
+                'file.mimetypes' => __('This file type is not allowed.'),
             ]
         )->validate();
     }
@@ -198,24 +198,24 @@ class MediaCreateService
         // 1. Check blocked extensions
         if (in_array($extension, static::$blockedExtensions)) {
             throw new ApplicationException(
-                'This file type is not allowed for security reasons.',
-                ['file' => "Files with .{$extension} extension are not permitted."]
+                __('This file type is not allowed for security reasons.'),
+                ['file' => __('Files ending in .:extension are not allowed.', ['extension' => $extension])]
             );
         }
 
         // 2. Check allowed extensions whitelist
         if (! in_array($extension, $this->allowedExtensions())) {
             throw new ApplicationException(
-                'This file type is not supported.',
-                ['file' => "Files with .{$extension} extension are not supported."]
+                __('This file type is not supported.'),
+                ['file' => __('Files ending in .:extension are not supported.', ['extension' => $extension])]
             );
         }
 
         // 3. Check blocked MIME types (server-detected)
         if (in_array($mimeType, static::$blockedMimeTypes)) {
             throw new ApplicationException(
-                'This file type is not allowed for security reasons.',
-                ['file' => 'The file content does not match an allowed type.']
+                __('This file type is not allowed for security reasons.'),
+                ['file' => __('The file content does not match an allowed type.')]
             );
         }
 
@@ -226,8 +226,8 @@ class MediaCreateService
             foreach (array_slice($nameParts, 1, -1) as $part) {
                 if (in_array(strtolower($part), static::$blockedExtensions)) {
                     throw new ApplicationException(
-                        'This file has a suspicious name pattern.',
-                        ['file' => 'Files with double extensions are not permitted.']
+                        __('This file has a suspicious name pattern.'),
+                        ['file' => __('Files with double extensions are not permitted.')]
                     );
                 }
             }
@@ -236,8 +236,8 @@ class MediaCreateService
         // 5. Check for null bytes in filename (path traversal attack)
         if (str_contains($originalName, "\0") || str_contains($originalName, '..')) {
             throw new ApplicationException(
-                'Invalid filename.',
-                ['file' => 'The filename contains invalid characters.']
+                __('Invalid filename.'),
+                ['file' => __('The filename contains invalid characters.')]
             );
         }
 
@@ -245,8 +245,8 @@ class MediaCreateService
         $expectedMimeTypes = $this->getExpectedMimeTypes($extension);
         if (! empty($expectedMimeTypes) && ! in_array($mimeType, $expectedMimeTypes)) {
             throw new ApplicationException(
-                'File content does not match its extension.',
-                ['file' => "The file claims to be .{$extension} but its content suggests otherwise."]
+                __('File content does not match its extension.'),
+                ['file' => __('The file ends in .:extension, but its content is of another kind.', ['extension' => $extension])]
             );
         }
     }
@@ -336,8 +336,8 @@ class MediaCreateService
             }
         } catch (\Exception $e) {
             throw new ApplicationException(
-                'Failed to store file: '.$e->getMessage(),
-                ['file' => 'File storage failed']
+                __('The file could not be stored: :reason', ['reason' => $e->getMessage()]),
+                ['file' => __('File storage failed')]
             );
         }
 

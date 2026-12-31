@@ -22,7 +22,7 @@ class AccessibleLocation implements ValidationRule
         }
 
         if (! app(LocationContextService::class)->canUserAccessLocation($user, (int) $value)) {
-            $fail('The selected :attribute is outside your assigned locations.');
+            $fail(__('The selected :attribute is outside your assigned locations.'));
         }
     }
 }

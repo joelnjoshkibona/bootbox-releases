@@ -53,7 +53,7 @@ class ReportRowsService
             $limit = $this->allRowsLimit();
             $total = $this->scopedQuery($this->groupQuery($data), $data)->toBase()->reorder()->getCountForPagination();
             if ($total > $limit) {
-                return Helpers::error("This view has {$total} rows, more than {$limit} can show at once. Export it instead.", 422, ['total' => $total, 'limit' => $limit]);
+                return Helpers::error(__('This view has :total rows, more than :limit can show at once. Export it instead.', ['total' => $total, 'limit' => $limit]), 422, ['total' => $total, 'limit' => $limit]);
             }
         }
 
@@ -203,20 +203,20 @@ class ReportRowsService
         $valid = validator($data, [
             'x' => ['required', 'string', function ($a, $v, $fail) use ($fields) {
                 if (! ($fields[$v]['group'] ?? false)) {
-                    $fail('The X axis must be a field the report can group by.');
+                    $fail(__('The X axis must be a field the report can group by.'));
                 }
             }],
             'bucket' => ['nullable', 'in:day,week,month'],
             'ys' => ['required', 'array', 'min:1', 'max:5'],
             'ys.*.key' => ['required', 'string', function ($a, $v, $fail) use ($fields) {
                 if (! in_array($fields[$v]['type'] ?? null, ['number', 'money'], true)) {
-                    $fail('A measure must be a number field of the report.');
+                    $fail(__('A measure must be a number field of the report.'));
                 }
             }],
             'ys.*.agg' => ['required', 'in:'.implode(',', Report::AGGREGATES)],
             'series' => ['nullable', 'string', function ($a, $v, $fail) use ($fields, $data) {
                 if ($v !== '' && (! ($fields[$v]['group'] ?? false) || $fields[$v]['type'] === 'date' || $v === ($data['x'] ?? null))) {
-                    $fail('A series must be another field the report can group by, not a date.');
+                    $fail(__('A series must be another field the report can group by, not a date.'));
                 }
             }],
             'top' => ['nullable', 'integer', 'min:0', 'max:50'],
@@ -469,7 +469,7 @@ class ReportRowsService
             'aggs.*' => ['nullable', 'string', 'in:sum,avg,count,min,max'],
             'group' => ['nullable', 'string', function ($a, $v, $fail) {
                 if (! (collect($this->report->normalizedFields())->firstWhere('key', $v)['group'] ?? false)) {
-                    $fail('Rows can be grouped only by a field the report groups by.');
+                    $fail(__('Rows can be grouped only by a field the report groups by.'));
                 }
             }],
             'group_values' => ['nullable', 'array', 'max:100'],

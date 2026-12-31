@@ -79,7 +79,7 @@ class NotificationMappingsCreateService
             ->where('channel', $validData['channel'])
             ->exists()) {
             throw new ApplicationException(
-                'A mapping for this action and channel already exists. Each action may have only one mailable per channel.'
+                __('A mapping for this action and channel already exists. Each action may have only one mailable per channel.')
             );
         }
 

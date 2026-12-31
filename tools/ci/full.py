@@ -12,7 +12,8 @@ frees the memory and the emulator, waits, and does that step again. It does the 
 The steps: every job of ci.yml, the example product (tools/examples/check.sh --no-phone), parts.sh, migrate.sh, then the
 phone app on the emulator, one step per data mode. A failed step does not end the run. Started again on the same commit,
 it goes on with what has not passed; on the emulator that is by group, so a pause costs one group. The folder is .full-run
-beside the repository; the logs are in ~/.cache/ci-runs/full-run.
+beside the repository; the logs are in ~/.cache/ci-runs/full-run,
+a failed step's as <step>-failed.log.
 
 The emulator needs ANDROID_HOME (or ANDROID_SDK_ROOT); EMULATOR_AVD names the device (default: the one with the newest Android).
 """
@@ -122,8 +123,29 @@ def stop_group(process, patience=30):
             time.sleep(0.3)
 
 
+def stop_servers():
+    """The servers a step started and left: each is a session of its own, so stopping the step's group misses it. Only
+    what runs in this run's own folder."""
+    for sig, wait in ((signal.SIGTERM, 5), (signal.SIGKILL, 2)):
+        left = []
+        for pid in filter(str.isdigit, os.listdir('/proc') if os.path.isdir('/proc') else []):
+            try:
+                if int(pid) != os.getpid() and os.readlink(f'/proc/{pid}/cwd').startswith(os.path.realpath(AREA) + os.sep):
+                    os.kill(int(pid), sig)
+                    left.append(pid)
+            except OSError:  # gone, or not ours
+                continue
+        end = time.time() + wait
+        while left and time.time() < end:
+            left = [p for p in left if os.path.exists(f'/proc/{p}')]
+            time.sleep(0.1)
+        if not left:
+            return
+
+
 def tidy():
     """Whatever a stopped step left: only this run's own folder, which holds nothing else."""
+    stop_servers()
     for name in os.listdir(AREA):
         path = os.path.join(AREA, name)
         if name != 'full' and not os.path.islink(path):
@@ -169,6 +191,13 @@ def steps(phone):
                 by_mode.setdefault(group['mode'], []).append(name)
             out += [(f'emulator-{mode}', ['bash', 'tools/examples/check.sh', '--phone', *names], True) for mode, names in by_mode.items()]
     return out
+
+
+def keep_log(name):
+    """A failed step's log under a name of its own: the next try writes over the others. A job of ci.yml has the runner's."""
+    kept, runners = os.path.join(LOGS, f'{name}-failed.log'), os.path.join(CACHE, os.path.basename(TREE), f'{name}.log')
+    shutil.copy2(runners if os.path.exists(runners) else os.path.join(LOGS, f'{name}.log'), kept)
+    return kept
 
 
 def step_aside(emulator):
@@ -222,6 +251,7 @@ def run_step(name, command, on_emulator, emulator):
             finally:
                 if process.poll() is None:
                     stop_group(process)
+        stop_servers()
         return process.returncode == 0
     finally:
         os.remove(MARK)
@@ -277,7 +307,7 @@ def main():
                 step_aside(emulator)
             state['steps'][name] = 'passed' if ok else 'FAILED'
             json.dump(state, open(STATE, 'w'), indent=1)
-            say(f'{state["steps"][name]} {name} ({(time.time() - began) / 60:.1f} min){"" if ok else f": {LOGS}/{name}.log"}')
+            say(f'{state["steps"][name]} {name} ({(time.time() - began) / 60:.1f} min){"" if ok else f": {keep_log(name)}"}')
     finally:
         emulator.stop()
     failed = [k for k, v in state['steps'].items() if v != 'passed']

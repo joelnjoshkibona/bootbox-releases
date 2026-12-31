@@ -62,7 +62,7 @@ class SyncPushService
             $results[] = $this->one($user, $change);
         }
 
-        return ['status' => true, 'code' => 200, 'message' => 'Changes received', 'data' => ['results' => $results]];
+        return ['status' => true, 'code' => 200, 'message' => __('Changes received'), 'data' => ['results' => $results]];
     }
 
     private function one(UsersModel $user, array $change): array
@@ -96,7 +96,7 @@ class SyncPushService
         }
         if ($change['op'] !== 'create') {
             if (! $existing || $existing->deleted_at) {
-                return ['status' => 'refused', 'reason' => 'This record was deleted on the server.'];
+                return ['status' => 'refused', 'reason' => __('This record was deleted on the server.')];
             }
             if ($change['op'] === 'attach') {
                 return $this->attach($user, $module, $existing, (string) $change['name'], (array) $change['file']);
@@ -126,7 +126,11 @@ class SyncPushService
         $action = ['create' => 'create', 'edit' => 'edit', 'delete' => 'delete'][$change['op']];
         $locationId = $record['location_id'] ?? $existing?->location_id ?? null;
         if (! $this->can($user, "{$key}.{$action}", $locationId ? (int) $locationId : null)) {
-            return ['status' => 'refused', 'reason' => "You may not {$action} this record ({$key}.{$action})."];
+            return ['status' => 'refused', 'reason' => __(match ($action) {
+                'create' => 'You may not create this record (:permission).',
+                'edit' => 'You may not edit this record (:permission).',
+                default => 'You may not delete this record (:permission).',
+            }, ['permission' => "{$key}.{$action}"])];
         }
 
         try {
@@ -135,10 +139,10 @@ class SyncPushService
             return ['status' => 'refused', 'reason' => collect($e->errors())->flatten()->implode(' '), 'errors' => $e->errors()];
         }
         if (($answer['data']['approval'] ?? false) === true) {
-            return ['status' => 'refused', 'reason' => self::NEEDS_APPROVAL];
+            return ['status' => 'refused', 'reason' => __(self::NEEDS_APPROVAL)];
         }
         if (! ($answer['status'] ?? false)) {
-            return ['status' => 'refused', 'reason' => (string) ($answer['message'] ?? 'Refused.'), 'errors' => $answer['data'] ?? null];
+            return ['status' => 'refused', 'reason' => (string) ($answer['message'] ?? __('Refused.')), 'errors' => $answer['data'] ?? null];
         }
         $stored = $change['op'] === 'delete' ? null : SyncRecord::toPhone($modelClass::query()->where('uuid', $change['id'])->first());
 
@@ -158,14 +162,14 @@ class SyncPushService
             return ['status' => 'refused', 'reason' => "{$key} has no file column {$column}."];
         }
         if (! $this->can($user, "{$key}.edit", $existing->location_id ? (int) $existing->location_id : null)) {
-            return ['status' => 'refused', 'reason' => "You may not edit this record ({$key}.edit)."];
+            return ['status' => 'refused', 'reason' => __('You may not edit this record (:permission).', ['permission' => "{$key}.edit"])];
         }
         if (ActionGate::holds($key, ModuleSaves::EDIT, $existing)) { // before the file is stored
-            return ['status' => 'refused', 'reason' => self::NEEDS_APPROVAL];
+            return ['status' => 'refused', 'reason' => __(self::NEEDS_APPROVAL)];
         }
         $bytes = base64_decode((string) $file['data'], true);
         if ($bytes === false || $bytes === '') {
-            return ['status' => 'refused', 'reason' => 'The file could not be read.'];
+            return ['status' => 'refused', 'reason' => __('The file could not be read.')];
         }
         $path = tempnam(sys_get_temp_dir(), 'attach');
         file_put_contents($path, $bytes);
@@ -184,7 +188,7 @@ class SyncPushService
             @unlink($path);
         }
         if (! ($answer['status'] ?? false)) {
-            return ['status' => 'refused', 'reason' => (string) ($answer['message'] ?? 'Refused.'), 'errors' => $answer['data'] ?? null];
+            return ['status' => 'refused', 'reason' => (string) ($answer['message'] ?? __('Refused.')), 'errors' => $answer['data'] ?? null];
         }
 
         return ['status' => 'done', 'record' => SyncRecord::toPhone($existing->fresh())];
@@ -201,19 +205,19 @@ class SyncPushService
             return ['status' => 'refused', 'reason' => "{$key} has no action {$name}."];
         }
         if (! $this->can($user, "{$key}.{$name}", $existing->location_id ? (int) $existing->location_id : null)) {
-            return ['status' => 'refused', 'reason' => "You may not do this ({$key}.{$name})."];
+            return ['status' => 'refused', 'reason' => __('You may not do this (:permission).', ['permission' => "{$key}.{$name}"])];
         }
         try {
             $record = ModuleActions::find($key, $existing->uuid);
         } catch (ModelNotFoundException) {
-            return ['status' => 'refused', 'reason' => 'This record is not one you can reach.'];
+            return ['status' => 'refused', 'reason' => __('This record is not one you can reach.')];
         }
         if (ActionGate::holds($key, $name, $record)) {
-            return ['status' => 'refused', 'reason' => self::NEEDS_APPROVAL];
+            return ['status' => 'refused', 'reason' => __(self::NEEDS_APPROVAL)];
         }
         if (isset($entry['reverses'])) {
             // an undo is checked against the server's records as they are now: never taken offline
-            return ['status' => 'refused', 'reason' => 'Undoing needs the server: do it with signal.'];
+            return ['status' => 'refused', 'reason' => __('Undoing needs the server: do it with signal.')];
         }
         try {
             $fresh = ModuleActions::run($key, $name, $record, SyncRecord::resolveLinks($modelClass, $input));

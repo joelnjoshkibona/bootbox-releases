@@ -19,7 +19,7 @@ class UserLocationsDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $baseQuery = ($query ?? UserLocationsModel::query())->with('location');
@@ -32,7 +32,7 @@ class UserLocationsDeleteCheckService
             $record = $baseQuery->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -72,7 +72,7 @@ class UserLocationsDeleteCheckService
                 'name' => 'primary_location',
                 'count' => 1,
                 'label' => 'Primary Location',
-                'message' => "This is the user's primary location. Set another location as primary before deleting this one.",
+                'message' => __("This is the user's primary location. Set another location as primary before deleting this one."),
             ];
         }
 
@@ -84,7 +84,7 @@ class UserLocationsDeleteCheckService
                 'name' => 'only_location',
                 'count' => 1,
                 'label' => 'Only Location',
-                'message' => "This is the user's only location. A user must have at least one location.",
+                'message' => __("This is the user's only location. A user must have at least one location."),
             ];
         }
 
@@ -107,7 +107,7 @@ class UserLocationsDeleteCheckService
                 'name' => 'created_records',
                 'count' => $createdCount,
                 'label' => 'Created Records',
-                'message' => 'This record has created other records in the system.',
+                'message' => __('This record has created other records in the system.'),
             ];
         }
 

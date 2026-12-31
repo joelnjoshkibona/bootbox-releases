@@ -19,7 +19,7 @@ class RequestTypeStepsDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $baseQuery = $query ?? RequestTypeStepsModel::query();
@@ -32,7 +32,7 @@ class RequestTypeStepsDeleteCheckService
             $record = $baseQuery->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -73,7 +73,7 @@ class RequestTypeStepsDeleteCheckService
                 'name' => 'created_records',
                 'count' => $createdCount,
                 'label' => 'Created Records',
-                'message' => 'This record has created other records in the system.',
+                'message' => __('This record has created other records in the system.'),
             ];
         }
 

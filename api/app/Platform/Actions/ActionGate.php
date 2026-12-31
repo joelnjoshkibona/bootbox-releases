@@ -139,10 +139,10 @@ final class ActionGate
     {
         array_walk_recursive($valid, function ($value, $key) {
             if ($value !== null && $value !== '' && preg_match('/password|passcode|secret|token|^pin$/i', (string) $key)) {
-                throw new ApplicationException('This needs approval, and it holds a secret that a request never keeps. Ask the Owner to do it.');
+                throw new ApplicationException(__('This needs approval, and it holds a secret that a request never keeps. Ask the Owner to do it.'));
             }
             if (is_object($value)) {
-                throw new ApplicationException('This needs approval, and a request cannot keep the file sent with it. Ask the Owner to do it.');
+                throw new ApplicationException(__('This needs approval, and a request cannot keep the file sent with it. Ask the Owner to do it.'));
             }
         });
     }

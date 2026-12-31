@@ -22,7 +22,7 @@ trait RunsAsRequester
     {
         $user = UsersModel::query()->find($request->requester_id);
         if ($user === null || (string) $user->status_id !== StatusesModel::ACTIVE) {
-            return 'The user who asked is not active any more.';
+            return __('The user who asked is not active any more.');
         }
         foreach ($permissions as $permission) {
             if (EffectivePermissionService::instance()->allows($user, $permission, $locationId, CurrentOrganization::instance()->id())) {
@@ -30,7 +30,7 @@ trait RunsAsRequester
             }
         }
 
-        return $permissions === [] ? $user : 'The user who asked may no longer do this.';
+        return $permissions === [] ? $user : __('The user who asked may no longer do this.');
     }
 
     /** Runs the work as the user who asked. */

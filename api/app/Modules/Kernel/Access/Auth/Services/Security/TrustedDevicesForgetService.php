@@ -16,6 +16,6 @@ class TrustedDevicesForgetService extends BaseService
             ->when(isset($params['id']), fn ($q) => $q->whereKey((int) $params['id']))
             ->delete();
 
-        return $this->ok(['forgotten' => $forgotten], $forgotten === 1 ? 'That device is forgotten.' : "{$forgotten} devices are forgotten.");
+        return $this->ok(['forgotten' => $forgotten], $forgotten === 1 ? 'That device is forgotten.' : __(':count devices are forgotten.', ['count' => $forgotten]));
     }
 }

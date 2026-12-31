@@ -2,6 +2,9 @@
 
 namespace App\Platform\Support;
 
+use Closure;
+use Illuminate\Support\Facades\App;
+
 /**
  * The product's languages. A language is its folder of words, lang/<code>/ (lang/product/ is a product's own words,
  * not a language), named in its own words by lang/<code>/language.json: { "name": "Kiswahili", "intl": "sw-TZ",
@@ -70,6 +73,27 @@ class Languages
         $file = lang_path('product/languages.json');
 
         return is_file($file) ? array_values((array) json_decode((string) file_get_contents($file), true)) : null;
+    }
+
+    /**
+     * Work done in a language that is not the request's (UsersModel::inTheirLanguage). No language: the request's own.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function in(?string $code, Closure $work): mixed
+    {
+        $before = App::getLocale();
+        if (self::has($code)) {
+            App::setLocale($code);
+        }
+        try {
+            return $work();
+        } finally {
+            App::setLocale($before);
+        }
     }
 
     /** Its name in its own words: "English", "Kiswahili". */

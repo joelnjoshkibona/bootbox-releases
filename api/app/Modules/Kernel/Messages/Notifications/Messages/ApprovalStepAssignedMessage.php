@@ -13,12 +13,12 @@ class ApprovalStepAssignedMessage implements NotificationMessage
 {
     public function build(array $data): array
     {
-        $number = $data['number'] ?? 'A request';
+        $number = $data['number'] ?? __('A request');
         $step = $data['step_no'] ?? null;
 
         return [
-            'subject' => "Approval needed: {$number}",
-            'body' => "{$number} is waiting for your decision".($step ? " at step {$step}" : '').'. Open it under Requests to approve or reject it.',
+            'subject' => __('Approval needed: :request', ['request' => $number]),
+            'body' => __($step ? ':request is waiting for your decision at step :step. Open it under Requests to approve or reject it.' : ':request is waiting for your decision. Open it under Requests to approve or reject it.', ['request' => $number, 'step' => $step]),
         ];
     }
 }

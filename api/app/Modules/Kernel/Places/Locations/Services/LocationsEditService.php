@@ -31,7 +31,7 @@ class LocationsEditService
             $validParams = $this->validateParams($params);
             $model = ($query ?? LocationsModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $inlineData = [];
 
@@ -68,7 +68,7 @@ class LocationsEditService
 
             if ($newParentId === $model->id) {
                 throw ValidationException::withMessages([
-                    'parent_id' => ['A location cannot be its own parent.'],
+                    'parent_id' => [__('A location cannot be its own parent.')],
                 ]);
             }
 
@@ -76,13 +76,13 @@ class LocationsEditService
                 $newParent = LocationsModel::find($newParentId);
                 if (! $newParent) {
                     throw ValidationException::withMessages([
-                        'parent_id' => ['Selected parent location does not exist.'],
+                        'parent_id' => [__('Selected parent location does not exist.')],
                     ]);
                 }
 
                 if (! $newParent->canBeParentOf($model->id)) {
                     throw ValidationException::withMessages([
-                        'parent_id' => ['Cannot set this location as parent. It would create a circular reference.'],
+                        'parent_id' => [__('Cannot set this location as parent. It would create a circular reference.')],
                     ]);
                 }
             }

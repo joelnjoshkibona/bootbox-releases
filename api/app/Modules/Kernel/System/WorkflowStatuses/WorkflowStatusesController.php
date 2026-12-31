@@ -44,7 +44,7 @@ class WorkflowStatusesController extends Controller
         return $this->guard(function () use ($request, $workflow, $id) {
             $extra = array_diff(array_keys($request->all()), ['label', 'labels', 'label_sw', 'tone', 'sort_order']);
             if ($extra !== []) {
-                throw new ApplicationException('Only label, labels, tone and sort_order can change', array_fill_keys(array_values($extra), ['This cannot change']));
+                throw new ApplicationException(__('Only label, labels, tone and sort_order can change'), array_fill_keys(array_values($extra), [__('This cannot change')]));
             }
             $others = array_values(array_diff(Languages::codes(), ['en']));
             $valid = validator($request->all(), [

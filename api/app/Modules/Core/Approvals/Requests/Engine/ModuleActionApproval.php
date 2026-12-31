@@ -114,13 +114,13 @@ class ModuleActionApproval implements ApprovalAction
     public function onRequestApproved(RequestsModel $request, ?Model $subject): void
     {
         try {
-            $why = $subject === null ? ActionNotRun::GONE : $this->apply($request, $subject);
+            $why = $subject === null ? __(ActionNotRun::GONE) : $this->apply($request, $subject);
         } catch (ValidationException $e) {
             $why = collect($e->errors())->flatten()->implode(' ');
         } catch (ApplicationException $e) {
             $why = $e->getMessage();
         } catch (ModelNotFoundException) {
-            $why = ActionNotRun::GONE;
+            $why = __(ActionNotRun::GONE);
         }
         if ($why !== null) {
             throw new ActionNotRun($why);

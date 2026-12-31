@@ -27,13 +27,13 @@ class TwoFactorConfirmService extends BaseService
         /** @var UsersModel $user */
         $user = Auth::user();
         if ($user->hasTwoFactor()) {
-            throw new ApplicationException('An authenticator app is already set up.');
+            throw new ApplicationException(__('An authenticator app is already set up.'));
         }
         if ($user->two_factor_secret === null) {
-            throw new ApplicationException('Start setting up the app first.');
+            throw new ApplicationException(__('Start setting up the app first.'));
         }
         if (! $this->twoFactor->verifyPending($user, trim($valid['code']))) {
-            throw ValidationException::withMessages(['code' => ['That code is not right. Type the 6 digits your app shows now.']]);
+            throw ValidationException::withMessages(['code' => [__('That code is not right. Type the 6 digits your app shows now.')]]);
         }
 
         $codes = $this->twoFactor->newRecoveryCodes();

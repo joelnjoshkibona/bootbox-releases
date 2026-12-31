@@ -28,7 +28,7 @@ class NotificationsViewService
             // but nonexistent uuid falls through here, throwing ApplicationException
             // rather than a raw 404, so it's caught below and returned as 422.
             if (! $model) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             return $this->process($validParams, $model);

@@ -77,30 +77,30 @@ class UserRemovalService
     {
         $others = $this->others($row);
         if ($others->isEmpty()) {
-            return 'This is their only location in the organization. Remove them from the organization instead.';
+            return __('This is their only location in the organization. Remove them from the organization instead.');
         }
         // the main role goes with the primary location: the oldest of the others becomes it
         $ownerRole = MainRoles::idFor(RolesModel::OWNER);
         $staysOwner = $others->contains(fn ($o) => $o->is_primary) || (int) $this->oldest($others)->role_id === $ownerRole;
 
-        return $row->is_primary && (int) $row->role_id === $ownerRole && ! $staysOwner && UsersInOrganization::ownerCount() <= 1 ? self::ONLY_OWNER : null;
+        return $row->is_primary && (int) $row->role_id === $ownerRole && ! $staysOwner && UsersInOrganization::ownerCount() <= 1 ? __(self::ONLY_OWNER) : null;
     }
 
     /** Why the user cannot be removed from the organization, or null. */
     public function organizationRefusal(UsersModel $user): ?string
     {
         if (! UsersInOrganization::rows((int) $user->id)->exists()) {
-            return 'They are not in the organization any more.';
+            return __('They are not in the organization any more.');
         }
 
         if (! UsersInOrganization::isOwner((int) $user->id)) {
             return null;
         }
         if (UsersInOrganization::ownerCount() <= 1) {
-            return self::ONLY_OWNER;
+            return __(self::ONLY_OWNER);
         }
 
-        return Auth::id() !== null && ! UsersInOrganization::isOwner((int) Auth::id()) ? 'Only an Owner can remove another Owner.' : null;
+        return Auth::id() !== null && ! UsersInOrganization::isOwner((int) Auth::id()) ? __('Only an Owner can remove another Owner.') : null;
     }
 
     /** The user keeps their other locations; the primary flag (and with it the main role) moves to the oldest of them. */

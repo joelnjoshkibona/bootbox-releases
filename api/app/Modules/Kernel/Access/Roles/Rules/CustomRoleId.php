@@ -16,7 +16,7 @@ class CustomRoleId implements ValidationRule
     {
         $role = RolesModel::query()->whereKey($value)->first(['id', 'role_type']);
         if ($role && $role->role_type !== 'custom') {
-            $fail('A main role cannot be given as a location role. Set it as the user\'s main role instead.');
+            $fail(__('A main role cannot be given as a location role. Set it as the user\'s main role instead.'));
         }
     }
 }

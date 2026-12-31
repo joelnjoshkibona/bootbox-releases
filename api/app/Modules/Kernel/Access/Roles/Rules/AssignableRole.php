@@ -15,7 +15,7 @@ class AssignableRole implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if ((string) $value === (string) RolesModel::DEVELOPER) {
-            $fail('The Developer role cannot be given to anyone.');
+            $fail(__('The Developer role cannot be given to anyone.'));
         }
     }
 }

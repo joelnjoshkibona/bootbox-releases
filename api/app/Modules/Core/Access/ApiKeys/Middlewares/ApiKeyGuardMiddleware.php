@@ -29,16 +29,16 @@ class ApiKeyGuardMiddleware
         }
         $key = ApiKeysModel::withoutGlobalScopes()->where('token_id', $token->id)->first();
         if ($key === null) {
-            return $this->deny(401, 'This API key is not known.');
+            return $this->deny(401, __('This API key is not known.'));
         }
         $route = $request->route();
         if (! $route || ! in_array(ApiKeys::MIDDLEWARE, $route->gatherMiddleware(), true)) {
-            return $this->record($key, $request, $this->deny(403, 'This route is not open to API keys.'));
+            return $this->record($key, $request, $this->deny(403, __('This route is not open to API keys.')));
         }
         $limiter = 'apikey:'.$key->id;
         $limit = max(1, (int) $key->rate_limit);
         if (RateLimiter::tooManyAttempts($limiter, $limit)) {
-            $response = $this->deny(429, 'Too many requests with this API key: wait a minute.');
+            $response = $this->deny(429, __('Too many requests with this API key: wait a minute.'));
             $response->headers->set('Retry-After', (string) RateLimiter::availableIn($limiter));
 
             return $this->record($key, $request, $response);

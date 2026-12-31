@@ -1,0 +1,15 @@
+{
+    ":count :module record(s) reference this location.": ":count :module record(s) reference this @.lower:{'terms.location'}.",
+    ":count location under it. Delete or move them first.": ":count @.lower:{'terms.location'} under it. Delete or move them first.",
+    ":count locations under it. Delete or move them first.": ":count @.lower:{'terms.locations'} under it. Delete or move them first.",
+    ":count notification subscription(s) reference this location.": ":count notification subscription(s) reference this @.lower:{'terms.location'}.",
+    ":count notification(s) reference this location.": ":count notification(s) reference this @.lower:{'terms.location'}.",
+    "A location cannot be its own parent.": "@.capitalize:{'terms.aLocation'} cannot be its own parent.",
+    "Cannot delete location. It is referenced by notification subscriptions.": "Cannot delete @.lower:{'terms.location'}. It is referenced by notification subscriptions.",
+    "Cannot delete location. It is referenced by notifications.": "Cannot delete @.lower:{'terms.location'}. It is referenced by notifications.",
+    "Cannot set this location as parent. It would create a circular reference.": "Cannot set this @.lower:{'terms.location'} as parent. It would create a circular reference.",
+    "Only custom roles of this organization can be given per location.": "Only custom roles of this @.lower:{'terms.organization'} can be given per @.lower:{'terms.location'}.",
+    "Selected parent location does not exist.": "Selected parent @.lower:{'terms.location'} does not exist.",
+    "The organization itself cannot be deleted here.": "The @.lower:{'terms.organization'} itself cannot be deleted here.",
+    "This location is outside your assigned locations.": "This @.lower:{'terms.location'} is outside your assigned @.lower:{'terms.locations'}."
+}

@@ -32,7 +32,7 @@ class RequestTypeStepsDeleteService
             $model = $baseQuery->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 $notFoundCode = method_exists(RequestTypeStepsModel::class, 'isLocationBearing') && RequestTypeStepsModel::isLocationBearing() ? 422 : 404;
-                abort($notFoundCode, 'Record not found');
+                abort($notFoundCode, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();

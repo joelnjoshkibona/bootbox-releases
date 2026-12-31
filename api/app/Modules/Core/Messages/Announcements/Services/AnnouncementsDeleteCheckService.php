@@ -42,7 +42,7 @@ class AnnouncementsDeleteCheckService
                 'name' => 'status',
                 'count' => 1,
                 'label' => 'Announcement Status',
-                'message' => 'Only draft announcements can be deleted. This announcement has status: '.$record->status,
+                'message' => __('messages.draft_only_delete', ['status' => $record->status]),
             ];
         }
 

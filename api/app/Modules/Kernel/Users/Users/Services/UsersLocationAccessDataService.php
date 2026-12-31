@@ -71,8 +71,8 @@ class UsersLocationAccessDataService
             return validator($params, [
                 'user_uuid' => ['required', 'string', 'exists:users,uuid'],
             ], [
-                'user_uuid.required' => 'The user UUID is required.',
-                'user_uuid.exists' => 'The specified user does not exist.',
+                'user_uuid.required' => __('The user UUID is required.'),
+                'user_uuid.exists' => __('The specified user does not exist.'),
             ])->validate();
         } catch (ValidationException $e) {
             throw new ApplicationException(__('messages.validation_failed'), $e->errors());

@@ -68,7 +68,7 @@ class RequestTypesWorkflowService
         $type = $this->find($uuid);
         $roster = $this->roster();
         if ($valid['active'] && ! $this->canBeMet($type, $roster)) {
-            throw ValidationException::withMessages(['active' => ['Fix the workflow first']]);
+            throw ValidationException::withMessages(['active' => [__('Fix the workflow first')]]);
         }
         $type->update(['status_id' => $valid['active'] ? StatusesModel::ACTIVE : StatusesModel::INACTIVE, 'updated_by_id' => Auth::id()]);
 
@@ -114,10 +114,10 @@ class RequestTypesWorkflowService
     public function setActionActive(string $code, array $data): array
     {
         $valid = validator($data, ['active' => ['required', 'boolean']])->validate();
-        abort_unless(isset(RequestTypesCatalog::types()[$code]), 404, 'Record not found');
+        abort_unless(isset(RequestTypesCatalog::types()[$code]), 404, __('Record not found'));
         $type = RequestTypesModel::query()->where('code', $code)->first();
         if ($type === null) {
-            abort_unless((bool) $valid['active'], 404, 'Record not found');
+            abort_unless((bool) $valid['active'], 404, __('Record not found'));
 
             return Helpers::success($this->row(RequestTypesCatalog::make($code)->fresh(), $this->roster()), 'Workflow on');
         }
@@ -136,7 +136,7 @@ class RequestTypesWorkflowService
         $main = array_map(fn ($key) => ApprovalRouting::mainChip($key), array_merge([RolesModel::OWNER, RolesModel::ADMIN, RolesModel::EDITOR], MainRoles::productKeys()));
         // The permissions of the gated actions: an approver "with Tasks.close" is someone who may do it themselves.
         $gated = array_keys(array_filter(ApprovalActions::all(), fn ($action) => ! $action instanceof ModuleOperationApproval)); // an operation is no permission of its own
-        $perms = array_map(fn ($name) => ['kind' => 'perm', 'id' => $name, 'label' => 'Anyone with '.$name], $gated);
+        $perms = array_map(fn ($name) => ['kind' => 'perm', 'id' => $name, 'label' => __('Anyone with :permission', ['permission' => $name])], $gated);
         $approvers = array_map(fn ($m) => ['kind' => 'user', 'id' => $m->uuid, 'label' => $m->name], $roster->active());
 
         return Helpers::success([
@@ -252,10 +252,10 @@ class RequestTypesWorkflowService
             'steps.*.notify.channels.*' => ['string', Rule::in(ApprovalNotifier::CHANNELS)],
             'steps.*.notify.required' => ['nullable', 'boolean'],
         ], [
-            'steps.required' => 'Add at least one step.',
-            'steps.*.name.required' => 'Name the step.',
-            'steps.*.approvers.required' => 'Add who can approve.',
-            'steps.*.approvers.min' => 'Add who can approve.',
+            'steps.required' => __('Add at least one step.'),
+            'steps.*.name.required' => __('Name the step.'),
+            'steps.*.approvers.required' => __('Add who can approve.'),
+            'steps.*.approvers.min' => __('Add who can approve.'),
         ])->validate();
 
         // every step must be possible to meet.
@@ -333,9 +333,14 @@ class RequestTypesWorkflowService
 
     public function capacityMessage(array $capacity, int $required): string
     {
-        return $capacity['n'].' '.($capacity['n'] === 1 ? 'user' : 'users').' can approve this step; it needs at least '.$capacity['min']
-            .($required > 1 ? ' ('.$required.' approvals + 1, because the requester can’t approve their own request)' : '')
-            .'. Add approvers or lower the count.';
+        $one = $capacity['n'] === 1;
+
+        return __($required > 1
+            ? ($one ? ':count user can approve this step; it needs at least :min (:required approvals + 1, because the requester can’t approve their own request). Add approvers or lower the count.'
+                : ':count users can approve this step; it needs at least :min (:required approvals + 1, because the requester can’t approve their own request). Add approvers or lower the count.')
+            : ($one ? ':count user can approve this step; it needs at least :min. Add approvers or lower the count.'
+                : ':count users can approve this step; it needs at least :min. Add approvers or lower the count.'),
+            ['count' => $capacity['n'], 'min' => $capacity['min'], 'required' => $required]);
     }
 
     /** @return array chips from client {kind, id} pairs; unknown ones are dropped when $lenient */
@@ -363,12 +368,12 @@ class RequestTypesWorkflowService
 
     private function find(string $uuid): RequestTypesModel
     {
-        return RequestTypesModel::query()->where('uuid', $uuid)->first() ?? abort(404, 'Record not found');
+        return RequestTypesModel::query()->where('uuid', $uuid)->first() ?? abort(404, __('Record not found'));
     }
 
     private function roster(): ApprovalRoster
     {
-        $organizationId = CurrentOrganization::instance()->id() ?? throw new ApplicationException('Choose an organization first.');
+        $organizationId = CurrentOrganization::instance()->id() ?? throw new ApplicationException(__('Choose an organization first.'));
 
         return ApprovalRoster::for((int) $organizationId);
     }

@@ -44,7 +44,7 @@ class ResetPasswordService
 
         if (! $user || (int) $user->status_id !== (int) StatusesModel::ACTIVE) {
             throw ValidationException::withMessages([
-                'code' => ['The OTP is invalid or has expired.'],
+                'code' => [__('The OTP is invalid or has expired.')],
             ]);
         }
 
@@ -56,7 +56,7 @@ class ResetPasswordService
 
         if (! $otp || $otp->isExpired() || ! Hash::check($data['code'], $otp->code)) {
             throw ValidationException::withMessages([
-                'code' => ['The OTP is invalid or has expired.'],
+                'code' => [__('The OTP is invalid or has expired.')],
             ]);
         }
 

@@ -86,8 +86,8 @@ abstract class Controller
 
         $reasons = array_values(array_filter(array_column($result['data']['relationships'] ?? [], 'message')));
         $message = $reasons === []
-            ? 'This record cannot be deleted.'
-            : 'This record cannot be deleted: '.implode(' ', $reasons);
+            ? __('This record cannot be deleted.')
+            : __('This record cannot be deleted: :reasons', ['reasons' => implode(' ', $reasons)]);
 
         return response()->json(Helpers::error($message, 422, $result['data']), 422);
     }

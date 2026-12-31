@@ -10,6 +10,7 @@ use App\Modules\Kernel\Messages\Notifications\NotificationDeliveriesModel;
 use App\Modules\Kernel\Messages\Notifications\NotificationsModel;
 use App\Modules\Kernel\System\Queue\BaseQueueJob;
 use App\Modules\Kernel\Users\UserDeviceTokens\UserDeviceTokensModel;
+use App\Modules\Kernel\Users\Users\UsersModel;
 use App\Platform\Support\AppLog;
 use App\Platform\Support\Notify\FcmSender;
 use App\Platform\Support\Sms\SmsGateway;
@@ -116,7 +117,7 @@ class SendNotificationJob extends BaseQueueJob
             } else {
                 // SMS / push / inapp: the mapped class implements NotificationMessage::build().
                 $handler = new $mailableClass;
-                $result = $handler->build($data);
+                $result = UsersModel::inTheirLanguage((int) $notification->recipient_user_id, fn () => $handler->build($data)); // in the language of the user it goes to
 
                 $payload = [
                     'subject' => $result['subject'] ?? null,

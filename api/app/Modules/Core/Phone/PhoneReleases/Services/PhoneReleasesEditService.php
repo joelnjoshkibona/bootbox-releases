@@ -30,7 +30,7 @@ class PhoneReleasesEditService
             $validParams = $this->validateParams($params);
             $model = ($query ?? PhoneReleasesModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $inlineData = [];
 
@@ -114,8 +114,8 @@ class PhoneReleasesEditService
 
         if (! is_array($entries) || empty($entries)) {
             throw new ApplicationException(
-                'At least one changelog entry is required',
-                ['changelog_entries' => 'At least one changelog entry is required']
+                __('At least one changelog entry is required'),
+                ['changelog_entries' => __('At least one changelog entry is required')]
             );
         }
 
@@ -125,14 +125,14 @@ class PhoneReleasesEditService
 
             if (! in_array($type, PhoneReleasesModel::CHANGELOG_ENTRY_TYPES, true)) {
                 throw new ApplicationException(
-                    "Changelog entry #{$i} has an invalid type",
-                    ['changelog_entries' => "Changelog entry #{$i} has an invalid type"]
+                    __('Changelog entry #:number has an invalid type', ['number' => $i]),
+                    ['changelog_entries' => __('Changelog entry #:number has an invalid type', ['number' => $i])]
                 );
             }
             if (! is_string($description) || trim($description) === '') {
                 throw new ApplicationException(
-                    "Changelog entry #{$i} needs a description",
-                    ['changelog_entries' => "Changelog entry #{$i} needs a description"]
+                    __('Changelog entry #:number needs a description', ['number' => $i]),
+                    ['changelog_entries' => __('Changelog entry #:number needs a description', ['number' => $i])]
                 );
             }
         }
@@ -223,7 +223,7 @@ class PhoneReleasesEditService
         if (($validData['apk_media_id'] ?? null) instanceof UploadedFile) {
             $apkFile = $validData['apk_media_id'];
             if ($apkFile->getClientOriginalExtension() !== 'apk') {
-                throw new ApplicationException('APK file must have .apk extension');
+                throw new ApplicationException(__('APK file must have .apk extension'));
             }
 
             $oldApkMediaId = $model->apk_media_id;
@@ -245,7 +245,7 @@ class PhoneReleasesEditService
         if (($validData['ota_media_id'] ?? null) instanceof UploadedFile) {
             $otaFile = $validData['ota_media_id'];
             if ($otaFile->getClientOriginalExtension() !== 'zip') {
-                throw new ApplicationException('OTA file must have .zip extension');
+                throw new ApplicationException(__('OTA file must have .zip extension'));
             }
 
             $oldOtaMediaId = $model->ota_media_id;

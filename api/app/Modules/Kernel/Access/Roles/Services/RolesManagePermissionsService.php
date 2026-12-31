@@ -48,7 +48,7 @@ class RolesManagePermissionsService
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return Helpers::error('Failed to update role permissions: '.$e->getMessage(), 500);
+            return Helpers::error(__('Failed to update role permissions: :reason', ['reason' => $e->getMessage()]), 500);
         }
     }
 

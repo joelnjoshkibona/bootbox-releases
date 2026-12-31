@@ -28,7 +28,7 @@ class FilesReport extends Report
 
     public function description(): string
     {
-        return 'Every file uploaded in the organization, with its kind, size and who uploaded it.';
+        return __('Every file uploaded in the organization, with its kind, size and who uploaded it.');
     }
 
     public function module(): string

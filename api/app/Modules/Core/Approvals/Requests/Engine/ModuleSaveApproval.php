@@ -43,7 +43,7 @@ final class ModuleSaveApproval extends ModuleActionApproval
 
     public function meta(Model $subject, array $input): array
     {
-        throw new ApplicationException('Send the form itself: its save asks for the approval.');
+        throw new ApplicationException(__('Send the form itself: its save asks for the approval.'));
     }
 
     public function onRequestApproved(RequestsModel $request, ?Model $subject): void
@@ -66,7 +66,7 @@ final class ModuleSaveApproval extends ModuleActionApproval
         }
         $answer = self::as($user, fn () => $this->service((string) $meta['service'])->execute((array) $meta['input'], (array) $meta['params']));
         if (! ($answer['status'] ?? false)) {
-            return (string) ($answer['message'] ?? 'It could not be saved.');
+            return (string) ($answer['message'] ?? __('It could not be saved.'));
         }
         if ($this->creates()) { // the request links to what it made
             $made = $answer['data'] ?? null;
@@ -94,7 +94,7 @@ final class ModuleSaveApproval extends ModuleActionApproval
     {
         $class = substr(ModuleActions::model($this->module), 0, -strlen("{$this->module}Model"))."Services\\{$name}";
         if (! class_exists($class)) {
-            throw new ApplicationException('It can no longer be saved: this version has another form for it.');
+            throw new ApplicationException(__('It can no longer be saved: this version has another form for it.'));
         }
 
         return app($class);

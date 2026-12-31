@@ -1,0 +1,14 @@
+{
+    "Change one branding field at a time.": "Badilisha sehemu moja ya mwonekano kwa wakati mmoja.",
+    "Change one setting at a time.": "Badilisha mpangilio mmoja kwa wakati mmoja.",
+    "Change the name or the address, one at a time.": "Badilisha jina au anwani, moja kwa wakati mmoja.",
+    "Pick a preset or a color like #166445.": "Chagua rangi iliyopo au rangi kama #166445.",
+    "Pick an image from this organization's media.": "Chagua picha kutoka mafaili ya @.lower:{'terms.organization'} hili.",
+    "Settings": "Mipangilio",
+    "The Owner role is missing. Run the system seed (php artisan db:migrate --seed).": "Jukumu la Mmiliki halipo. Endesha maandalizi ya mfumo (php artisan db:migrate --seed).",
+    "The footer can be at most 400 characters.": "Maandishi ya chini yanaweza kuwa na herufi 400 tu.",
+    "The slug is not available.": "Anwani hiyo fupi haipatikani.",
+    "This question type cannot be shown that way.": "Aina hii ya swali haiwezi kuonyeshwa hivyo.",
+    "This setting cannot be changed.": "Mpangilio huu hauwezi kubadilishwa.",
+    "Unknown question type.": "Aina ya swali haijulikani."
+}

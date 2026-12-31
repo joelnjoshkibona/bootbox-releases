@@ -53,7 +53,7 @@ class ResendOtpService
             $cached = Cache::get("login_attempt:{$validated['login_token']}");
             if (! $cached || (($validated['identifier'] ?? null) !== null && $cached['identifier'] !== $validated['identifier'])) {
                 throw ValidationException::withMessages([
-                    'login_token' => ['Invalid or expired login session. Please start over.'],
+                    'login_token' => [__('Invalid or expired login session. Please start over.')],
                 ]);
             }
 
@@ -67,7 +67,7 @@ class ResendOtpService
     public function process(array $data): array
     {
         $genericResponse = [
-            'message' => "If an account matches, a code has been sent to your {$data['channel']}.",
+            'message' => __($data['channel'] === 'email' ? 'If an account matches, a code has been sent to your email.' : 'If an account matches, a code has been sent to your phone.'),
             'expires_at' => now()->addMinutes(5),
         ];
 

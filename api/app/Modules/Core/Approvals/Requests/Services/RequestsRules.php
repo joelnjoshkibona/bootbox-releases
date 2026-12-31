@@ -39,7 +39,7 @@ class RequestsRules
     public static function assertDraft(RequestsModel $model, string $message = 'This request has already been submitted.'): void
     {
         if ($model->status !== RequestsModel::STATUS_DRAFT) {
-            throw new ApplicationException($message);
+            throw new ApplicationException(__($message));
         }
     }
 }

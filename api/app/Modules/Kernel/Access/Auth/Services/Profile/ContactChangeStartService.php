@@ -52,16 +52,16 @@ class ContactChangeStartService extends BaseService
         $field = $valid['field'];
         $value = $field === 'email' ? mb_strtolower(trim($valid['value'])) : LoginIdentifier::normalizePhone($valid['value']);
         if ($value === null) {
-            throw ValidationException::withMessages(['value' => ['Type the phone number with its country code, like +255700054298.']]);
+            throw ValidationException::withMessages(['value' => [__('Type the phone number with its country code, like +255700054298.')]]);
         }
         if ($value === $user->{$field}) {
-            throw ValidationException::withMessages(['value' => ['That is already your '.($field === 'email' ? 'email address' : 'phone number').'.']]);
+            throw ValidationException::withMessages(['value' => [$field === 'email' ? __('That is already your email address.') : __('That is already your phone number.')]]);
         }
         if (UsersModel::query()->where($field, $value)->whereKeyNot($user->id)->exists()) {
-            throw ValidationException::withMessages(['value' => ['Another account already uses that '.($field === 'email' ? 'email address' : 'phone number').'.']]);
+            throw ValidationException::withMessages(['value' => [$field === 'email' ? __('Another account already uses that email address.') : __('Another account already uses that phone number.')]]);
         }
         if ($field === 'phone' && ! $this->changes->canText()) {
-            throw new ApplicationException('Text messages are not set up here, so a new phone number cannot be confirmed. Ask an administrator to change it.');
+            throw new ApplicationException(__('Text messages are not set up here, so a new phone number cannot be confirmed. Ask an administrator to change it.'));
         }
 
         $code = sprintf('%06d', FixedOtp::code());
@@ -78,10 +78,10 @@ class ContactChangeStartService extends BaseService
             ]));
             $sentTo = LoginIdentifier::maskEmail($value);
         } else {
-            app(SmsGateway::class)->send($value, config('app.name').": {$code} is your code to confirm this phone number. It expires in ".self::MINUTES.' minutes.', 'contact-change-'.$user->id.'-'.now()->timestamp);
+            app(SmsGateway::class)->send($value, __(':app: :code is your code to confirm this phone number. It expires in :minutes minutes.', ['app' => config('app.name'), 'code' => $code, 'minutes' => self::MINUTES]), 'contact-change-'.$user->id.'-'.now()->timestamp);
             $sentTo = mb_substr($value, 0, 4).'•••'.mb_substr($value, -2);
         }
 
-        return $this->ok(['field' => $field, 'sent_to' => $sentTo, 'expires_in_minutes' => self::MINUTES], 'A code was sent to the new '.($field === 'email' ? 'email address' : 'phone number').'.');
+        return $this->ok(['field' => $field, 'sent_to' => $sentTo, 'expires_in_minutes' => self::MINUTES], $field === 'email' ? __('A code was sent to the new email address.') : __('A code was sent to the new phone number.'));
     }
 }

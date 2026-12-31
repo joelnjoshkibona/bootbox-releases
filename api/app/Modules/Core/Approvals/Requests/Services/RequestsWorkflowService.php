@@ -37,13 +37,13 @@ class RequestsWorkflowService
             'decision' => ['required', 'string', 'in:approve,reject'],
             'comment' => ['nullable', 'string', 'max:2000', 'required_if:decision,reject'],
         ], [
-            'comment.required_if' => 'Say why the request is being rejected.',
+            'comment.required_if' => __('Say why the request is being rejected.'),
         ])->validate();
 
         return $this->write($uuid, function (RequestsModel $request, UsersModel $user) use ($valid) {
             ApprovalEngine::decide($request, $user, $valid['decision'], $valid['comment'] ?? null);
 
-            return $valid['decision'] === 'reject' ? 'Request rejected' : 'Decision recorded';
+            return $valid['decision'] === 'reject' ? __('Request rejected') : __('Decision recorded');
         });
     }
 
@@ -52,7 +52,7 @@ class RequestsWorkflowService
         return $this->write($uuid, function (RequestsModel $request, UsersModel $user) {
             ApprovalEngine::completeStep($request, $user);
 
-            return 'Step completed';
+            return __('Step completed');
         });
     }
 
@@ -61,7 +61,7 @@ class RequestsWorkflowService
         return $this->write($uuid, function (RequestsModel $request, UsersModel $user) {
             ApprovalEngine::cancel($request, $user);
 
-            return 'Request canceled';
+            return __('Request canceled');
         });
     }
 
@@ -70,7 +70,7 @@ class RequestsWorkflowService
         return $this->write($uuid, function (RequestsModel $request, UsersModel $user) {
             ApprovalEngine::remind($request, $user);
 
-            return 'Reminder sent';
+            return __('Reminder sent');
         });
     }
 
@@ -119,7 +119,7 @@ class RequestsWorkflowService
         $userId = (int) Auth::id();
         $request = RequestsModel::query()->where('uuid', $uuid)->when($lock, fn ($q) => $q->lockForUpdate())->first();
         if (! $request || ! $this->canSee($request, $userId)) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
 
         return $request;

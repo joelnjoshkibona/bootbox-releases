@@ -135,6 +135,23 @@ class AnyActionCanWaitTest extends TestCase
         $this->assertSame('The record is already gone.', $this->approve($third)['not_run_reason']);
     }
 
+    public function test_each_user_is_told_in_their_own_language(): void
+    {
+        $this->omari->update(['language' => 'sw']); // Omari asks in Swahili, Amina decides in English
+        $this->switchOn('Locations.delete');
+        $request = $this->ask($this->branch);
+        $told = fn (UsersModel $u) => NotificationsModel::withoutGlobalScopes()->where('recipient_user_id', $u->id)->where('channel', 'inapp')->latest('id')->firstOrFail()->subject;
+        $this->assertStringStartsWith('Approval needed: ', $told($this->amina));
+
+        $this->deleteJson("/api/locations/{$this->branch->uuid}/delete", [], $this->as($this->amina))->assertOk();
+        $done = $this->approve($request);
+        $this->assertStringStartsWith('Imeidhinishwa, lakini haikutekelezwa: ', $told($this->omari));
+        $this->assertSame('Rekodi tayari haipo.', $done['not_run_reason'], 'kept on the request in the words of the user who asked');
+
+        $this->postJson("/api/requests/{$request}/act", ['decision' => 'approve'], $this->as($this->omari) + ['Accept-Language' => 'sw'])
+            ->assertJsonPath('message', 'Ombi hili halisubiri uamuzi.');
+    }
+
     public function test_a_delete_that_is_blocked_cannot_be_asked_for(): void
     {
         $this->switchOn('Locations.delete');

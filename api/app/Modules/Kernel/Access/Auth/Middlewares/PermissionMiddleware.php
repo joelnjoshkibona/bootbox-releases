@@ -21,7 +21,7 @@ class PermissionMiddleware
         // Check the specific permission (any one of A|B)
         if (! collect(explode('|', $permission))->contains(fn ($p) => Gate::allows('permission', [trim($p)]))) {
             return $this->denyAccess(
-                "You do not have the required permission: {$permission}",
+                __('You do not have the required permission: :permission', ['permission' => $permission]),
                 'permission_denied',
                 ['permission' => $permission]
             );

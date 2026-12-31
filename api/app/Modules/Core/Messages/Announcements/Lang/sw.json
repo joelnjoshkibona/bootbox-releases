@@ -1,0 +1,13 @@
+{
+    "Announcement not found.": "Tangazo halikupatikana.",
+    "File ready for download": "Faili liko tayari kupakuliwa",
+    "No skipped rows file available for this announcement.": "Hakuna faili la safu zilizorukwa kwa tangazo hili.",
+    "No valid recipients could be resolved from the announcement recipients list.": "Hakuna mpokeaji halali aliyepatikana kwenye orodha ya wapokeaji wa tangazo.",
+    "Only draft announcements can be deleted.": "Matangazo ya rasimu pekee ndiyo yanayoweza kufutwa.",
+    "Only draft announcements can be edited.": "Matangazo ya rasimu pekee ndiyo yanayoweza kuhaririwa.",
+    "Only draft or scheduled announcements can be scheduled.": "Matangazo ya rasimu au yaliyopangwa pekee ndiyo yanayoweza kupangwa.",
+    "Only draft or scheduled announcements can be sent.": "Matangazo ya rasimu au yaliyopangwa pekee ndiyo yanayoweza kutumwa.",
+    "Skipped rows file could not be found on disk.": "Faili la safu zilizorukwa halikupatikana kwenye hifadhi.",
+    "The cron expression is not valid.": "Ratiba ya cron si halali.",
+    "UUID is required.": "UUID inahitajika."
+}

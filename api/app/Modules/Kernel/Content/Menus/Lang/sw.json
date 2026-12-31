@@ -1,0 +1,18 @@
+{
+    "A menu entry cannot be its own parent.": "Menyu haiwezi kuwa mzazi wake yenyewe.",
+    "A page cannot become a parent.": "Ukurasa hauwezi kuwa mzazi.",
+    "A page needs exactly one permission.": "Ukurasa unahitaji ruhusa moja tu.",
+    "A parent has no permission of its own: it shows when any child shows.": "Mzazi hana ruhusa yake: huonekana mtoto yeyote anapoonekana.",
+    "Cannot move this menu entry under itself or one of its own children.": "Menyu hii haiwezi kuhamishwa chini yake yenyewe au chini ya mtoto wake.",
+    "Give either role_uuid or user_uuid.": "Toa role_uuid au user_uuid, moja tu.",
+    "Group headings are for the children of a parent.": "Vichwa vya vikundi ni vya watoto wa mzazi.",
+    "Menu order updated successfully": "Mpangilio wa menyu umesasishwa",
+    "Menus have two levels, and a parent stays at the top level.": "Menyu zina ngazi mbili, na mzazi hubaki ngazi ya juu.",
+    "Only a parent has an animation.": "Mzazi pekee ndiye mwenye uhuishaji.",
+    "Only a parent opens as a dropdown, panel or section.": "Mzazi pekee hufunguka kama orodha, paneli au sehemu.",
+    "Parents stay at the top level.": "Wazazi hubaki ngazi ya juu.",
+    "Pick a top-level parent menu.": "Chagua menyu mzazi ya ngazi ya juu.",
+    "That permission does not exist.": "Ruhusa hiyo haipo.",
+    "This animation does not suit the display mode.": "Uhuishaji huu haufai kwa namna hii ya kuonyesha.",
+    "This menu cannot be hidden, so nobody locks themselves out.": "Menyu hii haiwezi kufichwa, ili mtu asijifungie nje."
+}

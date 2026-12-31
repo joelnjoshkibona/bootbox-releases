@@ -12,12 +12,12 @@ class ReportFailedMessage implements NotificationMessage
 {
     public function build(array $data): array
     {
-        $type = $data['report_type'] ?? 'requested';
+        $type = $data['report_type'] ?? __('requested');
         $reason = $data['error_message'] ?? null;
 
         return [
-            'subject' => "Your {$type} report failed",
-            'body' => "Your {$type} report could not be generated".($reason ? ": {$reason}" : '.').' You can request it again from Reports.',
+            'subject' => __('Your :report report failed', ['report' => $type]),
+            'body' => __($reason ? 'Your :report report could not be generated: :reason You can request it again from Reports.' : 'Your :report report could not be generated. You can request it again from Reports.', ['report' => $type, 'reason' => $reason]),
         ];
     }
 }

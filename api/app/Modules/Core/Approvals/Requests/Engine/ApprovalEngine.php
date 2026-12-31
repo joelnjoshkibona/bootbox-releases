@@ -211,17 +211,17 @@ class ApprovalEngine
     public static function decide(RequestsModel $request, UsersModel $user, string $decision, ?string $comment): void
     {
         if (! self::isOpen($request)) {
-            throw new ApplicationException("This request isn't awaiting a decision.");
+            throw new ApplicationException(__("This request isn't awaiting a decision."));
         }
         $roster = self::roster($request);
-        $step = self::currentStep($request) ?? throw new ApplicationException("This request isn't awaiting a decision.");
+        $step = self::currentStep($request) ?? throw new ApplicationException(__("This request isn't awaiting a decision."));
         $route = self::route($request, $step, $roster);
         $acting = self::actingFor($request, (int) $user->id, $roster, $route);
         if (! $acting) {
             if (in_array((int) $user->id, array_column($route['users'], 'id'), true) && in_array((int) $user->id, self::decidedBy($request, (int) $step->step_no), true)) {
-                throw new ApplicationException('You have already acted on this step.');
+                throw new ApplicationException(__('You have already acted on this step.'));
             }
-            abort(403, 'You are not an approver for this step.');
+            abort(403, __('You are not an approver for this step.'));
         }
 
         $approverId = $acting['self'] ? (int) $user->id : (int) $acting['for'];
@@ -277,7 +277,7 @@ class ApprovalEngine
     {
         $roster = self::roster($request);
         if (! self::canComplete($request, (int) $user->id, $roster)) {
-            abort(403, 'Only the Owner can complete this step, once it has every approval it can get.');
+            abort(403, __('Only the Owner can complete this step, once it has every approval it can get.'));
         }
         $step = self::currentStep($request);
         $row = RequestApprovalsModel::query()->where('request_id', $request->id)->where('step_no', $step->step_no)
@@ -299,10 +299,10 @@ class ApprovalEngine
     public static function cancel(RequestsModel $request, UsersModel $user): void
     {
         if ((int) $request->requester_id !== (int) $user->id) {
-            abort(403, 'Only the user who asked can cancel this request.');
+            abort(403, __('Only the user who asked can cancel this request.'));
         }
         if (! self::isOpen($request)) {
-            throw new ApplicationException("This request isn't open any more.");
+            throw new ApplicationException(__("This request isn't open any more."));
         }
         $request->update(['status' => RequestsModel::STATUS_CANCELED, 'updated_by_id' => $user->id]);
         self::hook($request, 'onRequestCanceled');
@@ -318,7 +318,7 @@ class ApprovalEngine
     {
         $roster = self::roster($request);
         if (! self::canRemind($request, (int) $user->id, $roster)) {
-            abort(403, 'Only the user who asked, the Owner or an Admin can send a reminder.');
+            abort(403, __('Only the user who asked, the Owner or an Admin can send a reminder.'));
         }
         self::sendReminder($request, $roster);
     }
@@ -378,7 +378,8 @@ class ApprovalEngine
             return;
         }
         try {
-            DB::transaction(fn () => ActionGate::within($effect));
+            // why it was not run is kept on the request: in the language of the user who asked
+            UsersModel::inTheirLanguage((int) $request->requester_id, fn () => DB::transaction(fn () => ActionGate::within($effect)));
         } catch (ActionNotRun $e) {
             $request->update(['not_run_reason' => $e->getMessage()]);
         }

@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """The full run never holds up a merge: when --changed starts, the full run stops its step, waits, does it again, and goes
-on after a failure. It also stops, and does the step again, when memory runs short. python3 tools/ci/test/full_run_test.py"""
+on after a failure, whose log it keeps. A stopped step leaves no server running. It also stops, and does the step again, when memory runs short. python3 tools/ci/test/full_run_test.py"""
 import os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 tmp = tempfile.mkdtemp(prefix='full-run-')
 repo, seen = os.path.join(tmp, 'work', 'repo'), os.path.join(tmp, 'seen')
-env = {**os.environ, 'HOME': tmp, 'CI_RUNS_DIR': os.path.join(tmp, 'runs'), 'SEEN': seen, 'ANDROID_HOME': '', 'ANDROID_SDK_ROOT': ''}
+env = {**os.environ, 'HOME': tmp, 'CI_RUNS_DIR': os.path.join(tmp, 'runs'), 'SEEN': seen, 'SERVERS': os.path.join(tmp, 'servers'), 'ANDROID_HOME': '', 'ANDROID_SDK_ROOT': ''}
 JOBS = '''jobs:
   slow:
     paths: [slow]
     steps:
-    - run: echo slow-start >> "$SEEN"; sleep 4; echo slow-end >> "$SEEN"
+    - run: setsid sleep 7654 & echo $! >> "$SERVERS"; echo slow-start >> "$SEEN"; sleep 4; echo slow-end >> "$SEEN"
   broken:
     paths: [broken]
     steps:
-    - run: "false"
+    - run: echo why-it-failed; false
   last:
     paths: [last]
     steps:
@@ -63,6 +63,13 @@ try:
     left = [n for n in os.listdir(os.path.join(tmp, 'work', '.full-run')) if n != 'full' and '-broken-' not in n]
     if left or os.listdir(os.path.join(tmp, 'runs', 'first')):
         sys.exit(f'✗ something was left behind: {left}\n{told}')
+    # a test server is a session of its own (as Playwright starts one): it goes with its step all the same
+    alive = [p for p in open(env['SERVERS']).read().split() if os.path.exists(f'/proc/{p}')]
+    if alive:
+        sys.exit(f'✗ a stopped step left its server running: {alive}')
+    kept = os.path.join(tmp, 'runs', 'full-run', 'broken-failed.log')
+    if not os.path.exists(kept) or 'why-it-failed' not in open(kept).read() or 'broken-failed.log' not in out:
+        sys.exit(f'✗ the log of a failed step is not kept\n{told}')
     # memory runs short during a step: it stops, waits until there is enough, and runs again
     memory = os.path.join(tmp, 'memory')
     open(memory, 'w').write('9000')
@@ -84,4 +91,7 @@ try:
 finally:
     if full and full.poll() is None:
         full.kill()
+    for p in open(env['SERVERS']).read().split() if os.path.exists(env['SERVERS']) else []:
+        if os.path.exists(f'/proc/{p}') and os.readlink(f'/proc/{p}/cwd').startswith(tmp):
+            os.kill(int(p), 9)
     shutil.rmtree(tmp, ignore_errors=True)

@@ -44,7 +44,7 @@ class UserLocationsEditService
             $model = $baseQuery->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 $notFoundCode = method_exists(UserLocationsModel::class, 'isLocationBearing') && UserLocationsModel::isLocationBearing() ? 422 : 404;
-                abort($notFoundCode, 'Record not found');
+                abort($notFoundCode, __('Record not found'));
             }
             $inlineData = [];
 
@@ -102,11 +102,11 @@ class UserLocationsEditService
             throw new \Exception('UserLocations not found.');
         }
         if ((int) $validData['user_id'] !== (int) $model->user_id && ! UsersInOrganization::actorIsPlatform()) {
-            $why = 'This place belongs to another user. Add the user to the location instead.';
+            $why = __('This place belongs to another user. Add the user to the location instead.');
             throw new ApplicationException($why, ['user_id' => $why]);
         }
         if (! $validData['is_primary'] && $model->is_primary && ! UsersInOrganization::actorIsPlatform()) {
-            $why = 'Choose another location as primary instead.'; // without a primary place they would have no main role
+            $why = __('Choose another location as primary instead.'); // without a primary place they would have no main role
             throw new ApplicationException($why, ['is_primary' => $why]);
         }
         ChangeMainRole::refuseElsewhere((int) $validData['user_id'], $validData['role_id']);

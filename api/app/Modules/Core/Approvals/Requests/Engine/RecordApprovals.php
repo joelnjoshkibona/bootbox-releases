@@ -102,6 +102,6 @@ class RecordApprovals
     /** 422 message "Nothing is waiting for a decision." */
     public static function nothingWaiting(): never
     {
-        throw new ApplicationException('Nothing is waiting for a decision.');
+        throw new ApplicationException(__('Nothing is waiting for a decision.'));
     }
 }

@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.11.4 - 2026-12-31
+
+The server answers in the user's language. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- Refusals, form errors and confirmations written in English in the server's code now have their Swahili, and use a product's own words for a location or an organization (#376).
+- A notification is written in the language its user chose, else their organization's (#376).
+- A paused full run leaves no test server behind, and the log of a failed step is kept (#375).
+
+**Changed**
+
+- Some English messages, mostly about deleting records and uploading files, are worded differently (#376).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and no app to build again.
+- A product that replaced one of the reworded messages by its English sentence, or tests for it, must use the new sentence.
+- A language the product added itself shows these sentences in English until they are translated (`docs/guide/4-translations.md`). Its own modules' sentences are not checked.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.3 - 2026-12-30
 
 Fixes for making and updating a product; the apps work as in v1.11.2. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.

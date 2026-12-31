@@ -53,7 +53,7 @@ class AnnouncementsScheduleService
                     try {
                         new CronExpression($value);
                     } catch (\Exception $e) {
-                        $fail('The cron expression is not valid.');
+                        $fail(__('The cron expression is not valid.'));
                     }
                 }],
             ])->validate();
@@ -72,7 +72,7 @@ class AnnouncementsScheduleService
     public function process(array $validData, AnnouncementsModel $model): array
     {
         if (! in_array($model->status, ['draft', 'scheduled'])) {
-            throw new ApplicationException('Only draft or scheduled announcements can be scheduled.');
+            throw new ApplicationException(__('Only draft or scheduled announcements can be scheduled.'));
         }
 
         if ($validData['mode'] === 'recurring') {

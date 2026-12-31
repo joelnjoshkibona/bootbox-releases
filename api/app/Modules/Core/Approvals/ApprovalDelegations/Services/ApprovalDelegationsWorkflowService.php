@@ -111,8 +111,8 @@ class ApprovalDelegationsWorkflowService
         $userId = (int) Auth::id();
         $roster = $this->roster();
         $delegation = $this->find($uuid);
-        abort_unless($this->canChange($delegation, $userId, $roster), 403, 'Only the Owner, an Admin or the user who delegated can change this.');
-        abort_if($delegation->source_type !== null, 422, 'It was opened by its source; change that instead.');
+        abort_unless($this->canChange($delegation, $userId, $roster), 403, __('Only the Owner, an Admin or the user who delegated can change this.'));
+        abort_if($delegation->source_type !== null, 422, __('It was opened by its source; change that instead.'));
         $valid = $this->validate($data + ['from_uuid' => $this->uuidOf((int) $delegation->delegator_user_id)], $userId, $roster);
 
         DB::transaction(function () use ($delegation, $valid, $userId) {
@@ -136,7 +136,7 @@ class ApprovalDelegationsWorkflowService
         $userId = (int) Auth::id();
         $roster = $this->roster();
         $delegation = $this->find($uuid);
-        abort_unless($this->canEnd($delegation, $userId, $roster), 403, 'Only the Owner, an Admin, the user who delegated or the delegate can end this.');
+        abort_unless($this->canEnd($delegation, $userId, $roster), 403, __('Only the Owner, an Admin, the user who delegated or the delegate can end this.'));
 
         $yesterday = now()->subDay()->toDateString();
         $delegation->update([
@@ -158,9 +158,9 @@ class ApprovalDelegationsWorkflowService
         $userId = (int) Auth::id();
         $roster = $this->roster();
         $delegation = $this->find($uuid);
-        abort_unless((int) $delegation->delegate_user_id === $userId, 403, 'Only the user asked can answer this.');
+        abort_unless((int) $delegation->delegate_user_id === $userId, 403, __('Only the user asked can answer this.'));
         if (! $this->canAnswer($delegation, $userId)) {
-            throw ValidationException::withMessages(['status' => [$this->state($delegation) === 'expired' ? 'It is over: there is nothing to answer.' : 'It was answered already.']]);
+            throw ValidationException::withMessages(['status' => [$this->state($delegation) === 'expired' ? __('It is over: there is nothing to answer.') : __('It was answered already.')]]);
         }
         $delegation->update([
             'status' => $accept ? ApprovalDelegationsModel::STATUS_ACCEPTED : ApprovalDelegationsModel::STATUS_DECLINED,
@@ -253,8 +253,8 @@ class ApprovalDelegationsWorkflowService
             'ends' => ['required', 'date_format:Y-m-d'],
             'reason' => ['nullable', 'string', 'max:500'],
         ], [
-            'to_uuid.required' => 'Choose who approves for you.',
-            'ends.required' => 'Choose an end date.',
+            'to_uuid.required' => __('Choose who approves for you.'),
+            'ends.required' => __('Choose an end date.'),
         ])->validate();
 
         $organizationId = $roster->organizationId;
@@ -263,24 +263,24 @@ class ApprovalDelegationsWorkflowService
         $from = $userId;
         if (! empty($valid['from_uuid']) && $valid['from_uuid'] !== $this->uuidOf($userId)) {
             if (! $roster->isOwnerOrAdmin($userId)) {
-                throw ValidationException::withMessages(['from_uuid' => ['You can only hand on your own approvals.']]);
+                throw ValidationException::withMessages(['from_uuid' => [__('You can only hand on your own approvals.')]]);
             }
-            $from = $user($valid['from_uuid']) ?? throw ValidationException::withMessages(['from_uuid' => ['Pick someone in this organization.']]);
+            $from = $user($valid['from_uuid']) ?? throw ValidationException::withMessages(['from_uuid' => [__('Pick someone in this organization.')]]);
         }
-        $to = $user($valid['to_uuid']) ?? throw ValidationException::withMessages(['to_uuid' => ['Pick someone in this organization.']]);
+        $to = $user($valid['to_uuid']) ?? throw ValidationException::withMessages(['to_uuid' => [__('Pick someone in this organization.')]]);
         if ($to === $from) {
-            throw ValidationException::withMessages(['to_uuid' => ['Pick someone else.']]);
+            throw ValidationException::withMessages(['to_uuid' => [__('Pick someone else.')]]);
         }
 
         $starts = $valid['starts'] ?? now()->toDateString();
         if ($valid['ends'] < $starts) {
-            throw ValidationException::withMessages(['ends' => ['Ends before it starts.']]);
+            throw ValidationException::withMessages(['ends' => [__('Ends before it starts.')]]);
         }
 
         $uuids = array_values(array_unique($valid['type_uuids'] ?? []));
         $types = RequestTypesModel::query()->whereIn('uuid', $uuids)->pluck('id')->map(fn ($id) => (int) $id)->all();
         if (count($types) !== count($uuids)) {
-            throw ValidationException::withMessages(['type_uuids' => ['Pick request types from the list.']]);
+            throw ValidationException::withMessages(['type_uuids' => [__('Pick request types from the list.')]]);
         }
 
         return ['from' => $from, 'to' => $to, 'types' => $types, 'starts' => $starts, 'ends' => $valid['ends'], 'reason' => isset($valid['reason']) ? (trim($valid['reason']) ?: null) : null];
@@ -358,7 +358,7 @@ class ApprovalDelegationsWorkflowService
         $userId = (int) Auth::id();
         $delegation = ApprovalDelegationsModel::query()->with('requestTypes')->where('uuid', $uuid)->first();
         if (! $delegation || (! $this->roster()->isOwnerOrAdmin($userId) && ! in_array($userId, [(int) $delegation->delegator_user_id, (int) $delegation->delegate_user_id], true))) {
-            abort(404, 'Record not found');
+            abort(404, __('Record not found'));
         }
 
         return $delegation;

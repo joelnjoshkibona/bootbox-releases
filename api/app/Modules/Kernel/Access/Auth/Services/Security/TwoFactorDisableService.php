@@ -27,7 +27,7 @@ class TwoFactorDisableService extends BaseService
         $user = Auth::user();
         $this->checkPassword($user, $valid['password']);
         if ((bool) SettingsModel::getSetting('require_2fa', false)) {
-            throw ValidationException::withMessages(['two_factor' => ['Your organization requires an authenticator app, so it stays on. An Owner or Admin can change this in Settings.']]);
+            throw ValidationException::withMessages(['two_factor' => [__('Your organization requires an authenticator app, so it stays on. An Owner or Admin can change this in Settings.')]]);
         }
         $user->forceFill(['two_factor_secret' => null, 'two_factor_confirmed_at' => null, 'two_factor_recovery_codes' => null])->save();
 

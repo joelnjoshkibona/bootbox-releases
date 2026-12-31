@@ -13,7 +13,7 @@ class PlatformOnlyPermission implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (PermissionsModel::query()->where('name', $value)->whereIn('module', MainRoles::platformOnlyModules())->exists()) {
-            $fail("{$value} is a platform permission and cannot be given to an organization role.");
+            $fail(__(':permission is a platform permission and cannot be given to an organization role.', ['permission' => $value]));
         }
     }
 }

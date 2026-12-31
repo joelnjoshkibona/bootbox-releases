@@ -70,7 +70,7 @@ class PermissionsDeleteCheckService
                 'name' => 'role_permissions',
                 'count' => $rolePermissionsCount,
                 'label' => 'Role Assignments',
-                'message' => "{$rolePermissionsCount} role(s) have this permission assigned. Remove the permission from these roles first.",
+                'message' => __('messages.has_role_permissions', ['count' => $rolePermissionsCount]),
             ];
         }
 
@@ -83,7 +83,7 @@ class PermissionsDeleteCheckService
                 'name' => 'user_location_permissions',
                 'count' => $userLocationPermissionsCount,
                 'label' => 'User Permission Assignments',
-                'message' => "{$userLocationPermissionsCount} user-location(s) have this permission directly assigned. Remove these assignments first.",
+                'message' => __('messages.has_direct_permissions', ['count' => $userLocationPermissionsCount]),
             ];
         }
 

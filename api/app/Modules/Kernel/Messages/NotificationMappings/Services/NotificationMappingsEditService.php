@@ -27,7 +27,7 @@ class NotificationMappingsEditService
             $validParams = $this->validateParams($params);
             $model = ($query ?? NotificationMappingsModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $inlineData = [];
 
@@ -124,7 +124,7 @@ class NotificationMappingsEditService
 
         foreach ($immutableFields as $field) {
             if (isset($validData[$field]) && (string) $validData[$field] !== (string) $model->{$field}) {
-                throw new ApplicationException("Cannot change {$field} field — this field is immutable");
+                throw new ApplicationException(__(':field cannot be changed.', ['field' => $field]));
             }
             unset($validData[$field]);
         }

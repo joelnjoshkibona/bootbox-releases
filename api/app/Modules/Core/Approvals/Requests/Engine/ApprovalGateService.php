@@ -74,10 +74,10 @@ class ApprovalGateService
 
         $action = ApprovalActions::for($data['action']);
         if (! $action) {
-            throw ValidationException::withMessages(['action' => ['This action is not gated by approvals.']]);
+            throw ValidationException::withMessages(['action' => [__('This action is not gated by approvals.')]]);
         }
         if ($action->subjectType() !== $data['subject_type']) {
-            throw ValidationException::withMessages(['subject_type' => ['This action is not about that kind of subject.']]);
+            throw ValidationException::withMessages(['subject_type' => [__('This action is not about that kind of subject.')]]);
         }
 
         $subject = $action->find($data['subject_id']);
@@ -112,7 +112,7 @@ class ApprovalGateService
     public function request(array $input): array
     {
         [$action, $subject] = $this->resolve($input);
-        $type = $this->workflow($action, $subject) ?? throw new ApplicationException('No approval workflow applies to this action.');
+        $type = $this->workflow($action, $subject) ?? throw new ApplicationException(__('No approval workflow applies to this action.'));
 
         $meta = $action->meta($subject, $input) + array_filter([
             'type' => $input['subject_type'] ?? null,

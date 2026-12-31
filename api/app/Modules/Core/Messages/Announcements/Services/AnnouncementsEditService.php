@@ -82,7 +82,7 @@ class AnnouncementsEditService
     private function refuseSent(AnnouncementsModel $model): void
     {
         if (! $model->isDraft()) {
-            throw new ApplicationException('Only draft announcements can be edited.');
+            throw new ApplicationException(__('Only draft announcements can be edited.'));
         }
     }
 

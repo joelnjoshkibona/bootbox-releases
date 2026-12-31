@@ -1,0 +1,4 @@
+{
+    "You do not have access to this location.": "You do not have access to this @.lower:{'terms.location'}.",
+    "Your organization requires an authenticator app, so it stays on. An Owner or Admin can change this in Settings.": "Your @.lower:{'terms.organization'} requires an authenticator app, so it stays on. An Owner or Admin can change this in Settings."
+}

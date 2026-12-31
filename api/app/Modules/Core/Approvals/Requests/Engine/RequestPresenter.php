@@ -50,7 +50,7 @@ class RequestPresenter
                     'by' => $roster->user((int) $r->approver_user_id),
                     'acted_by' => $r->acted_by_user_id && (int) $r->acted_by_user_id !== (int) $r->approver_user_id ? $roster->user((int) $r->acted_by_user_id) : null,
                     'decision' => $r->decision,
-                    'comment' => $r->comment,
+                    'comment' => $r->comment === ApprovalEngine::OWNER_COMPLETED ? __(ApprovalEngine::OWNER_COMPLETED) : $r->comment,
                     'at' => $r->acted_at?->toIso8601String(),
                     'override' => (bool) $r->is_owner_override,
                 ])->values()->all(),

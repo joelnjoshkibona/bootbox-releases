@@ -1,0 +1,17 @@
+{
+    ":count user can approve this step; it needs at least :min (:required approvals + 1, because the requester can’t approve their own request). Add approvers or lower the count.": "Mtumiaji :count anaweza kuidhinisha hatua hii; inahitaji angalau :min (idhini :required + 1, kwa sababu aliyeomba hawezi kuidhinisha ombi lake). Ongeza waidhinishaji au punguza idadi.",
+    ":count user can approve this step; it needs at least :min. Add approvers or lower the count.": "Mtumiaji :count anaweza kuidhinisha hatua hii; inahitaji angalau :min. Ongeza waidhinishaji au punguza idadi.",
+    ":count users can approve this step; it needs at least :min (:required approvals + 1, because the requester can’t approve their own request). Add approvers or lower the count.": "Watumiaji :count wanaweza kuidhinisha hatua hii; inahitaji angalau :min (idhini :required + 1, kwa sababu aliyeomba hawezi kuidhinisha ombi lake). Ongeza waidhinishaji au punguza idadi.",
+    ":count users can approve this step; it needs at least :min. Add approvers or lower the count.": "Watumiaji :count wanaweza kuidhinisha hatua hii; inahitaji angalau :min. Ongeza waidhinishaji au punguza idadi.",
+    "Add at least one step.": "Ongeza angalau hatua moja.",
+    "Add who can approve.": "Ongeza anayeweza kuidhinisha.",
+    "Choose an organization first.": "Chagua @.lower:{'terms.organization'} kwanza.",
+    "Custom roles (at the location or above)": "Majukumu maalum (katika @.lower:{'terms.location'} au juu yake)",
+    "Fix the workflow first": "Rekebisha mtiririko kwanza",
+    "Main roles": "Majukumu makuu",
+    "Name the step.": "Ipe hatua jina.",
+    "Workflow created": "Mtiririko umeundwa",
+    "Workflow off": "Mtiririko umezimwa",
+    "Workflow on": "Mtiririko umewashwa",
+    "Workflow saved": "Mtiririko umehifadhiwa"
+}

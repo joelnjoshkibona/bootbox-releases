@@ -22,7 +22,7 @@ class CalendarController
         $start = CarbonImmutable::parse($valid['start']);
         $end = CarbonImmutable::parse($valid['end']);
         if ($start->diffInDays($end) + 1 > self::MAX_DAYS) {
-            return response()->json(Helpers::error('Ask for at most '.self::MAX_DAYS.' days at a time.', 422, ['errors' => ['end' => ['Ask for at most '.self::MAX_DAYS.' days at a time.']]]), 422);
+            return response()->json(Helpers::error(__('Ask for at most :days days at a time.', ['days' => self::MAX_DAYS]), 422, ['errors' => ['end' => [__('Ask for at most :days days at a time.', ['days' => self::MAX_DAYS])]]]), 422);
         }
         $sources = $calendar->sourcesFor($request->user());
 

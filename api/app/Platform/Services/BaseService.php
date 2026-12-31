@@ -116,7 +116,7 @@ abstract class BaseService
     {
         $editable = $document::LINES['editable_status'] ?? null;
         if ($editable !== null && $document->exists && ! $document->wasRecentlyCreated && method_exists($document, 'statusCode') && $document->statusCode() !== $editable) {
-            $why = "The lines can be changed only while it is {$editable}.";
+            $why = __('The lines can be changed only while it is :status.', ['status' => $editable]);
             throw new ApplicationException($why, ['lines' => [$why]]);
         }
     }
@@ -177,7 +177,7 @@ abstract class BaseService
             if ($uuid !== null) {
                 $model = $existing->get($uuid);
                 if (! $model) {
-                    throw new ApplicationException('A line does not belong to this document. Reload it and try again.', ['lines' => [(string) $line['id'] => ['This line is not on this document any more.']]]);
+                    throw new ApplicationException(__('A line does not belong to this document. Reload it and try again.'), ['lines' => [(string) $line['id'] => [__('This line is not on this document any more.')]]]);
                 }
                 $model->update($values);
             } else {
@@ -206,7 +206,7 @@ abstract class BaseService
     {
         $totals = app(LineMaths::class)->totals($lines, $pricesIncludeVat, $fields, $vat);
         if ($claimed !== null && $claimed !== '' && abs((float) $claimed - $totals['total']) >= 0.005) {
-            throw new LineTotalsChangedException('The totals changed: check the lines and save again.', ['totals' => $totals]);
+            throw new LineTotalsChangedException(__('The totals changed: check the lines and save again.'), ['totals' => $totals]);
         }
 
         return $totals;
@@ -238,12 +238,12 @@ abstract class BaseService
      */
     protected function refuseLockedEdit(Model $record): void
     {
-        $this->refuseLocked($record, 'it is no longer edited');
+        $this->refuseLocked($record, __('It is :status: it is no longer edited.'));
     }
 
     protected function refuseLockedDelete(Model $record): void
     {
-        $this->refuseLocked($record, 'it can no longer be deleted');
+        $this->refuseLocked($record, __('It is :status: it can no longer be deleted.'));
     }
 
     private function refuseLocked(Model $record, string $because): void
@@ -256,7 +256,7 @@ abstract class BaseService
             return;
         }
         $label = app(WorkflowStatuses::class)->rows($record::WORKFLOW)->firstWhere('code', $code)?->label ?? $code;
-        $why = "It is {$label}: {$because}.";
+        $why = __($because, ['status' => $label]);
         throw new ApplicationException($why, ['status' => [$why]]);
     }
 
@@ -302,7 +302,7 @@ abstract class BaseService
     {
         $over = array_filter($rows, fn ($line) => (float) ($line['disc'] ?? 0) < 0 || (float) ($line['disc'] ?? 0) - (float) ($line['qty'] ?? 0) * (float) ($line['price'] ?? 0) >= 0.005);
         if ($over !== []) {
-            throw ValidationException::withMessages(array_merge(...array_map(fn ($line) => ["lines.{$line['id']}.disc" => "The discount is between 0 and the line's amount."], array_values($over))));
+            throw ValidationException::withMessages(array_merge(...array_map(fn ($line) => ["lines.{$line['id']}.disc" => __("The discount is between 0 and the line's amount.")], array_values($over))));
         }
     }
 

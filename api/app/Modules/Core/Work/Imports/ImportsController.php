@@ -174,8 +174,8 @@ class ImportsController extends Controller
     private function import(string $module): ModuleImport
     {
         $import = ModuleImport::of(Str::studly($module));
-        abort_if($import === null, 404, 'This list does not import.');
-        abort_unless(Gate::allows('permission', [$import->permission()]), 403, 'You may not import here.');
+        abort_if($import === null, 404, __('This list does not import.'));
+        abort_unless(Gate::allows('permission', [$import->permission()]), 403, __('You may not import here.'));
 
         return $import;
     }

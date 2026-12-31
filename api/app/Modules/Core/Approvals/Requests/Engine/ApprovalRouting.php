@@ -48,7 +48,7 @@ class ApprovalRouting
         $names = PermissionsModel::query()->whereIn('id', $get('approver_permission_ids'))->pluck('name', 'id');
         foreach ($get('approver_permission_ids') as $permissionId) {
             if (isset($names[$permissionId])) {
-                $chips[] = ['kind' => 'perm', 'id' => (string) $names[$permissionId], 'label' => 'Anyone with '.$names[$permissionId], 'ref' => (string) $names[$permissionId]];
+                $chips[] = ['kind' => 'perm', 'id' => (string) $names[$permissionId], 'label' => __('Anyone with :permission', ['permission' => $names[$permissionId]]), 'ref' => (string) $names[$permissionId]];
             }
         }
 
@@ -65,7 +65,7 @@ class ApprovalRouting
     /** @return array{kind: string, id: string, label: string, ref: string} */
     public static function mainChip(string $key): array
     {
-        return ['kind' => 'main', 'id' => $key, 'label' => self::mainName($key).' (main role)', 'ref' => $key];
+        return ['kind' => 'main', 'id' => $key, 'label' => __(':role (main role)', ['role' => self::mainName($key)]), 'ref' => $key];
     }
 
     public static function mainName(string $key): string
@@ -95,7 +95,7 @@ class ApprovalRouting
                 $found = null;
             }
             if (! $found) {
-                throw ValidationException::withMessages([$field => ['Pick who approves from the list.']]);
+                throw ValidationException::withMessages([$field => [__('Pick who approves from the list.')]]);
             }
             $key = match ($kind) {
                 'main', 'role' => 'approver_role_ids',
@@ -179,10 +179,12 @@ class ApprovalRouting
     /** "Any 1: Owner (main role)" | "2 users: Owner (main role) or Admin (main role)" (+ " at Arusha Branch or above" with a custom role). */
     public static function rule(array $chips, string $combinator, int $required, ?string $locationName): string
     {
-        $who = implode($combinator === RequestTypeStepsModel::COMBINATOR_AND ? ' and ' : ' or ', array_column($chips, 'label'));
+        $with = ['count' => $required, 'location' => $locationName, 'who' => implode($combinator === RequestTypeStepsModel::COMBINATOR_AND ? ' '.__('and').' ' : ' '.__('or').' ', array_column($chips, 'label'))];
         $anyRole = in_array('role', array_column($chips, 'kind'), true);
 
-        return ($required > 1 ? $required.' users: ' : 'Any 1: ').$who.($anyRole && $locationName ? ' at '.$locationName.' or above' : '');
+        return $anyRole && $locationName
+            ? ($required > 1 ? __(':count users: :who at :location or above', $with) : __('Any 1: :who at :location or above', $with))
+            : ($required > 1 ? __(':count users: :who', $with) : __('Any 1: :who', $with));
     }
 
     /** The active owners of the organization other than the requester (who an escalation or short step is sent to). */

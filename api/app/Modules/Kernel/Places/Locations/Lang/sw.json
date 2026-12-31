@@ -1,0 +1,20 @@
+{
+    ":count :module record(s) reference this location.": "Rekodi :count za :module zinatumia @.lower:{'terms.location'} hili.",
+    ":count location under it. Delete or move them first.": "@:{'terms.location'} :count liko chini yake. Lifute au lihamishe kwanza.",
+    ":count locations under it. Delete or move them first.": "@:{'terms.locations'} :count yako chini yake. Yafute au yahamishe kwanza.",
+    ":count notification subscription(s) reference this location.": "Usajili :count wa arifa unatumia @.lower:{'terms.location'} hili.",
+    ":count notification(s) reference this location.": "Arifa :count zinatumia @.lower:{'terms.location'} hili.",
+    ":count user assigned here (assignments are removed).": "Mtumiaji :count amepangiwa hapa (upangaji unaondolewa).",
+    ":count users assigned here (assignments are removed).": "Watumiaji :count wamepangiwa hapa (upangaji unaondolewa).",
+    "A location cannot be its own parent.": "@:{'terms.location'} haliwezi kuwa mama yake lenyewe.",
+    "Assignment saved": "Upangaji umehifadhiwa",
+    "Cannot delete location. It is referenced by notification subscriptions.": "@:{'terms.location'} haliwezi kufutwa. Linatumiwa na usajili wa arifa.",
+    "Cannot delete location. It is referenced by notifications.": "@:{'terms.location'} haliwezi kufutwa. Linatumiwa na arifa.",
+    "Cannot set this location as parent. It would create a circular reference.": "@:{'terms.location'} hili haliwezi kuwa mama: mzunguko ungetokea.",
+    "Only custom roles of this organization can be given per location.": "Majukumu maalum ya @.lower:{'terms.organization'} hili pekee ndiyo yanayoweza kutolewa kwa kila @.lower:{'terms.location'}.",
+    "Selected parent location does not exist.": "@:{'terms.location'} mama lililochaguliwa halipo.",
+    "The organization itself cannot be deleted here.": "@:{'terms.organization'} lenyewe haliwezi kufutwa hapa.",
+    "This location is outside your assigned locations.": "@:{'terms.location'} hili liko nje ya @.lower:{'terms.locations'} yako.",
+    "This user is already assigned here.": "Mtumiaji huyu tayari amepangiwa hapa.",
+    "User assigned": "Mtumiaji amepangiwa"
+}

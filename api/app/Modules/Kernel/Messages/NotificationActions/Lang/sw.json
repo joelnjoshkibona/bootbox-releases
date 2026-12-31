@@ -1,0 +1,6 @@
+{
+    ":count notification log record(s) reference this action.": "Rekodi :count za kumbukumbu za arifa zinatumia kitendo hiki.",
+    "A notification action with key ':key' already exists.": "Kitendo cha arifa chenye ufunguo ':key' tayari kipo.",
+    "Action key must look like module.event_name (lowercase, dot-separated), matching every existing key.": "Ufunguo wa kitendo lazima uonekane kama module.event_name (herufi ndogo, zenye nukta), kama funguo zilizopo.",
+    "Notification action not found.": "Kitendo cha arifa hakikupatikana."
+}

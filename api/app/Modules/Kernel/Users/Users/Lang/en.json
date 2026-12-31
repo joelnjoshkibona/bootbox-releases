@@ -1,0 +1,11 @@
+{
+    "Location access data": "@:{'terms.location'} access data",
+    "One of the selected locations does not exist.": "One of the selected @.lower:{'terms.locations'} does not exist.",
+    "The Location field is required.": "The @:{'terms.location'} field is required.",
+    "The selected Location does not exist.": "The selected @:{'terms.location'} does not exist.",
+    "They are no longer a user of this organization.": "They are no longer a user of this @.lower:{'terms.organization'}.",
+    "This user is already in this organization.": "This user is already in this @.lower:{'terms.organization'}.",
+    "User location permissions data": "User @.lower:{'terms.location'} permissions data",
+    "User location roles data": "User @.lower:{'terms.location'} roles data",
+    "User locations": "User @.lower:{'terms.locations'}"
+}

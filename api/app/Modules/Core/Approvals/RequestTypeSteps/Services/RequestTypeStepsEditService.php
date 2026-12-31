@@ -38,14 +38,14 @@ class RequestTypeStepsEditService
             $model = $baseQuery->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
                 $notFoundCode = method_exists(RequestTypeStepsModel::class, 'isLocationBearing') && RequestTypeStepsModel::isLocationBearing() ? 422 : 404;
-                abort($notFoundCode, 'Record not found');
+                abort($notFoundCode, __('Record not found'));
             }
             $inlineData = [];
 
             $validData = $this->validateData($data, $model);
             if (empty($validData['approver_role_ids']) && empty($validData['approver_permission_ids']) && empty($validData['approver_user_ids'])) {
                 throw ValidationException::withMessages([
-                    'approver_user_ids' => ['Every step needs at least one role, permission, or user who can approve it.'],
+                    'approver_user_ids' => [__('Every step needs at least one role, permission, or user who can approve it.')],
                 ]);
             }
             $validData['approver_combinator'] = RequestTypeStepsRules::normalizeCombinator($validData);

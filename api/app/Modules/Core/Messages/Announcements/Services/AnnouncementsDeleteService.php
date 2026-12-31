@@ -46,7 +46,7 @@ class AnnouncementsDeleteService
     public function process(array $data, array $validParams, AnnouncementsModel $model): array
     {
         if (! $model->isDraft()) {
-            throw new ApplicationException('Only draft announcements can be deleted.');
+            throw new ApplicationException(__('Only draft announcements can be deleted.'));
         }
         $model->delete();
 

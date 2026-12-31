@@ -250,7 +250,8 @@ class ApprovalNotifier
     private static function send(NotificationDeliveriesModel $delivery, RequestsModel $request, ?RequestTypeStepsModel $step): void
     {
         try {
-            [$subject, $body] = self::message($delivery->event, $request, $step);
+            // in the language of the user it goes to
+            [$subject, $body] = UsersModel::inTheirLanguage((int) $delivery->user_id, fn () => self::message($delivery->event, $request, $step));
             $slug = Organizations::find((int) $request->organization_id)?->slug;
             $notification = NotificationsModel::query()->create([
                 'recipient_user_id' => $delivery->user_id,
@@ -266,7 +267,7 @@ class ApprovalNotifier
                     'number' => $request->number,
                     'event' => $delivery->event,
                     'action_url' => $slug ? "/{$slug}/approvals/{$request->uuid}" : null,
-                    'action_label' => 'Open the request',
+                    'action_label' => __('Open the request'),
                     'needs_permission' => 'Requests.view',
                 ],
                 'status_id' => StatusesModel::PENDING,
@@ -288,16 +289,23 @@ class ApprovalNotifier
     {
         $label = ((array) $request->subject_meta)['label'] ?? null;
         $what = $request->number.($label ? ' · '.$label : '');
-        $type = RequestTypesModel::withoutGlobalScopes()->find($request->request_type_id)?->name ?? 'Request';
+        $type = RequestTypesModel::withoutGlobalScopes()->find($request->request_type_id)?->name ?? __('Request');
+        $with = ['request' => $what, 'type' => $type, 'step' => $step?->name ?: __('a step'), 'reason' => __((string) $request->not_run_reason)];
+        $decided = match ($request->status) {
+            RequestsModel::STATUS_APPROVED => [__('Approved: :request', $with), __('Your request :request was approved.', $with)],
+            RequestsModel::STATUS_REJECTED => [__('Rejected: :request', $with), __('Your request :request was rejected.', $with)],
+            RequestsModel::STATUS_CANCELED => [__('Canceled: :request', $with), __('Your request :request was canceled.', $with)],
+            default => [ucfirst($request->status).": {$what}", "{$type} {$what}"],
+        };
 
         return match ($event) {
-            self::EVENT_WAITING => ["Approval needed: {$what}", "{$type} {$what} is waiting for your decision. Open it to approve or reject it."],
-            self::EVENT_REMIND => ["Reminder: {$what}", "{$type} {$what} is still waiting for your decision."],
-            self::EVENT_ESCALATE => ["Needs you: {$what}", "{$type} {$what} has too few users who can approve ".($step?->name ?: 'a step').', so it came to you.'],
+            self::EVENT_WAITING => [__('Approval needed: :request', $with), __(':type :request is waiting for your decision. Open it to approve or reject it.', $with)],
+            self::EVENT_REMIND => [__('Reminder: :request', $with), __(':type :request is still waiting for your decision.', $with)],
+            self::EVENT_ESCALATE => [__('Needs you: :request', $with), __(':type :request has too few users who can approve :step, so it came to you.', $with)],
             self::EVENT_DECISION => $request->not_run_reason === null
-                ? [ucfirst($request->status).": {$what}", "Your request {$what} was {$request->status}."]
-                : ["Approved, but not run: {$what}", "Your request {$what} was approved, but it was not run: {$request->not_run_reason}"],
-            default => [ucfirst($request->status).": {$what}", "Your request {$what} was {$request->status}."],
+                ? $decided
+                : [__('Approved, but not run: :request', $with), __('Your request :request was approved, but it was not run: :reason', $with)],
+            default => $decided,
         };
     }
 
@@ -306,21 +314,21 @@ class ApprovalNotifier
     {
         if ($delivery->status === NotificationDeliveriesModel::STATUS_SKIPPED) {
             return match ($delivery->skip_reason) {
-                'opted_out' => 'turned off by them',
-                'no_phone' => 'no phone number',
-                'no_app' => 'no phone app',
-                'no_email' => 'no email',
+                'opted_out' => __('turned off by them'),
+                'no_phone' => __('no phone number'),
+                'no_app' => __('no phone app'),
+                'no_email' => __('no email'),
                 default => (string) $delivery->skip_reason,
             };
         }
         if ($delivery->status === NotificationDeliveriesModel::STATUS_HELD) {
-            return 'quiet hours, sends at '.($delivery->release_at?->format('H:i') ?? substr($quiet['to'], 0, 5));
+            return __('quiet hours, sends at :time', ['time' => $delivery->release_at?->format('H:i') ?? substr($quiet['to'], 0, 5)]);
         }
         if ($delivery->status === NotificationDeliveriesModel::STATUS_SENT && $delivery->release_at) {
-            return 'held for quiet hours, sent at '.$delivery->release_at->format('H:i');
+            return __('held for quiet hours, sent at :time', ['time' => $delivery->release_at->format('H:i')]);
         }
         if ($delivery->status === NotificationDeliveriesModel::STATUS_FAILED) {
-            return 'could not be sent';
+            return __('could not be sent');
         }
 
         return '';

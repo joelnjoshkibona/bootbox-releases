@@ -1,0 +1,3 @@
+{
+    "Pick an image from this organization's media.": "Pick an image from this @.lower:{'terms.organization'}'s media."
+}

@@ -66,7 +66,7 @@ class NotificationActionsCreateService
                 'is_active' => ['nullable', 'boolean'],
                 'is_subscribable' => ['nullable', 'boolean']],
             [
-                'action_key.regex' => 'Action key must look like module.event_name (lowercase, dot-separated), matching every existing key.',
+                'action_key.regex' => __('Action key must look like module.event_name (lowercase, dot-separated), matching every existing key.'),
             ]
         )->validate();
     }
@@ -76,7 +76,7 @@ class NotificationActionsCreateService
         $validData = $this->beforeCreate($validData);
 
         if (NotificationActionsModel::where('action_key', $validData['action_key'])->exists()) {
-            throw new ApplicationException("A notification action with key '{$validData['action_key']}' already exists.");
+            throw new ApplicationException(__('A notification action with key \':key\' already exists.', ['key' => $validData['action_key']]));
         }
 
         // ->fresh() (not just the in-memory $model) is required here: 'uuid'

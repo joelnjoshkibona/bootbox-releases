@@ -1,0 +1,15 @@
+{
+    ":request is waiting for your decision at step :step. Open it under Requests to approve or reject it.": ":request inasubiri uamuzi wako kwenye hatua ya :step. Ifungue chini ya Maombi ili kuidhinisha au kukataa.",
+    ":request is waiting for your decision. Open it under Requests to approve or reject it.": ":request inasubiri uamuzi wako. Ifungue chini ya Maombi ili kuidhinisha au kukataa.",
+    "A request": "Ombi",
+    "Notification stats": "Takwimu za arifa",
+    "Rule off": "Kanuni imezimwa",
+    "Rule on": "Kanuni imewashwa",
+    "Sign-in and account messages are always on.": "Ujumbe wa kuingia na wa akaunti huwa umewashwa daima.",
+    "There is no such notification.": "Hakuna arifa kama hiyo.",
+    "Unread count fetched successfully": "Idadi ya ambazo hazijasomwa imepatikana",
+    "Your :report report could not be generated. You can request it again from Reports.": "Ripoti yako ya :report haikuweza kutengenezwa. Unaweza kuiomba tena kwenye Ripoti.",
+    "Your :report report could not be generated: :reason You can request it again from Reports.": "Ripoti yako ya :report haikuweza kutengenezwa: :reason Unaweza kuiomba tena kwenye Ripoti.",
+    "Your :report report failed": "Ripoti yako ya :report imeshindikana",
+    "requested": "uliyoomba"
+}

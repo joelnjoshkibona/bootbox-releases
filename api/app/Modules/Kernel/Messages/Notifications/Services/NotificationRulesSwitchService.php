@@ -19,10 +19,10 @@ class NotificationRulesSwitchService extends BaseService
     {
         $key = (string) $params['key'];
         if (! NotificationActionsModel::query()->where('action_key', $key)->where('is_active', true)->exists()) {
-            throw new ApplicationException('There is no such notification.');
+            throw new ApplicationException(__('There is no such notification.'));
         }
         if (NotificationRules::alwaysOn($key) && ! $valid['on']) {
-            throw new ApplicationException('Sign-in and account messages are always on.');
+            throw new ApplicationException(__('Sign-in and account messages are always on.'));
         }
         NotificationRules::set($key, (bool) $valid['on']);
 

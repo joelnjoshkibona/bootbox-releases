@@ -68,7 +68,7 @@ final class ReportViewRunService extends BaseService
         if ($request['format'] === 'pdf') {
             $rows = app(ReportRowsService::class)->for($report)->aggregate(['filters' => $request['filters'], 'aggs' => []])['data']['rows'] ?? 0;
             if ($rows > ReportViewExportService::PDF_ROWS_LIMIT) {
-                throw new ApplicationException(__('reports.pdf_too_many', ['total' => number_format($rows), 'limit' => number_format(ReportViewExportService::PDF_ROWS_LIMIT)], $lang), ['format' => ['Too many rows for a PDF.']]);
+                throw new ApplicationException(__('reports.pdf_too_many', ['total' => number_format($rows), 'limit' => number_format(ReportViewExportService::PDF_ROWS_LIMIT)], $lang), ['format' => [__('Too many rows for a PDF.')]]);
             }
         }
 

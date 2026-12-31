@@ -81,10 +81,10 @@ class UsersCreateService
             // system itself is supposed to be the sole writer of. Found + fixed
             // live 2026-08-10.
             [
-                'location_id.required' => 'The Location field is required.',
-                'location_id.exists' => 'The selected Location does not exist.',
-                'role_id.required' => 'The Role field is required.',
-                'role_id.exists' => 'The selected Role does not exist.',
+                'location_id.required' => __('The Location field is required.'),
+                'location_id.exists' => __('The selected Location does not exist.'),
+                'role_id.required' => __('The Role field is required.'),
+                'role_id.exists' => __('The selected Role does not exist.'),
             ]
         )->validate();
     }

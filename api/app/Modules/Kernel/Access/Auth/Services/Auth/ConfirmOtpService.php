@@ -46,7 +46,7 @@ class ConfirmOtpService
             $cached = Cache::get("login_attempt:{$validated['login_token']}");
             if (! $cached || (isset($validated['identifier']) && $cached['identifier'] !== $validated['identifier'])) {
                 throw ValidationException::withMessages([
-                    'login_token' => ['Invalid or expired login session. Please start over.'],
+                    'login_token' => [__('Invalid or expired login session. Please start over.')],
                 ]);
             }
         }
@@ -72,7 +72,7 @@ class ConfirmOtpService
         // switched off since the password was typed: the sign-in they started is over
         if (! $user || (int) $user->status_id !== (int) StatusesModel::ACTIVE) {
             throw ValidationException::withMessages([
-                'login_token' => ['Invalid or expired login session. Please start over.'],
+                'login_token' => [__('Invalid or expired login session. Please start over.')],
             ]);
         }
 
@@ -99,7 +99,7 @@ class ConfirmOtpService
         if (! empty($data['recovery_code'])) {
             if (! $twoFactor->verifyRecoveryCode($user, $data['recovery_code'])) {
                 throw ValidationException::withMessages([
-                    'recovery_code' => ['The recovery code is invalid or has already been used.'],
+                    'recovery_code' => [__('The recovery code is invalid or has already been used.')],
                 ]);
             }
 
@@ -108,7 +108,7 @@ class ConfirmOtpService
 
         if (! $twoFactor->verify($user, (string) ($data['code'] ?? ''))) {
             throw ValidationException::withMessages([
-                'code' => ['The code is invalid or has expired.'],
+                'code' => [__('The code is invalid or has expired.')],
             ]);
         }
     }
@@ -125,7 +125,7 @@ class ConfirmOtpService
 
         if (! $otp || empty($data['code']) || $otp->isExpired() || ! Hash::check($data['code'], $otp->code)) {
             throw ValidationException::withMessages([
-                'code' => ['The OTP is invalid or has expired.'],
+                'code' => [__('The OTP is invalid or has expired.')],
             ]);
         }
 
@@ -139,7 +139,7 @@ class ConfirmOtpService
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'identifier' => ['We could not find a user with that username.'],
+                'identifier' => [__('We could not find a user with that username.')],
             ]);
         }
 

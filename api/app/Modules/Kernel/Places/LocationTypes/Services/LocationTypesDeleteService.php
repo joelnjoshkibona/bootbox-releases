@@ -28,7 +28,7 @@ class LocationTypesDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? LocationTypesModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();
@@ -80,8 +80,7 @@ class LocationTypesDeleteService
         $locationsCount = $model->locations()->count();
         if ($locationsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete location type. It is assigned to {$locationsCount} location(s). ".
-                'Please reassign or delete locations first.',
+                __('messages.has_location_types', ['count' => $locationsCount]),
                 ['field' => 'location_type_id', 'code' => 'IN_USE']
             );
         }

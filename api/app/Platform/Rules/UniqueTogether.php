@@ -37,7 +37,7 @@ final class UniqueTogether implements ValidationRule
             $query->where('id', '!=', $this->ignoreId);
         }
         if ($query->exists()) {
-            $fail('There is already one with this '.implode(', ', array_map(fn ($c) => str_replace('_', ' ', preg_replace('/_id$/', '', $c)), $this->columns)).'.');
+            $fail(__('There is already one with this :fields.', ['fields' => implode(', ', array_map(fn ($c) => str_replace('_', ' ', preg_replace('/_id$/', '', $c)), $this->columns))]));
         }
     }
 }

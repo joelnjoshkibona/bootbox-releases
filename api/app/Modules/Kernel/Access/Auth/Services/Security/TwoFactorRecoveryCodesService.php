@@ -26,7 +26,7 @@ class TwoFactorRecoveryCodesService extends BaseService
         $user = Auth::user();
         $this->checkPassword($user, $valid['password']);
         if (! $user->hasTwoFactor()) {
-            throw new ApplicationException('Set up an authenticator app first.');
+            throw new ApplicationException(__('Set up an authenticator app first.'));
         }
 
         $codes = $this->twoFactor->newRecoveryCodes();

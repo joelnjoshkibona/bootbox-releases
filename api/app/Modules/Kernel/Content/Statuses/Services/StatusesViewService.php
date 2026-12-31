@@ -25,7 +25,7 @@ class StatusesViewService
                 ? $query->where(['uuid' => $validParams['uuid']])->first()
                 : StatusesModel::withTrashed()->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
 
             return $this->process($validParams, $model);

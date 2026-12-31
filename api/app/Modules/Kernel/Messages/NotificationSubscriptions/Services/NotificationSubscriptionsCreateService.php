@@ -70,11 +70,11 @@ class NotificationSubscriptionsCreateService
         // Validate subscriber exists in the correct table
         if ($validData['subscriber_type'] === 'user') {
             if (! UsersModel::where('id', $validData['subscriber_id'])->exists()) {
-                throw new ApplicationException('Selected user does not exist.');
+                throw new ApplicationException(__('Selected user does not exist.'));
             }
         } elseif ($validData['subscriber_type'] === 'role') {
             if (! RolesModel::where('id', $validData['subscriber_id'])->exists()) {
-                throw new ApplicationException('Selected role does not exist.');
+                throw new ApplicationException(__('Selected role does not exist.'));
             }
         }
 
@@ -83,13 +83,13 @@ class NotificationSubscriptionsCreateService
             ->where('subscriber_type', $validData['subscriber_type'])
             ->where('subscriber_id', $validData['subscriber_id'])
             ->exists()) {
-            throw new ApplicationException('A subscription already exists for this action and subscriber.');
+            throw new ApplicationException(__('A subscription already exists for this action and subscriber.'));
         }
 
         // Only allow subscribable actions
         $action = NotificationActionsModel::find($validData['notification_action_id']);
         if (! $action || ! $action->is_subscribable) {
-            throw new ApplicationException('This notification action does not allow subscriptions.');
+            throw new ApplicationException(__('This notification action does not allow subscriptions.'));
         }
 
         $model = NotificationSubscriptionsModel::create($validData);

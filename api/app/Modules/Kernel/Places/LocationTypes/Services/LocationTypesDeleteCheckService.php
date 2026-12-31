@@ -20,13 +20,13 @@ class LocationTypesDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $record = ($query ?? LocationTypesModel::query())->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -56,7 +56,7 @@ class LocationTypesDeleteCheckService
                 'name' => 'locations',
                 'count' => $locationsCount,
                 'label' => 'Locations Using This Type',
-                'message' => "{$locationsCount} location(s) are currently assigned to this type.",
+                'message' => __('messages.has_location_types', ['count' => $locationsCount]),
             ];
         }
 

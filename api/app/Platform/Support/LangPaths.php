@@ -8,7 +8,8 @@ use App\Platform\Modules\ModuleRegistry;
  * Where the API's words are: lang/ (what serves no single module: messages, mail, terms, the framework's own) and
  * each module's Lang/ folder (its own words: Auth's auth.php, Reports' reports.php). The translator reads them all,
  * so a key keeps its group (`__('reports.total')`) wherever its file sits; a module's file adds to the shared one of
- * the same name, key by key.
+ * the same name, key by key. A sentence the code writes out in English is its own key; its words are in <language>.json
+ * beside those folders (Lang/sw.json), and in en.json where the sentence links a term.
  */
 class LangPaths
 {
@@ -34,5 +35,11 @@ class LangPaths
         }
 
         return $files;
+    }
+
+    /** @return list<string> the files of one language's sentences, each its own key */
+    public static function sentences(string $locale): array
+    {
+        return array_values(array_filter(array_map(fn (string $path) => "{$path}/{$locale}.json", self::all()), 'is_file'));
     }
 }

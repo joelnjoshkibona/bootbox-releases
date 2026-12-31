@@ -23,7 +23,7 @@ class TrashForceDeleteService
     {
         $resolved = $this->records->resolve($module);
         if (! $resolved) {
-            return Helpers::error("Module '{$module}' not found", 404);
+            return Helpers::error(__('messages.not_found', ['resource' => $module]), 404);
         }
         [$key, $class] = $resolved;
 
@@ -59,7 +59,7 @@ class TrashForceDeleteService
         }
         AppLog::info('Trash', 'empty', 'The trash was emptied', ['deleted' => $deleted, 'kept' => $kept, 'user_id' => Auth::id()]);
 
-        return Helpers::success(['deleted' => $deleted, 'kept' => $kept], $kept ? "{$deleted} record(s) deleted for good, {$kept} kept." : "{$deleted} record(s) deleted for good.");
+        return Helpers::success(['deleted' => $deleted, 'kept' => $kept], $kept ? __(':deleted record(s) deleted for good, :kept kept.', ['deleted' => $deleted, 'kept' => $kept]) : __(':deleted record(s) deleted for good.', ['deleted' => $deleted]));
     }
 
     /** Why this record may not go for good, or null. */

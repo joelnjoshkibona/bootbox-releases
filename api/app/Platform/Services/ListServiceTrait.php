@@ -175,7 +175,7 @@ trait ListServiceTrait
         $permission = ($this->getStaticProperty('bulkActionPermissions', []) ?? [])[$action]
             ?? (in_array($action, $this->declaredBulkActions(), true) ? ModuleActions::keyOf(static::class)[0].".{$action}" : null);
         if ($permission && ! Gate::allows('permission', [$permission])) {
-            return Helpers::error("You do not have the required permission: {$permission}", 403);
+            return Helpers::error(__('You do not have the required permission: :permission', ['permission' => $permission]), 403);
         }
 
         $mode = $data['mode'] ?? 'ids';
@@ -286,7 +286,7 @@ trait ListServiceTrait
 
         if (! $this->bulkInBackground && count($ids) > $cap) {
             return Helpers::error(
-                "Bulk batch size exceeds maximum of {$cap}. Refine your filter or select fewer items.",
+                __('At most :max records can be changed at once. Refine your filter or select fewer.', ['max' => $cap]),
                 422
             );
         }
@@ -333,7 +333,7 @@ trait ListServiceTrait
             return null; // no row of it waits
         }
         if ($rows === []) {
-            return Helpers::error('There is nothing to ask for: '.$leftOut[0]['label'].': '.$leftOut[0]['reason'], 422, ['skipped' => $leftOut]);
+            return Helpers::error(__('There is nothing to ask for: :record: :reason', ['record' => $leftOut[0]['label'], 'reason' => $leftOut[0]['reason']]), 422, ['skipped' => $leftOut]);
         }
         $place = count($places) === 1 ? (string) array_key_first($places) : '';
 

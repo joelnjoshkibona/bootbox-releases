@@ -100,8 +100,7 @@ class PermissionsDeleteService
         $rolePermissionsCount = RolesModel::withoutGlobalScope(OrganizationScope::class)->whereJsonContains('permissions', $permission->name)->count();
         if ($rolePermissionsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete permission. {$rolePermissionsCount} role(s) have this permission assigned. ".
-                'Remove the permission from these roles first.'
+                __('messages.has_role_permissions', ['count' => $rolePermissionsCount])
             );
         }
 
@@ -111,8 +110,7 @@ class PermissionsDeleteService
             ->count();
         if ($userLocationPermissionsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete permission. {$userLocationPermissionsCount} user-location(s) have this permission directly assigned. ".
-                'Remove these assignments first.'
+                __('messages.has_direct_permissions', ['count' => $userLocationPermissionsCount])
             );
         }
     }

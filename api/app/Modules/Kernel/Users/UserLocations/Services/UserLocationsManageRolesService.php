@@ -49,7 +49,7 @@ class UserLocationsManageRolesService
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return Helpers::error('Failed to update location roles: '.$e->getMessage(), 500);
+            return Helpers::error(__('Failed to update location roles: :reason', ['reason' => $e->getMessage()]), 500);
         }
     }
 

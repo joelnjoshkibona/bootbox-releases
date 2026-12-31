@@ -32,7 +32,7 @@ class NotificationActionsViewService
             // test_view_returns_error_for_unknown_uuid), not the newer
             // generator's default abort(404) pattern.
             if (! $model) {
-                throw new ApplicationException('Notification action not found.');
+                throw new ApplicationException(__('Notification action not found.'));
             }
 
             return $this->process($validParams, $model);

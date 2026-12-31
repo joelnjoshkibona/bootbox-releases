@@ -52,7 +52,7 @@ class UserLocationsManagePermissionsService
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return Helpers::error('Failed to update location permissions: '.$e->getMessage(), 500);
+            return Helpers::error(__('Failed to update location permissions: :reason', ['reason' => $e->getMessage()]), 500);
         }
     }
 

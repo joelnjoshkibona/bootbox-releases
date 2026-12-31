@@ -257,7 +257,7 @@ class DraftsService
         $permission = "{$module}.".($formType === 'edit' ? 'edit' : 'create');
 
         if (! Gate::allows('permission', [$permission])) {
-            return Helpers::error("You do not have permission to draft changes for {$module}.", 403);
+            return Helpers::error(__('You do not have permission to draft changes for :module.', ['module' => $module]), 403);
         }
 
         return null;

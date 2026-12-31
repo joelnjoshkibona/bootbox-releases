@@ -50,7 +50,7 @@ class ApprovalService
             ->first();
 
         if (! $type) {
-            throw new ApplicationException('Unknown or inactive request type.');
+            throw new ApplicationException(__('Unknown or inactive request type.'));
         }
 
         if ($subject) {
@@ -65,7 +65,7 @@ class ApprovalService
                 ->exists();
 
             if ($alreadyPending) {
-                throw new ApplicationException('This already has a pending request.');
+                throw new ApplicationException(__('This already has a pending request.'));
             }
         }
 

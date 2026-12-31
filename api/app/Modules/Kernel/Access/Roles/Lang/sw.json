@@ -1,0 +1,20 @@
+{
+    ":permission is a platform permission and cannot be given to an organization role.": ":permission ni ruhusa ya mfumo na haiwezi kupewa jukumu la @.lower:{'terms.organization'}.",
+    ":users user holds it at :places location.": "Mtumiaji :users analo katika @.lower:{'terms.location'} :places.",
+    ":users user holds it at :places locations.": "Mtumiaji :users analo katika @.lower:{'terms.locations'} :places.",
+    ":users users hold it at :places location.": "Watumiaji :users wanalo katika @.lower:{'terms.location'} :places.",
+    ":users users hold it at :places locations.": "Watumiaji :users wanalo katika @.lower:{'terms.locations'} :places.",
+    "A main role cannot be given as a location role. Set it as the user's main role instead.": "Jukumu kuu haliwezi kutolewa kama jukumu la @.lower:{'terms.location'}. Liweke kuwa jukumu kuu la mtumiaji badala yake.",
+    "Direct grants": "Ruhusa za moja kwa moja",
+    "Failed to update role permissions: :reason": "Imeshindikana kusasisha ruhusa za jukumu: :reason",
+    "Has direct grants": "Ana ruhusa za moja kwa moja",
+    "Main role names are fixed.": "Majina ya majukumu makuu hayabadiliki.",
+    "Main roles cannot be deleted.": "Majukumu makuu hayawezi kufutwa.",
+    "No direct grants": "Hana ruhusa za moja kwa moja",
+    "Role catalog": "Orodha ya majukumu",
+    "Role holders": "Wenye jukumu",
+    "Role permissions": "Ruhusa za jukumu",
+    "The Developer role cannot be given to anyone.": "Jukumu la Msanidi haliwezi kupewa mtu yeyote.",
+    "The Owner role always has every permission and cannot be edited.": "Jukumu la Mmiliki lina kila ruhusa daima na haliwezi kuhaririwa.",
+    "The Owner role is locked and cannot be edited.": "Jukumu la Mmiliki limefungwa na haliwezi kuhaririwa."
+}

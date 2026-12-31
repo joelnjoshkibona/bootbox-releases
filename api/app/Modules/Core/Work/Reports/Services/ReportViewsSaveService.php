@@ -76,7 +76,7 @@ final class ReportViewsSaveService extends BaseService
         $aggKeys = collect($report->normalizedFields())->whereIn('type', ['number', 'money'])->pluck('key')->all();
         foreach (array_keys($state['aggs']) as $k) {
             if (! in_array($k, $aggKeys, true)) {
-                throw new ApplicationException('A total can only be chosen for a number column.', ['state.aggs' => ["'{$k}' is not a number column of this report."]]);
+                throw new ApplicationException(__('A total can only be chosen for a number column.'), ['state.aggs' => [__('\':column\' is not a number column of this report.', ['column' => $k])]]);
             }
         }
         $state['pinned'] = array_values(array_intersect($state['pinned'], $state['cols']));

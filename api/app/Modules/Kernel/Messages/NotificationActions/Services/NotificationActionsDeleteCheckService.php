@@ -20,13 +20,13 @@ class NotificationActionsDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $record = ($query ?? NotificationActionsModel::query())->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -64,7 +64,7 @@ class NotificationActionsDeleteCheckService
                 'name' => 'mappings',
                 'count' => $mappingCount,
                 'label' => 'Channel Mappings',
-                'message' => "{$mappingCount} channel mapping(s) reference this action.",
+                'message' => __('messages.has_channel_mappings', ['count' => $mappingCount]),
             ];
         }
 
@@ -76,7 +76,7 @@ class NotificationActionsDeleteCheckService
                 'name' => 'notifications',
                 'count' => $notificationCount,
                 'label' => 'Dispatch Log Records',
-                'message' => "{$notificationCount} notification log record(s) reference this action.",
+                'message' => __(':count notification log record(s) reference this action.', ['count' => $notificationCount]),
             ];
         }
 

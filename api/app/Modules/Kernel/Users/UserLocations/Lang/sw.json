@@ -1,0 +1,11 @@
+{
+    "Failed to update location permissions: :reason": "Imeshindikana kusasisha ruhusa za @.lower:{'terms.location'}: :reason",
+    "Failed to update location roles: :reason": "Imeshindikana kusasisha majukumu ya @.lower:{'terms.location'}: :reason",
+    "Only an Owner can remove another Owner.": "Mmiliki pekee ndiye anayeweza kumwondoa Mmiliki mwingine.",
+    "Removed from the organization": "Ameondolewa kwenye @.lower:{'terms.organization'}",
+    "They are not in the organization any more.": "Hayumo tena kwenye @.lower:{'terms.organization'}.",
+    "They are the only Owner. Make another user an Owner first.": "Ndiye Mmiliki pekee. Mfanye mtumiaji mwingine kuwa Mmiliki kwanza.",
+    "This is the user's only location. A user must have at least one location.": "Hili ndilo @.lower:{'terms.location'} pekee la mtumiaji. Mtumiaji lazima awe na angalau @.lower:{'terms.location'} moja.",
+    "This is the user's primary location. Set another location as primary before deleting this one.": "Hili ndilo @.lower:{'terms.location'} kuu la mtumiaji. Weka @.lower:{'terms.location'} lingine kuwa kuu kabla ya kufuta hili.",
+    "This place belongs to another user. Add the user to the location instead.": "Nafasi hii ni ya mtumiaji mwingine. Mwongeze mtumiaji kwenye @.lower:{'terms.location'} badala yake."
+}

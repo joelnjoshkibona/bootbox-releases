@@ -86,13 +86,13 @@ final class ModuleActions
         $labels = defined($record::class.'::WORKFLOW')
             ? app(WorkflowStatuses::class)->rows($record::WORKFLOW)->pluck('label', 'code')->all()
             : [];
-        $word = fn (?string $c) => $c === null ? 'without a status' : ($labels[$c] ?? $c);
+        $word = fn (?string $c) => $c === null ? __('without a status') : ($labels[$c] ?? $c);
         $label = (string) (self::entry($module, $key)['label'] ?? $key);
 
         $words = array_map($word, $from);
         $last = array_pop($words);
 
-        return "{$label} is for one that is ".($words === [] ? $last : implode(', ', $words)." or {$last}").': this one is '.$word($code).'.';
+        return __(':action is for one that is :statuses: this one is :status.', ['action' => $label, 'statuses' => $words === [] ? $last : implode(', ', $words).' '.__('or').' '.$last, 'status' => $word($code)]);
     }
 
     /**
@@ -146,7 +146,7 @@ final class ModuleActions
             ->latest('id')->first();
         if ($run === null) {
             $label = (string) (self::entry($module, $target)['label'] ?? $target);
-            throw new ApplicationException("There is nothing to undo: {$label} was not done on this one.");
+            throw new ApplicationException(__('There is nothing to undo: :action was not done on this one.', ['action' => $label]));
         }
         ActionJournal::replay($run);
         $forward = self::service($module, $target);

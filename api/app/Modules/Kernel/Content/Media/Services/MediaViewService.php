@@ -83,7 +83,7 @@ class MediaViewService
         // a file kept elsewhere (a product's disk: S3…) is streamed from there
         if (! $model->isLocal()) {
             if (! $model->fileExists()) {
-                throw new ApplicationException(__('messages.file_deleted'), ['file' => 'File not found on disk']);
+                throw new ApplicationException(__('messages.file_deleted'), ['file' => __('File not found on disk')]);
             }
 
             return $model->storage()->response($model->file_path, $model->original_name, $headers, 'inline');
@@ -94,7 +94,7 @@ class MediaViewService
         if (! file_exists($filePath) || ! is_file($filePath) || ! is_readable($filePath)) {
             throw new ApplicationException(
                 __('messages.file_deleted'),
-                ['file' => 'File not found on disk']
+                ['file' => __('File not found on disk')]
             );
         }
 

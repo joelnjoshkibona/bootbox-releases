@@ -1,0 +1,9 @@
+{
+    "Failed to update location permissions: :reason": "Failed to update @.lower:{'terms.location'} permissions: :reason",
+    "Failed to update location roles: :reason": "Failed to update @.lower:{'terms.location'} roles: :reason",
+    "Removed from the organization": "Removed from the @.lower:{'terms.organization'}",
+    "They are not in the organization any more.": "They are not in the @.lower:{'terms.organization'} any more.",
+    "This is the user's only location. A user must have at least one location.": "This is the user's only @.lower:{'terms.location'}. A user must have at least one @.lower:{'terms.location'}.",
+    "This is the user's primary location. Set another location as primary before deleting this one.": "This is the user's primary @.lower:{'terms.location'}. Set another @.lower:{'terms.location'} as primary before deleting this one.",
+    "This place belongs to another user. Add the user to the location instead.": "This place belongs to another user. Add the user to the @.lower:{'terms.location'} instead."
+}

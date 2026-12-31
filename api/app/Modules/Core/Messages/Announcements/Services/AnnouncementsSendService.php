@@ -46,7 +46,7 @@ class AnnouncementsSendService
     public function process(array $data, AnnouncementsModel $model): array
     {
         if (! in_array($model->status, ['draft', 'scheduled'])) {
-            throw new ApplicationException('Only draft or scheduled announcements can be sent.');
+            throw new ApplicationException(__('Only draft or scheduled announcements can be sent.'));
         }
 
         if ($model->csv_media_id) {
@@ -55,7 +55,7 @@ class AnnouncementsSendService
         } else {
             $userIds = $this->resolveRecipientUserIds($model->recipients ?? []);
             if (empty($userIds)) {
-                throw new ApplicationException('No valid recipients could be resolved from the announcement recipients list.');
+                throw new ApplicationException(__('No valid recipients could be resolved from the announcement recipients list.'));
             }
             AnnouncementDispatchJob::dispatch($model->id, $userIds);
         }

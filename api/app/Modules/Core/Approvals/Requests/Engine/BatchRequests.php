@@ -45,7 +45,7 @@ final class BatchRequests
         $type = $gate->workflow($action, $batch->sample) ?? throw new \LogicException('No approval workflow applies to this batch.');
         [$rows, $leftOut] = $this->withoutAsked($batch, (int) $type->id);
         if ($rows === []) {
-            return Helpers::error('There is nothing to ask for: '.$leftOut[0]['label'].': '.$leftOut[0]['reason'], 422, ['skipped' => $leftOut]);
+            return Helpers::error(__('There is nothing to ask for: :record: :reason', ['record' => $leftOut[0]['label'], 'reason' => $leftOut[0]['reason']]), 422, ['skipped' => $leftOut]);
         }
         $label = $batch->run['kind'] === 'bulk' ? count($rows).(count($rows) === 1 ? ' record' : ' records') : $batch->label;
         $asked = request()->input('_approval');
@@ -99,7 +99,7 @@ final class BatchRequests
         try {
             $user = $this->requester($request);
             if (! is_string($user) && ! self::as($user, fn () => collect($batch['permissions'])->every(fn ($p) => Gate::allows('permission', [$p])))) {
-                $user = 'The user who asked may no longer do this.';
+                $user = __('The user who asked may no longer do this.');
             }
             if (is_string($user)) {
                 throw new ActionNotRun($user);
@@ -165,7 +165,7 @@ final class BatchRequests
         }
         $answer = ActionGate::approved($batch['approved'], fn () => app((string) $batch['list_service'])->runningInBackground()->execute_bulkAction(['action' => $batch['action'], 'mode' => 'ids', 'ids' => $ids, 'context' => $batch['context']]));
         if (! ($answer['status'] ?? false)) {
-            throw new ApplicationException((string) ($answer['message'] ?? 'The action could not be done.'));
+            throw new ApplicationException((string) ($answer['message'] ?? __('The action could not be done.')));
         }
 
         return null;
@@ -204,7 +204,7 @@ final class BatchRequests
         }
         [$rows, $leftOut] = [[], $batch->leftOut];
         foreach ($batch->rows as $row) {
-            isset($numbers[$row['uuid']]) ? $leftOut[] = ['label' => $row['label'], 'reason' => "It already waits for approval ({$numbers[$row['uuid']]})."] : $rows[] = $row;
+            isset($numbers[$row['uuid']]) ? $leftOut[] = ['label' => $row['label'], 'reason' => __('It already waits for approval (:number).', ['number' => $numbers[$row['uuid']]])] : $rows[] = $row;
         }
 
         return [$rows, $leftOut];

@@ -28,7 +28,7 @@ class RolesDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? RolesModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();
@@ -82,19 +82,18 @@ class RolesDeleteService
         // hasManyThrough) — matches the "users" relationship guard reported
         // by app(RolesDeleteCheckService::class)->getActiveRelationships().
         if ($model->isMain()) {
-            throw new ApplicationException('Main roles cannot be deleted.');
+            throw new ApplicationException(__('Main roles cannot be deleted.'));
         }
         $userCount = $model->users()->count();
         if ($userCount > 0) {
             throw new ApplicationException(
-                "Cannot delete role. {$userCount} user(s) are assigned to this role. ".
-                'Remove users from this role first.'
+                __('messages.has_users', ['count' => $userCount])
             );
         }
         $insights = RolesInsights::make();
         $holders = $insights->holdersCount($model);
         if ($holders > 0) {
-            throw new ApplicationException('Cannot delete role. '.$insights->heldMessage($model));
+            throw new ApplicationException(__('This record cannot be deleted: :reasons', ['reasons' => $insights->heldMessage($model)]));
         }
 
         return $data;

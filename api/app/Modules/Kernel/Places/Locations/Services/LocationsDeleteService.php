@@ -32,7 +32,7 @@ class LocationsDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? LocationsModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();
@@ -85,26 +85,26 @@ class LocationsDeleteService
         // preview — that endpoint is read-only/informational, this is what
         // actually blocks the delete at commit time. Keep both in sync.
         if ($model->parent_id === null) {
-            throw new ApplicationException('The organization itself cannot be deleted here.', ['field' => 'parent_id', 'code' => 'IS_ROOT']);
+            throw new ApplicationException(__('The organization itself cannot be deleted here.'), ['field' => 'parent_id', 'code' => 'IS_ROOT']);
         }
 
         if ($model->children()->count() > 0) {
             throw new ApplicationException(
-                'Cannot delete location. It has '.$model->children()->count().' child location(s). Please delete or move children first.',
+                __('messages.has_child_locations', ['count' => $model->children()->count()]),
                 ['field' => 'children', 'code' => 'HAS_CHILDREN']
             );
         }
 
         if (NotificationsModel::where('location_id', $model->id)->exists()) {
             throw new ApplicationException(
-                'Cannot delete location. It is referenced by notifications.',
+                __('Cannot delete location. It is referenced by notifications.'),
                 ['field' => 'notifications', 'code' => 'IN_USE']
             );
         }
 
         if (NotificationSubscriptionsModel::where('location_id', $model->id)->exists()) {
             throw new ApplicationException(
-                'Cannot delete location. It is referenced by notification subscriptions.',
+                __('Cannot delete location. It is referenced by notification subscriptions.'),
                 ['field' => 'notification_subscriptions', 'code' => 'IN_USE']
             );
         }

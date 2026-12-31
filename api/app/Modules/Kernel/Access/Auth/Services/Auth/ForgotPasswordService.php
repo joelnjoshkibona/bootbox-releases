@@ -35,7 +35,7 @@ class ForgotPasswordService
     public function process(array $data): array
     {
         $genericResponse = [
-            'message' => "If an account matches, a code has been sent to your {$data['channel']}.",
+            'message' => __($data['channel'] === 'email' ? 'If an account matches, a code has been sent to your email.' : 'If an account matches, a code has been sent to your phone.'),
             'expires_at' => now()->addMinutes(5),
             // the reset screen shows the password rule before the new password is sent; the same for every answer
             'code_length' => 6,

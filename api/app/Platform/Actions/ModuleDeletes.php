@@ -85,14 +85,14 @@ final class ModuleDeletes
         }
         $answer = app($check)->execute(['uuid' => $record->getAttribute('uuid')]);
         if (($answer['status'] ?? false) !== true) {
-            return ($answer['code'] ?? null) === 404 ? 'It is not a record the user who approves can reach.' : (string) ($answer['message'] ?? 'The delete check failed.');
+            return ($answer['code'] ?? null) === 404 ? __('It is not a record the user who approves can reach.') : (string) ($answer['message'] ?? __('The delete check failed.'));
         }
         if (($answer['data']['can_delete'] ?? true) !== false) {
             return null;
         }
         $reasons = array_filter(array_column($answer['data']['relationships'] ?? [], 'message'));
 
-        return $reasons === [] ? 'Other records still need it.' : implode(' ', $reasons);
+        return $reasons === [] ? __('Other records still need it.') : implode(' ', $reasons);
     }
 
     /** Deletes the record through its module's own service; the reason when the service refuses, else null. */
@@ -100,7 +100,7 @@ final class ModuleDeletes
     {
         $answer = ActionGate::within(fn () => app(self::serviceClass($module))->execute([], ['uuid' => $record->getAttribute('uuid')]));
 
-        return is_array($answer) && ($answer['status'] ?? true) === false ? (string) ($answer['message'] ?? 'It could not be deleted.') : null;
+        return is_array($answer) && ($answer['status'] ?? true) === false ? (string) ($answer['message'] ?? __('It could not be deleted.')) : null;
     }
 
     private static function serviceClass(string $module): string

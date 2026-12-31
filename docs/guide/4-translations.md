@@ -59,6 +59,8 @@ The API spells the links out the same way (`App\Platform\Support\Words`, read by
 }
 ```
 
+A sentence the platform's code answers with is written there in English inside `__()`, and is its own key. Its other languages are in `Lang/sw.json` of its module (`lang/sw.json` when several modules say it), and `Lang/en.json` has a line only when the sentence names a term, so that a product's own name reaches it. Never put one together in the code (`"…{$name}…"`): give it placeholders, `__('Used by :count records.', ['count' => $n])`. `SentencesAreTranslatedTest` fails on a sentence that has no Swahili. A message to another user is built in the language that user chose, else their organization's, with `UsersModel::inTheirLanguage($userId, fn () => …)`.
+
 `terms` renames a term in every message that links it; `messages` replaces a whole message by its key (an API key starts with its group: `messages.not_found_here`), for a sentence the term alone does not fit. A message the API writes out in English in its code (`'Record created successfully'`) is its own key: `"messages": { "Record created successfully": "Saved." }` replaces it, because every response's message goes through `__()` (`Helpers::said()`). A product's message wins over the platform's; both are read at start and nothing is copied, so Bootbox's later changes to its messages still arrive. `new_product.py --location "Depot, Depots, a depot"` writes the English file in every part (chapter 9).
 
 **Only English is needed.** A product's other languages are its developer's to add: a term or message the product leaves out of `sw.json` (or no `sw.json` at all) keeps the platform's Swahili, never English. The rule that every language has English's keys covers the platform's messages, not a product's words.

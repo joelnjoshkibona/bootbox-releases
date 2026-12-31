@@ -53,7 +53,7 @@ final class ModuleOperationApproval extends ModuleActionApproval
     public function meta(Model $subject, array $input): array
     {
         if ($this->operation() instanceof KeepsValues) {
-            throw new ApplicationException('Send the change itself: it asks for the approval.'); // with what it would set
+            throw new ApplicationException(__('Send the change itself: it asks for the approval.')); // with what it would set
         }
         if (($why = $this->operation()->refusal($subject)) !== null) {
             throw new ActionNotRun($why);
@@ -75,7 +75,7 @@ final class ModuleOperationApproval extends ModuleActionApproval
         }
         $meta = (array) $request->subject_meta;
         if ($operation->now($subject) != $meta['base']) {
-            return 'It was changed after this was asked. Nothing newer is overwritten: ask again.';
+            return __('It was changed after this was asked. Nothing newer is overwritten: ask again.');
         }
         $user = $this->requester($request, $operation->permissions(), $this->locationId($subject));
         if (is_string($user)) {

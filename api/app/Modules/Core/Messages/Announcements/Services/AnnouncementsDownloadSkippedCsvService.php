@@ -12,7 +12,7 @@ class AnnouncementsDownloadSkippedCsvService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required.');
+                throw new ApplicationException(__('UUID is required.'));
             }
 
             $announcement = AnnouncementsModel::with('csvSkippedMedia')
@@ -20,15 +20,15 @@ class AnnouncementsDownloadSkippedCsvService
                 ->first();
 
             if (! $announcement) {
-                throw new ApplicationException('Announcement not found.');
+                throw new ApplicationException(__('Announcement not found.'));
             }
 
             if (! $announcement->csvSkippedMedia) {
-                throw new ApplicationException('No skipped rows file available for this announcement.');
+                throw new ApplicationException(__('No skipped rows file available for this announcement.'));
             }
 
             if (! $announcement->csvSkippedMedia->fileExists()) {
-                throw new ApplicationException('Skipped rows file could not be found on disk.');
+                throw new ApplicationException(__('Skipped rows file could not be found on disk.'));
             }
 
             return Helpers::success([

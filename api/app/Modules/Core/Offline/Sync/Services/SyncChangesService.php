@@ -165,7 +165,7 @@ class SyncChangesService
         }
         $json = json_decode((string) base64_decode($since, true), true);
         if (! is_array($json)) {
-            throw ValidationException::withMessages(['since' => ['This cursor is not one the server gave.']]);
+            throw ValidationException::withMessages(['since' => [__('This cursor is not one the server gave.')]]);
         }
 
         return $json;

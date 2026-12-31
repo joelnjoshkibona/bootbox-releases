@@ -181,6 +181,6 @@ class MediaController extends Controller
         }
         $mine = MediaModel::query()->where('uuid', $uuid)->where('created_by_id', Auth::id())->exists();
 
-        return $mine ? null : response()->json(['message' => 'You do not have the required permission: Media.view', 'error_type' => 'permission_denied', 'data' => ['permission' => 'Media.view']], 403);
+        return $mine ? null : response()->json(['message' => __('You do not have the required permission: :permission', ['permission' => 'Media.view']), 'error_type' => 'permission_denied', 'data' => ['permission' => 'Media.view']], 403);
     }
 }

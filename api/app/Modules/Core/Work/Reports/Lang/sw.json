@@ -1,0 +1,21 @@
+{
+    "':column' is not a number column of this report.": "':column' si safu ya namba ya ripoti hii.",
+    "A measure must be a number field of the report.": "Kipimo lazima kiwe sehemu ya namba ya ripoti.",
+    "A series must be another field the report can group by, not a date.": "Mfululizo lazima uwe sehemu nyingine ambayo ripoti inaweza kupanga kwayo, si tarehe.",
+    "A total can only be chosen for a number column.": "Jumla inaweza kuchaguliwa kwa safu ya namba tu.",
+    "Only a run that is waiting, or an export that is running, can be canceled.": "Utekelezaji unaosubiri, au usafirishaji unaoendelea, ndio pekee unaoweza kughairiwa.",
+    "Only an export can be run again here.": "Usafirishaji pekee ndio unaoweza kurudiwa hapa.",
+    "Rows can be grouped only by a field the report groups by.": "Safu zinaweza kupangwa tu kwa sehemu ambayo ripoti hupanga kwayo.",
+    "Run canceled": "Utekelezaji umeghairiwa",
+    "The X axis must be a field the report can group by.": "Mhimili X lazima uwe sehemu ambayo ripoti inaweza kupanga kwayo.",
+    "This file is no longer kept.": "Faili hili halihifadhiwi tena.",
+    "This file is no longer kept. Run it again.": "Faili hili halihifadhiwi tena. Litengeneze upya.",
+    "This file is not ready yet.": "Faili hili bado haliko tayari.",
+    "This report is not ready for download yet.": "Ripoti hii bado haiko tayari kupakuliwa.",
+    "This view has :total rows, more than :limit can show at once. Export it instead.": "Mwonekano huu una safu :total, zaidi ya :limit zinazoweza kuonyeshwa kwa mara moja. Usafirishe badala yake.",
+    "Too many rows for a PDF.": "Safu ni nyingi mno kwa PDF.",
+    "View created": "Mwonekano umeundwa",
+    "View deleted": "Mwonekano umefutwa",
+    "View saved": "Mwonekano umehifadhiwa",
+    "We will let you know when it is ready": "Tutakujulisha itakapokuwa tayari"
+}

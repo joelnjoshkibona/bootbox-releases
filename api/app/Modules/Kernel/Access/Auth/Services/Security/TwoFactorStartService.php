@@ -21,7 +21,7 @@ class TwoFactorStartService extends BaseService
         /** @var UsersModel $user */
         $user = Auth::user();
         if ($user->hasTwoFactor()) {
-            throw new ApplicationException('An authenticator app is already set up. Turn it off first to set up another.');
+            throw new ApplicationException(__('An authenticator app is already set up. Turn it off first to set up another.'));
         }
 
         $google2fa = new Google2FA;

@@ -110,11 +110,11 @@ final class ActionJournal
         foreach ($last as $e) {
             $model = self::find($e);
             $why = match ($e->op) {
-                'deleted' => $model === null ? (self::soft($e->model_type) ? 'is gone for good' : null) : ($model->trashed() ? self::versionChanged($model, $e) : 'was brought back since'),
-                default => $model === null || (self::soft($e->model_type) && $model->trashed()) ? 'was deleted since' : self::versionChanged($model, $e),
+                'deleted' => $model === null ? (self::soft($e->model_type) ? __('is gone for good') : null) : ($model->trashed() ? self::versionChanged($model, $e) : __('was brought back since')),
+                default => $model === null || (self::soft($e->model_type) && $model->trashed()) ? __('was deleted since') : self::versionChanged($model, $e),
             };
             if ($why !== null) {
-                throw new ApplicationException(self::describe($e, $model).' '.$why.': undo that first.');
+                throw new ApplicationException(__(':record :why: undo that first.', ['record' => self::describe($e, $model), 'why' => $why]));
             }
         }
         foreach ($effects->sortByDesc('seq') as $e) {
@@ -139,7 +139,7 @@ final class ActionJournal
         }
         $when = $model->getAttribute('updated_at');
 
-        return 'was changed'.($when ? ' on '.Carbon::parse($when)->format('j M') : '').' since';
+        return $when ? __('was changed on :date since', ['date' => Carbon::parse($when)->locale(app()->getLocale())->translatedFormat('j M')]) : __('was changed since');
     }
 
     /** "The approval delegation Juma" — what the user reads in a refusal. */

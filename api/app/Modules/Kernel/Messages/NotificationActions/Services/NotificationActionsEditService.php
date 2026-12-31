@@ -100,7 +100,7 @@ class NotificationActionsEditService
         $immutableFields = ['id', 'uuid', 'created_at', 'created_by_id', 'action_key'];
         foreach ($immutableFields as $field) {
             if (isset($validated[$field]) && (string) $validated[$field] !== (string) $record->{$field}) {
-                throw new ApplicationException("Cannot change {$field} field — this field is immutable");
+                throw new ApplicationException(__(':field cannot be changed.', ['field' => $field]));
             }
             unset($validated[$field]);
         }

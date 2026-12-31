@@ -55,7 +55,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
 
     public function refusal(Model $record): ?string
     {
-        return UsersInOrganization::primaryRow((int) $record->getKey()) === null ? 'They are no longer a user of this organization.' : null;
+        return UsersInOrganization::primaryRow((int) $record->getKey()) === null ? __('They are no longer a user of this organization.') : null;
     }
 
     public function run(Model $record, array $values = []): void
@@ -77,7 +77,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         }
         $row = UsersInOrganization::primaryRow($userId) ?? UsersInOrganization::rows($userId)->first();
         if ($row === null) {
-            $why = UsersInOrganization::actorIsPlatform() ? self::refusalForNew($roleId) : "This user doesn't belong to the organization. Invite them first.";
+            $why = UsersInOrganization::actorIsPlatform() ? self::refusalForNew($roleId) : __("This user doesn't belong to the organization. Invite them first.");
             if ($why !== null) {
                 throw new ApplicationException($why, ['role_id' => $why]);
             }
@@ -92,7 +92,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         }
         $user = UsersModel::query()->whereKey($userId)->first();
         if ($user !== null && ActionGate::holds('Users', self::KEY, $user)) {
-            $why = 'Changing a main role needs approval: change it from the Users list, to send it for approval.';
+            $why = __('Changing a main role needs approval: change it from the Users list, to send it for approval.');
             throw new ApplicationException($why, ['role_id' => $why]);
         }
     }
@@ -107,7 +107,7 @@ class ChangeMainRole implements KeepsValues, RecordOperation
         $refused = Auth::id() !== null && (int) $roleId === (int) MainRoles::idFor(RolesModel::ADMIN)
             && in_array('Users.'.self::KEY, app(ActionApprovals::class)->waiting(), true);
 
-        return $refused ? 'Making someone an Admin needs approval. Add them as an Editor, then change their main role in the Users list to send it for approval.' : null;
+        return $refused ? __('Making someone an Admin needs approval. Add them as an Editor, then change their main role in the Users list to send it for approval.') : null;
     }
 
     /** The Owner's rules, as the main role form has them: only an Owner makes or changes one, and the last one stays. */
@@ -119,10 +119,10 @@ class ChangeMainRole implements KeepsValues, RecordOperation
             return null;
         }
         if (! UsersInOrganization::isOwner((int) Auth::id())) {
-            return 'Only an owner can change an owner\'s role or make someone an owner.';
+            return __('Only an owner can change an owner\'s role or make someone an owner.');
         }
 
-        return $changes && UsersInOrganization::ownerCount() <= 1 ? 'The last owner cannot be demoted.' : null;
+        return $changes && UsersInOrganization::ownerCount() <= 1 ? __('The last owner cannot be demoted.') : null;
     }
 
     private static function isOwnerRole(int|string|null $roleId): bool

@@ -46,7 +46,7 @@ class RequestTypeStepsRules
 
             if (! $hasApprover) {
                 throw ValidationException::withMessages([
-                    "request_type_steps.{$index}.approver_user_ids" => ['Every step needs at least one role, permission, or user who can approve it.'],
+                    "request_type_steps.{$index}.approver_user_ids" => [__('Every step needs at least one role, permission, or user who can approve it.')],
                 ]);
             }
         }

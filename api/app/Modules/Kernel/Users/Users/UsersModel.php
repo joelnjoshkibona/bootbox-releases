@@ -6,11 +6,13 @@ namespace App\Modules\Kernel\Users\Users;
 use App\Modules\Kernel\Content\Statuses\StatusesModel;
 use App\Modules\Kernel\Places\Locations\LocationsModel;
 use App\Modules\Kernel\System\Logs\Traits\HasHistory;
+use App\Modules\Kernel\System\Settings\SettingsModel;
 use App\Modules\Kernel\Users\UserDeviceTokens\UserDeviceTokensModel;
 use App\Modules\Kernel\Users\UserLocations\UserLocationsModel;
 use App\Platform\Models\Concerns\JournalsActions;
 use App\Platform\Support\Languages;
 use App\Platform\Support\Search\SearchScopes;
+use Closure;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
 
 class UsersModel extends Authenticatable implements HasLocalePreference
@@ -32,6 +35,24 @@ class UsersModel extends Authenticatable implements HasLocalePreference
     public function preferredLocale(): ?string
     {
         return Languages::has($this->language) ? $this->language : null;
+    }
+
+    /**
+     * What a user is told when somebody else (or a job) sends it: in the language they chose, else their organization's.
+     * The user of this request is told in the request's own.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public static function inTheirLanguage(?int $userId, Closure $work): mixed
+    {
+        if ($userId !== null && $userId === Auth::id()) {
+            return $work();
+        }
+
+        return Languages::in(static::query()->find($userId)?->preferredLocale() ?? Languages::pick((string) SettingsModel::getSetting('language', Languages::main())), $work);
     }
 
     /** @use HasFactory<UsersFactory> */

@@ -1,0 +1,14 @@
+{
+    "Changes received": "Mabadiliko yamepokelewa",
+    "Refused.": "Imekataliwa.",
+    "The file could not be read.": "Faili halikuweza kusomwa.",
+    "This cursor is not one the server gave.": "Alama hii si ile iliyotolewa na seva.",
+    "This needs approval: do it with signal, to send it for approval.": "Hili linahitaji idhini: lifanye ukiwa na mtandao, ili kulituma liidhinishwe.",
+    "This record is not one you can reach.": "Rekodi hii si unayoweza kuifikia.",
+    "This record was deleted on the server.": "Rekodi hii ilifutwa kwenye seva.",
+    "Undoing needs the server: do it with signal.": "Kutengua kunahitaji seva: fanya ukiwa na mtandao.",
+    "You may not create this record (:permission).": "Huruhusiwi kuunda rekodi hii (:permission).",
+    "You may not delete this record (:permission).": "Huruhusiwi kufuta rekodi hii (:permission).",
+    "You may not do this (:permission).": "Huruhusiwi kufanya hili (:permission).",
+    "You may not edit this record (:permission).": "Huruhusiwi kuhariri rekodi hii (:permission)."
+}

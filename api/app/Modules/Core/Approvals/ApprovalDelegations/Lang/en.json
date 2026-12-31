@@ -1,0 +1,3 @@
+{
+    "Pick someone in this organization.": "Pick someone in this @.lower:{'terms.organization'}."
+}

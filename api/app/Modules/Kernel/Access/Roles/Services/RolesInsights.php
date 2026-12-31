@@ -152,7 +152,12 @@ class RolesInsights
         $users = $this->holdersCount($role);
         $places = count(array_unique(array_merge(...array_map(fn ($id) => $this->locationIds($role, $id), $this->holderIds($role)))));
 
-        return "{$users} ".($users === 1 ? 'user holds' : 'users hold')." it at {$places} ".($places === 1 ? 'location' : 'locations').'.';
+        return __(match (true) {
+            $users === 1 && $places === 1 => ':users user holds it at :places location.',
+            $users === 1 => ':users user holds it at :places locations.',
+            $places === 1 => ':users users hold it at :places location.',
+            default => ':users users hold it at :places locations.',
+        }, ['users' => $users, 'places' => $places]);
     }
 
     /** Roles an organization sees: the platform's developer role is never listed. */

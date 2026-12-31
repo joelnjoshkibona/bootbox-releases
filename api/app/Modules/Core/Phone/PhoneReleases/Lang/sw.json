@@ -1,0 +1,17 @@
+{
+    "A release with this version already exists": "Toleo lenye namba hii tayari lipo",
+    "A release with this version code already exists": "Toleo lenye msimbo huu wa toleo tayari lipo",
+    "A valid APK file is required": "Faili halali la APK linahitajika",
+    "APK file must have .apk extension": "Faili la APK lazima liishie na .apk",
+    "App is up to date": "Programu ni ya kisasa",
+    "At least one changelog entry is required": "Angalau badiliko moja la toleo linahitajika",
+    "Changelog entry #:number has an invalid type": "Badiliko la toleo namba :number lina aina isiyo halali",
+    "Changelog entry #:number needs a description": "Badiliko la toleo namba :number linahitaji maelezo",
+    "Could not open OTA ZIP file": "Faili la ZIP la OTA halikuweza kufunguliwa",
+    "No releases available": "Hakuna matoleo yaliyopo",
+    "OTA ZIP must contain a .env file": "ZIP ya OTA lazima iwe na faili la .env",
+    "OTA ZIP must contain a vendor/ directory": "ZIP ya OTA lazima iwe na folda ya vendor/",
+    "OTA file is invalid": "Faili la OTA si halali",
+    "OTA file must be a ZIP archive": "Faili la OTA lazima liwe ZIP",
+    "OTA file must have .zip extension": "Faili la OTA lazima liishie na .zip"
+}

@@ -30,7 +30,7 @@ class UsersDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? UsersInOrganization::reachable())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();
@@ -79,14 +79,14 @@ class UsersDeleteService
         // Rule 1: Check if this is a system or developer user (protected users)
         if ($model->id == UsersModel::SYSTEM || $model->id == UsersModel::DEVELOPER) {
             throw new ApplicationException(
-                'Cannot delete system or developer users. These are protected accounts.'
+                __('messages.system_user')
             );
         }
 
         // Rule 2: Check if this is the last admin user
         if ($this->isLastAdminUser($model)) {
             throw new ApplicationException(
-                'Cannot delete the last administrator user. Create another admin first.'
+                __('Cannot delete the last administrator user. Create another admin first.')
             );
         }
 
@@ -94,8 +94,7 @@ class UsersDeleteService
         $userLocationsCount = UserLocationsModel::where('user_id', $model->id)->count();
         if ($userLocationsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete user. {$userLocationsCount} location assignment(s) exist. ".
-                'Remove location assignments first.'
+                __('messages.has_user_locations', ['count' => $userLocationsCount])
             );
         }
 
@@ -103,8 +102,7 @@ class UsersDeleteService
         $createdRecordsCount = $this->getCreatedRecordsCount($model);
         if ($createdRecordsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete user. {$createdRecordsCount} record(s) were created by this user. ".
-                'Consider reassigning ownership or soft-deleting the user instead.'
+                __('messages.has_created_records', ['count' => $createdRecordsCount])
             );
         }
 
@@ -112,8 +110,7 @@ class UsersDeleteService
         $updatedRecordsCount = $this->getUpdatedRecordsCount($model);
         if ($updatedRecordsCount > 0) {
             throw new ApplicationException(
-                "Cannot delete user. {$updatedRecordsCount} record(s) were last updated by this user. ".
-                'Consider soft-deleting the user instead.'
+                __('messages.has_updated_records', ['count' => $updatedRecordsCount])
             );
         }
 

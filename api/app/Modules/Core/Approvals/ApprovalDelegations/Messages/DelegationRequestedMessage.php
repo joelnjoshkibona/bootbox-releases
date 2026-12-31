@@ -9,11 +9,12 @@ class DelegationRequestedMessage implements NotificationMessage
 {
     public function build(array $data): array
     {
-        $from = $data['from'] ?? 'Someone';
+        $from = $data['from'] ?? __('Someone');
+        $with = ['user' => $from, 'starts' => $data['starts'], 'ends' => $data['ends']];
 
         return [
-            'subject' => "{$from} asks you to stand in",
-            'body' => "{$from} asks you to approve for them from {$data['starts']} to {$data['ends']}".(! empty($data['reason']) ? " ({$data['reason']})" : '').'. Accept or decline it under Approvals › My delegations.',
+            'subject' => __(':user asks you to stand in', $with),
+            'body' => __(':user asks you to approve for them from :starts to :ends. Accept or decline it under Approvals › My delegations.', ['ends' => $data['ends'].(! empty($data['reason']) ? " ({$data['reason']})" : '')] + $with),
         ];
     }
 }

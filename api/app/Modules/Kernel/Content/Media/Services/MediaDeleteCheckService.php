@@ -42,13 +42,13 @@ class MediaDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $record = ($query ?? MediaModel::query())->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -98,7 +98,7 @@ class MediaDeleteCheckService
                         'name' => "{$table}.{$column}",
                         'count' => $count,
                         'label' => ucwords(str_replace(['_', '.'], ' ', "{$table} {$column}")),
-                        'message' => "Used by {$count} record(s) in {$table} ({$column}).",
+                        'message' => __('Used by :count record(s) in :table (:column).', ['count' => $count, 'table' => $table, 'column' => $column]),
                     ];
                 }
             }
@@ -121,7 +121,7 @@ class MediaDeleteCheckService
         }
 
         return [
-            'message' => 'This record cannot be deleted: '.implode(' ', array_column($relationships, 'message')),
+            'message' => __('This record cannot be deleted: :reasons', ['reasons' => implode(' ', array_column($relationships, 'message'))]),
             'data' => ['record' => $record->toArray(), 'relationships' => $relationships, 'can_delete' => false],
         ];
     }

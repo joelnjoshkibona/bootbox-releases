@@ -60,7 +60,7 @@ class MenusRules
         ])->validate();
 
         if ($model && array_key_exists('parent_id', $valid) && $valid['parent_id'] !== null && $model->wouldCreateCycle((int) $valid['parent_id'])) {
-            throw new ApplicationException('Cannot move this menu entry under itself or one of its own children.', ['field' => 'parent_id', 'code' => 'CYCLE']);
+            throw new ApplicationException(__('Cannot move this menu entry under itself or one of its own children.'), ['field' => 'parent_id', 'code' => 'CYCLE']);
         }
 
         $parent = self::isParent($model, $valid);
@@ -68,33 +68,33 @@ class MenusRules
 
         $parentId = array_key_exists('parent_id', $valid) ? $valid['parent_id'] : $model?->parent_id;
         if ($parent && $parentId !== null) {
-            $errors['parent_id'] = 'Parents stay at the top level.';
+            $errors['parent_id'] = __('Parents stay at the top level.');
         }
         if (! $parent && $parentId !== null) {
             $holder = MenusModel::query()->find($parentId);
             if ($holder && ($holder->parent_id !== null || ! self::isParent($holder))) {
-                $errors['parent_id'] = 'Pick a top-level parent menu.';
+                $errors['parent_id'] = __('Pick a top-level parent menu.');
             }
         }
 
         if (array_key_exists('display_mode', $valid) && $valid['display_mode'] !== null && ! $parent) {
-            $errors['display_mode'] = 'Only a parent opens as a dropdown, panel or section.';
+            $errors['display_mode'] = __('Only a parent opens as a dropdown, panel or section.');
         }
         if ($model && ! $model->display_mode && array_key_exists('display_mode', $valid) && $valid['display_mode'] !== null && $model->exists && ! $creating) {
-            $errors['display_mode'] = 'A page cannot become a parent.';
+            $errors['display_mode'] = __('A page cannot become a parent.');
         }
 
         $mode = array_key_exists('display_mode', $valid) ? $valid['display_mode'] : $model?->display_mode;
         if (isset($valid['animation'])) {
             if (! $mode) {
-                $errors['animation'] = 'Only a parent has an animation.';
+                $errors['animation'] = __('Only a parent has an animation.');
             } elseif (! in_array($valid['animation'], self::ANIMATIONS[$mode], true)) {
-                $errors['animation'] = 'This animation does not suit the display mode.';
+                $errors['animation'] = __('This animation does not suit the display mode.');
             }
         }
 
         if (isset($valid['group_label']) && $valid['group_label'] !== '' && $parent) {
-            $errors['group_label'] = 'Group headings are for the children of a parent.';
+            $errors['group_label'] = __('Group headings are for the children of a parent.');
         }
 
         if (array_key_exists('permission', $valid) || $creating) {
@@ -102,19 +102,19 @@ class MenusRules
             $names = array_values(array_filter((array) $permission));
             if ($parent) {
                 if ($names !== []) {
-                    $errors['permission'] = 'A parent has no permission of its own: it shows when any child shows.';
+                    $errors['permission'] = __('A parent has no permission of its own: it shows when any child shows.');
                 }
             } elseif (count($names) !== 1) {
-                $errors['permission'] = 'A page needs exactly one permission.';
+                $errors['permission'] = __('A page needs exactly one permission.');
             } elseif (! PermissionsModel::query()->where('name', $names[0])->exists()) {
-                $errors['permission'] = 'That permission does not exist.';
+                $errors['permission'] = __('That permission does not exist.');
             } else {
                 $valid['permission'] = $names[0];
             }
         }
 
         if (array_key_exists('is_active', $valid) && $valid['is_active'] === false && $model && self::isLocked($model)) {
-            $errors['is_active'] = 'This menu cannot be hidden, so nobody locks themselves out.';
+            $errors['is_active'] = __('This menu cannot be hidden, so nobody locks themselves out.');
         }
 
         if ($errors !== []) {

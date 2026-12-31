@@ -23,7 +23,7 @@ class LocationsDeleteCheckService
     {
         try {
             if (empty($params['uuid'])) {
-                throw new ApplicationException('UUID is required');
+                throw new ApplicationException(__('UUID is required'));
             }
 
             $baseQuery = $query ?? LocationsModel::query();
@@ -36,7 +36,7 @@ class LocationsDeleteCheckService
             $record = $baseQuery->where('uuid', $params['uuid'])->first();
 
             if (! $record) {
-                throw new ApplicationException('Record not found');
+                throw new ApplicationException(__('Record not found'));
             }
 
             $relationships = $this->getActiveRelationships($record);
@@ -70,7 +70,7 @@ class LocationsDeleteCheckService
                 'label' => 'Child Locations',
                 'icon' => 'GitFork',
                 'blocking' => true,
-                'message' => "{$childCount} location".($childCount > 1 ? 's' : '').' under it. Delete or move them first.',
+                'message' => __($childCount > 1 ? ':count locations under it. Delete or move them first.' : ':count location under it. Delete or move them first.', ['count' => $childCount]),
             ];
         }
 
@@ -82,7 +82,7 @@ class LocationsDeleteCheckService
                 'label' => 'Assigned Users',
                 'icon' => 'Users',
                 'blocking' => false,
-                'message' => "{$userLocationsCount} ".($userLocationsCount > 1 ? 'users' : 'user').' assigned here (assignments are removed).',
+                'message' => __($userLocationsCount > 1 ? ':count users assigned here (assignments are removed).' : ':count user assigned here (assignments are removed).', ['count' => $userLocationsCount]),
             ];
         }
 
@@ -94,7 +94,7 @@ class LocationsDeleteCheckService
                 'name' => 'notifications',
                 'count' => $notificationsCount,
                 'label' => 'Notifications',
-                'message' => "{$notificationsCount} notification(s) reference this location.",
+                'message' => __(':count notification(s) reference this location.', ['count' => $notificationsCount]),
             ];
         }
 
@@ -104,7 +104,7 @@ class LocationsDeleteCheckService
                 'name' => 'notification_subscriptions',
                 'count' => $subscriptionsCount,
                 'label' => 'Notification Subscriptions',
-                'message' => "{$subscriptionsCount} notification subscription(s) reference this location.",
+                'message' => __(':count notification subscription(s) reference this location.', ['count' => $subscriptionsCount]),
             ];
         }
 
@@ -114,7 +114,7 @@ class LocationsDeleteCheckService
                 'name' => $name,
                 'count' => $count,
                 'label' => $label,
-                'message' => "{$count} {$label} record(s) reference this location.",
+                'message' => __(':count :module record(s) reference this location.', ['count' => $count, 'module' => $label]),
             ];
         }
 

@@ -23,7 +23,7 @@ class TrashRestoreService
     {
         $resolved = $this->records->resolve($module);
         if (! $resolved) {
-            return Helpers::error("Module '{$module}' not found", 404);
+            return Helpers::error(__('messages.not_found', ['resource' => $module]), 404);
         }
         [$key, $class] = $resolved;
 
@@ -65,7 +65,7 @@ class TrashRestoreService
     public function executeBulk(string $module, array $uuids): array
     {
         if (! $this->records->resolve($module)) {
-            return Helpers::error("Module '{$module}' not found", 404);
+            return Helpers::error(__('messages.not_found', ['resource' => $module]), 404);
         }
 
         $outcome = new BatchOutcome;

@@ -12,7 +12,7 @@ trait ChecksPassword
     protected function checkPassword(UsersModel $user, string $password): void
     {
         if (! Hash::check($password, (string) $user->password)) {
-            throw ValidationException::withMessages(['password' => ['That password is not right.']]);
+            throw ValidationException::withMessages(['password' => [__('That password is not right.')]]);
         }
     }
 }

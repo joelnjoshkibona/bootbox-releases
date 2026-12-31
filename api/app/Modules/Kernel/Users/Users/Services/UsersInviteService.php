@@ -42,12 +42,12 @@ class UsersInviteService
         $isEmail = str_contains($contact, '@');
         if ($isEmail) {
             if (! filter_var($contact, FILTER_VALIDATE_EMAIL)) {
-                throw ValidationException::withMessages(['contact' => ['Enter a valid email address or phone number.']]);
+                throw ValidationException::withMessages(['contact' => [__('Enter a valid email address or phone number.')]]);
             }
             $contact = mb_strtolower($contact);
         } else {
             $contact = LoginIdentifier::normalizePhone($contact)
-                ?? throw ValidationException::withMessages(['contact' => ['Enter a valid email address or phone number.']]);
+                ?? throw ValidationException::withMessages(['contact' => [__('Enter a valid email address or phone number.')]]);
         }
 
         $actor = UsersInOrganization::actor();
@@ -69,7 +69,7 @@ class UsersInviteService
         foreach ($refs as $ref) {
             $location = $found->first(fn ($l) => $l->uuid === $ref || (string) $l->id === $ref);
             if (! $location || ! in_array($location->id, $reachable, true)) {
-                throw ValidationException::withMessages(['locations' => ['One of the selected locations does not exist.']]);
+                throw ValidationException::withMessages(['locations' => [__('One of the selected locations does not exist.')]]);
             }
             $ordered[] = $location;
         }
@@ -79,10 +79,10 @@ class UsersInviteService
         // The system and developer accounts are the platform's, never a user of an organization: an address they hold (DEVELOPER_EMAIL
         // can be a real user's) is refused rather than handing that account to the organization.
         if ($existing && in_array((string) $existing->id, [UsersModel::SYSTEM, UsersModel::DEVELOPER], true)) {
-            throw ValidationException::withMessages(['contact' => ['This address belongs to a platform account. Invite them with another address, or give the platform account a different one (DEVELOPER_EMAIL).']]);
+            throw ValidationException::withMessages(['contact' => [__('This address belongs to a platform account. Invite them with another address, or give the platform account a different one (DEVELOPER_EMAIL).')]]);
         }
         if ($existing && UsersInOrganization::rows($existing->id)->exists()) {
-            throw ValidationException::withMessages(['contact' => ['This user is already in this organization.']]);
+            throw ValidationException::withMessages(['contact' => [__('This user is already in this organization.')]]);
         }
 
         $roleId = MainRoles::idFor($valid['main_role']);

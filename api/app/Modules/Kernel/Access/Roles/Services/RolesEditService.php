@@ -30,7 +30,7 @@ class RolesEditService
             $validParams = $this->validateParams($params);
             $model = ($query ?? RolesModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             if ($model->isOwner()) {
                 DB::rollBack();
@@ -76,7 +76,7 @@ class RolesEditService
         // and a main role keeps its name (only its description is editable).
         unset($validated['role_type'], $validated['permissions']);
         if ($model->isMain() && $validated['name'] !== $model->name) {
-            throw new ApplicationException(__('messages.validation_failed'), ['name' => ['Main role names are fixed.']]);
+            throw new ApplicationException(__('messages.validation_failed'), ['name' => [__('Main role names are fixed.')]]);
         }
 
         return $validated;

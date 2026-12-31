@@ -1,0 +1,4 @@
+{
+    "Choose an organization first.": "Choose @:{'terms.anOrganization'} first.",
+    "Custom roles (at the location or above)": "Custom roles (at the @.lower:{'terms.location'} or above)"
+}

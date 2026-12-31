@@ -23,7 +23,7 @@ class TrashListService
         if ($module !== null) {
             $resolved = $this->records->resolve($module);
             if (! $resolved) {
-                return Helpers::error("Module '{$module}' not found or not supported", 404);
+                return Helpers::error(__('messages.not_found', ['resource' => $module]), 404);
             }
             $rows = $rows->where('module', $resolved[0]);
         }

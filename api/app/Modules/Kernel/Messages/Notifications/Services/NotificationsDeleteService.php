@@ -26,7 +26,7 @@ class NotificationsDeleteService
             $validParams = $this->validateParams($params);
             $model = ($query ?? NotificationsModel::query())->where(['uuid' => $validParams['uuid']])->first();
             if (! $model) {
-                abort(404, 'Record not found');
+                abort(404, __('Record not found'));
             }
             $result = $this->process($data, $validParams, $model);
             DB::commit();

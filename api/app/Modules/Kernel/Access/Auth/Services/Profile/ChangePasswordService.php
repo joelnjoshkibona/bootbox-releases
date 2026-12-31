@@ -39,7 +39,7 @@ class ChangePasswordService
 
         if (! Hash::check($data['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['The provided password is incorrect.'],
+                'current_password' => [__('The provided password is incorrect.')],
             ]);
         }
 

@@ -1,0 +1,7 @@
+{
+    "Choose another location as primary instead.": "Choose another @.lower:{'terms.location'} as primary instead.",
+    "The selected :attribute does not work in this organization.": "The selected :attribute does not work in this @.lower:{'terms.organization'}.",
+    "The selected :attribute is outside your assigned locations.": "The selected :attribute is outside your assigned @.lower:{'terms.locations'}.",
+    "This is their only location in the organization. Remove them from the organization instead.": "This is their only @.lower:{'terms.location'} in the @.lower:{'terms.organization'}. Remove them from the @.lower:{'terms.organization'} instead.",
+    "This user doesn't belong to the organization. Invite them first.": "This user doesn't belong to the @.lower:{'terms.organization'}. Invite them first."
+}

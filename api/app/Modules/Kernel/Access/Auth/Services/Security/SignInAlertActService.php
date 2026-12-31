@@ -31,7 +31,7 @@ class SignInAlertActService extends BaseService
     {
         $alert = SignInAlertModel::query()->where('token_hash', SignInAlertModel::hash($valid['token']))->lockForUpdate()->first();
         if (! $alert || $alert->acted_at || $alert->expires_at->isPast()) {
-            throw new ApplicationException('This link no longer works. Sign in and look at your trusted devices, or change your password.');
+            throw new ApplicationException(__('This link no longer works. Sign in and look at your trusted devices, or change your password.'));
         }
         $user = $alert->user;
 

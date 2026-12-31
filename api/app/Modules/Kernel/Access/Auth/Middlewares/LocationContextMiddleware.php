@@ -31,7 +31,7 @@ class LocationContextMiddleware
             if (! app(LocationContextService::class)->canUserAccessLocation($user, (int) $locationId)) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'You do not have access to this location.',
+                    'message' => __('You do not have access to this location.'),
                     'data' => null,
                 ], 403);
             }
