@@ -107,7 +107,8 @@ async function submit() {
     <div class="grid gap-1.5">
       <div class="flex items-center justify-between"><label for="li-pw" class="text-sm font-medium">{{ t('auth.login.password') }}</label><button type="button" class="inline-flex min-h-8 items-center text-xs font-medium text-primary underline-offset-4 hover:underline" @click="forgot">{{ t('auth.login.forgot') }}</button></div>
       <div class="relative">
-        <Input id="li-pw" v-model="pw" class="!h-10 pr-10" :type="show ? 'text' : 'password'" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck" />
+        <Input id="li-pw" v-model="pw" class="!h-10 pr-[4.25rem]" :type="show ? 'text' : 'password'" autocomplete="current-password" @keydown="capsCheck" @keyup="capsCheck" />
+        <Icon name="KeyRound" :size="15" class="pointer-events-none absolute right-11 top-1/2 -translate-y-1/2 text-muted-foreground" data-testid="pw-key" />
         <button type="button" class="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground" :aria-label="show ? t('auth.login.hidePassword') : t('auth.login.showPassword')" @click="show = !show"><Icon :name="show ? 'EyeOff' : 'Eye'" :size="16" /></button>
       </div>
       <p v-if="caps" class="flex items-center gap-1.5 text-xs text-warning"><Icon name="ArrowBigUp" :size="13" />{{ t('auth.login.capsLock') }}</p>

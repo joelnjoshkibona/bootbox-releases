@@ -29,6 +29,30 @@ body{font-family:Geist,ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-seri
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}}
 :root[data-theme="dark"] .brand-panel{--primary:var(--curtain);--primary-foreground:var(--curtain-fg)}
 
+/* Sign-in centered on the brand color. The outer element (si-brand) keeps the ground and its text color; inside (si-ink)
+   every token is one of the two, so every sign-in screen is readable on any brand color. Dark uses the curtain's deep shade. */
+.si-brand{--sb:var(--primary);--sf:var(--primary-foreground)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .si-brand{--sb:var(--curtain);--sf:var(--curtain-fg)}}
+:root[data-theme="dark"] .si-brand{--sb:var(--curtain);--sf:var(--curtain-fg)}
+.si-ink{--background:var(--sb);--foreground:var(--sf);--card:var(--sb);--card-foreground:var(--sf);--muted:var(--sb);--muted-foreground:var(--sf);--accent:var(--sb);--accent-foreground:var(--sf);--primary:var(--sf);--primary-foreground:var(--sb);--ring:var(--sf);--destructive:var(--sf);--destructive-foreground:var(--sb);--success:var(--sf);--warning:var(--sf)}
+.si-ink .border,.si-ink .border-t,.si-ink .border-dashed{border-color:hsl(var(--sf) / .45)}
+.si-ink .bg-border{background-color:hsl(var(--sf) / .45)}
+.si-ink input:not([type=checkbox]){background-color:hsl(var(--sf) / .14);border-color:hsl(var(--sf) / .6);color:hsl(var(--sf))}
+.si-ink input::placeholder{color:hsl(var(--sf) / .8)}
+.si-ink input:-webkit-autofill{-webkit-text-fill-color:hsl(var(--sf));transition:background-color 99999s} /* the browser's filled-in color would hide the words */
+.si-ink .bg-muted,.si-ink .bg-muted\/40,.si-ink .bg-muted\/50,.si-ink .hover\:bg-accent:hover{background-color:hsl(var(--sf) / .14)}
+.si-tile{background:hsl(var(--primary-foreground) / .15)}
+.si-ink .si-tile{background:hsl(var(--sf) / .15)}
+.si-card{border-color:hsl(var(--border));background:hsl(var(--card))}
+.si-ink .si-card{border-color:hsl(var(--sf) / .35);background:hsl(var(--sb) / .55);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgb(0 0 0 / .18)}
+.si-logo svg{display:block;max-width:100%}
+/* the product's line drawing: thin above the foot note, or large behind everything */
+.si-foot{height:84px;padding-bottom:12px;opacity:.5}
+.si-foot svg{display:block;margin-left:auto;margin-right:22%;height:100%;overflow:visible}
+.si-fill{opacity:.1}
+.si-fill svg{position:absolute;left:50%;top:50%;width:112%;min-width:900px;transform:translate(-50%,-50%);overflow:visible}
+@media (max-height:700px){.si-foot{height:56px}}
+
 /* motion */
 /* Motion tokens: one set of durations and two curves for every motion in the app */
 :root{--dur-fast:120ms;--dur-base:180ms;--dur-slow:280ms;--ease-standard:cubic-bezier(.2,.8,.2,1);--ease-exit:cubic-bezier(.4,0,1,1)}

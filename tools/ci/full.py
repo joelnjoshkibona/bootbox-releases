@@ -3,14 +3,15 @@
 a release: when one starts its checks (tools/ci/run.py --changed, release.py tag), the full run stops the step it is in,
 frees the memory and the emulator, waits, and does that step again. It does the same when the computer runs short of memory.
 
-    python3 tools/ci/full.py                 the newest merged code (origin/main)
-    python3 tools/ci/full.py --ref v1.7.2    a release
+    python3 tools/ci/full.py                 the newest merged code (origin/main), and it moves on with it
+    python3 tools/ci/full.py --ref v1.7.2    that release, and only that one
     python3 tools/ci/full.py --again         also the steps that already passed for this commit
     python3 tools/ci/full.py --no-phone      all but the phone app on the emulator
     python3 tools/ci/full.py --status        what the last one did, or is doing
 
 The steps: every job of ci.yml, the example product (tools/examples/check.sh --no-phone), parts.sh, migrate.sh, then the
-phone app on the emulator, one step per data mode. A failed step does not end the run. Started again on the same commit,
+phone app on the emulator, one step per data mode. When main moves during the run, the rest runs on the new code: first the
+steps that have not passed yet, so a busy day never keeps the last ones from running, then the earlier ones again. A failed step does not end the run. Started again on the same commit,
 it goes on with what has not passed; on the emulator that is by group, so a pause costs one group. The folder is .full-run
 beside the repository; the logs are in ~/.cache/ci-runs/full-run,
 a failed step's as <step>-failed.log.
@@ -257,6 +258,17 @@ def run_step(name, command, on_emulator, emulator):
         os.remove(MARK)
 
 
+def newest(ref):
+    """The commit to run: origin/main as it is now, or the one a release names."""
+    if ref.startswith('origin/'):
+        subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL)
+    return subprocess.check_output(['git', 'rev-parse', '--verify', f'{ref}^{{commit}}'], cwd=ROOT, text=True).strip()
+
+
+def emulator_progress(commit):
+    return os.path.join(LOGS, f'emulator-{commit[:12]}.json')  # the emulator's groups that passed (phone/scripts/emulator-tests.py)
+
+
 def main():
     p = argparse.ArgumentParser(description='The full run, in the background: see the top of this file')
     p.add_argument('--ref', default='origin/main')
@@ -274,39 +286,44 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         sys.exit('A full run is going on here: --status shows it')
-    if a.ref.startswith('origin/'):
-        subprocess.run(['git', 'fetch', '-q', 'origin'], cwd=ROOT)
-    commit = subprocess.check_output(['git', 'rev-parse', '--verify', f'{a.ref}^{{commit}}'], cwd=ROOT, text=True).strip()
+    commit = newest(a.ref)
     if a.again or state.get('commit') != commit:
         state = {'commit': commit, 'steps': {}}
     state['ref'] = a.ref
-    progress = os.path.join(LOGS, f'emulator-{commit[:12]}.json')  # the emulator's groups that passed (phone/scripts/emulator-tests.py)
-    if a.again and os.path.exists(progress):
-        os.remove(progress)
-    os.environ['EMULATOR_PROGRESS'] = progress
+    if a.again and os.path.exists(emulator_progress(commit)):
+        os.remove(emulator_progress(commit))
     emulator = Emulator()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit('stopped'))
+    earlier = []  # the steps that passed before main moved: they run again last
     try:
         step_aside(emulator)
-        prepare(commit)
-        say(f'the full run on {a.ref} ({commit[:10]}), in {TREE}')
         phone = not a.no_phone
         if phone and not emulator.there:
             say('no Android SDK here (ANDROID_HOME): the phone app is not tried on the emulator')
-        for name, command, on_emulator in steps(phone and emulator.there):
-            if state['steps'].get(name) == 'passed':
+        todo = None
+        while todo is None or todo:
+            commit = newest(a.ref)
+            if todo is None or commit != state['commit']:
+                if commit != state['commit']:
+                    say(f'main moved: the rest runs on {commit[:10]}')
+                    earlier = [k for k in {**dict.fromkeys(earlier), **state['steps']} if k in earlier or state['steps'].get(k) == 'passed']
+                    state.update(commit=commit, steps={})
+                os.environ['EMULATOR_PROGRESS'] = emulator_progress(commit)
+                prepare(commit)
+                say(f'the full run on {a.ref} ({commit[:10]}), in {TREE}')
+                todo = sorted((x for x in steps(phone and emulator.there) if state['steps'].get(x[0]) != 'passed'), key=lambda x: x[0] in earlier)
                 continue
-            while True:
-                state['steps'][name] = 'running'
-                json.dump(state, open(STATE, 'w'), indent=1)
-                began, ok = time.time(), run_step(name, command, on_emulator, emulator)
-                if ok is not None:
-                    break
-                state['steps'][name] = 'waiting'
-                json.dump(state, open(STATE, 'w'), indent=1)
-                step_aside(emulator)
-            state['steps'][name] = 'passed' if ok else 'FAILED'
+            name, command, on_emulator = todo[0]
+            state['steps'][name] = 'running'
             json.dump(state, open(STATE, 'w'), indent=1)
+            began, ok = time.time(), run_step(name, command, on_emulator, emulator)
+            state['steps'][name] = 'waiting' if ok is None else 'passed' if ok else 'FAILED'
+            json.dump(state, open(STATE, 'w'), indent=1)
+            if ok is None:
+                step_aside(emulator)
+                continue
+            todo.pop(0)
+            earlier = [k for k in earlier if k != name]
             say(f'{state["steps"][name]} {name} ({(time.time() - began) / 60:.1f} min){"" if ok else f": {keep_log(name)}"}')
     finally:
         emulator.stop()

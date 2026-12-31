@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The full run never holds up a merge: when --changed starts, the full run stops its step, waits, does it again, and goes
-on after a failure, whose log it keeps. A stopped step leaves no server running. It also stops, and does the step again, when memory runs short. python3 tools/ci/test/full_run_test.py"""
+on after a failure, whose log it keeps. A stopped step leaves no server running. It also stops, and does the step again, when memory runs short, and goes on with the newest code when main moves. python3 tools/ci/test/full_run_test.py"""
 import os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,7 +87,18 @@ try:
     out = full.communicate(timeout=60)[0]
     if waited != ['slow-start'] or lines() != ['slow-start', 'slow-start', 'slow-end', 'last-start', 'last-end'] or 'slow stopped: less than' not in out:
         sys.exit(f'✗ a step did not stop while memory was short and run again after\n{waited} {lines()}\n{out}')
-    print('✓ the full run steps aside for a merge, does its step again, goes on after a failure, and waits when memory runs short')
+    # main moves during the first step: what has not run yet goes first on the new code, then the earlier step again
+    os.remove(seen)
+    code = "import sys; sys.path.insert(0, 'tools/ci'); import full; full.STEP_MB = 0; sys.argv = ['full.py', '--again']; sys.exit(full.main())"
+    full = subprocess.Popen([sys.executable, '-c', code], cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    until = time.time() + 20
+    while 'slow-start' not in lines() and time.time() < until:
+        time.sleep(0.1)
+    git('update-ref', 'refs/remotes/origin/main', 'change')
+    out = full.communicate(timeout=60)[0]
+    if lines() != ['slow-start', 'slow-end', 'last-start', 'last-end', 'slow-start', 'slow-end'] or 'main moved' not in out:
+        sys.exit(f'✗ the run did not go on with the newest code\n{lines()}\n{out}')
+    print('✓ the full run steps aside for a merge, does its step again, goes on after a failure, waits when memory runs short, and moves on with main')
 finally:
     if full and full.poll() is None:
         full.kill()

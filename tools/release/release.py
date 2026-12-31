@@ -207,7 +207,7 @@ def tag():
     if pictures:  # said, never a reason to hold the release back
         print('\n'.join(['Help pictures still out of date at this release (not a failure):', *pictures[4:-1]]))
     print(f'Tagged v{v} on {git("rev-parse", "--short", "HEAD")}. Publish it with: git push origin v{v}')
-    print(f'Then start the full run in the background: python3 tools/ci/full.py --ref v{v} (it steps aside for a merge or a release); what it finds is fixed in the next version.')
+    print(f'Then start the full run in the background: python3 tools/ci/full.py (it steps aside for a merge or a release); what it finds is fixed in the next version.')
 
 
 def publish_problems(version, here, there):

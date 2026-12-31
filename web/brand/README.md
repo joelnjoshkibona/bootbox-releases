@@ -18,6 +18,9 @@ accent, run it again, commit the result.
 `loader-page.svg` and `loader-boot.svg` are optional: the product's own curtain loader, in place of the ring and the
 mark (one color, `currentColor` and `var(--cut)`, motion as CSS inside the SVG, no script).
 
+`wide-logo.svg`, `line-foot.svg` and `line-fill.svg` are optional too: the product's drawings for its sign-in, and
+`mark_scale` in `brand.json` (1 to 1.5) draws the mark larger in its square (docs/guide/13-branding.md).
+
 The phone app keeps its own copy of the mark in `phone/brand/` and draws its own pictures (`npm run brand` there). With
 both apps in one repository, a test fails when the two marks differ.
 

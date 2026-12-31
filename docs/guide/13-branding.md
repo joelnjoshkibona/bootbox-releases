@@ -36,6 +36,27 @@ darkened until it passes (the picker says *Adjusted for readability*, before →
 same derivation (`AccentTokens.php`, the web's `accentCore.ts`; both are tested against the kit's
 accent vectors, copied into `api/tests/fixtures/` and `web/tests/unit/fixtures/` with the kit version in the name) and stores `accent` with `accent_tokens`, which every client paints.
 
+## How the sign-in looks (P181)
+
+A product chooses among the kit's sign-in layouts, and every sign-in screen follows: sign in, the two-step code and its setup, a forgotten and a new password, an invitation, choosing an organization. All of it is optional.
+
+`sign_in` in `web/src/product/settings.json` (chapter 9): <!-- guide-paths: allow (a product's own file) -->
+
+| Setting | Values, the default first |
+| --- | --- |
+| `layout` | `right` or `left`: the form beside the brand panel; `center`: the form alone in the middle; `card`: the same on a see-through card |
+| `ground` | behind a centered form: `brand` (the brand color) or `plain` (the page's own background) |
+| `line` | the product's line drawing: `foot` (thin, above the foot note), `fill` (large, behind everything) or `off` |
+
+The drawings are files in `web/brand/`, each one SVG in `currentColor`; `npm run brand` refuses one with colors, images, links or a script of its own: <!-- guide-paths: allow (a product's own file) -->
+
+- `wide-logo.svg`: the whole name as a drawing, in place of the mark and the name at sign-in.
+- `line-foot.svg`, and `line-fill.svg` for the large one (without it the thin one is used).
+
+`mark_scale` in `web/brand/brand.json` (1 to 1.5) draws the mark larger in every square, for a mark wider than it is high; run `npm run brand` after changing it, for the boot curtain.
+
+A centered form has no brand panel, so `BrandPanel.vue` and a module's `signIn.brand` do not show; the product's `subtitle` stands under the logo instead. On the brand color every token becomes the ground or its text color (`si-ink` in `base.css`), so a sign-in screen or field uses the tokens only: a color of its own could not be read on every brand color.
+
 ## Your own curtain loader (P114)
 
 By default the loading curtain shows a spinning ring around the mark. A product may bring its own picture of its work instead: put `brand/loader-page.svg` (shown at 56px on the way into and out of the app and between organizations, square) and, optionally, `brand/loader-boot.svg` (the first load and the phone's splash, up to 150px wide; without it the page loader is used) in `web/brand/`, then run `npm run brand` there. It writes them into `brand/loader.ts` and `brand/boot.json` (the build puts the boot curtain into `web/index.html`); `ProductLoader` shows them on the page curtain. <!-- guide-paths: allow (a product's own pictures) -->
@@ -44,7 +65,7 @@ A loader draws in **one color**: `currentColor` (the curtain's text) and its opa
 
 ## What a product owns
 
-Every part's `brand/` folder (what it holds and what `npm run brand` writes there), `BrandPanel.vue` and `brandPanel.json`. When taking a later Bootbox (chapter 9) leave them out of the patch, so Bootbox's own neutral ones never replace a product's: chapter 9's command already does. Everything else about the sign-in page (the form, the steps, the theme menu) stays Bootbox's. A product module may instead draw the whole picture side itself, in the `signIn.brand` named place, without owning `BrandPanel.vue`; it adds to the form with sign-in fields and the `signIn.below` place (chapter 2, "Changing the shell").
+Every part's `brand/` folder (what it holds and what `npm run brand` writes there), `BrandPanel.vue` and `brandPanel.json`. When taking a later Bootbox (chapter 9) leave them out of the patch, so Bootbox's own neutral ones never replace a product's: chapter 9's command already does. Everything else about the sign-in page (the form, the steps, the layouts, the theme menu) stays Bootbox's. A product module may instead draw the whole picture side itself, in the `signIn.brand` named place, without owning `BrandPanel.vue`; it adds to the form with sign-in fields and the `signIn.below` place (chapter 2, "Changing the shell").
 
 ## Checks
 

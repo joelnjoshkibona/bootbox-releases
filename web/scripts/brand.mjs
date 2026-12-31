@@ -24,7 +24,8 @@ const say = (file) => console.log(path.relative(WEB, file))
 const source = readFileSync(w('brand/mark.svg'), 'utf8').trim()
 if (!/^<svg[\s>]/.test(source) || !/viewBox="[^"]+"/.test(source)) throw new Error('brand/mark.svg must be one <svg> with a viewBox')
 const name = JSON.parse(readFileSync(w('src/app/i18n/locales/en/shell.json'), 'utf8')).brand
-const accentKey = JSON.parse(readFileSync(w('brand/brand.json'), 'utf8')).accent
+const { accent: accentKey, mark_scale: markScale = 1 } = JSON.parse(readFileSync(w('brand/brand.json'), 'utf8'))
+if (!(markScale >= 1 && markScale <= 1.5)) throw new Error(`brand/brand.json's mark_scale is ${markScale}: 1 to 1.5`)
 if (API && existsSync(path.join(API, 'brand/brand.json'))) {
   const apiKey = JSON.parse(readFileSync(path.join(API, 'brand/brand.json'), 'utf8')).accent
   if (apiKey !== accentKey) throw new Error(`The default accent differs: "${accentKey}" in web/brand/brand.json, "${apiKey}" in api/brand/brand.json`)
@@ -65,7 +66,7 @@ writeFileSync(w('public/favicon.svg'), favicon)
 // ---- the boot curtain's logo (20 px, the curtain's ink)
 const RING = `<div class="ring">
           <span class="spin"></span>
-          <span class="logo"><!--brand:mark-->${mark(20, 'currentColor')}<!--/brand:mark--></span>
+          <span class="logo"><!--brand:mark-->${mark(Math.round(20 * markScale), 'currentColor')}<!--/brand:mark--></span>
         </div>`
 
 // ---- the product's own curtain loader (optional brand/loader-page.svg, brand/loader-boot.svg). One color: the
@@ -78,6 +79,8 @@ const optional = (file) => {
   if (/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(svg.replace(/hsl\(var\([^)]*\)[^)]*\)/g, ''))) throw new Error(`brand/${file}: draw in currentColor and var(--cut) only`)
   return svg
 }
+// the sign-in's own drawings: the app reads them as they are (src/components/app/brand/drawings.ts), checked here
+for (const file of ['wide-logo.svg', 'line-foot.svg', 'line-fill.svg']) optional(file)
 const LOADER = { page: optional('loader-page.svg'), boot: optional('loader-boot.svg') }
 writeFileSync(
   w('brand/loader.ts'),

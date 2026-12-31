@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.12.0 - 2026-12-31
+
+A product chooses how its sign-in looks. Follows platform shell kit 2.51.0 (was 2.50.1). **Generator contract 19** is unchanged: generated pages need no change.
+
+**New**
+
+- **Sign-in looks.** A product sets once, in its own folder, where the form is (`right`, `left`, `center` or on a see-through `card`), what is behind a centered form (the brand color or the plain page) and where its own line drawing is; every sign-in screen follows. It is `sign_in` in `web/src/product/settings.json` (#384).
+- **A wide logo and a larger mark.** `web/brand/wide-logo.svg` stands in place of the mark and the name at sign-in; `mark_scale` (1 to 1.5) in `web/brand/brand.json` draws the mark larger in its square (#384).
+
+**Changed**
+
+- The password field at sign-in has a key icon, left of Show password (#384).
+- The full run follows the newest code: when main moves, what has not passed yet runs on it first. `--ref` keeps it on one release (#383).
+
+**Guide and help**
+
+- "How the sign-in looks" in chapter 13 and `sign_in` in chapter 9 (#384).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages. Build the web app again.
+- Without the new settings the sign-in stays as it was, but for the key icon.
+- A product that changed `AuthLayout.vue` may meet a conflict there: take Bootbox's version and make the change with the settings.
+
+**Help pictures still out of date**
+
+Two, of one step (light and dark): "Switch organization or start one", step 3.
+
 ## v1.11.6 - 2026-12-31
 
 Two API tests pass in a product with its own words; the apps work as in v1.11.5. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.

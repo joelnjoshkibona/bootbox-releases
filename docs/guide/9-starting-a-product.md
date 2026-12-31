@@ -39,7 +39,7 @@ The product's `CLAUDE.md` sets out how a step is built. The developer plans the 
 
 ## What a product sets once
 
-Two optional files in the product's own folders, which no update touches. Without them nothing changes: the address is the one the app is opened at (on a phone, its server's), there is no line, and lists start on the fit table.
+Two optional files in the product's own folders, which no update touches. Without them nothing changes: the address is the one the app is opened at (on a phone, its server's), there is no line under the name, lists start on the fit table, and sign-in has the brand panel with the form on its right.
 
 `web/src/product/settings.json`: <!-- guide-paths: allow (a product's own file) -->
 
@@ -47,13 +47,15 @@ Two optional files in the product's own folders, which no update touches. Withou
 {
   "address": "claims.example.com",
   "subtitle": "Claims and policies",
-  "list_view": "full"
+  "list_view": "full",
+  "sign_in": { "layout": "card", "ground": "brand", "line": "foot" }
 }
 ```
 
 - **`address`**: the web address shown before an organization's (create an organization, Settings, the switcher and the picker): a host name, without `https://` or a path. The phone app shows it too, from its own `phone/ui/src/product/settings.json` with the same `address`. A new product gets both from `new_product.py --address claims.example.com`. <!-- guide-paths: allow (a product's own file) -->
 - **`subtitle`**: one short line under the product's name in the sidebar, or one for each language: `{ "en": "Claims", "sw": "Madai" }`.
 - **`list_view`**: the view every list starts in on a wide screen, the platform's own included: `full`, `fit` or `cards`. A list that sets its own start keeps it, a phone starts on cards, and a user's own choice always wins.
+- **`sign_in`**: how the sign-in looks: where the form is, what is behind it and where the product's line drawing is (chapter 13, "How the sign-in looks").
 
 ## Building the product
 
