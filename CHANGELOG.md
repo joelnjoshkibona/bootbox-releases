@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.13.3 - 2026-12-31
+
+One fix for v1.13.2. **Generator contract 19** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **An activity entry still showed the hidden columns of a document's line** (a buying price, to someone who may not see prices). A model that is not its module's own is now found in its module's folder, and what it hides is left out of the entry (#402).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+- A model whose activity is logged sits in its module's folder (or its `Models` folder): one kept elsewhere is not found, and nothing of it is hidden.
+
+**Help pictures still out of date**
+
+74 files of 26 pictures: `act-on-many-rows-1`, `act-on-many-rows-2`, `build-a-chart-1`, `change-a-users-main-role-1`, `change-a-users-main-role-2`, `change-a-users-main-role-3`, `change-a-users-main-role-4`, `export-a-list-2`, `find-records-in-a-list-1`, `invite-a-user-1`, `invite-a-user-2`, `open-another-records-tab-1`, `open-another-records-tab-2`, `read-your-home-page-1`, `remove-a-user-1`, `remove-a-user-2`, `restore-from-trash-1`, `see-a-users-page-1`, `see-the-app-as-another-user-or-role-1`, `see-the-app-as-another-user-or-role-2`, `send-a-reset-link-1`, `send-a-reset-link-2`, `switch-organization-or-start-one-1`, `switch-organization-or-start-one-2`, `switch-organization-or-start-one-3`, `total-and-group-a-report-1`.
+
 ## v1.13.2 - 2026-12-31
 
 Fixes: two saves at the same moment on MySQL, imports, the trash and the activity log. **Generator contract 19** is unchanged: generated pages need no change.

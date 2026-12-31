@@ -238,4 +238,16 @@ class OrganizationActivityTest extends TestCase
         }
         $this->assertSame([['name'], ['name' => 'A'], ['name' => 'B']], [array_column($seen['changes'], 'field'), $seen['old_data'], $seen['new_data']]);
     }
+
+    public function test_a_line_models_hidden_column_is_left_out_too(): void
+    {
+        // a document's line: a model in its module's folder whose name is not the module's
+        if (! class_exists('App\\Modules\\Kernel\\Access\\Roles\\RolesLineModel')) {
+            eval('namespace App\\Modules\\Kernel\\Access\\Roles; class RolesLineModel extends RolesModel { protected $hidden = ["cost"]; }');
+        }
+        $entry = $this->log($this->mlimani, ['module' => 'RolesLineModel', 'action' => 'update', 'old_data' => json_encode(['qty' => 1, 'cost' => 5]), 'new_data' => json_encode(['qty' => 2, 'cost' => 9])]);
+        $seen = $this->get_("/api/activity/{$entry->uuid}/view", $this->asUserIn($this->makeUserIn($this->mlimani, 'owner'), $this->mlimani))->assertOk()->json('data');
+
+        $this->assertSame([['qty'], ['qty' => 1], ['qty' => 2]], [array_column($seen['changes'], 'field'), $seen['old_data'], $seen['new_data']]);
+    }
 }

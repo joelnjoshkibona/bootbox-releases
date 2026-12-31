@@ -3,7 +3,9 @@
 namespace App\Modules\Kernel\System\Logs\Services;
 
 use App\Modules\Kernel\System\Logs\ActivityLogsModel;
+use App\Platform\Modules\ModuleRegistry;
 use App\Platform\Modules\ModuleResolver;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
@@ -64,9 +66,34 @@ class ActivityLogsPresenter
      */
     public static function hidden(ActivityLogsModel $log): array
     {
-        $class = ModuleResolver::resolve(Str::beforeLast((string) $log->module, 'Model'));
+        $class = ModuleResolver::resolve(Str::beforeLast((string) $log->module, 'Model')) ?? self::modelNamed((string) $log->module);
 
         return $class ? (new $class)->getHidden() : [];
+    }
+
+    /**
+     * A model that is not its module's own ({Module}Model): a document's line, kept in its module's folder. The entry
+     * records only the class's short name, so it is looked for in each module's folder (and its Models folder).
+     */
+    private static function modelNamed(string $name): ?string
+    {
+        static $found = [];
+        if (! preg_match('/^\w+$/', $name)) {
+            return null;
+        }
+        if (! array_key_exists($name, $found)) {
+            $found[$name] = null;
+            foreach (ModuleRegistry::enabled() as $module) {
+                foreach (["{$module['namespace']}\\{$name}", "{$module['namespace']}\\Models\\{$name}"] as $class) {
+                    if (class_exists($class) && is_subclass_of($class, Model::class)) {
+                        $found[$name] = $class;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        return $found[$name];
     }
 
     /** Logged data as this reader may see it. */
