@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.11.6 - 2026-12-31
+
+Two API tests pass in a product with its own words; the apps work as in v1.11.5. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.
+
+**Fixed**
+
+- Two API tests no longer fail in a product that renames a location: they read the sentence's translation (#381). They failed there in v1.11.4 and v1.11.5.
+- The check that makes a product with its own words now runs on every change to the API or the unit tests (#381).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages, and nothing to build again.
+
+**Help pictures still out of date**
+
+None.
+
 ## v1.11.5 - 2026-12-31
 
 Bootbox's own browser tests pass in a product with its own words; the apps work as in v1.11.4. Follows platform shell kit 2.50.1. **Generator contract 19** is unchanged.

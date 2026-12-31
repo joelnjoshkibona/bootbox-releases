@@ -94,7 +94,8 @@ jobs:
         python3 tools/examples/scenarios/check.py
   starter-words:
     name: A product with its own words, and no Offline feature, passes the tests it starts with
-    paths: [tools/new-product]
+    # a test with the word location or organization written in fails only here, so every change to the tests runs it
+    paths: [tools/new-product, api, web/tests/unit, phone/ui/tests/unit]
     steps:
     - run: |
         [ -f tools/new-product/new_product.py ] || { echo "No tools/new-product here (a product): skipped."; exit 0; }

@@ -125,7 +125,7 @@ class AnyActionCanWaitTest extends TestCase
         $late = $this->approve($second);
         $this->assertTrue($this->there($moshi));
         $this->assertSame('approved', $late['status']);
-        $this->assertStringContainsString('1 location under it', $late['not_run_reason']);
+        $this->assertStringContainsString(__(':count location under it. Delete or move them first.', ['count' => 1]), $late['not_run_reason']);
         $this->assertSame("locations/{$moshi->uuid}", $late['subject']['path']);
         $told = NotificationsModel::withoutGlobalScopes()->where('recipient_user_id', $this->omari->id)->where('channel', 'inapp')->latest('id')->firstOrFail();
         $this->assertStringContainsString('was not run', $told->body_text);

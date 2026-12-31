@@ -402,7 +402,7 @@ class RolesScreensTest extends TestCase
         $this->makeUserIn($org, 'editor', [$zone], $north);
 
         $res = $this->as($headers)->deleteJson("/api/roles/{$zone->uuid}/delete")->assertStatus(422);
-        $this->assertStringContainsString('1 user holds it at 1 location', $res->json('message'));
+        $this->assertStringContainsString(__(':users user holds it at :places location.', ['users' => 1, 'places' => 1]), $res->json('message'));
     }
 
     public function test_a_main_role_can_never_be_stored_as_a_location_role(): void
