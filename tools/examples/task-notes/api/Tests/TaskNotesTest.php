@@ -53,6 +53,9 @@ class TaskNotesTest extends TestCase
             'no title' => [['title' => ''], 'title'],
             'a title of 160 characters, the limit' => [['title' => str_repeat('a', 160)], null],
             'a title of 161 characters' => [['title' => str_repeat('a', 161)], 'title'],
+            'a body of 5000 characters, the limit' => [['body' => str_repeat('a', 5000)], null],
+            'a body of 5001 characters' => [['body' => str_repeat('a', 5001)], 'body'],
+            'no task_id' => [['task_id' => null], 'task_id'],
         ];
     }
 
@@ -114,5 +117,23 @@ class TaskNotesTest extends TestCase
         $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/task-notes/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/task-notes/{$uuid}/view", $theirs)->assertNotFound();
+    }
+
+    /** A record of another organization is not one of ours to point at: it is refused, and nothing is saved. */
+    public function test_a_related_record_of_another_organization_is_refused(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $other = $this->makeOrganization('Pwani Agro');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        $fields = $this->fields($org);
+        $theirs = [
+            'task_id' => TasksModel::factory()->create(['organization_id' => $other->id, 'location_id' => $other->id])->id,
+        ];
+        $before = TaskNotesModel::query()->withoutGlobalScopes()->count();
+
+        foreach ($theirs as $field => $id) {
+            $this->postJson('/api/task-notes/create', [$field => $id] + ['title' => 'A Task note'] + $fields, $as)->assertStatus(422)->assertJsonValidationErrors($field);
+        }
+        $this->assertSame($before, TaskNotesModel::query()->withoutGlobalScopes()->count());
     }
 }

@@ -55,7 +55,9 @@ class {{Name}}Test extends TestCase
             'a {{labelColumn}} of 200 characters, the limit' => [['{{labelColumn}}' => str_repeat('a', 200)], null],
             'a {{labelColumn}} of 201 characters' => [['{{labelColumn}}' => str_repeat('a', 201)], '{{labelColumn}}'],
             'a {{labelColumn}} another {{label}} has' => [['{{labelColumn}}' => 'Taken'], '{{labelColumn}}', 'Taken'],
-            // @generated:cases end
+            'a description of 5000 characters, the limit' => [['description' => str_repeat('a', 5000)], null],
+            'a description of 5001 characters' => [['description' => str_repeat('a', 5001)], 'description'],
+{{locationCase}}            // @generated:cases end
         ];
     }
 
@@ -106,4 +108,6 @@ class {{Name}}Test extends TestCase
     }
 
 {{isolationTest}}
+    // @generated:related begin
+{{relatedTest}}    // @generated:related end
 }

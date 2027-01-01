@@ -205,6 +205,8 @@ class MakeModuleCommand extends Command
             '{{factoryLocation}}' => $location ? "            'location_id' => CurrentOrganization::instance()->id(), // the organization's root location\n" : '',
             '{{createExtra}}' => $location ? ", 'location_id' => \$org->id" : '',
             '{{isolationTest}}' => rtrim($isolation, "\n"),
+            '{{locationCase}}' => $location ? "            'no location_id' => [['location_id' => null], 'location_id'],\n" : '',
+            '{{relatedTest}}' => $location ? strtr(File::get(__DIR__.'/stubs/scope/related-location.stub'), $vars) : '',
         ];
     }
 

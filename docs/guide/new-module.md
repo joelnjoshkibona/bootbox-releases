@@ -39,7 +39,7 @@ Options of `bootbox:module`:
 
 `make:module` takes the kebab name (`tasks`, `price-lists`), `--key` when the key differs from the name in StudlyCase, and the same `--scope` and `--generated` as the API module.
 
-The slots, by file (P123): model `traits`, `constants`, `casts`, `relations`; factory `definition`; migration `columns` (with the unique key); seeder `permissions`; routes and controller `actions`; list service `filterable`, `sortable`, `searchable`, `eager`, `bulk-actions`, `filter-fields`; create and edit services `rules`; view service `with`; delete check `relationships`; test `fields`, `cases` (the rows of the new record's rules). On the web: `api.ts` `row`, `input`; `module.ts` `tabs`, `actions`, `children`; the list page `sorts`, `tabs` (its quick tabs: the filter and its values), `columns`, `row-actions`; the form `state`, `valid`, `body`, `fields`; the details page `overview`. `tests/Feature/ScaffolderSlotsTest.php` and `web/tests/unit/makeModuleSlots.spec.ts` keep them balanced and named once per file.
+The slots, by file (P123): model `traits`, `constants`, `casts`, `relations`; factory `definition`; migration `columns` (with the unique key); seeder `permissions`; routes and controller `actions`; list service `filterable`, `sortable`, `searchable`, `eager`, `bulk-actions`, `filter-fields`; create and edit services `rules`; view service `with`; delete check `relationships`; test `fields`, `cases` (the rows of the new record's rules), `related` (the whole test that another organization's records are refused; empty when no field points at one). On the web: `api.ts` `row`, `input`; `module.ts` `tabs`, `actions`, `children`; the list page `sorts`, `tabs` (its quick tabs: the filter and its values), `columns`, `row-actions`; the form `state`, `valid`, `body`, `fields`; the details page `overview`. `tests/Feature/ScaffolderSlotsTest.php` and `web/tests/unit/makeModuleSlots.spec.ts` keep them balanced and named once per file.
 
 ## 2. What was written
 
@@ -56,7 +56,7 @@ api/app/Modules/Custom/Work/Tasks/
   Services/TasksActivityListService.php     the record's History (P101)
   Services/TasksViewService.php · TasksCreateService.php · TasksEditService.php · TasksDeleteService.php
   Services/TasksDeleteCheckService.php      what still needs a task; the Delete dialog shows it, and the API runs it before every delete
-  Tests/TasksTest.php                       registered; a new record's rules as one table; CRUD and History as the Owner; refused to a Viewer; other organizations see nothing
+  Tests/TasksTest.php                       registered; a new record's rules as one table; another organization's records refused; CRUD and History as the Owner; refused to a Viewer; other organizations see nothing
 
 web/src/modules/tasks/
   module.ts                                 its record tabs and page: a link to a task opens it in a record dialog (P111)
@@ -104,7 +104,7 @@ A complete worked example is `tools/examples/tasks/`: a location-scoped module w
    - A location the user must reach: `new \App\Platform\Rules\AccessibleLocation`.
 3. **List service**: add the column to `$filterableFields` / `$sortableFields` / `$searchableFields`, and a filter to `filterFields()` (`text`, `number`, `date`, `boolean`, `select` with `options`, `select_paginated` with `module`).
 4. **Web**: add it to `api.ts` (the row type), a column in `TasksPage.vue` (`columns`), an input in `TasksFormDialog.vue`, and its words to both locale files.
-5. **Test**: a rule on the field adds its rows to `newRecordCases()` in `Tests/TasksTest.php`: both sides of the condition and the value on the limit (a quantity that must be 1 to 100 adds 0, 1, 100 and 101). Each row says what the create sends differently and the field it is refused on (`null`: it is saved); the test checks that a record was made or not, not the message. The table starts with the name's rules (generator contract 20). Anything that is not a rule of one save (a workflow, an action) gets a test of its own (chapter 8).
+5. **Test**: a rule on the field adds its rows to `newRecordCases()` in `Tests/TasksTest.php`: both sides of the condition and the value on the limit (a quantity that must be 1 to 100 adds 0, 1, 100 and 101). Each row says what the create sends differently and the field it is refused on (`null`: it is saved); the test checks that a record was made or not, not the message. A new module's table holds the name's rules, both length rows of every text field with a limit, and a row for every required field left empty. Laravel's own checks (not a number, not a date) get no row. A field that points at another record also goes into `$theirs` in `test_a_related_record_of_another_organization_is_refused` (the method is written once the module has such a field), because that rule guards access (generator contract 21). Anything that is not a rule of one save (a workflow, an action) gets a test of its own (chapter 8).
 
 ### Records that belong to a location
 

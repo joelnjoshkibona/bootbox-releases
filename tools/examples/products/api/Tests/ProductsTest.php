@@ -53,6 +53,9 @@ class ProductsTest extends TestCase
             'a name of 160 characters, the limit' => [['name' => str_repeat('a', 160)], null],
             'a name of 161 characters' => [['name' => str_repeat('a', 161)], 'name'],
             'a name another Product has' => [['name' => 'Taken'], 'name', 'Taken'],
+            'a sku of 40 characters, the limit' => [['sku' => str_repeat('a', 40)], null],
+            'a sku of 41 characters' => [['sku' => str_repeat('a', 41)], 'sku'],
+            'no price' => [['price' => null], 'price'],
         ];
     }
 

@@ -54,6 +54,8 @@ class QuotesTest extends TestCase
             'no customer' => [['customer' => ''], 'customer'],
             'a customer of 160 characters, the limit' => [['customer' => str_repeat('a', 160)], null],
             'a customer of 161 characters' => [['customer' => str_repeat('a', 161)], 'customer'],
+            'a notes of 5000 characters, the limit' => [['notes' => str_repeat('a', 5000)], null],
+            'a notes of 5001 characters' => [['notes' => str_repeat('a', 5001)], 'notes'],
         ];
     }
 

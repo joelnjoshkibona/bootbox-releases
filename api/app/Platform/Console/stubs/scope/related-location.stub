@@ -1,0 +1,18 @@
+
+    /** A record of another organization is not one of ours to point at: it is refused, and nothing is saved. */
+    public function test_a_related_record_of_another_organization_is_refused(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $other = $this->makeOrganization('Pwani Agro');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        $fields = $this->fields($org);
+        $theirs = [
+            'location_id' => $other->id,
+        ];
+        $before = {{Name}}Model::query()->withoutGlobalScopes()->count();
+
+        foreach ($theirs as $field => $id) {
+            $this->postJson('/api/{{route}}/create', [$field => $id] + ['{{labelColumn}}' => 'A {{label}}', 'location_id' => $org->id] + $fields, $as)->assertStatus(422)->assertJsonValidationErrors($field);
+        }
+        $this->assertSame($before, {{Name}}Model::query()->withoutGlobalScopes()->count());
+    }

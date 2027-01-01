@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.16.0 - 2027-01-01
+
+A new module's test checks the rules of every field on its form. **Generator contract 21**: a product that generates modules needs the generator engine released for contract 21 (one engine release covers contracts 20 and 21).
+
+**Added**
+
+- **More rows in a new module's table of rule cases**: each text field with a limit, exactly on it and one character over, and each required field left empty (#415, kit 2.55.3).
+- **A test that another organization's record is refused**, in a new module with a field that points at a record: nothing is saved (#415).
+
+**Changed**
+
+- **Generator contract 21**: the test has a third slot, `related`. A module made before this release keeps its test as it is.
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+
 ## v1.15.0 - 2027-01-01
 
 A new module's test starts with a table of its rules. **Generator contract 20**: a product that generates modules needs the generator engine released for contract 20.

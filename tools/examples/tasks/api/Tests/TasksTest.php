@@ -53,6 +53,9 @@ class TasksTest extends TestCase
             'a name of 200 characters, the limit' => [['name' => str_repeat('a', 200)], null],
             'a name of 201 characters' => [['name' => str_repeat('a', 201)], 'name'],
             'a name another Task has' => [['name' => 'Taken'], 'name', 'Taken'],
+            'a description of 5000 characters, the limit' => [['description' => str_repeat('a', 5000)], null],
+            'a description of 5001 characters' => [['description' => str_repeat('a', 5001)], 'description'],
+            'no location_id' => [['location_id' => null], 'location_id'],
         ];
     }
 
@@ -121,5 +124,24 @@ class TasksTest extends TestCase
         $theirs = $this->as($this->makeUserIn($other, 'owner'), $other);
         $this->getJson('/api/tasks/list', $theirs)->assertOk()->assertJsonCount(0, 'data.data');
         $this->getJson("/api/tasks/{$atArusha}/view", $theirs)->assertNotFound();
+    }
+
+    /** A record of another organization is not one of ours to point at: it is refused, and nothing is saved. */
+    public function test_a_related_record_of_another_organization_is_refused(): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $other = $this->makeOrganization('Pwani Agro');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        $fields = $this->fields($org);
+        $theirs = [
+            'assignee_id' => $this->makeUserIn($other, 'viewer')->id,
+            'location_id' => $other->id,
+        ];
+        $before = TasksModel::query()->withoutGlobalScopes()->count();
+
+        foreach ($theirs as $field => $id) {
+            $this->postJson('/api/tasks/create', [$field => $id] + ['name' => 'A Task', 'location_id' => $org->id] + $fields, $as)->assertStatus(422)->assertJsonValidationErrors($field);
+        }
+        $this->assertSame($before, TasksModel::query()->withoutGlobalScopes()->count());
     }
 }

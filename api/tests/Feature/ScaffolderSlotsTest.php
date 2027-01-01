@@ -129,7 +129,7 @@ class ScaffolderSlotsTest extends TestCase
         $this->assertSame(['with'], $slots('Services/SlotProbesViewService.php'));
         $this->assertSame(['relationships'], $slots('Services/SlotProbesDeleteCheckService.php'));
         $this->assertSame(['csv-columns'], $slots('Services/SlotProbesCsv.php')); // the list's CSV (contract 4)
-        $this->assertSame(['fields', 'cases'], $slots('Tests/SlotProbesTest.php')); // cases: the new record's rules (contract 20)
+        $this->assertSame(['fields', 'cases', 'related'], $slots('Tests/SlotProbesTest.php')); // the new record's rules (contract 20), other organizations' records refused (contract 21)
         $this->assertSame(['fields'], $slots('Tests/SlotProbesSyncTest.php')); // a sync module's (contract 3)
     }
 
