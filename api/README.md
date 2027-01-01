@@ -22,7 +22,7 @@ Every task runs through `composer run`; the files behind them are Artisan comman
 ```
 composer install
 cp .env.example .env && php artisan key:generate
-php artisan migrate:multiple      # the main database and the logs database
+php artisan db:migrate            # the main database and the logs database
 php artisan db:seed               # the platform seed; locally also the demo organization (Kilima Retail)
 composer run dev
 ```

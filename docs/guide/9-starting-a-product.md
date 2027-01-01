@@ -29,13 +29,15 @@ A new product is built one step at a time, and records each step as it goes. Fro
 
 | File | What it holds | Who writes it |
 | --- | --- | --- |
+| `docs/product/WORKFLOW.md` | Each module's workflow and its rough data, one page each, written before the prototype | The developer |
+| `docs/product/REVIEW.md` | What the owner approved before it was built, with what was assumed as yes or no questions | The developer writes it, the owner answers |
 | `docs/IMPLEMENTATION_PLAN.md` | Each step: its goal, its design and data, its files, the rule that proves it, what users can do on its screens, its chapter. Step 0.1, made from Bootbox, is done | The developer, before the code |
 | `docs/PROGRESS.md` | Where each step stands: status, PR, date, how it was verified | The developer, in the step's pull request |
 | `docs/DECISIONS.md` | The product's decision log (D1, D2, …): what it decides for itself, and why | The developer |
 | `docs/guide/chapters/`, `index.html` | Its build guide, a chapter for each part as it is now; `python3 tools/guide/build.py` (the kit's) makes the page, `docs/guide/module-template.md` is a module chapter's sections | The guide writer |
 | `.claude/agents/` | The guide writer, the help writer, the tester and the reviewer (the kit's, on Sonnet) | The kit |
 
-The product's `CLAUDE.md` sets out how a step is built. The developer plans the step and codes it. Then the four agents run in the background on the step and its commit: they write the chapter, the help articles and the tests, and review the change. What they report is reproduced before it is fixed. `tools/guide/check.sh` stops a code change that doesn't carry its plan step, its tracker row and its chapter, and a guide page that is out of date with its chapters. In Bootbox, the same check stops the agents or the guide builder from drifting from the kit's when the kit is cloned beside it: copy the kit's again. These files are the product's own: taking Bootbox's later changes never touches them.
+A new module goes from its workflow and rough data to a prototype, a detailed design and the owner's review, and only then to the plan: an approved prototype approves the screens only (kit P186). The product's `CLAUDE.md` holds the order, and sets out how a step is built. The developer plans the step and codes it. Then the four agents run in the background on the step and its commit: they write the chapter, the help articles and the tests, and review the change. What they report is reproduced before it is fixed. `tools/guide/check.sh` stops a code change that doesn't carry its plan step, its tracker row and its chapter, and a guide page that is out of date with its chapters. In Bootbox, the same check stops the agents or the guide builder from drifting from the kit's when the kit is cloned beside it: copy the kit's again. These files are the product's own: taking Bootbox's later changes never touches them.
 
 ## What a product sets once
 
@@ -59,7 +61,7 @@ Two optional files in the product's own folders, which no update touches. Withou
 
 ## Building the product
 
-1. Write its first step in `docs/IMPLEMENTATION_PLAN.md`, design first, then build it.
+1. Write its first module's workflow and rough data, draw it, design it in detail and have the review approved (`docs/product/`). Then write its first step in `docs/IMPLEMENTATION_PLAN.md`, design first, then build it.
 2. Add its modules with the generators (chapter 3), in `Custom/`. Group them in the sidebar with a section of their own (`menu_sections`), declare the main roles its users hold besides Owner, Admin, Editor and Viewer (`main_roles`), say what each main role gets (`role_defaults`), declare the columns that hold files (`media_references`) and give each module its demo records (`{Module}DemoSeeder`), all in the module's own folder (chapter 2).
 3. Keep the product's own decisions in `docs/DECISIONS.md`; the platform's are the kit's P-log and are not reopened.
 4. Take Bootbox's later changes (below).

@@ -83,13 +83,14 @@ class MenusModuleSectionsTest extends TestCase
 
     public function test_an_entry_that_names_no_section_stands_at_the_top_of_the_menu(): void
     {
+        // a name no product uses: a real module of the same key would win and be seeded in its place
         $all = new \ReflectionProperty(ModuleRegistry::class, 'all');
         try {
-            $all->setValue(null, ModuleRegistry::all() + ['Tasks' => $this->module('Tasks', ['menu' => ['title' => 'Tasks', 'url' => '/tasks']])]);
+            $all->setValue(null, ModuleRegistry::all() + ['MenuProbe' => $this->module('MenuProbe', ['menu' => ['title' => 'MenuProbe', 'url' => '/menu-probe']])]);
             (new MenusSeeder)->run();
         } finally {
             ModuleRegistry::flush();
         }
-        $this->assertNull(MenusModel::query()->where('module_route', 'module:Tasks:/tasks')->firstOrFail()->parent_id);
+        $this->assertNull(MenusModel::query()->where('module_route', 'module:MenuProbe:/menu-probe')->firstOrFail()->parent_id);
     }
 }

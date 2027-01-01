@@ -137,7 +137,7 @@ class ReportViewerBuilderTest extends ReportsTestCase
     {
         return array_merge([
             'cols' => ['name', 'kind', 'size'], 'pinned' => ['name'], 'aggs' => ['size' => 'sum'], 'group' => 'kind', 'folded' => true,
-            'strip' => true, 'footer' => true, 'filters' => ['kind' => ['operator' => 'in', 'value' => ['Image']]], 'sort' => 'size', 'order' => 'desc', 'search' => '',
+            'strip' => true, 'footer' => true, 'filters' => ['kind' => ['operator' => 'in', 'value' => ['Image']]], 'sort' => 'size', 'order' => 'desc', 'all' => true, 'show_chart' => false,
             'chart' => ['type' => 'bar', 'x' => 'kind', 'bucket' => 'month', 'ys' => [['key' => 'size', 'agg' => 'sum']], 'series' => '', 'top' => 5, 'labels' => true],
         ], $over);
     }
@@ -147,6 +147,8 @@ class ReportViewerBuilderTest extends ReportsTestCase
         $a = $this->postJson('/api/reports/view/files/views', ['name' => 'Images', 'is_default' => true, 'state' => $this->state()])->assertCreated()->json('data');
         $this->assertTrue($a['mine']);
         $this->assertSame('kind', $a['state']['group']);
+        $this->assertTrue($a['state']['all']);
+        $this->assertFalse($a['state']['show_chart']);
 
         $b = $this->postJson('/api/reports/view/files/views', ['name' => 'Big files', 'is_default' => true, 'shared' => true, 'state' => $this->state(['group' => ''])])->assertCreated()->json('data');
 

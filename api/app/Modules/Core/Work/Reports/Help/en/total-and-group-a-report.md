@@ -11,17 +11,22 @@ A report is a list with totals. You choose its columns, which ones stay pinned o
 
 ::: shot route=reports
 > click main a[href*="/reports/"], main [data-report-row], main [data-list-row]
-1 = main button[aria-label^="Group rows"]  Group rows by a field, with subtotals
-2 = main button:has-text("Columns")  Show, order, pin and total the columns
-3 = main button[aria-label="Totals of every row the filters match"]  Totals of every row the filters match
-4 = main button[aria-label="Totals row under the table"]  A totals row for the rows on screen
+> waitfor [data-testid=report-panel-open]
+> click [data-testid=report-panel-open]
+> click [data-testid=panel-table]
+> wait 600
+1 = [data-testid=table-settings] label:has-text("Group by")  Group rows by a field, with subtotals
+2 = [data-testid=columns-list] li:first-child  Show, order, pin and total the columns
+3 = [data-testid=table-settings] [aria-label="Totals of every matching row, above it"]  Totals of every row the filters match
+4 = [data-testid=table-settings] [aria-label="Totals of this page, under the table"]  A totals row for the rows on screen
 :::
 
 ## Steps
 
-1. Tap **Group** ① and choose a field, for example **By branch**. Each group shows how many rows it has and their subtotals; tap a group to fold or unfold it.
-2. Tap **Columns** ② to tick the columns you want, move them up or down, pin them so they stay on the left while you scroll, and choose each number column's total: sum, average, count, smallest or largest.
-3. Switch on **Totals of all rows** ③ to see, at the top, the totals of everything your filters match, on every page.
-4. **Totals row** ④ adds a row under the table with the totals of the rows on screen.
+1. Tap **Chart and table** (the gear on a phone), then **Table**.
+2. Under **Group by** ① choose a field, for example **Branch**. Each group shows how many rows it has and their subtotals; tap a group to fold or unfold it. **Grouped by branch** shows above the table; tap its × to stop grouping.
+3. Under **Columns** ② tick the columns you want, move them up or down, pin them so they stay on the left while you scroll, and choose each number column's total: sum, average, count, smallest or largest.
+4. Switch on **Totals of every matching row** ③ to see, above the table, the totals of everything your filters match, on every page.
+5. **Totals of this page** ④ adds a row under the table with the totals of the rows on screen.
 
-> The table's header, pinned columns and totals row stay in place while you scroll. Tap **Save view** to keep all of this, for you or for your team.
+> The table's header, pinned columns and totals row stay in place while you scroll. Tap **Save** at the top to keep all of this in the view you opened, or save it as a new view for you or for your team.

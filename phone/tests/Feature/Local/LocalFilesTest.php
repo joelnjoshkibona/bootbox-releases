@@ -46,14 +46,17 @@ class LocalFilesTest extends TestCase
         $this->get('/api/local/files/'.substr($first, 6))->assertNotFound();
 
         $out = $this->getJson('/api/local/sync/outbox')->assertOk()->json('data.changes');
-        $this->assertSame(['create', 'edit', 'attach'], array_column($out, 'op'));
+        $this->assertSame(['create'], array_column($out, 'op'));
         $this->assertArrayNotHasKey('photo', $out[0]['record']);
-        $this->assertArrayNotHasKey('photo', $out[1]['record']);
-        $this->assertSame(['photo', 'two'], [$out[2]['name'], base64_decode($out[2]['file']['data'])]);
         $waiting = $this->getJson('/api/local/sync/state')->json('data.waiting');
         $this->assertSame(['attach', 'Site visit'], [$waiting[2]['op'], $waiting[2]['title']]); // named by its record, not its column
 
         $server = ['uuid' => $note['uuid'], 'id' => 9, 'name' => 'Site visit', 'photo' => 'media-uuid-1', 'version' => 3];
+        $this->postJson('/api/local/sync/results', ['results' => [['key' => $out[0]['key'], 'status' => 'done', 'record' => ['photo' => null, 'version' => 1] + $server]]])->assertOk();
+        $out = $this->getJson('/api/local/sync/outbox')->assertOk()->json('data.changes');
+        $this->assertSame(['edit', 'attach'], array_column($out, 'op')); // the file needs no version, so it goes with the edit
+        $this->assertArrayNotHasKey('photo', $out[0]['record']);
+        $this->assertSame(['photo', 'two'], [$out[1]['name'], base64_decode($out[1]['file']['data'])]);
         $this->postJson('/api/local/sync/results', ['results' => array_map(fn ($c) => ['key' => $c['key'], 'status' => 'done', 'record' => $server], $out)])->assertOk();
         $this->assertSame('media-uuid-1', $this->getJson("/api/local/Notes/{$note['uuid']}/view")->json('data.photo'));
         $this->get('/api/local/files/'.substr($second, 6))->assertNotFound(); // the server has it now

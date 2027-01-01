@@ -86,7 +86,7 @@ class SyncQueueTest extends TestCase
         $task = $this->save(['name' => 'One']);
         $this->save(['name' => 'Two'], $task['uuid']);
         $box = $this->outbox();
-        $this->assertSame([['create', null, 'One'], ['edit', null, 'Two']], array_map(fn ($c) => [$c['op'], $c['version'], $c['record']['name']], $box));
+        $this->assertSame([['create', null, 'One']], array_map(fn ($c) => [$c['op'], $c['version'], $c['record']['name']], $box), 'its edit waits for the version the server gives it');
         $this->assertCount(2, $this->state()['waiting']);
 
         $this->answer([['key' => $box[0]['key'], 'status' => 'done', 'record' => $this->server($task['uuid'], 'One', 1)]]);
@@ -107,8 +107,10 @@ class SyncQueueTest extends TestCase
 
         $box = $this->outbox();
         $this->assertSame(['lock' => ['location_id' => 'loc-uuid'], 'hide' => ['code' => 'T-1']], $box[0]['context'], 'only what the server checks');
-        $this->assertArrayNotHasKey('context', $box[1], 'an edit carries none');
-        $this->assertArrayNotHasKey('context', $box[2], 'nor a create from the plain form');
+        $this->answer([['key' => $box[0]['key'], 'status' => 'done', 'record' => $this->server($made['uuid'], 'Fixed', 1)]]);
+        $box = $this->outbox();
+        $this->assertArrayNotHasKey('context', $box[0], 'an edit carries none');
+        $this->assertArrayNotHasKey('context', $box[1], 'nor a create from the plain form');
     }
 
     public function test_the_servers_changes_come_in_but_never_over_mine(): void
@@ -158,7 +160,7 @@ class SyncQueueTest extends TestCase
         $this->assertSame(['Mine', 'Theirs'], [$conflict['mine']['name'], $conflict['theirs']['name']]);
 
         $this->postJson("/api/local/sync/queue/{$conflict['ulid']}/keep-mine")->assertOk();
-        $this->assertSame([['Mine', 2], ['Mine again', 1]], array_map(fn ($c) => [$c['record']['name'], $c['version']], $this->outbox()));
+        $this->assertSame([['Mine', 2]], array_map(fn ($c) => [$c['record']['name'], $c['version']], $this->outbox()));
         $this->assertNotSame($first['key'], $this->outbox()[0]['key'], 'a new change for the server, so a new key');
     }
 

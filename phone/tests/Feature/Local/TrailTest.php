@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Local;
 
+use App\Local\Trail\GeoLocationSource;
 use App\Local\Trail\LocationSource;
 use App\Local\Trail\Stops;
 use Blutrixx\DeviceUtils\Facades\AppLog;
@@ -146,10 +147,11 @@ class TrailTest extends TestCase
         $this->postJson('/api/local/trail/start')->assertNotFound();
     }
 
-    public function test_without_the_plugin_the_screens_know_and_nothing_breaks(): void
+    /** Here there is no phone to record on, whether or not the product installed the plugin. */
+    public function test_where_it_cannot_record_the_screens_know_and_nothing_breaks(): void
     {
         $s = $this->getJson('/api/local/trail/status')->assertOk()->json('data');
-        $this->assertSame([false, false, null, false], [$s['installed'], $s['on_device'], $s['permissions'], $s['recording']]);
+        $this->assertSame([GeoLocationSource::installed(), false, null, false], [$s['installed'], $s['on_device'], $s['permissions'], $s['recording']]);
         $this->getJson('/api/local/trail/day?from='.self::DAY.'&to='.(self::DAY + 86_400_000))->assertOk()->assertJsonPath('data.path', []);
         $this->postJson('/api/local/trail/wake')->assertOk();
         $this->deleteJson('/api/local/trail')->assertOk();

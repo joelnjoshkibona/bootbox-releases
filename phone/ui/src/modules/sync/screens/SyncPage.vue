@@ -155,7 +155,7 @@ onMounted(() => void refreshState().catch(() => undefined))
         </template>
 
         <h2 class="mb-2 mt-6 px-1 text-base font-semibold">{{ t('phone.sync.waitingTitle', { n: p.waiting.length }) }}</h2>
-        <p v-if="!p.waiting.length" class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{{ t('phone.sync.nothingWaitingLong') }}</p>
+        <p v-if="!p.waiting.length && !p.conflicts.length && !p.refused.length" class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{{ t('phone.sync.nothingWaitingLong') }}</p>
         <div v-else class="divide-y rounded-xl border bg-card" data-testid="sync-waiting">
           <section v-for="g in groups" :key="g.module" :data-testid="`waiting-${g.module}`">
             <button type="button" class="press flex w-full items-center gap-3 px-4 py-3 text-left" :aria-expanded="!closed.has(g.module)" @click="toggle(g.module)">

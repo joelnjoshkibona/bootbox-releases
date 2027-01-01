@@ -4,6 +4,9 @@
 changes the code names its step here (and corrects the step if the work differed), updates its row in `docs/PROGRESS.md`
 and carries its guide chapter (`bash tools/guide/check.sh` stops it otherwise).
 
+A module's steps are written once the owner approved its review (`docs/product/REVIEW.md`); an approved prototype approves
+the screens only.
+
 How to write a step, **before** its code:
 
 - **Goal**: one sentence, what works when it is done.

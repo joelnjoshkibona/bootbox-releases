@@ -8,7 +8,7 @@ use App\Platform\Models\BaseModel;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A saved view of a report: its `state` (filters, sort, search, columns, pins, totals, grouping and chart) under
+ * A saved view of a report: its `state` (filters, sort, columns, pins, totals, grouping, and the chart with whether it shows; never the search) under
  * a name. A view is its owner's; shared, everyone in the organization who may open the report can use it.
  */
 class ReportViewsModel extends BaseModel

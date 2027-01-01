@@ -34,8 +34,9 @@ what it does, its screens, its data, and how a product uses it.
    **what the platform already does** ([14](14-platform-modules.md)).
 3. **Start the product** with `python3 tools/new-product/new_product.py`: its parts, name, switches, and its own records
    (plan, tracker, decision log, build guide) and background agents ([9](9-starting-a-product.md)).
-4. **Plan a step** in the product's `docs/IMPLEMENTATION_PLAN.md`: its design and data first, the rule that proves it, what
-   users can do ([9](9-starting-a-product.md#the-products-records)).
+4. **Have it approved, then plan a step** ([9](9-starting-a-product.md#the-products-records)): workflow, rough data,
+   prototype, detailed design and the owner's review come first. Each step in the product's
+   `docs/IMPLEMENTATION_PLAN.md` then has its design and data first, the rule that proves it, and what users can do.
 5. **Build it as modules** ([3](new-module.md)): who may reach it ([5](5-access.md)), its words in English and Swahili
    ([4](4-translations.md)), its lists ([7](7-lists-and-responses.md)), its emails ([12](12-emails.md)), its phone screens
    ([10](10-phone-app.md)).

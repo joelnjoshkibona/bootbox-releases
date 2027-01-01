@@ -37,7 +37,8 @@ export async function takePhoto(source: 'camera' | 'gallery', timeoutMs = 120_00
       }
       if (name.endsWith('Events\\PhotoCaptured')) done(() => resolve({ base64: String(payload?.base64 ?? ''), mimeType: payload?.mimeType, id: payload?.id }))
       else if (name.endsWith('Events\\CaptureFailed')) failure = String(payload?.reason ?? 'camera_error')
-      else if (name.endsWith('Events\\CaptureCanceled'))
+      // the plugin spells it with two l's; with one the page waits until the time runs out
+      else if (name.endsWith('Events\\CaptureCancelled')) // glossary: allow
         done(() => (failure ? reject(Object.assign(new Error(`The camera could not be used: ${failure}`), { code: 'CAMERA_FAILED' })) : resolve(null)))
     }
     const timer = setTimeout(() => done(() => resolve(null)), timeoutMs)

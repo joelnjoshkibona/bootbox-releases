@@ -34,7 +34,8 @@ export async function scanQr(timeoutMs = 90_000): Promise<string | null> {
       }
       if (name.endsWith('Events\\ScanResult')) done(() => resolve(String(payload?.value ?? '')))
       else if (name.endsWith('Events\\CaptureFailed')) failure = String(payload?.reason ?? 'camera_error')
-      else if (name.endsWith('Events\\CaptureCanceled'))
+      // the plugin spells it with two l's; with one the page waits until the time runs out
+      else if (name.endsWith('Events\\CaptureCancelled')) // glossary: allow
         done(() => (failure ? reject(Object.assign(new Error(`The camera could not be used: ${failure}`), { code: 'CAMERA_FAILED' })) : resolve(null)))
     }
     const timer = setTimeout(() => done(() => reject(Object.assign(new Error('Nothing was scanned'), { code: 'SCAN_TIMEOUT' }))), timeoutMs)

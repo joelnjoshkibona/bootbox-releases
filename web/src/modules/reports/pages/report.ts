@@ -92,17 +92,19 @@ export interface GroupsResult {
 }
 
 /* ---- Saved views */
-/** Everything a view saves: the list's filters, search and sort, the columns, pins, totals, grouping and chart. */
+/** Everything a view saves: the list's filters and sort, the columns, pins, totals, grouping, and the chart with whether it shows. Never the search. */
 export interface ViewState extends ColumnState {
   group: string
   folded: boolean
   strip: boolean
   footer: boolean
+  /** Every row on one page. */
+  all: boolean
   filters: Filters
-  search: string
   sort: string
   order: SortOrder
   chart: ChartState | null
+  show_chart: boolean
 }
 
 export interface ReportView {
@@ -296,7 +298,7 @@ export function defaultChart(def: ReportDefinition): ChartState | null {
 
 /** The viewer's own layout: every column, the first sort, the report's own chart. */
 function plainState(def: ReportDefinition): ViewState {
-  return { ...defaultColumns(def), group: '', folded: false, strip: false, footer: true, filters: {}, search: '', sort: def.sorts[0]?.value ?? '', order: 'desc', chart: defaultChart(def) }
+  return { ...defaultColumns(def), group: '', folded: false, strip: false, footer: true, all: false, filters: {}, sort: def.sorts[0]?.value ?? '', order: 'desc', chart: defaultChart(def), show_chart: true }
 }
 
 /** The report as it opens with no saved view: the view the report declares, else the viewer's own layout. */
@@ -321,16 +323,17 @@ export function cleanState(def: ReportDefinition, s: Partial<ViewState>, base: V
   return {
     cols: cols.length ? cols : base.cols,
     pinned: (s.pinned ?? []).filter((k) => cols.includes(k)),
-    aggs: { ...base.aggs, ...Object.fromEntries(Object.entries(s.aggs ?? {}).filter(([k, a]) => numeric.has(k) && (a === '' || AGGREGATES.includes(a as Aggregate)))) },
+    aggs: { ...base.aggs, ...Object.fromEntries(Object.entries(s.aggs ?? {}).map(([k, a]) => [k, a ?? ''] as const).filter(([k, a]) => numeric.has(k) && (a === '' || AGGREGATES.includes(a as Aggregate)))) },
     group: s.group && groupable.has(s.group) ? s.group : '',
     folded: !!s.folded,
     strip: !!s.strip,
     footer: s.footer ?? true,
+    all: !!s.all,
     filters: Object.fromEntries(Object.entries(s.filters ?? {}).filter(([k]) => k === 'search' || keys.has(k))),
-    search: s.search ?? '',
     sort: s.sort && def.sorts.some((o) => o.value === s.sort) ? s.sort : base.sort,
     order: s.order === 'asc' ? 'asc' : 'desc',
     chart,
+    show_chart: s.show_chart ?? true,
   }
 }
 
@@ -339,9 +342,30 @@ export function openingView(views: ReportView[]): ReportView | null {
   return views.find((v) => v.mine && v.is_default) ?? views.find((v) => v.is_default) ?? null
 }
 
-/** True when the state differs from the view it came from (the Save button lights up). */
-export const changedFrom = (state: ViewState, view: ViewState | null, def: ReportDefinition) =>
-  JSON.stringify(state) !== JSON.stringify(view ? cleanState(def, view) : defaultState(def))
+/** The same value whatever order its keys came in: a database gives a saved view's keys back in an order of its own. */
+const canonical = (v: unknown): string =>
+  JSON.stringify(v, (_, x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x))
+
+/** True when the state differs from the view it came from (Save is offered). */
+export const changedFrom = (state: ViewState, view: Partial<ViewState> | null, def: ReportDefinition) =>
+  canonical(state) !== canonical(view ? cleanState(def, view) : defaultState(def))
+
+/**
+ * What a chart shows, in words: "Size by kind", "Average of unit price by week, split by category". A plain sum goes
+ * by its field alone.
+ */
+export function chartSays(def: ReportDefinition, c: ChartState, t: (key: string, named?: Record<string, unknown>) => string): string {
+  const label = (key: string) => (def.fields.find((f) => f.key === key)?.label ?? key).toLowerCase()
+  const what = c.ys.map((y) => (y.agg === 'sum' ? label(y.key) : t('reports.viewer.aggOf', { agg: t(`reports.agg.${y.agg}`).toLowerCase(), field: label(y.key) }))).join(t('reports.chart.says.and'))
+  const x = def.fields.find((f) => f.key === c.x)
+  let says = what
+  if (c.type !== 'kpi' && x) {
+    says = t('reports.chart.says.by', { what, by: x.type === 'date' ? t(`reports.chart.buckets.${c.bucket}`).toLowerCase() : label(c.x) })
+    if (c.top && x.type !== 'date') says = t('reports.chart.says.top', { what: says, n: c.top })
+    if (c.series) says = t('reports.chart.says.split', { what: says, field: label(c.series) })
+  }
+  return says.charAt(0).toUpperCase() + says.slice(1)
+}
 
 /** A category on the chart or a group's value as text: a day or a month as a date, an empty value as "(none)". */
 export function categoryLabel(f: ReportField | undefined, v: string, bucket: Bucket, none: string, locale = 'en'): string {

@@ -67,13 +67,16 @@ const back = () => void router.push(orgPath(slug.value, '/reports'))
       <Icon name="ChevronRight" :size="12" />
       <span class="font-medium text-foreground" aria-current="page">{{ def.name }}</span>
     </nav>
-    <div class="flex min-w-0 items-center gap-3">
-      <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="ChartColumn" :size="20" /></span>
-      <div class="min-w-0">
-        <h2 class="truncate text-xl font-semibold tracking-tight sm:text-2xl">{{ def.name }}</h2>
-        <p class="text-sm text-muted-foreground">{{ def.description || def.module }}</p>
-      </div>
-    </div>
-    <ReportViewer :key="def.key" :def="def" />
+    <ReportViewer :key="def.key" :def="def">
+      <template #heading>
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="ChartColumn" :size="20" /></span>
+          <div class="min-w-0">
+            <h2 class="truncate text-xl font-semibold tracking-tight sm:text-2xl">{{ def.name }}</h2>
+            <p class="text-sm text-muted-foreground">{{ def.description || def.module }}</p>
+          </div>
+        </div>
+      </template>
+    </ReportViewer>
   </div>
 </template>

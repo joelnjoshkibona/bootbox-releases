@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { ListCard } from '@/components/app/list-card'
 import { useClientList } from '@/components/app/list-toolbar'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Icon } from '@/components/ui/icon'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { reportsClient } from '@/modules/reports/pages/client'
-import ReportChartBuilder from '@/modules/reports/pages/ReportChartBuilder.vue'
-import ReportColumnsDialog from '@/modules/reports/pages/ReportColumnsDialog.vue'
-import ReportGroupDialog from '@/modules/reports/pages/ReportGroupDialog.vue'
+import ReportChart from '@/modules/reports/pages/ReportChart.vue'
+import ReportChartSettings from '@/modules/reports/pages/ReportChartSettings.vue'
+import ReportPanel, { type PanelPart } from '@/modules/reports/pages/ReportPanel.vue'
+import ReportTableSettings from '@/modules/reports/pages/ReportTableSettings.vue'
 import { categoryLabel, columnWidth, defaultChart, defaultColumns, formatCell, groupFields, groupKeyOf, isNumeric, orderedColumns, totalOf, type Aggregate, type Bucket, type ChartResult, type ChartState, type ColumnState, type ReportDefinition, type ReportField } from '@/modules/reports/pages/report'
 
 /*
- * A report over sample approval requests: the real chart builder (Highcharts) and the real Columns and Group dialogs, over a table
- * drawn with the viewer's own helpers (pinned columns, totals row, groups with subtotals that fold). What is faked: the
+ * A report over sample approval requests: the real chart (Highcharts) and the real panel that shapes it and the table, over a table drawn with the viewer's own helpers (pinned columns, totals row, groups with subtotals that fold). What is faked: the
  * rows are useClientList's (the viewer reads GET /reports/view/{key}/rows through useListQuery, which has no seam), the
  * table is a short copy of ReportViewer's, and reportsClient.chart and .aggregate are swapped for in-memory answers
- * while the demo is open (put back when it closes). Left out: saved views, quick tabs, the aggregate strip, paging and
+ * while the demo is open (put back when it closes). Left out: saved views, quick tabs, the totals of every row, paging and
  * All rows, and exports (background runs).
  */
 type Row = Record<string, string | number>
@@ -89,13 +88,14 @@ reportsClient.aggregate = (_key, query) => {
 }
 onBeforeUnmount(() => Object.assign(reportsClient, original))
 
-const chart = ref<ChartState | null>({ ...defaultChart(def)!, x: 'branch', ys: [{ key: 'amount', agg: 'sum' }], series: 'kind' })
+const chart = ref<ChartState>({ ...defaultChart(def)!, x: 'branch', ys: [{ key: 'amount', agg: 'sum' }], series: 'kind' })
+const showChart = ref(true)
+const part = ref<PanelPart>('chart')
 const query = computed(() => ({ filters: list.filters.value, search: search.value }))
 
 /* ---- columns, totals and groups, as the viewer keeps them */
 const columns = ref<ColumnState>({ ...defaultColumns(def), pinned: ['branch', 'day'] })
-const chooser = ref(false)
-const grouping = ref(false)
+const footer = ref(true)
 const group = ref('')
 const folded = ref(false)
 const open = ref<Record<string, boolean>>({})
@@ -113,68 +113,64 @@ const groups = computed(() => {
 })
 const groupCounts = computed(() => Object.fromEntries(groupFields(def).map((g) => [g.key, new Set(rows.value.map((r) => groupKeyOf(g, r[g.key]))).size])))
 const total = (rs: Row[], key: string) => (aggOf(key) ? fmt(key, totalOf(rs, key, aggOf(key)!)) : '')
-function applyGroup(v: { group: string; folded: boolean }) {
-  group.value = v.group
-  folded.value = v.folded
-  open.value = {}
-  grouping.value = false
-}
+watch([group, folded], () => (open.value = {}))
 const isOpen = (v: string) => open.value[v] ?? !folded.value
 const cellClass = (c: { field: ReportField; left: number | null }) => [c.left !== null && 'sticky z-10', isNumeric(c.field) && 'tnum text-right']
 const at = (c: { left: number | null }) => ({ left: c.left === null ? undefined : `${c.left}px` })
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
-    <ReportChartBuilder v-if="chart" v-model="chart" :def="def" :query="query" :reload="list.updatedAt.value" />
-    <ListCard v-model:search="search" :list="list" :footer="false" placeholder="Search branch or user">
-      <template #tools>
-        <Button variant="ghost" size="sm" class="gap-1.5" @click="grouping = true"><Icon name="Layers" :size="15" />Group<Badge v-if="groupField" variant="secondary" class="ml-0.5">{{ groupField.label }}</Badge></Button>
-        <Button variant="ghost" size="sm" class="gap-1.5" @click="chooser = true"><Icon name="Columns3" :size="15" />Columns ({{ columns.cols.length }})</Button>
-      </template>
-      <template #summary><p class="tnum px-4 py-2.5 text-sm text-muted-foreground">{{ group ? `${groups.length} groups · ${rows.length} rows` : `${rows.length} of ${ROWS.length} rows` }}</p></template>
-      <div class="max-h-[420px] overflow-auto" tabindex="0" aria-label="Requests by branch">
-        <table class="border-separate border-spacing-0 text-sm" :style="{ width: `${tableWidth}px`, minWidth: '100%' }">
-          <thead>
-            <tr>
-              <th v-for="c in ordered" :key="c.field.key" scope="col" :style="{ width: `${columnWidth(c.field)}px`, minWidth: `${columnWidth(c.field)}px`, ...at(c) }" :class="['sticky top-0 border-b bg-muted px-3 py-2 text-left text-xs font-medium text-muted-foreground', c.left === null ? 'z-20' : 'z-30', isNumeric(c.field) && 'text-right']">
-                <span class="inline-flex items-center gap-1"><Icon v-if="c.left !== null" name="Pin" :size="11" aria-label="Pinned" />{{ c.field.label }}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody v-if="group">
-            <template v-for="g in groups" :key="g.value">
-              <tr class="cursor-pointer" :aria-expanded="isOpen(g.value)" @click="open = { ...open, [g.value]: !isOpen(g.value) }">
-                <td v-for="(c, i) in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-accent px-3 py-2 font-medium', ...cellClass(c)]">
-                  <span v-if="i === 0" class="inline-flex items-center gap-1.5 whitespace-nowrap"><Icon :name="isOpen(g.value) ? 'ChevronDown' : 'ChevronRight'" :size="14" />{{ g.label }} <span class="tnum text-xs font-normal text-muted-foreground">· {{ g.rows.length }}</span></span>
-                  <template v-else-if="isNumeric(c.field)">{{ total(g.rows, c.field.key) }}</template>
+  <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+      <Card v-if="showChart" class="min-w-0 p-3"><ReportChart :def="def" :settings="chart" :query="query" :reload="list.updatedAt.value" /></Card>
+      <ListCard v-model:search="search" :list="list" :footer="false" placeholder="Search branch or user">
+        <template #summary><p class="tnum px-4 py-2.5 text-sm text-muted-foreground">{{ group ? `${groups.length} groups · ${rows.length} rows` : `${rows.length} of ${ROWS.length} rows` }}</p></template>
+        <div class="max-h-[420px] overflow-auto" tabindex="0" aria-label="Requests by branch">
+          <table class="border-separate border-spacing-0 text-sm" :style="{ width: `${tableWidth}px`, minWidth: '100%' }">
+            <thead>
+              <tr>
+                <th v-for="c in ordered" :key="c.field.key" scope="col" :style="{ width: `${columnWidth(c.field)}px`, minWidth: `${columnWidth(c.field)}px`, ...at(c) }" :class="['sticky top-0 border-b bg-muted px-3 py-2 text-left text-xs font-medium text-muted-foreground', c.left === null ? 'z-20' : 'z-30', isNumeric(c.field) && 'text-right']">
+                  <span class="inline-flex items-center gap-1"><Icon v-if="c.left !== null" name="Pin" :size="11" aria-label="Pinned" />{{ c.field.label }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody v-if="group">
+              <template v-for="g in groups" :key="g.value">
+                <tr class="cursor-pointer" :aria-expanded="isOpen(g.value)" @click="open = { ...open, [g.value]: !isOpen(g.value) }">
+                  <td v-for="(c, i) in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-accent px-3 py-2 font-medium', ...cellClass(c)]">
+                    <span v-if="i === 0" class="inline-flex items-center gap-1.5 whitespace-nowrap"><Icon :name="isOpen(g.value) ? 'ChevronDown' : 'ChevronRight'" :size="14" />{{ g.label }} <span class="tnum text-xs font-normal text-muted-foreground">· {{ g.rows.length }}</span></span>
+                    <template v-else-if="isNumeric(c.field)">{{ total(g.rows, c.field.key) }}</template>
+                  </td>
+                </tr>
+                <template v-if="isOpen(g.value)">
+                  <tr v-for="r in g.rows" :key="r.id" class="hover:[&>td]:bg-accent/50">
+                    <td v-for="c in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-card px-3 py-1.5', ...cellClass(c)]">{{ fmt(c.field.key, r[c.field.key]) }}</td>
+                  </tr>
+                </template>
+              </template>
+            </tbody>
+            <tbody v-else>
+              <tr v-for="r in rows" :key="r.id" class="hover:[&>td]:bg-accent/50">
+                <td v-for="c in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-card px-3 py-1.5', ...cellClass(c)]">{{ fmt(c.field.key, r[c.field.key]) }}</td>
+              </tr>
+              <tr v-if="!rows.length"><td :colspan="ordered.length" class="px-3 py-10 text-center text-muted-foreground">No rows match.</td></tr>
+            </tbody>
+            <tfoot v-if="footer && rows.length">
+              <tr>
+                <td v-for="(c, i) in ordered" :key="c.field.key" :style="at(c)" :class="['sticky bottom-0 border-t-2 bg-muted px-3 py-2 font-semibold', c.left === null ? 'z-20' : 'z-30', isNumeric(c.field) && 'tnum text-right']">
+                  <span v-if="i === 0 && !isNumeric(c.field)" class="text-xs font-medium text-muted-foreground">{{ group ? 'All groups' : 'All rows' }}</span>
+                  <template v-else-if="isNumeric(c.field)">{{ total(rows, c.field.key) }}</template>
                 </td>
               </tr>
-              <template v-if="isOpen(g.value)">
-                <tr v-for="r in g.rows" :key="r.id" class="hover:[&>td]:bg-accent/50">
-                  <td v-for="c in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-card px-3 py-1.5', ...cellClass(c)]">{{ fmt(c.field.key, r[c.field.key]) }}</td>
-                </tr>
-              </template>
-            </template>
-          </tbody>
-          <tbody v-else>
-            <tr v-for="r in rows" :key="r.id" class="hover:[&>td]:bg-accent/50">
-              <td v-for="c in ordered" :key="c.field.key" :style="at(c)" :class="['border-b bg-card px-3 py-1.5', ...cellClass(c)]">{{ fmt(c.field.key, r[c.field.key]) }}</td>
-            </tr>
-            <tr v-if="!rows.length"><td :colspan="ordered.length" class="px-3 py-10 text-center text-muted-foreground">No rows match.</td></tr>
-          </tbody>
-          <tfoot v-if="rows.length">
-            <tr>
-              <td v-for="(c, i) in ordered" :key="c.field.key" :style="at(c)" :class="['sticky bottom-0 border-t-2 bg-muted px-3 py-2 font-semibold', c.left === null ? 'z-20' : 'z-30', isNumeric(c.field) && 'tnum text-right']">
-                <span v-if="i === 0 && !isNumeric(c.field)" class="text-xs font-medium text-muted-foreground">{{ group ? 'All groups' : 'All rows' }}</span>
-                <template v-else-if="isNumeric(c.field)">{{ total(rows, c.field.key) }}</template>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </ListCard>
-    <ReportColumnsDialog v-model:open="chooser" v-model="columns" :def="def" />
-    <ReportGroupDialog v-model:open="grouping" :def="def" :group="group" :folded="folded" :counts="groupCounts" :rows="rows.length" @apply="applyGroup" />
+            </tfoot>
+          </table>
+        </div>
+      </ListCard>
+    </div>
+    <!-- Drawn in its place at every width: a demo has no page of its own for the panel to come over. -->
+    <ReportPanel v-model:part="part" :parts="['chart', 'table']" wide>
+      <ReportChartSettings v-if="part === 'chart'" v-model="chart" v-model:shown="showChart" :def="def" />
+      <ReportTableSettings v-else v-model:columns="columns" v-model:group="group" v-model:folded="folded" v-model:footer="footer" :strip="false" :all="true" :def="def" :counts="groupCounts" />
+    </ReportPanel>
   </div>
 </template>

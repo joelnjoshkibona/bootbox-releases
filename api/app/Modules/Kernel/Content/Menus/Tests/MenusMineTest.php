@@ -54,13 +54,13 @@ class MenusMineTest extends TestCase
         // the platform's entries; a product's own links and sections (Custom modules) are not part of this tree
         $product = $this->productTitles();
         $this->assertSame(
-            ['Dashboard', 'Users and access', __('menus.Locations'), 'Approvals', 'Calendar', 'Reports', 'System', 'Configuration'], // Calendar: the organization's calendar page
+            [__('menus.Dashboard'), 'Users and access', __('menus.Locations'), 'Approvals', 'Calendar', 'Reports', 'System', 'Configuration'], // Calendar: the organization's calendar page
             array_values(array_diff(array_column($tree, 'title'), $product))
         );
         $this->assertSame(['id', 'title', 'icon', 'route', 'mode', 'animation', 'group_label', 'permission', 'permission_title', 'visible', 'children'], array_keys($tree[0]));
 
         $dashboard = $tree[0];
-        $this->assertSame(['title' => 'Dashboard', 'icon' => 'LayoutDashboard', 'route' => '', 'mode' => null, 'permission' => null, 'visible' => true, 'children' => []],
+        $this->assertSame(['title' => __('menus.Dashboard'), 'icon' => 'LayoutDashboard', 'route' => '', 'mode' => null, 'permission' => null, 'visible' => true, 'children' => []],
             array_intersect_key($dashboard, array_flip(['title', 'icon', 'route', 'mode', 'permission', 'visible', 'children'])));
 
         $access = $this->find($tree, 'Users and access');
@@ -97,7 +97,7 @@ class MenusMineTest extends TestCase
         $this->assertContains('Reports', $visible($owner));
 
         // Viewer: Reports, Notifications, Requests (prototype ROLES), plus what a product's modules give it.
-        $this->assertEqualsCanonicalizing(['Dashboard', 'Calendar', 'Reports', 'Notifications', 'Inbox'], array_values(array_diff($visible($viewer), $this->productTitles())));
+        $this->assertEqualsCanonicalizing([__('menus.Dashboard'), 'Calendar', 'Reports', 'Notifications', 'Inbox'], array_values(array_diff($visible($viewer), $this->productTitles())));
         $this->assertFalse($this->find($viewer, 'Users and access')['visible']);
         $this->assertFalse($this->find($viewer, 'Configuration')['visible']);
         $this->assertTrue($this->find($viewer, 'Approvals')['visible']);

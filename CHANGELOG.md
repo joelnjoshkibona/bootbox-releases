@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.17.0 - 2027-01-01
+
+A report opens on its chart and its table, with every setting in one panel, and a new product has its workflow, data and rules approved before they are planned. **Generator contract 21** is unchanged: generated pages need no change.
+
+**Added**
+
+- **One panel for a report's settings**, behind **Chart and table**: Chart, Table and Saved views. It sits beside the report on a computer and comes from the bottom on a phone, with the page behind it still in use (#421, kit P185).
+- **Save, when a saved view has changed**: its filters, sort, columns, grouping, totals or chart. Undo puts the view back, and another user's view is never overwritten (#421).
+- **From idea to code, in a new product**: its `CLAUDE.md` sets the order out (workflow, rough data, prototype, detailed design, the owner's review, then the plan), with `docs/product/WORKFLOW.md` and `REVIEW.md` to fill in (#422, kit P186).
+
+**Changed**
+
+- **A saved view also keeps whether the chart shows and every row on one page, and no longer keeps the search** (#421).
+- **A report's Export menu has the chart's pictures and numbers too** (#421).
+- The Group, Columns and Save view dialogs and `ReportChartBuilder.vue` are gone from the Reports module; `ReportPanel.vue` and its parts replace them (#421).
+
+**Fixed**
+
+- **A record changed twice without signal ended in a conflict** with itself when the phone sent both changes (#418).
+- **Closing the phone's camera or scanner left the page waiting**, for up to two minutes (#420).
+- **A guide pressed right after typing in Help's search could stay unopened** (#421).
+- Bootbox's own tests pass in a product with its own Tasks module, its own word for the dashboard, or the location plugin (#417, 7208b676).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+- A view saved with a search opens without it.
+- A product that took one of the report's old dialogs or the chart builder into its own page uses the panel's parts instead.
+- The new `CLAUDE.md` order is for products made from now on; copy it from Bootbox's `tools/new-product/templates/flow.md` to follow it in an older one.
+
 ## v1.16.0 - 2027-01-01
 
 A new module's test checks the rules of every field on its form. **Generator contract 21**: a product that generates modules needs the generator engine released for contract 21 (one engine release covers contracts 20 and 21).

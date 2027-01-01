@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { changedFrom, cleanState, defaultChart, defaultColumns, defaultState, formatCell, groupKeyOf, moveColumn, openingView, orderedColumns, quickTabs, toggleColumn, togglePin, totalOf, type ReportDefinition, type ReportView, type ViewState } from '@/modules/reports/pages/report'
+import { changedFrom, chartSays, cleanState, defaultChart, defaultColumns, defaultState, formatCell, groupKeyOf, moveColumn, openingView, orderedColumns, quickTabs, toggleColumn, togglePin, totalOf, type ChartState, type ReportDefinition, type ReportView, type ViewState } from '@/modules/reports/pages/report'
 
 const def = (over: Partial<ReportDefinition> = {}): ReportDefinition => ({
   key: 'files',
@@ -29,7 +29,7 @@ describe('a report declares its quick tabs', () => {
   })
 
   it('the report pages name no field of their own', () => {
-    for (const page of ['ReportsPage.vue', 'ReportPage.vue', 'ReportViewer.vue', 'ReportColumnsDialog.vue']) {
+    for (const page of ['ReportsPage.vue', 'ReportPage.vue', 'ReportViewer.vue', 'ReportTableSettings.vue']) {
       const src = readFileSync(resolve(__dirname, '../pages', page), 'utf8')
       expect(src, page).not.toMatch(/['"`](kind|size|uploaded_at|uploaded_by|extension)['"`]/)
     }
@@ -101,10 +101,42 @@ describe('saved views', () => {
     expect(s.chart).toEqual(defaultChart(def()))
   })
 
-  it('knows when the view was changed', () => {
+  it.each<[string, Partial<ViewState>, boolean]>([
+    ['nothing', {}, false],
+    ['a filter', { filters: { kind: { operator: 'in', value: ['PDF'] } } as never }, true],
+    ['the sort', { order: 'asc' }, true],
+    ['the grouping', { group: 'kind' }, true],
+    ['the totals', { strip: true }, true],
+    ['every row on one page', { all: true }, true],
+    ['a column total', { aggs: { size: 'max' } }, true],
+    ['the chart hidden', { show_chart: false }, true],
+  ])('changing %s offers Save', (_, over, want) => {
+    expect(changedFrom({ ...defaultState(def()), ...over }, null, def())).toBe(want)
+  })
+
+  it('a view just saved is not a changed one, though the server gives its keys back in another order and empty choices as null', () => {
     const d = def()
-    expect(changedFrom(defaultState(d), null, d)).toBe(false)
-    expect(changedFrom({ ...defaultState(d), group: 'kind' }, null, d)).toBe(true)
+    const state: ViewState = { ...defaultState(d), aggs: { size: '' }, filters: { kind: { operator: 'in', value: ['PDF'] } } as never }
+    const turned = (v: unknown): unknown => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, turned(x)])) : Array.isArray(v) ? v.map(turned) : v === '' ? null : v)
+    const back = turned(state) as ViewState
+    expect(changedFrom(state, back, d)).toBe(false)
+    expect(cleanState(d, back).aggs).toEqual({ size: '' })
+  })
+})
+
+describe('the line above the chart', () => {
+  const words: Record<string, string> = { 'reports.agg.avg': 'Average', 'reports.chart.buckets.week': 'Week', 'reports.chart.says.and': ' and ' }
+  const t = (k: string, n: Record<string, unknown> = {}) => words[k] ?? ({ 'reports.viewer.aggOf': `${n.agg} of ${n.field}`, 'reports.chart.says.by': `${n.what} by ${n.by}`, 'reports.chart.says.top': `${n.what}, top ${n.n}`, 'reports.chart.says.split': `${n.what}, split by ${n.field}` }[k] ?? k)
+  const d = def()
+  const size = d.fields[2].label.toLowerCase(), kind = d.fields[1].label.toLowerCase()
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+  it.each([
+    [{ type: 'column', x: 'kind' }, cap(`${size} by ${kind}`)],
+    [{ type: 'column', x: 'kind', top: 5 }, cap(`${size} by ${kind}, top 5`)],
+    [{ type: 'line', x: 'uploaded_at', bucket: 'week', top: 5, series: 'kind', ys: [{ key: 'size', agg: 'avg' }] }, `Average of ${size} by week, split by ${kind}`],
+    [{ type: 'kpi', x: 'kind', ys: [{ key: 'size', agg: 'avg' }] }, `Average of ${size}`],
+  ])('%o', (over, want) => {
+    expect(chartSays(d, { ...defaultChart(d)!, ...(over as Partial<ChartState>) }, t)).toBe(want)
   })
 })
 
@@ -117,7 +149,7 @@ describe('groups and the chart read dates by their day', () => {
 })
 
 describe('the viewer and the chart builder name no field of their own', () => {
-  it.each(['ReportViewer.vue', 'ReportChartBuilder.vue', 'ReportGroupDialog.vue', 'ReportRunPage.vue'])('%s', (file) => {
+  it.each(['ReportViewer.vue', 'ReportChart.vue', 'ReportChartSettings.vue', 'ReportTableSettings.vue', 'ReportRunPage.vue'])('%s', (file) => {
     const src = readFileSync(resolve(__dirname, '../pages', file), 'utf8')
     for (const key of ['size', 'kind', 'uploaded_at', 'mime_type', "'name'"]) expect(src).not.toContain(`r.${key}`)
     expect(src).not.toMatch(/['"](uploaded_at|mime_type|kind)['"]/)

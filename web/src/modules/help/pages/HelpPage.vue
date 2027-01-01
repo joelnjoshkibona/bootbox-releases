@@ -50,6 +50,11 @@ onBeforeUnmount(() => {
   ctrl?.abort()
   clearTimeout(timer)
 })
+/** Opens a guide. A search still waiting is dropped: its address would take the page back from the guide as it opens. */
+function open(id: string) {
+  clearTimeout(timer)
+  openArticle(id)
+}
 const groups = computed(() => byArea(list.value ?? []))
 </script>
 
@@ -73,7 +78,7 @@ const groups = computed(() => byArea(list.value ?? []))
       <div class="border-b px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ g.area }}</div>
       <ul class="divide-y">
         <li v-for="a in g.items" :key="a.id">
-          <button type="button" class="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-accent/60" :data-help-row="a.id" @click="openArticle(a.id)">
+          <button type="button" class="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-accent/60" :data-help-row="a.id" @click="open(a.id)">
             <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon name="BookOpen" :size="15" /></span>
             <span class="min-w-0 flex-1"><span class="block font-medium">{{ a.title }}</span><span class="line-clamp-2 block max-w-[70ch] text-sm text-muted-foreground">{{ a.summary }}</span></span>
             <Icon name="ChevronRight" :size="16" class="mt-2 shrink-0 text-muted-foreground" />

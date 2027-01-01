@@ -62,17 +62,28 @@ class SyncQueue
     /** At most this many files in one batch: each travels whole. */
     public const FILES_PER_BATCH = 3;
 
-    /** The next changes to send, oldest first; a record with a change in conflict or refused waits until the user decides. */
+    /**
+     * The next changes to send, oldest first; a record with a change in conflict or refused waits until the user decides.
+     * A batch ends before a second change to the same record: that one is checked against the version the server gives
+     * the first, which the phone knows only from the answer (an attach is not version-checked, so it may follow).
+     */
     public function outbox(int $limit = self::BATCH): array
     {
         $held = DB::table('sync_queue')->whereIn('status', ['conflict', 'refused'])->get(['module', 'record_id'])
             ->map(fn ($r) => $r->module.'|'.$r->record_id)->flip();
 
         $files = 0;
+        $sent = [];
 
         return DB::table('sync_queue')->where('status', 'waiting')->orderBy('ulid')->get()
             ->reject(fn ($q) => isset($held[$q->module.'|'.$q->record_id]))
             ->takeWhile(fn ($q) => $q->op !== 'attach' || ++$files <= self::FILES_PER_BATCH)
+            ->takeWhile(function ($q) use (&$sent) {
+                $again = isset($sent[$q->module.'|'.$q->record_id]);
+                $sent[$q->module.'|'.$q->record_id] = true;
+
+                return $q->op === 'attach' || ! $again;
+            })
             ->take($limit)
             ->map(fn ($q) => $this->outgoing($q))
             ->filter()

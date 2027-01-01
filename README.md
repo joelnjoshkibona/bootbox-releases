@@ -34,7 +34,7 @@ bootbox/
         Http/       SelectController + SelectTrait (pickers), ListCountsController
         Models/     BaseModel, UnloggedModel, Concerns/ (HasActivityHistory)
         Support/    Helpers, ApplicationException, BatchOutcome, Export/, Search/, Notify/, Sms/, …
-        Console/    platform commands (migrate:multiple, geoip:update)
+        Console/    platform commands (db:migrate, geoip:update)
         Rules/
       Modules/
         Kernel/                                    sign-in, access, the organization, and what every module uses
@@ -114,7 +114,7 @@ Adding a module is adding a folder with a `module.json`.
 cd api
 composer install
 cp .env.example .env && php artisan key:generate     # MySQL by default; SQLite works too (see .env.example)
-php artisan migrate:multiple                         # the main and the logs databases
+php artisan db:migrate                               # the main and the logs databases
 php artisan db:seed                                  # the platform seed (+ the demo organization locally)
 composer run test                                    # SQLite, no setup needed
 cd ../web && npm ci

@@ -2,6 +2,8 @@
 
 | Record | What it holds | Who writes it |
 | --- | --- | --- |
+| `docs/product/WORKFLOW.md` | Each module's workflow and its rough data, one page each | You, before the prototype |
+| `docs/product/REVIEW.md` | What the owner approved before it was built, and what was assumed | You; the owner answers |
 | `docs/IMPLEMENTATION_PLAN.md` | Every step: goal, design, files, rule, what users can do, its chapter | You, before the code |
 | `docs/PROGRESS.md` | Where each step stands: status, PR, date, how it was verified | You, in the step's pull request |
 | `docs/DECISIONS.md` | What {{name}} decides for itself, and why (D1, D2, …) | You, when a step chooses |
@@ -10,6 +12,22 @@
 
 The platform's own guide is in `docs/bootbox/`: read it before planning a step, so each step uses what the platform
 already does instead of building it again.
+
+## From idea to code
+
+A new module, and any change that adds tables or changes a workflow, goes in this order (kit P186):
+
+1. **Workflow**: who does what, in what order, and what happens when it is canceled, refused, corrected or refunded.
+2. **Rough data**: the things kept and how they connect, in plain words.
+3. **Prototype**: drawn from 1 and 2. What it shows to be missing goes back into them.
+4. **Detailed design**: every table, field, rule, status and permission.
+5. **Review**: the owner approves 1 to 4 in `docs/product/REVIEW.md`, short and in plain words, answering yes or no to what
+   was assumed: money, access, deleting and canceling first. The answers go into `docs/DECISIONS.md`.
+6. **Plan**, then code, as below.
+
+An approved prototype approves the screens only: never go from it straight to the plan, even on "continue". Told to skip the
+review, skip it and list what you assumed. A later change to an approved table, rule or workflow is approved again, only that
+part. None of this is for a fix, a change of text or style, or a throwaway trial.
 
 ## How a step is built
 

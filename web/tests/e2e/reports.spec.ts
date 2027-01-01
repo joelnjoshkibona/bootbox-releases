@@ -52,7 +52,11 @@ test('files uploaded on Media are in the Files report: narrowed to PDFs it lists
   // the files uploaded here, and what they add up to
   await page.goto(`/${ORG}/reports/files?q=${OURS}`)
   await expect(page.locator('tbody tr')).toHaveCount(3)
-  await page.getByRole('switch', { name: 'Totals of every row the filters match' }).click()
+  // the report opens on its chart and rows; its settings are behind one button
+  await expect(page.getByTestId('chart-builder')).toHaveCount(0)
+  await page.getByTestId('report-panel-open').click()
+  await page.getByTestId('panel-table').click()
+  await page.getByRole('switch', { name: 'Totals of every matching row, above it' }).click()
   const totals = page.getByTestId('agg-strip')
   await expect(totals).toContainText('Rows matching3')
   await expect(totals).toContainText(`size (bytes)${PNG.length + PDF.length + CSV.length}`)
@@ -74,20 +78,27 @@ test('the Files report: group, chart, a saved view and an export made in the bac
   await expect(report.getByRole('heading', { name: 'Files' })).toBeVisible({ timeout: 20_000 })
 
   // The chart builder draws with Highcharts over every matching row; a bar chart of the kinds.
+  const chart = page.getByTestId('chart')
+  await expect(chart.locator('.highcharts-series')).toHaveCount(1, { timeout: 20_000 })
+  await page.getByTestId('chart-says').click()
   const builder = page.getByTestId('chart-builder')
-  await expect(builder.locator('[data-testid=chart] .highcharts-series')).toHaveCount(1, { timeout: 20_000 })
+  // the panel opens beside the chart, which gives it the room
+  await expect.poll(async () => {
+    const drawing = await chart.locator('.highcharts-root').boundingBox()
+    const panel = await page.getByTestId('report-panel').boundingBox()
+    return !!drawing && !!panel && drawing.width > 300 && drawing.x + drawing.width <= panel.x
+  }).toBe(true)
   await builder.getByTestId('chart-type-bar').click()
-  await expect(builder.locator('[data-testid=chart] .highcharts-root')).toBeVisible()
-  await expect(builder.locator('[data-testid=chart] .highcharts-xaxis-labels')).toContainText('Image')
+  await expect(chart.locator('.highcharts-root')).toBeVisible()
+  await expect(chart.locator('.highcharts-xaxis-labels')).toContainText('Image')
   await builder.getByTestId('chart-type-kpi').click()
   await expect(page.getByTestId('chart-kpi')).toContainText(/\d/)
   await builder.getByTestId('chart-type-column').click()
 
   // Group by kind: one row per kind with its count and the server's subtotal; a group folds.
-  await page.getByTestId('open-group').click()
-  await expect(page.getByTestId('group-by-kind')).toContainText(/\d+ groups?/)
-  await page.getByTestId('group-by-kind').click()
-  await page.getByTestId('group-apply').click()
+  await page.getByTestId('panel-table').click()
+  await page.getByTestId('table-settings').getByRole('combobox', { name: 'Group by' }).click()
+  await page.getByRole('option', { name: /^Kind · \d+ groups?$/ }).click()
   const groups = page.getByTestId('report-group')
   await expect(groups.first()).toBeVisible({ timeout: 20_000 })
   await expect(groups.filter({ hasText: 'PDF' })).toContainText('· 1')
@@ -100,18 +111,25 @@ test('the Files report: group, chart, a saved view and an export made in the bac
   await expect(page.locator('tbody tr')).toHaveCount(nGroups + nRows - 1)
 
   // Save the view as my default: it opens again on the next visit with its grouping.
-  await page.getByTestId('open-save-view').click()
-  await page.getByLabel('Name').fill('By kind')
-  await page.getByRole('switch', { name: 'Make this my default view' }).click()
+  await page.getByTestId('view-changed').click()
+  await page.getByLabel('Name of the view').fill('By kind')
+  await page.getByRole('switch', { name: 'Open the report with it' }).click()
   await page.getByTestId('save-view').click()
-  await expect(page.getByTestId('save-view-dialog')).toHaveCount(0)
+  await expect(page.getByTestId('view-changed')).toHaveCount(0)
+  // a filter is a change to the view too, and Undo takes it back
+  await report.getByRole('tab', { name: /PDF/ }).click()
+  await page.getByTestId('view-changed').click()
+  await page.getByTestId('view-undo').click()
+  await expect(report.getByRole('tab', { name: /^All/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByTestId('view-changed')).toHaveCount(0)
   await page.goto(`/${ORG}/reports/files`)
   await expect(page.getByTestId('report-group').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByTestId('open-group')).toContainText('Kind')
+  await expect(page.getByTestId('group-chip')).toContainText('Grouped by kind')
+  await expect(page.getByTestId('view-changed')).toHaveCount(0)
 
   // Export the view as CSV: a background run; its page shows the file when it is ready and downloads it.
   await page.getByTestId('export-menu').click()
-  await page.getByRole('menuitem', { name: 'CSV' }).click()
+  await page.getByRole('menuitem', { name: 'CSV', exact: true }).click()
   await page.getByRole('button', { name: 'Open', exact: true }).click()
   await expect(page.getByTestId('report-run-page')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByTestId('run-status')).toContainText('Ready', { timeout: 30_000 })
@@ -125,6 +143,18 @@ test('the Files report: group, chart, a saved view and an export made in the bac
   await expect(page.locator('[data-testid=chart] .highcharts-series').first()).toBeVisible({ timeout: 20_000 })
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   expect(fits).toBe(true)
+
+  // On a phone the settings come from the bottom, and the table they change is above them, still in use.
+  await page.getByTestId('report-panel-open').click()
+  await page.getByTestId('panel-table').click()
+  await expect.poll(async () => {
+    const panel = await page.getByTestId('report-panel').boundingBox()
+    const table = await page.getByTestId('report-scroll').boundingBox()
+    return !!panel && !!table && Math.round(panel.y + panel.height) === 844 && table.y >= 0 && table.y < panel.y - 100
+  }).toBe(true)
+  await page.getByTestId('report-group').first().click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('report-panel')).toHaveCount(0)
 
   expect(problems).toEqual([])
 })

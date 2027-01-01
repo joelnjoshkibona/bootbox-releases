@@ -83,7 +83,7 @@ export function runSync(): Promise<void> {
         did.sent += counted.done
         did.conflicts += counted.conflict
         did.refused += counted.refused
-        if (counted.done === 0) break // only conflicts or refusals: they wait for the user
+        if (counted.done + counted.conflict + counted.refused === 0) break // nothing was answered; a conflict or a refusal waits for the user, and the rest goes on
       }
       // 2. pull, page after page, from where the phone stopped (so a first sync carries on after the signal drops)
       for (;;) {
