@@ -3,8 +3,10 @@
 namespace App\Modules\Custom\Work\Quotes\Tests;
 
 use App\Modules\Custom\Work\Products\ProductsModel;
+use App\Modules\Custom\Work\Quotes\QuotesModel;
 use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
 use App\Platform\Modules\ModuleRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -41,6 +43,38 @@ class QuotesTest extends TestCase
         }
     }
 
+    /**
+     * The rules of a new Quote, one row each: both sides of every condition, and the value on the limit.
+     * A row: what the create sends differently, the field it is refused on (null: it is saved), and the customer of a
+     * Quote that is there already. A rule added to the module adds its rows here.
+     */
+    public static function newRecordCases(): array
+    {
+        return [
+            'no customer' => [['customer' => ''], 'customer'],
+            'a customer of 160 characters, the limit' => [['customer' => str_repeat('a', 160)], null],
+            'a customer of 161 characters' => [['customer' => str_repeat('a', 161)], 'customer'],
+        ];
+    }
+
+    #[DataProvider('newRecordCases')]
+    public function test_a_new_record_follows_its_rules(array $sent, ?string $refusedOn, ?string $taken = null): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        if ($taken !== null) {
+            $this->postJson('/api/quotes/create', ['customer' => $taken] + $this->fields($org), $as)->assertCreated();
+        }
+        $fields = $this->fields($org);
+        $before = QuotesModel::query()->withoutGlobalScopes()->count();
+
+        $answer = $this->postJson('/api/quotes/create', $sent + ['customer' => 'A Quote'] + $fields, $as);
+
+        $refusedOn === null ? $answer->assertCreated() : $answer->assertStatus(422)->assertJsonValidationErrors($refusedOn);
+        // the result, not the message: one more record, or none
+        $this->assertSame($before + ($refusedOn === null ? 1 : 0), QuotesModel::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
@@ -48,7 +82,6 @@ class QuotesTest extends TestCase
 
         $uuid = $this->postJson('/api/quotes/create', ['customer' => 'First Quote', 'is_admin' => true] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.customer', 'First Quote')->json('data.uuid');
-        $this->postJson('/api/quotes/create', ['customer' => ''] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('customer');
 
         $this->getJson('/api/quotes/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
         $csv = $this->get('/api/quotes/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();

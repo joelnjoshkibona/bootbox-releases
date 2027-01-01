@@ -2,8 +2,10 @@
 
 namespace App\Modules\Custom\Work\Products\Tests;
 
+use App\Modules\Custom\Work\Products\ProductsModel;
 use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
 use App\Platform\Modules\ModuleRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -39,6 +41,39 @@ class ProductsTest extends TestCase
         }
     }
 
+    /**
+     * The rules of a new Product, one row each: both sides of every condition, and the value on the limit.
+     * A row: what the create sends differently, the field it is refused on (null: it is saved), and the name of a
+     * Product that is there already. A rule added to the module adds its rows here.
+     */
+    public static function newRecordCases(): array
+    {
+        return [
+            'no name' => [['name' => ''], 'name'],
+            'a name of 160 characters, the limit' => [['name' => str_repeat('a', 160)], null],
+            'a name of 161 characters' => [['name' => str_repeat('a', 161)], 'name'],
+            'a name another Product has' => [['name' => 'Taken'], 'name', 'Taken'],
+        ];
+    }
+
+    #[DataProvider('newRecordCases')]
+    public function test_a_new_record_follows_its_rules(array $sent, ?string $refusedOn, ?string $taken = null): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        if ($taken !== null) {
+            $this->postJson('/api/products/create', ['name' => $taken] + $this->fields($org), $as)->assertCreated();
+        }
+        $fields = $this->fields($org);
+        $before = ProductsModel::query()->withoutGlobalScopes()->count();
+
+        $answer = $this->postJson('/api/products/create', $sent + ['name' => 'A Product'] + $fields, $as);
+
+        $refusedOn === null ? $answer->assertCreated() : $answer->assertStatus(422)->assertJsonValidationErrors($refusedOn);
+        // the result, not the message: one more record, or none
+        $this->assertSame($before + ($refusedOn === null ? 1 : 0), ProductsModel::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
@@ -46,7 +81,6 @@ class ProductsTest extends TestCase
 
         $uuid = $this->postJson('/api/products/create', ['name' => 'First Product', 'is_admin' => true] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.name', 'First Product')->json('data.uuid');
-        $this->postJson('/api/products/create', ['name' => ''] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('name');
 
         $this->getJson('/api/products/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
         $csv = $this->get('/api/products/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();

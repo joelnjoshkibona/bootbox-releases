@@ -2,8 +2,10 @@
 
 namespace App\Modules\Custom\Work\Tasks\Tests;
 
+use App\Modules\Custom\Work\Tasks\TasksModel;
 use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
 use App\Platform\Modules\ModuleRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -39,6 +41,39 @@ class TasksTest extends TestCase
         }
     }
 
+    /**
+     * The rules of a new Task, one row each: both sides of every condition, and the value on the limit.
+     * A row: what the create sends differently, the field it is refused on (null: it is saved), and the name of a
+     * Task that is there already. A rule added to the module adds its rows here.
+     */
+    public static function newRecordCases(): array
+    {
+        return [
+            'no name' => [['name' => ''], 'name'],
+            'a name of 200 characters, the limit' => [['name' => str_repeat('a', 200)], null],
+            'a name of 201 characters' => [['name' => str_repeat('a', 201)], 'name'],
+            'a name another Task has' => [['name' => 'Taken'], 'name', 'Taken'],
+        ];
+    }
+
+    #[DataProvider('newRecordCases')]
+    public function test_a_new_record_follows_its_rules(array $sent, ?string $refusedOn, ?string $taken = null): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        if ($taken !== null) {
+            $this->postJson('/api/tasks/create', ['name' => $taken, 'location_id' => $org->id] + $this->fields($org), $as)->assertCreated();
+        }
+        $fields = $this->fields($org);
+        $before = TasksModel::query()->withoutGlobalScopes()->count();
+
+        $answer = $this->postJson('/api/tasks/create', $sent + ['name' => 'A Task', 'location_id' => $org->id] + $fields, $as);
+
+        $refusedOn === null ? $answer->assertCreated() : $answer->assertStatus(422)->assertJsonValidationErrors($refusedOn);
+        // the result, not the message: one more record, or none
+        $this->assertSame($before + ($refusedOn === null ? 1 : 0), TasksModel::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
@@ -46,7 +81,6 @@ class TasksTest extends TestCase
 
         $uuid = $this->postJson('/api/tasks/create', ['name' => 'First Task', 'is_admin' => true, 'location_id' => $org->id] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.name', 'First Task')->json('data.uuid');
-        $this->postJson('/api/tasks/create', ['name' => '', 'location_id' => $org->id] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('name');
 
         $this->getJson('/api/tasks/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
         $csv = $this->get('/api/tasks/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();

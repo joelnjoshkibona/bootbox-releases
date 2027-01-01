@@ -2,9 +2,11 @@
 
 namespace App\Modules\Custom\Work\TaskNotes\Tests;
 
+use App\Modules\Custom\Work\TaskNotes\TaskNotesModel;
 use App\Modules\Custom\Work\Tasks\TasksModel;
 use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
 use App\Platform\Modules\ModuleRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -40,6 +42,38 @@ class TaskNotesTest extends TestCase
         }
     }
 
+    /**
+     * The rules of a new Task note, one row each: both sides of every condition, and the value on the limit.
+     * A row: what the create sends differently, the field it is refused on (null: it is saved), and the title of a
+     * Task note that is there already. A rule added to the module adds its rows here.
+     */
+    public static function newRecordCases(): array
+    {
+        return [
+            'no title' => [['title' => ''], 'title'],
+            'a title of 160 characters, the limit' => [['title' => str_repeat('a', 160)], null],
+            'a title of 161 characters' => [['title' => str_repeat('a', 161)], 'title'],
+        ];
+    }
+
+    #[DataProvider('newRecordCases')]
+    public function test_a_new_record_follows_its_rules(array $sent, ?string $refusedOn, ?string $taken = null): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        if ($taken !== null) {
+            $this->postJson('/api/task-notes/create', ['title' => $taken] + $this->fields($org), $as)->assertCreated();
+        }
+        $fields = $this->fields($org);
+        $before = TaskNotesModel::query()->withoutGlobalScopes()->count();
+
+        $answer = $this->postJson('/api/task-notes/create', $sent + ['title' => 'A Task note'] + $fields, $as);
+
+        $refusedOn === null ? $answer->assertCreated() : $answer->assertStatus(422)->assertJsonValidationErrors($refusedOn);
+        // the result, not the message: one more record, or none
+        $this->assertSame($before + ($refusedOn === null ? 1 : 0), TaskNotesModel::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
@@ -47,7 +81,6 @@ class TaskNotesTest extends TestCase
 
         $uuid = $this->postJson('/api/task-notes/create', ['title' => 'First Task note', 'is_admin' => true] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.title', 'First Task note')->json('data.uuid');
-        $this->postJson('/api/task-notes/create', ['title' => ''] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('title');
 
         $this->getJson('/api/task-notes/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
         $csv = $this->get('/api/task-notes/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();

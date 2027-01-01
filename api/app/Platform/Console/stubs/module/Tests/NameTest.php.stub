@@ -2,8 +2,10 @@
 
 namespace {{Namespace}}\Tests;
 
+use {{Namespace}}\{{Name}}Model;
 use App\Modules\Kernel\Content\Menus\Seeders\MenusSeeder;
 use App\Platform\Modules\ModuleRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WorksInOrganizations;
 use Tests\TestCase;
 
@@ -40,6 +42,41 @@ class {{Name}}Test extends TestCase
         }
     }
 
+    /**
+     * The rules of a new {{label}}, one row each: both sides of every condition, and the value on the limit.
+     * A row: what the create sends differently, the field it is refused on (null: it is saved), and the {{labelColumn}} of a
+     * {{label}} that is there already. A rule added to the module adds its rows here.
+     */
+    public static function newRecordCases(): array
+    {
+        return [
+            // @generated:cases begin
+            'no {{labelColumn}}' => [['{{labelColumn}}' => ''], '{{labelColumn}}'],
+            'a {{labelColumn}} of 200 characters, the limit' => [['{{labelColumn}}' => str_repeat('a', 200)], null],
+            'a {{labelColumn}} of 201 characters' => [['{{labelColumn}}' => str_repeat('a', 201)], '{{labelColumn}}'],
+            'a {{labelColumn}} another {{label}} has' => [['{{labelColumn}}' => 'Taken'], '{{labelColumn}}', 'Taken'],
+            // @generated:cases end
+        ];
+    }
+
+    #[DataProvider('newRecordCases')]
+    public function test_a_new_record_follows_its_rules(array $sent, ?string $refusedOn, ?string $taken = null): void
+    {
+        $org = $this->makeOrganization('Kilima Retail');
+        $as = $this->as($this->makeUserIn($org, 'owner'), $org);
+        if ($taken !== null) {
+            $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => $taken{{createExtra}}] + $this->fields($org), $as)->assertCreated();
+        }
+        $fields = $this->fields($org);
+        $before = {{Name}}Model::query()->withoutGlobalScopes()->count();
+
+        $answer = $this->postJson('/api/{{route}}/create', $sent + ['{{labelColumn}}' => 'A {{label}}'{{createExtra}}] + $fields, $as);
+
+        $refusedOn === null ? $answer->assertCreated() : $answer->assertStatus(422)->assertJsonValidationErrors($refusedOn);
+        // the result, not the message: one more record, or none
+        $this->assertSame($before + ($refusedOn === null ? 1 : 0), {{Name}}Model::query()->withoutGlobalScopes()->count());
+    }
+
     public function test_an_owner_creates_lists_views_edits_and_deletes(): void
     {
         $org = $this->makeOrganization('Kilima Retail');
@@ -47,7 +84,6 @@ class {{Name}}Test extends TestCase
 
         $uuid = $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => 'First {{label}}', 'is_admin' => true{{createExtra}}] + $this->fields($org), $as)
             ->assertCreated()->assertJsonPath('data.{{labelColumn}}', 'First {{label}}')->json('data.uuid');
-        $this->postJson('/api/{{route}}/create', ['{{labelColumn}}' => ''{{createExtra}}] + $this->fields($org), $as)->assertStatus(422)->assertJsonValidationErrors('{{labelColumn}}');
 
         $this->getJson('/api/{{route}}/list?filters[search][value]=First', $as)->assertOk()->assertJsonPath('data.data.0.uuid', $uuid);
         $csv = $this->get('/api/{{route}}/list/export?filters[search][value]=First', $as)->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8')->streamedContent();

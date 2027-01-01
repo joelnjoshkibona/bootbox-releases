@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.15.0 - 2027-01-01
+
+A new module's test starts with a table of its rules. **Generator contract 20**: a product that generates modules needs the generator engine released for contract 20.
+
+**Added**
+
+- **A table of rule cases in a new module's starting test** (`Tests/<Name>Test.php`, `newRecordCases()`): no name, a name of exactly the limit, one character over it, and a name another record has. Each row is checked by whether a record was made. A rule you add to the module adds its rows there (#413, kit 2.55.2).
+
+**Changed**
+
+- **Generator contract 20**: the test has a second slot, `cases`. A module made before this release keeps its test as it is.
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+
 ## v1.14.1 - 2026-12-31
 
 One fix for v1.14.0, and every help picture is up to date. **Generator contract 19** is unchanged: generated pages need no change.
