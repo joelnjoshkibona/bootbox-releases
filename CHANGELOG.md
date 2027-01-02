@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.18.1 - 2027-01-02
+
+Fixes only, for a phone that keeps its data itself. **Generator contract 21** is unchanged: generated pages need no change.
+
+**Fixed**
+
+- **A phone with no server could not restore a backup over 16 MB**, though it had made it. A backup is now written and read a line at a time, whatever its size, and a damaged one is refused before anything on the phone changes (#429).
+- **A large file could stop the phone's own server** until the app was opened again. Large files now go to and from it in pieces (#429).
+- Tests only: the phone store's tests failed in a product with a module of the same name as theirs (#428), and the phone's list test sometimes measured a page while it was still sliding in (#432).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+- **A backup made by the new version cannot be restored by an older version of the app.** Older backups still restore in the new one.
+
 ## v1.18.0 - 2027-01-02
 
 Photos can be placed in a rich text, and a product can have Alerts as a bell on the phone's Home. **Generator contract 21** is unchanged: generated pages need no change.

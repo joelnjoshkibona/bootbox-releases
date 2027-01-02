@@ -4,6 +4,7 @@ use App\Http\Controllers\Native\UpdateController;
 use App\Local\Http\DraftsController;
 use App\Local\Http\LocalController;
 use App\Local\Http\LockController;
+use App\Local\Http\PiecesController;
 use App\Local\Http\RemindersController;
 use App\Local\Http\TrailController;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +57,10 @@ Route::prefix('local')->group(function () {
     // files for media columns (a photo taken offline; every file with no server)
     Route::post('/files', [LocalController::class, 'putFile']);
     Route::get('/files/{id}', [LocalController::class, 'file'])->where('id', '[0-9a-z]{26}');
+    // a file too large for one message: sent and read in pieces
+    Route::get('/files/{id}/part', [PiecesController::class, 'part'])->where('id', '[0-9a-z]{26}');
+    Route::post('/pieces/{key}', [PiecesController::class, 'put'])->whereUuid('key');
+    Route::post('/pieces/{key}/done', [PiecesController::class, 'keep'])->whereUuid('key');
 
     Route::get('/{module}/list', [LocalController::class, 'list']);
     Route::get('/{module}/{id}/view', [LocalController::class, 'view']);

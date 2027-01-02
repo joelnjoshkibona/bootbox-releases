@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DATA_MODE } from '@/app/data'
 import { local } from '@/app/data/local'
+import { sendPieces } from '@/app/data/pieces'
 import { ask } from '@/app/lib/confirm'
 import { connection } from '@/app/lib/connection'
 import { go } from '@/app/lib/nav'
@@ -107,9 +108,7 @@ async function restore(e: Event) {
   if (!yes) return
   busy.value = true
   try {
-    const body = new FormData()
-    body.append('file', file)
-    const done = await local<{ records: number }>('/restore', { method: 'POST', body })
+    const done = await local<{ records: number }>('/restore', { method: 'POST', body: { key: await sendPieces(file), size: file.size } })
     await refreshState()
     toast(t('phone.sync.restored', { n: done.records }, done.records), '', 'Check')
   } catch (err) {

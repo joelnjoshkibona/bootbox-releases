@@ -87,7 +87,7 @@ Make the API module syncable (`php artisan bootbox:module Tasks --sync`, chapter
 
 ### On-the-phone mode
 
-No server and no sign-in. **Data and backups** (the drawer, or Home's line) has **Back up now** (a JSON file of every record, shared to wherever the user keeps it: Files, Drive, WhatsApp), **Restore from a file** (replaces everything, after asking), and the date of the last backup.
+No server and no sign-in. **Data and backups** (the drawer, or Home's line) has **Back up now** (a JSON file of every record, shared to wherever the user keeps it: Files, Drive, WhatsApp), **Restore from a file** (replaces everything, after asking), and the date of the last backup. The file is written and read a line at a time, and it and any kept file over 6 MB go to the app's own server in pieces (`ui/src/app/data/pieces.ts`, `app/Local/Pieces.php`): one message holds 16 MB, and a whole large file in memory stops PHP until the app is opened again. A damaged backup changes nothing, and one from an earlier version is still restored.
 
 An address under another organization (an old link, a wrong one) opens the app's first page: there is no organization chooser here.
 

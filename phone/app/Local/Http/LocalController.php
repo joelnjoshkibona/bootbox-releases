@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Local\Backups;
 use App\Local\LocalFiles;
 use App\Local\LocalStore;
+use App\Local\Pieces;
 use App\Local\SyncQueue;
 use App\Local\Writes;
 use Illuminate\Http\JsonResponse;
@@ -178,12 +179,16 @@ class LocalController extends Controller
         return response()->download($path, $name, ['Content-Type' => 'application/json']);
     }
 
-    public function restore(Request $request, Backups $backups): JsonResponse
+    public function restore(Request $request, Backups $backups, Pieces $pieces): JsonResponse
     {
         abort_unless(config('local.mode') === 'phone', 404);
-        $request->validate(['file' => ['required', 'file', 'max:51200']]);
-
-        return $this->ok(['records' => $backups->restore((string) file_get_contents($request->file('file')->getPathname()))]);
+        $request->validate(['file' => ['required_without:key', 'file'], 'key' => ['required_without:file', 'uuid'], 'size' => ['required_with:key', 'integer', 'min:1']]);
+        $path = $request->filled('key') ? $pieces->whole((string) $request->input('key'), $request->integer('size')) : $request->file('file')->getPathname();
+        try {
+            return $this->ok(['records' => $backups->restore($path)]);
+        } finally {
+            $request->filled('key') && @unlink($path);
+        }
     }
 
     /**

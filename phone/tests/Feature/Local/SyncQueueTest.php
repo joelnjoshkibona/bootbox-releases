@@ -26,7 +26,7 @@ class SyncQueueTest extends TestCase
 
     private function save(array $record, ?string $id = null): array
     {
-        return $this->postJson('/api/local/Notes/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
+        return $this->postJson('/api/local/MadeUps/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
     }
 
     private function outbox(): array
@@ -46,7 +46,7 @@ class SyncQueueTest extends TestCase
 
     private function local(string $id): ?array
     {
-        return $this->getJson("/api/local/Notes/{$id}/view")->json('data');
+        return $this->getJson("/api/local/MadeUps/{$id}/view")->json('data');
     }
 
     private function server(string $id, string $name, int $version): array
@@ -101,8 +101,8 @@ class SyncQueueTest extends TestCase
     public function test_a_create_from_a_form_opened_with_settings_carries_them_to_the_server(): void
     {
         $context = ['lock' => ['location_id' => 'loc-uuid'], 'hide' => ['code' => 'T-1'], 'prefill' => ['name' => 'not sent'], 'disable' => ['x' => 'not sent']];
-        $made = $this->postJson('/api/local/Notes/save', ['record' => ['name' => 'Fixed'], 'context' => $context])->assertSuccessful()->json('data');
-        $this->postJson('/api/local/Notes/save', ['record' => ['name' => 'Renamed'], 'id' => $made['uuid'], 'context' => $context])->assertSuccessful();
+        $made = $this->postJson('/api/local/MadeUps/save', ['record' => ['name' => 'Fixed'], 'context' => $context])->assertSuccessful()->json('data');
+        $this->postJson('/api/local/MadeUps/save', ['record' => ['name' => 'Renamed'], 'id' => $made['uuid'], 'context' => $context])->assertSuccessful();
         $this->save(['name' => 'Plain']);
 
         $box = $this->outbox();
@@ -117,16 +117,16 @@ class SyncQueueTest extends TestCase
     {
         $mine = $this->save(['name' => 'Mine, waiting']);
         $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [
-            ['module' => 'Notes', 'id' => 'srv-1', 'op' => 'upsert', 'record' => $this->server('srv-1', 'From the server', 3), 'version' => 3],
-            ['module' => 'Notes', 'id' => $mine['uuid'], 'op' => 'upsert', 'record' => $this->server($mine['uuid'], 'Theirs', 4), 'version' => 4],
-        ]])->assertOk()->assertJsonPath('data.applied', 1)->assertJsonPath('data.heard', [['module' => 'Notes', 'id' => 'srv-1', 'change' => 'created']]);
+            ['module' => 'MadeUps', 'id' => 'srv-1', 'op' => 'upsert', 'record' => $this->server('srv-1', 'From the server', 3), 'version' => 3],
+            ['module' => 'MadeUps', 'id' => $mine['uuid'], 'op' => 'upsert', 'record' => $this->server($mine['uuid'], 'Theirs', 4), 'version' => 4],
+        ]])->assertOk()->assertJsonPath('data.applied', 1)->assertJsonPath('data.heard', [['module' => 'MadeUps', 'id' => 'srv-1', 'change' => 'created']]);
         $this->assertSame('From the server', $this->local('srv-1')['name']);
         $this->assertSame('Mine, waiting', $this->local($mine['uuid'])['name']);
         $this->assertSame('c1', $this->getJson('/api/local/sync/outbox')->json('data.cursor'));
         $this->assertNotNull($this->state()['last_synced_at']);
 
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c2', 'changes' => [['module' => 'Notes', 'id' => 'srv-1', 'op' => 'delete', 'record' => null, 'version' => 3]]])
-            ->assertOk()->assertJsonPath('data.heard', [['module' => 'Notes', 'id' => 'srv-1', 'change' => 'deleted']]); // the screens are told
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c2', 'changes' => [['module' => 'MadeUps', 'id' => 'srv-1', 'op' => 'delete', 'record' => null, 'version' => 3]]])
+            ->assertOk()->assertJsonPath('data.heard', [['module' => 'MadeUps', 'id' => 'srv-1', 'change' => 'deleted']]); // the screens are told
         $this->assertNull($this->local('srv-1'));
     }
 
@@ -148,7 +148,7 @@ class SyncQueueTest extends TestCase
 
     public function test_a_conflict_waits_for_the_person_keep_mine_sends_it_on_their_version(): void
     {
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'Notes', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'MadeUps', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
         $this->save(['name' => 'Mine'], 't1');
         $this->save(['name' => 'Mine again'], 't1');
         [$first] = $this->outbox();
@@ -166,7 +166,7 @@ class SyncQueueTest extends TestCase
 
     public function test_use_theirs_drops_my_changes_to_that_record(): void
     {
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'Notes', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'MadeUps', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
         $this->save(['name' => 'Mine'], 't1');
         $this->answer([['key' => $this->outbox()[0]['key'], 'status' => 'conflict', 'record' => $this->server('t1', 'Theirs', 2)]]);
 
@@ -192,7 +192,7 @@ class SyncQueueTest extends TestCase
         $this->postJson("/api/local/sync/queue/{$refused['ulid']}/discard")->assertOk();
         $this->assertNull($this->local($new['uuid']), 'the server never had it, so it goes');
 
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'Notes', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'MadeUps', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 1), 'version' => 1]]]);
         $this->save(['name' => 'Renamed'], 't1');
         $this->answer([['key' => $this->outbox()[0]['key'], 'status' => 'refused', 'reason' => 'No.']]);
         $this->postJson('/api/local/sync/queue/'.$this->state()['refused'][0]['ulid'].'/discard')->assertOk();
@@ -201,8 +201,8 @@ class SyncQueueTest extends TestCase
 
     public function test_a_delete_is_queued_on_the_version_it_deleted(): void
     {
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'Notes', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 3), 'version' => 3]]]);
-        $this->deleteJson('/api/local/Notes/t1/delete')->assertOk();
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'MadeUps', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 3), 'version' => 3]]]);
+        $this->deleteJson('/api/local/MadeUps/t1/delete')->assertOk();
         $this->assertNull($this->local('t1'));
         $this->assertSame([['delete', 't1', 3]], array_map(fn ($c) => [$c['op'], $c['id'], $c['version']], $this->outbox()));
         $this->answer([['key' => $this->outbox()[0]['key'], 'status' => 'done', 'record' => null]]);
@@ -234,8 +234,8 @@ class SyncQueueTest extends TestCase
 
     public function test_an_action_shows_at_once_and_is_queued_with_its_name_and_input(): void
     {
-        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'Notes', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 4) + ['status_id' => 1], 'version' => 4]]]);
-        $this->postJson('/api/local/Notes/t1/action', ['name' => 'close', 'changes' => ['status_id' => 9], 'input' => ['note' => 'Done today']])->assertOk()->assertJsonPath('data.status_id', 9);
+        $this->postJson('/api/local/sync/changes', ['cursor' => 'c1', 'changes' => [['module' => 'MadeUps', 'id' => 't1', 'op' => 'upsert', 'record' => $this->server('t1', 'Original', 4) + ['status_id' => 1], 'version' => 4]]]);
+        $this->postJson('/api/local/MadeUps/t1/action', ['name' => 'close', 'changes' => ['status_id' => 9], 'input' => ['note' => 'Done today']])->assertOk()->assertJsonPath('data.status_id', 9);
         $this->assertSame(9, $this->local('t1')['status_id']); // the phone shows it at once
         $this->assertSame(4, $this->local('t1')['version']); // sync mode: the version stays the server's
         $this->assertSame([['action', 't1', 4, 'close', ['note' => 'Done today']]], array_map(fn ($c) => [$c['op'], $c['id'], $c['version'], $c['name'], $c['input']], $this->outbox()));
@@ -251,10 +251,10 @@ class SyncQueueTest extends TestCase
     {
         config(['local.mode' => 'phone']);
         $id = $this->save(['name' => 'Kept here'])['uuid'];
-        $this->postJson("/api/local/Notes/{$id}/action", ['name' => 'close', 'changes' => ['status_id' => 9]])->assertOk();
+        $this->postJson("/api/local/MadeUps/{$id}/action", ['name' => 'close', 'changes' => ['status_id' => 9]])->assertOk();
         $this->assertSame([9, 2], [$this->local($id)['status_id'], $this->local($id)['version']]);
         $this->assertSame(0, DB::table('sync_queue')->count());
-        $this->postJson('/api/local/Notes/nobody/action', ['name' => 'close'])->assertNotFound();
+        $this->postJson('/api/local/MadeUps/nobody/action', ['name' => 'close'])->assertNotFound();
     }
 
     public function test_signing_out_forgets_the_phones_copy(): void

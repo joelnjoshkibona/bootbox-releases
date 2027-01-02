@@ -37,6 +37,31 @@ class LocalFiles
         return ['id' => $id, 'name' => $row->name, 'mime' => $row->mime, 'size' => (int) $row->size, 'bytes' => (string) file_get_contents($this->path($id))];
     }
 
+    /** Keeps a file that is on the disk already, without reading it: it is moved here. */
+    public function adopt(string $name, string $mime, string $path): string
+    {
+        $id = strtolower((string) Str::ulid());
+        $this->ensureDir();
+        $size = filesize($path);
+        abort_unless(rename($path, $this->path($id)), 507, 'This phone has no room left.');
+        DB::table('local_files')->insert(['id' => $id, 'name' => mb_substr($name, 0, 255), 'mime' => mb_substr($mime, 0, 120), 'size' => $size, 'created_at' => now()]);
+
+        return self::PREFIX.$id;
+    }
+
+    /** Where a kept file lies, to read a part of it. */
+    public function whereIs(string $ref): ?string
+    {
+        $id = self::idOf($ref);
+
+        return $id !== null && is_file($this->path($id)) ? $this->path($id) : null;
+    }
+
+    public function mimeOf(string $ref): string
+    {
+        return (string) (DB::table('local_files')->where('id', self::idOf($ref))->value('mime') ?? 'application/octet-stream');
+    }
+
     public function forget(string $ref): void
     {
         $id = self::idOf($ref);
@@ -47,16 +72,47 @@ class LocalFiles
         @unlink($this->path($id));
     }
 
-    /** Every file, for a backup: [{id, name, mime, data (base64)}]. */
+    /** Every file and where it lies, for a backup. @return list<array{id: string, name: string, mime: string, path: string}> */
     public function all(): array
     {
         return DB::table('local_files')->orderBy('id')->get()
             ->filter(fn ($f) => is_file($this->path($f->id)))
-            ->map(fn ($f) => ['id' => $f->id, 'name' => $f->name, 'mime' => $f->mime, 'data' => base64_encode((string) file_get_contents($this->path($f->id)))])
+            ->map(fn ($f) => ['id' => $f->id, 'name' => $f->name, 'mime' => $f->mime, 'path' => $this->path($f->id)])
             ->values()->all();
     }
 
-    /** Puts back the files a backup carried (after the records), replacing what is here. */
+    /** One part of a file from a backup. It lies beside the files until `settle`, so one that fails changes nothing here. */
+    public function waiting(string $id, int $at, string $bytes): bool
+    {
+        $this->ensureDir();
+        $path = $this->path($id).'.new';
+        if (self::idOf(self::PREFIX.$id) === null || ($at > 0 && (clearstatcache(true, $path) ?? true) && (! is_file($path) || filesize($path) !== $at))) {
+            return false;
+        }
+
+        return file_put_contents($path, $bytes, $at > 0 ? FILE_APPEND : 0) === strlen($bytes);
+    }
+
+    /** The files of a backup take the place of those that are here. @param list<array{id: string, name: string, mime: string, size: int}> $files */
+    public function settle(array $files): void
+    {
+        foreach (DB::table('local_files')->pluck('id') as $id) {
+            @unlink($this->path($id));
+        }
+        DB::table('local_files')->delete();
+        foreach ($files as $f) {
+            rename($this->path($f['id']).'.new', $this->path($f['id']));
+            DB::table('local_files')->insert(['id' => $f['id'], 'name' => $f['name'], 'mime' => $f['mime'], 'size' => $f['size'], 'created_at' => now()]);
+        }
+    }
+
+    /** What a restore that failed left waiting. */
+    public function dropWaiting(): void
+    {
+        array_map('unlink', glob(storage_path('app/local-files/*.new')) ?: []);
+    }
+
+    /** Puts back the files an older backup carried whole (after the records), replacing what is here. */
     public function restore(array $files): void
     {
         foreach (DB::table('local_files')->pluck('id') as $id) {

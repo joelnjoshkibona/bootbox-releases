@@ -64,6 +64,8 @@ test.afterAll(() => {
 async function nothingCut(page: Page, screen: string, whole: string[] = []) {
   await page.waitForLoadState('networkidle')
   for (const text of whole) await expect(page.getByText(text).first(), `${screen}: "${text.slice(0, 30)}…" shown whole`).toBeVisible({ timeout: 20_000 })
+  // a page slides in from the edge: where its text ends up is measured once it stands still
+  await expect(page.locator('[class*="-enter-active"], [class*="-leave-active"]'), `${screen}: still sliding in`).toHaveCount(0)
   const found = await cutText(page)
   expect(found.cut, `${screen}: text cut with "…" or clamped`).toEqual([])
   expect(found.over, `${screen}: text out of its box`).toEqual([])

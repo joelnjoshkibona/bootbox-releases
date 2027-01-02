@@ -21,12 +21,12 @@ class LocalStoreTest extends TestCase
 
     private function save(array $record, ?string $id = null): array
     {
-        return $this->postJson('/api/local/Notes/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
+        return $this->postJson('/api/local/MadeUps/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
     }
 
     private function names(array $query): array
     {
-        return array_column($this->getJson('/api/local/Notes/list?'.http_build_query($query))->assertOk()->json('data.data'), 'name');
+        return array_column($this->getJson('/api/local/MadeUps/list?'.http_build_query($query))->assertOk()->json('data.data'), 'name');
     }
 
     public function test_records_are_kept_viewed_changed_and_deleted_with_a_version(): void
@@ -37,10 +37,10 @@ class LocalStoreTest extends TestCase
 
         $changed = $this->save(['name' => 'Plan the whole week'], $made['uuid']);
         $this->assertSame([2, $made['uuid'], $made['created_at']], [$changed['version'], $changed['uuid'], $changed['created_at']]);
-        $this->getJson("/api/local/Notes/{$made['uuid']}/view")->assertOk()->assertJsonPath('data.name', 'Plan the whole week');
+        $this->getJson("/api/local/MadeUps/{$made['uuid']}/view")->assertOk()->assertJsonPath('data.name', 'Plan the whole week');
 
-        $this->deleteJson("/api/local/Notes/{$made['uuid']}/delete")->assertOk();
-        $this->getJson("/api/local/Notes/{$made['uuid']}/view")->assertNotFound();
+        $this->deleteJson("/api/local/MadeUps/{$made['uuid']}/delete")->assertOk();
+        $this->getJson("/api/local/MadeUps/{$made['uuid']}/view")->assertNotFound();
         $this->assertSame([], $this->names([]));
     }
 
@@ -67,10 +67,10 @@ class LocalStoreTest extends TestCase
         $this->assertSame(['Alpha', 'Beta', 'Gamma'], $this->names($f('state', 'not_null')));
         $this->assertSame(['Beta'], $this->names($f('search', 'contains', 'don')), 'search reads the values');
         $this->assertSame([], $this->names($f('search', 'contains', 'points')), 'not the field names');
-        $this->getJson('/api/local/Notes/list?'.http_build_query($f('name', 'like', 'x')))->assertStatus(422);
-        $this->getJson('/api/local/Notes/list?'.http_build_query($f("name') or 1=1 --", 'eq', 'x')))->assertStatus(422);
+        $this->getJson('/api/local/MadeUps/list?'.http_build_query($f('name', 'like', 'x')))->assertStatus(422);
+        $this->getJson('/api/local/MadeUps/list?'.http_build_query($f("name') or 1=1 --", 'eq', 'x')))->assertStatus(422);
 
-        $page = $this->getJson('/api/local/Notes/list?'.http_build_query(['params' => ['sort' => 'points', 'order' => 'desc', 'per_page' => 3, 'page' => 2]]))->assertOk()->json('data');
+        $page = $this->getJson('/api/local/MadeUps/list?'.http_build_query(['params' => ['sort' => 'points', 'order' => 'desc', 'per_page' => 3, 'page' => 2]]))->assertOk()->json('data');
         $this->assertSame(['Alpha'], array_column($page['data'], 'name'));
         $this->assertSame(['current_page' => 2, 'last_page' => 2, 'per_page' => 3, 'total' => 4], $page['meta']);
     }
@@ -115,7 +115,7 @@ class LocalStoreTest extends TestCase
         $this->getJson('/api/local/notes/list')->assertNotFound();
 
         config(['local.mode' => 'connected']);
-        $this->getJson('/api/local/Notes/list')->assertNotFound();
+        $this->getJson('/api/local/MadeUps/list')->assertNotFound();
     }
 
     public function test_a_module_may_add_its_own_rules_on_the_phone(): void

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Local;
 
+use App\Local\LocalFiles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -22,7 +24,7 @@ class LocalFilesTest extends TestCase
 
     private function save(array $record, ?string $id = null): array
     {
-        return $this->postJson('/api/local/Notes/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
+        return $this->postJson('/api/local/MadeUps/save', ['record' => $record, 'id' => $id])->assertSuccessful()->json('data');
     }
 
     public function test_a_file_is_kept_here_and_served_back(): void
@@ -58,7 +60,7 @@ class LocalFilesTest extends TestCase
         $this->assertArrayNotHasKey('photo', $out[0]['record']);
         $this->assertSame(['photo', 'two'], [$out[1]['name'], base64_decode($out[1]['file']['data'])]);
         $this->postJson('/api/local/sync/results', ['results' => array_map(fn ($c) => ['key' => $c['key'], 'status' => 'done', 'record' => $server], $out)])->assertOk();
-        $this->assertSame('media-uuid-1', $this->getJson("/api/local/Notes/{$note['uuid']}/view")->json('data.photo'));
+        $this->assertSame('media-uuid-1', $this->getJson("/api/local/MadeUps/{$note['uuid']}/view")->json('data.photo'));
         $this->get('/api/local/files/'.substr($second, 6))->assertNotFound(); // the server has it now
         $this->assertSame([], $this->getJson('/api/local/sync/outbox')->json('data.changes'));
     }
@@ -70,11 +72,33 @@ class LocalFilesTest extends TestCase
         $this->save(['name' => 'Site visit', 'photo' => $ref]);
         $made = $this->postJson('/api/local/backup')->assertOk()->json('data');
         $backup = $this->get($made['url'])->assertOk()->streamedContent();
-        $this->assertSame('kept', base64_decode(json_decode($backup, true)['files'][0]['data']));
+        $this->assertSame('kept', base64_decode(json_decode($backup, true)['files'][1]['data']));
 
         $this->postJson('/api/local/files', ['name' => 'x.jpg', 'mime' => 'image/jpeg', 'data' => base64_encode('other')]);
         $upload = UploadedFile::fake()->createWithContent('backup.json', $backup);
         $this->post('/api/local/restore', ['file' => $upload], ['Accept' => 'application/json'])->assertOk();
         $this->get('/api/local/files/'.substr($ref, 6))->assertOk()->assertContent('kept');
+    }
+
+    public function test_a_large_file_comes_and_goes_in_pieces_and_is_whole(): void
+    {
+        $bytes = random_bytes(3000);
+        $at = '/api/local/pieces/'.Str::uuid();
+        $put = fn (int $from, int $length) => $this->postJson($at, ['at' => $from, 'data' => base64_encode(substr($bytes, $from, $length))]);
+        $done = fn (int $size = 3000) => $this->postJson("{$at}/done", ['name' => 'voice.m4a', 'mime' => 'audio/mp4', 'size' => $size]);
+
+        $put(0, 1000)->assertOk();
+        $put(2000, 1000)->assertStatus(422); // one in between is missing
+        $done()->assertStatus(422);
+        $put(1000, 1000)->assertOk();
+        $put(1000, 1000)->assertOk(); // the answer was lost, so it is sent again
+        $put(2000, 1000)->assertOk();
+        $done(50 * 1024 * 1024 + 1)->assertStatus(422);
+        $id = substr($done()->assertCreated()->json('data.ref'), strlen(LocalFiles::PREFIX));
+        $done()->assertStatus(422); // nothing of it is left behind
+
+        $part = fn (int $from) => $this->get("/api/local/files/{$id}/part?at={$from}")->assertOk();
+        $this->assertSame([$bytes, substr($bytes, 2990), ''], [$part(0)->getContent(), $part(2990)->getContent(), $part(3000)->getContent()]);
+        $this->assertStringStartsWith('audio/mp4', (string) $part(0)->headers->get('Content-Type'));
     }
 }
