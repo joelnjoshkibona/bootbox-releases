@@ -5,3 +5,4 @@
 export { Placeholder } from '@tiptap/extensions'
 export { default as StarterKit } from '@tiptap/starter-kit'
 export { Editor, EditorContent } from '@tiptap/vue-3'
+export { followPhotos, PhotoLink, placePhoto } from '@/components/app/rich-text/photos'

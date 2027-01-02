@@ -7,7 +7,7 @@ use App\Platform\Support\Helpers;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 
-/** Makes the probe Notes module syncable for a test: its table, its permissions and its sync entry. */
+/** Makes the probe module ProbeNotes (a name no product uses) syncable for a test: its table, its permissions and its sync entry. */
 trait WorksWithSync
 {
     protected function setUpSync(array $keep = [], array $reference = []): void
@@ -26,15 +26,15 @@ trait WorksWithSync
             $t->uuid()->default(DB::raw(Helpers::getDefaultUuidByDriver()))->unique();
         });
         foreach (['list', 'create', 'edit', 'delete'] as $action) {
-            Helpers::savePermission(['name' => "Notes.{$action}", 'title' => "Notes {$action}", 'module' => 'Notes']);
+            Helpers::savePermission(['name' => "ProbeNotes.{$action}", 'title' => "ProbeNotes {$action}", 'module' => 'ProbeNotes']);
         }
         $this->syncNotes($keep, $reference);
     }
 
-    /** The probe Notes' sync entry: what it keeps, and what it points at (reference data, read-only on the phone). */
+    /** The probe's sync entry: what it keeps, and what it points at (reference data, read-only on the phone). */
     protected function syncNotes(array $keep = [], array $reference = [], array $formContext = []): void
     {
-        SyncModules::fake(['Notes' => ['key' => 'Notes', 'model' => NotesModel::class, 'create' => NotesCreateService::class, 'edit' => NotesEditService::class, 'delete' => NotesDeleteService::class, 'keep' => $keep, 'reference' => $reference, 'form_context' => $formContext]]);
+        SyncModules::fake(['ProbeNotes' => ['key' => 'ProbeNotes', 'model' => ProbeNotesModel::class, 'create' => ProbeNotesCreateService::class, 'edit' => ProbeNotesEditService::class, 'delete' => ProbeNotesDeleteService::class, 'keep' => $keep, 'reference' => $reference, 'form_context' => $formContext]]);
     }
 
     protected function tearDownSync(): void

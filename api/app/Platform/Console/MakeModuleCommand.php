@@ -30,6 +30,7 @@ class MakeModuleCommand extends Command
         {--import : A file of records may be imported: the label column (required, matched), and on a location-scoped module the location by name or code}
         {--sync : The phone app may keep it and change it offline (sync mode); --keep-days limits what a phone keeps}
         {--keep-days= : With --sync: a phone keeps the records changed in the last N days}
+        {--date= : The date in the file name of the migration, as 2027_01_02_093000 (default: now); the same date makes the same file again}
         {--force : Replace an existing folder}
         {--catch-up : For a module that exists: add only the skeleton pieces a later generator contract brought, touching nothing else}';
 
@@ -53,6 +54,15 @@ class MakeModuleCommand extends Command
             return self::FAILURE;
         }
 
+        // checked before --force deletes anything; 2027_02_30 is no date, though PHP would read it as March
+        $date = (string) ($this->option('date') ?: now()->format('Y_m_d_His'));
+        $read = \DateTimeImmutable::createFromFormat('!Y_m_d_His', $date);
+        if ($read === false || $read->format('Y_m_d_His') !== $date) {
+            $this->error('The date is written as 2027_01_02_093000 (year, month, day, then the time).');
+
+            return self::FAILURE;
+        }
+
         $dir = app_path("Modules/{$tier}/{$group}/{$name}");
         [$label, $labels] = self::labels($name, $this->option('label') ?: null);
         $table = Str::snake($name);
@@ -67,7 +77,7 @@ class MakeModuleCommand extends Command
             '{{label}}' => $label,
             '{{labels}}' => $labels,
             '{{section}}' => $this->option('section') ? '"'.$this->option('section').'"' : 'null',
-            '{{date}}' => now()->format('Y_m_d_His'),
+            '{{date}}' => $date,
             '{{sync}}' => $this->option('sync') ? "\n  \"sync\": ".($this->option('keep-days') ? '{ "keep": { "days": '.(int) $this->option('keep-days').' } }' : '{}').',' : '',
         ];
 

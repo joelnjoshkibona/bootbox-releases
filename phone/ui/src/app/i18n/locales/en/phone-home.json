@@ -1,5 +1,6 @@
 {
   "home": {
+    "alertsUnread": "Alerts, {n} unread",
     "waitingN": "{n} thing waits for you | {n} things wait for you",
     "askedN": "{n} request waits for the owner | {n} requests wait for the owner",
     "profile": "Profile",

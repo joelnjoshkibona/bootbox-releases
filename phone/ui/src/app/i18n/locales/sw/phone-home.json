@@ -1,5 +1,6 @@
 {
   "home": {
+    "alertsUnread": "Tahadhari, {n} hazijasomwa",
     "waitingN": "Kitu {n} kinakusubiri | Vitu {n} vinakusubiri",
     "askedN": "Ombi {n} linamsubiri mmiliki | Maombi {n} yanamsubiri mmiliki",
     "profile": "Wasifu",

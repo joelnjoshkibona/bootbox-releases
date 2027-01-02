@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** A syncable module for the sync tests: notes with a name, an optional location and an optional note they point at. */
-class NotesModel extends BaseModel
+class ProbeNotesModel extends BaseModel
 {
     use BelongsToOrganization, HasVersion, SoftDeletes;
 

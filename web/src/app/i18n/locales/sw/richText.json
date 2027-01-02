@@ -15,5 +15,10 @@
   "addLink": "Ongeza kiungo",
   "cancel": "Ghairi",
   "placeholder": "Andika kitu…",
-  "tooLong": "Ni ndefu kwa herufi {n}."
+  "tooLong": "Ni ndefu kwa herufi {n}.",
+  "photo": "Picha kwenye maandishi",
+  "whichPhoto": "Picha gani iwekwe hapa?",
+  "noPhotos": "Hakuna picha bado.",
+  "putPhoto": "Weka kwenye maandishi: {words}",
+  "addPhoto": "Ongeza picha"
 }

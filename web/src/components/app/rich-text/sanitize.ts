@@ -1,13 +1,16 @@
 /**
  * Rich-text allowlist. The server sanitizes again with the same list (HtmlSanitizerService), so
  * keep both in step. Tags not listed are unwrapped (their text stays); script-like tags are dropped;
- * <div> becomes <p>; links keep only http(s) and mailto hrefs and get rel="noopener".
+ * <div> becomes <p>; links keep only http(s) and mailto hrefs and get rel="noopener". A field with photos in its text
+ * (RichText `photos`) also keeps links to them, #photo-<id>; the server's cleaning allows them, and a product's own must too.
  */
 export const ALLOWED: Record<string, string[]> = { P: [], H2: [], H3: [], STRONG: [], B: [], EM: [], I: [], U: [], A: ['href'], UL: [], OL: [], LI: [], BLOCKQUOTE: [], BR: [] }
 
 const DROP = /^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH)$/
 
-export function sanitizeHtml(html: string): string {
+const PHOTO = /^#photo-[\w-]+$/
+
+export function sanitizeHtml(html: string, { photos = false } = {}): string {
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html')
   const root = doc.body.firstElementChild
   if (!root) return ''
@@ -32,9 +35,9 @@ export function sanitizeHtml(html: string): string {
         return
       }
       Array.from(el.attributes).forEach((a) => {
-        if (!allowed.includes(a.name) || (a.name === 'href' && !/^(https?:|mailto:)/i.test(a.value.trim()))) el.removeAttribute(a.name)
+        if (!allowed.includes(a.name) || (a.name === 'href' && !/^(https?:|mailto:)/i.test(a.value.trim()) && !(photos && PHOTO.test(a.value)))) el.removeAttribute(a.name)
       })
-      if (el.tagName === 'A') el.setAttribute('rel', 'noopener')
+      if (el.tagName === 'A' && !(photos && PHOTO.test(el.getAttribute('href') ?? ''))) el.setAttribute('rel', 'noopener')
     })
   walk(root)
   return root.innerHTML

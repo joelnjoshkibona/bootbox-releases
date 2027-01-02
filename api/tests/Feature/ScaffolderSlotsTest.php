@@ -53,6 +53,20 @@ class ScaffolderSlotsTest extends TestCase
         return $files;
     }
 
+    /** A module made again keeps its migration's file name: under another name, a database that ran it would run it twice. */
+    public function test_a_given_date_names_the_migration_and_a_wrong_one_changes_nothing(): void
+    {
+        $make = fn (string $date) => Artisan::call('bootbox:module', ['name' => 'SlotProbes', '--group' => 'SlotProbe', '--force' => true, '--date' => $date]);
+        $migrations = fn () => array_map('basename', File::glob($this->dir.'/Migrations/*.php'));
+
+        $this->assertSame(0, $make('2024_02_29_235959'));
+        $this->assertSame(['2024_02_29_235959_create_slot_probes_table.php'], $migrations());
+        foreach (['2023_02_29_000000', '2024_02_29_240000', '2024-02-29', '../x'] as $wrong) {
+            $this->assertSame(1, $make($wrong), $wrong);
+            $this->assertSame(['2024_02_29_235959_create_slot_probes_table.php'], $migrations(), $wrong);
+        }
+    }
+
     public static function scopes(): array
     {
         return ['organization' => ['organization'], 'location' => ['location'], 'global' => ['global']];

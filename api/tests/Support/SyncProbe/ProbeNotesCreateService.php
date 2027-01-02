@@ -4,7 +4,7 @@ namespace Tests\Support\SyncProbe;
 
 use App\Platform\Services\BaseService;
 
-class NotesCreateService extends BaseService
+class ProbeNotesCreateService extends BaseService
 {
     protected function rules(array $data, array $params): array
     {
@@ -13,6 +13,6 @@ class NotesCreateService extends BaseService
 
     protected function process(array $valid, array $params): array
     {
-        return $this->ok(NotesModel::query()->create($valid + ['created_by_id' => $this->user()]), 'Created', 201);
+        return $this->ok(ProbeNotesModel::query()->create($valid + ['created_by_id' => $this->user()]), 'Created', 201);
     }
 }

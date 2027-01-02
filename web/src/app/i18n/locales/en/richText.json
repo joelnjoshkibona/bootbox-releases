@@ -15,5 +15,10 @@
   "addLink": "Add link",
   "cancel": "Cancel",
   "placeholder": "Write something…",
-  "tooLong": "Too long by {n} characters."
+  "tooLong": "Too long by {n} characters.",
+  "photo": "Photo in the text",
+  "whichPhoto": "Which photo goes here?",
+  "noPhotos": "No photos yet.",
+  "putPhoto": "Put in the text: {words}",
+  "addPhoto": "Add a photo"
 }

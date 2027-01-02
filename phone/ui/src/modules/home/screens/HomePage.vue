@@ -5,7 +5,9 @@ import { api } from '@/app/lib/api'
 import { payload } from '@/app/lib/payload'
 import { connection } from '@/app/lib/connection'
 import { backend, has, type HomeFigure } from '@/app/backend'
+import { useNotificationsStore } from '@/app/stores/notifications'
 import { useOrgStore } from '@/app/stores/org'
+import { alertsOnHome } from '@/app/product'
 import type { RequestRow, InboxExtra } from '@/modules/approvals/pages/approvals'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -29,6 +31,8 @@ import { ON_PHONE } from '@/app/lib/thisPhone'
 const { t, locale } = useI18n()
 const { auth, name, can } = useMe()
 const orgs = useOrgStore()
+const notifs = useNotificationsStore()
+const bell = computed(() => hasModule('Notifications') && alertsOnHome())
 const { setWaiting } = useWaiting()
 
 const approver = computed(() => can('Requests.act'))
@@ -89,7 +93,9 @@ const cards = computed(() => collectHomeCards().filter((c) => !c.perm || can(c.p
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <Header :title="t('phone.tabs.home')" />
+    <Header :title="t('phone.tabs.home')">
+      <template v-if="bell" #right><button type="button" class="press relative grid h-9 w-9 place-items-center rounded-full" :aria-label="notifs.unread ? t('phone.home.alertsUnread', { n: notifs.unread }) : t('phone.tabs.alerts')" data-testid="home-bell" @click="go('/notifications')"><Icon name="Bell" :size="21" /><span v-if="notifs.unread" class="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white" aria-hidden="true">{{ notifs.unread > 9 ? '9+' : notifs.unread }}</span></button></template>
+    </Header>
     <div class="scroll min-h-0 flex-1 overflow-y-auto" data-testid="home">
       <!-- the first cards overlap the top's lower edge -->
       <div class="top px-4 pb-14 pt-4">

@@ -4,7 +4,7 @@ namespace Tests\Support\SyncProbe;
 
 use App\Platform\Services\BaseService;
 
-class NotesEditService extends BaseService
+class ProbeNotesEditService extends BaseService
 {
     protected function rules(array $data, array $params): array
     {
@@ -13,7 +13,7 @@ class NotesEditService extends BaseService
 
     protected function process(array $valid, array $params): array
     {
-        $note = NotesModel::query()->where('uuid', $params['uuid'])->firstOrFail();
+        $note = ProbeNotesModel::query()->where('uuid', $params['uuid'])->firstOrFail();
         unset($valid['uuid']);
         $note->update($valid);
 

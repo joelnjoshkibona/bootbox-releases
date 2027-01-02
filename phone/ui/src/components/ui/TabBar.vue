@@ -5,13 +5,15 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { go, root } from '@/app/lib/nav'
+import { alertsOnHome } from '@/app/product'
 import { useMe } from '@/app/lib/session'
 import { hasModule, moduleQuickAdds, moduleTabs } from '@/app/modules'
 import AddSheet from '@/components/ui/AddSheet.vue'
 
 /**
  * The bottom bar (phone kit TabBar): Home, the places modules declare in their module.ts (`tabs`, at most three), and
- * Alerts when the Notifications module is in the app (with the unread count). When a module declares `quickAdd`, the
+ * Alerts when the Notifications module is in the app (with the unread count), unless the product puts it on Home
+ * (`alerts` in src/product/settings.json). When a module declares `quickAdd`, the
  * round + sits in the middle and opens the Add sheet. Shown on the pages whose route has `meta.tab`; 56px plus the
  * gesture bar.
  */
@@ -23,7 +25,7 @@ const adds = computed(() => moduleQuickAdds.filter((a) => !a.perm || can(a.perm)
 const places = computed(() => [
   { name: 'home', path: '', title: t('phone.tabs.home'), icon: 'House' },
   ...moduleTabs.filter((m) => !m.perm || can(m.perm)).slice(0, 3).map((m) => ({ name: m.key, path: m.path, title: t(m.title), icon: m.icon })),
-  ...(hasModule('Notifications') ? [{ name: 'notifications', path: '/notifications', title: t('phone.tabs.alerts'), icon: 'Bell' }] : []),
+  ...(hasModule('Notifications') && !alertsOnHome() ? [{ name: 'notifications', path: '/notifications', title: t('phone.tabs.alerts'), icon: 'Bell' }] : []),
 ])
 // the round + goes in the middle of the places (before the second half)
 const items = computed(() => {

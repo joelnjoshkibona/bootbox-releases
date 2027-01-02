@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.18.0 - 2027-01-02
+
+Photos can be placed in a rich text, and a product can have Alerts as a bell on the phone's Home. **Generator contract 21** is unchanged: generated pages need no change.
+
+**Added**
+
+- **Photos in a rich text**: a form that gives `RichText` its `photos` (and `addPhoto`) gets a button, Photo in the text. The text holds only a link, `#photo-<id>`, where each one goes, once for each photo; whoever shows the text puts the photo there. Bootbox's own cleaning on the server keeps such links; a product with its own must too. Left out, nothing changes (#426, #430, kit 2.58.0).
+- **Alerts as a bell on the phone's Home**, for a product whose own places fill the bottom bar: `"alerts": "home"` in `phone/ui/src/product/settings.json`. Left out, nothing changes (#425, kit P187).
+- **A date for a new module's migration**: `php artisan bootbox:module <Name> --date=2027_01_02_093000`. A tool that makes the same module again keeps the migration's file name, so a database that ran it does not run it twice (#427).
+
+**Fixed**
+
+- A product with a module called Notes failed the sync tests, whose pretend module had that name (#426).
+
+**For a product made before this release**
+
+- No migrations, no new .env settings and no new packages.
+
 ## v1.17.0 - 2027-01-01
 
 A report opens on its chart and its table, with every setting in one panel, and a new product has its workflow, data and rules approved before they are planned. **Generator contract 21** is unchanged: generated pages need no change.
